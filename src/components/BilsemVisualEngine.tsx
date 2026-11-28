@@ -3467,12 +3467,20 @@ export const SpotOddCardSVG: React.FC<{
         : 'star'
       : glyphSpec.innerShape;
 
+    const innerRotDeg = !useRot
+      ? 0
+      : innerKind === 'square' || innerKind === 'diamond'
+      ? 45
+      : innerKind === 'hexagon'
+      ? 30
+      : 180;
+
     return (
       <svg viewBox="0 0 120 120" className="w-20 h-20 sm:w-24 sm:h-24 mx-auto">
         <rect x="8" y="8" width="104" height="104" rx="16" fill={glyphSpec.bg} stroke="#cbd5e1" strokeWidth="2.2" />
         {!hideRing && <circle cx="60" cy="60" r="40" fill="none" stroke={cMain} strokeWidth="3.5" strokeDasharray="6 4" />}
         {renderGlyphShape(glyphSpec.outerShape, cMain, 0.96, 0)}
-        {renderGlyphShape(innerKind, cAcc, 0.48, useRot ? 180 : 0)}
+        {renderGlyphShape(innerKind, cAcc, 0.48, innerRotDeg)}
         {dotPos.slice(0, dotCount).map(([dx, dy], i) => (
           <circle key={i} cx={dx} cy={dy} r="5.5" fill={cAcc} stroke="#0f172a" strokeWidth="1.5" />
         ))}

@@ -53,6 +53,25 @@ import {
   generateHardGorselAyirtEtme,
 } from './bilsemHardQuestions';
 import {
+  generateMatrixQuadRotQuestions,
+  generateMatrixShapeCombineQuestions,
+  generateMatrixShapeDotsQuestions,
+  generateMatrixCornerDotQuestions,
+  generateDominoSequenceQuestions,
+  generateMatrixArrowGrowQuestions,
+  generateWorksheetOnTestMix,
+} from './bilsemMatrixDominoQuestions';
+import {
+  generateMosaic2x2Questions,
+  generateCommonPropertyQuestions,
+  generateGridStarCollectQuestions,
+  generateOrderLogicQuestions,
+  generateNumberPatternQuestions,
+  generateMarkedPolyRotQuestions,
+  generateCubesComplete3x3Questions,
+  generatePdf15OnTestMix,
+} from './bilsemPdf15Questions';
+import {
   BILSEM_DIFFICULTY_META,
   BILSEM_DIFFICULTY_MODES,
   BilsemDifficulty,
@@ -355,7 +374,19 @@ export interface QuizVisualQuestion {
     | 'grid_cutout'
     | 'half_symmetry'
     | 'domino_sum'
-    | 'flash_memory';
+    | 'flash_memory'
+    | 'matrix_quad_rot'
+    | 'matrix_shape_combine'
+    | 'matrix_shape_dots'
+    | 'matrix_corner_dot'
+    | 'domino_sequence'
+    | 'matrix_arrow_grow'
+    | 'mosaic_2x2'
+    | 'common_property'
+    | 'grid_star_collect'
+    | 'order_logic'
+    | 'number_pattern'
+    | 'marked_poly_rot';
   visualData: any;
   options: {
     id: string;
@@ -4332,12 +4363,33 @@ const mergeUnique = <T,>(base: T[], extra: T[], sig: (x: T) => string): T[] => {
 const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   coklu_zeka: mergeUnique(
     COKLU_ZEKA_QUESTIONS,
-    [...generateSampleCokluZeka(), ...generateExtraCokluZeka(), ...generateMoreCokluZeka(), ...generateHardCokluZeka()],
+    [
+      ...generateSampleCokluZeka(),
+      ...generateMatrixQuadRotQuestions(),
+      ...generateMatrixShapeCombineQuestions(),
+      ...generateMatrixShapeDotsQuestions(),
+      ...generateMatrixArrowGrowQuestions(),
+      ...generateCommonPropertyQuestions(),
+      ...generateOrderLogicQuestions(),
+      ...generateMosaic2x2Questions(),
+      ...generateNumberPatternQuestions(),
+      ...generateCubesComplete3x3Questions(),
+      ...generateExtraCokluZeka(),
+      ...generateMoreCokluZeka(),
+      ...generateHardCokluZeka(),
+    ],
     quizSig
   ),
   on_test: mergeUnique(
     ON_TEST_QUESTIONS,
-    [...generateSampleOnTest(), ...generateExtraOnTest(), ...generateMoreOnTest(), ...generateHardOnTest()],
+    [
+      ...generateSampleOnTest(),
+      ...generateWorksheetOnTestMix(),
+      ...generatePdf15OnTestMix(),
+      ...generateExtraOnTest(),
+      ...generateMoreOnTest(),
+      ...generateHardOnTest(),
+    ],
     quizSig
   ),
   golge_etkinlikleri: mergeUnique(
@@ -4347,7 +4399,14 @@ const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   ),
   desen_etkinlikleri: mergeUnique(
     DESEN_QUESTIONS,
-    [...generateSampleDesen(), ...generateExtraDesen(), ...generateMoreDesen(), ...generateHardDesen()],
+    [
+      ...generateSampleDesen(),
+      ...generateMosaic2x2Questions(),
+      ...generateMatrixShapeCombineQuestions(),
+      ...generateExtraDesen(),
+      ...generateMoreDesen(),
+      ...generateHardDesen(),
+    ],
     quizSig
   ),
   sekil_bulmaca: mergeUnique(
@@ -4357,7 +4416,11 @@ const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   ),
   sekil_nesne_bulma: mergeUnique(
     SEKIL_NESNE_QUESTIONS,
-    [...generateExtraSekilNesne(), ...generateHardSekilNesne()],
+    [
+      ...generateCommonPropertyQuestions(),
+      ...generateExtraSekilNesne(),
+      ...generateHardSekilNesne(),
+    ],
     quizSig
   ),
   ayna_simetrisi: mergeUnique(
@@ -4367,12 +4430,27 @@ const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   ),
   kup_acilimi: mergeUnique(
     KUP_ACILIMI_QUESTIONS,
-    [...generateSampleKupAcilimi(), ...generateExtraKupAcilimi(), ...generateHardKupAcilimi()],
+    [
+      ...generateSampleKupAcilimi(),
+      ...generateCubesComplete3x3Questions(),
+      ...generateExtraKupAcilimi(),
+      ...generateHardKupAcilimi(),
+    ],
     quizSig
   ),
   oruntu_dizileri: mergeUnique(
     ORUNTU_DIZILERI_QUESTIONS,
-    [...generateSampleOruntuDizileri(), ...generateExtraOruntuDizileri(), ...generateMoreOruntu(), ...generateHardOruntuDizileri()],
+    [
+      ...generateSampleOruntuDizileri(),
+      ...generateNumberPatternQuestions(),
+      ...generateDominoSequenceQuestions(),
+      ...generateMatrixCornerDotQuestions(),
+      ...generateMatrixShapeDotsQuestions(),
+      ...generateMatrixArrowGrowQuestions(),
+      ...generateExtraOruntuDizileri(),
+      ...generateMoreOruntu(),
+      ...generateHardOruntuDizileri(),
+    ],
     quizSig
   ),
   kagit_katlama: mergeUnique(
@@ -4382,7 +4460,15 @@ const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   ),
   yon_algoritma: mergeUnique(
     YON_ALGORITMA_QUESTIONS,
-    [...generateSampleYonAlgoritma(), ...generateExtraYonAlgoritma(), ...generateHardYonAlgoritma()],
+    [
+      ...generateSampleYonAlgoritma(),
+      ...generateGridStarCollectQuestions(),
+      ...generateOrderLogicQuestions(),
+      ...generateMatrixCornerDotQuestions(),
+      ...generateMatrixArrowGrowQuestions(),
+      ...generateExtraYonAlgoritma(),
+      ...generateHardYonAlgoritma(),
+    ],
     quizSig
   ),
   kisa_sureli_hafiza: mergeUnique(
@@ -4392,7 +4478,12 @@ const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   ),
   zihinsel_dondurme: mergeUnique(
     [],
-    [...generateZihinselDondurmeQuestions(), ...generateHardZihinselDondurme()],
+    [
+      ...generateZihinselDondurmeQuestions(),
+      ...generateMarkedPolyRotQuestions(),
+      ...generateMatrixQuadRotQuestions(),
+      ...generateHardZihinselDondurme(),
+    ],
     quizSig
   ),
 };

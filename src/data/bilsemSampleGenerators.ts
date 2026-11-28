@@ -1475,7 +1475,12 @@ export const generateZihinselDondurmeQuestions = (seed = 202616): QuizVisualQues
       rotPolyN(mirrored, 3),
       wrongDotPoly,
     ];
-    const seen = new Set<string>([polyKey(correctPoly)]);
+    const seen = new Set<string>([
+      polyKey(rotPolyN(basePoly, 0)),
+      polyKey(rotPolyN(basePoly, 1)),
+      polyKey(rotPolyN(basePoly, 2)),
+      polyKey(rotPolyN(basePoly, 3)),
+    ]);
     const wrongs: PolyCell[][] = [];
     for (const w of shuffle(candWrongs, rnd)) {
       const k = polyKey(w);

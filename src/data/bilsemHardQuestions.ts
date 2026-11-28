@@ -275,9 +275,19 @@ function holesSig(holes: PaperHole[]): string {
     .join('|');
 }
 
-// --- Matris Hücre İmzası ---
+// --- Matris Hücre İmzası (Dönme Simetrisine Duyarlı) ---
+function canonicalShapeRot(shape: ShapeKind, rot?: number): number {
+  const r = (((rot ?? 0) % 360) + 360) % 360;
+  if (shape === 'circle') return 0;
+  if (shape === 'square' || shape === 'diamond') return r % 90;
+  if (shape === 'hexagon') return r % 60;
+  if (shape === 'star') return r % 72;
+  if (shape === 'triangle') return r % 120;
+  return r;
+}
+
 function cellSig(c: MatrixCellSpec): string {
-  return `${c.shape}|${c.color}|${((c.rotation ?? 0) % 360 + 360) % 360}|${c.count ?? 1}|${c.innerDot ? 1 : 0}`;
+  return `${c.shape}|${c.color}|${canonicalShapeRot(c.shape, c.rotation)}|${c.count ?? 1}|${c.innerDot ? 1 : 0}`;
 }
 
 function makeCellOptions(
@@ -286,7 +296,14 @@ function makeCellOptions(
 ): QuizVisualQuestion['options'] {
   const seen = new Set<string>([cellSig(correct)]);
   const wrongs: MatrixCellSpec[] = [];
-  for (const cand of candidates) {
+  const fallbacks: MatrixCellSpec[] = [
+    ...candidates,
+    { ...correct, innerDot: !correct.innerDot },
+    { ...correct, count: ((correct.count ?? 1) % 3) + 1 },
+    { ...correct, color: COLORS[(COLORS.indexOf(correct.color) + 1) % COLORS.length] },
+    { ...correct, shape: SHAPES[(SHAPES.indexOf(correct.shape) + 1) % SHAPES.length] },
+  ];
+  for (const cand of fallbacks) {
     const sig = cellSig(cand);
     if (!seen.has(sig)) {
       seen.add(sig);
@@ -342,7 +359,15 @@ function buildHardMatrixQuestion(
     innerDot: useDotRule ? (2 + 2) % 2 === dotParity : false,
   };
 
-  const altRot = (answer.rotation! + (rotStep === 45 ? 45 : 90)) % 360;
+  const altRotDelta =
+    answer.shape === 'diamond' || answer.shape === 'square'
+      ? 45
+      : answer.shape === 'hexagon'
+      ? 30
+      : rotStep === 45
+      ? 45
+      : 90;
+  const altRot = (answer.rotation! + altRotDelta) % 360;
   const altColor = colors3[(colors3.indexOf(answer.color) + 1) % 3];
   const altShape = shapes3[(shapes3.indexOf(answer.shape) + 1) % 3];
   const altCount = ((answer.count ?? 1) % 3) + 1;
@@ -1161,6 +1186,23 @@ export function generateHardCokluZeka(): QuizVisualQuestion[] {
       [c[a], c[b]] = [c[b], c[a]];
       return c;
     };
+    const candDigits = [
+      swap(ansDigits, 1, 2),
+      swap(ansDigits, 2, 3),
+      swap(ansDigits, 0, 1),
+      swap(ansDigits, ansDigits.length - 2, ansDigits.length - 1),
+      swap(ansDigits, 0, ansDigits.length - 1),
+    ];
+    const seenDigits = new Set<string>([ansDigits.join('')]);
+    const wrongDigits: string[][] = [];
+    for (const cd of candDigits) {
+      const k = cd.join('');
+      if (!seenDigits.has(k)) {
+        seenDigits.add(k);
+        wrongDigits.push(cd);
+      }
+      if (wrongDigits.length === 3) break;
+    }
     out.push({
       id: `hq-cz-ccip-${i + 1}`,
       difficulty: cc.diff,
@@ -1171,9 +1213,9 @@ export function generateHardCokluZeka(): QuizVisualQuestion[] {
       visualData: { legend: cc.legend, targetColors },
       options: [
         { id: 'a', visual: { digits: ansDigits }, isCorrect: true },
-        { id: 'b', visual: { digits: swap(ansDigits, 1, 2) }, isCorrect: false },
-        { id: 'c', visual: { digits: swap(ansDigits, 2, 3) }, isCorrect: false },
-        { id: 'd', visual: { digits: swap(ansDigits, 0, ansDigits.length - 1) }, isCorrect: false },
+        { id: 'b', visual: { digits: wrongDigits[0] }, isCorrect: false },
+        { id: 'c', visual: { digits: wrongDigits[1] }, isCorrect: false },
+        { id: 'd', visual: { digits: wrongDigits[2] }, isCorrect: false },
       ],
     });
   });
@@ -1183,8 +1225,8 @@ export function generateHardCokluZeka(): QuizVisualQuestion[] {
     {
       a: { shape: 'triangle', color: '#38bdf8', rotation: 0, count: 1, innerDot: true },
       b: { shape: 'triangle', color: '#f43f5e', rotation: 180, count: 3, innerDot: false },
-      c: { shape: 'diamond', color: '#38bdf8', rotation: 90, count: 1, innerDot: true },
-      d: { shape: 'diamond', color: '#f43f5e', rotation: 270, count: 3, innerDot: false },
+      c: { shape: 'star', color: '#38bdf8', rotation: 90, count: 1, innerDot: true },
+      d: { shape: 'star', color: '#f43f5e', rotation: 270, count: 3, innerDot: false },
       exp: 'Kural: 180° dön, Mavi→Kırmızı ol, adet 1→3 artsın, iç nokta silinsin.',
     },
     {
@@ -1360,8 +1402,9 @@ export function generateHardKupAcilimi(): QuizVisualQuestion[] {
     const valid = VALID_CUBE_TRIPLES[Math.floor(rnd() * VALID_CUBE_TRIPLES.length)];
     // Ayna (imkânsız saat yönü tersi) çeldirici: left ve right yer değiştirir!
     const mirrored: [FaceKey, FaceKey, FaceKey] = [valid[0], valid[2], valid[1]];
-    const opp1 = INVALID_OPPOSITE_TRIPLES[Math.floor(rnd() * INVALID_OPPOSITE_TRIPLES.length)];
-    const opp2 = INVALID_OPPOSITE_TRIPLES[(Math.floor(rnd() * INVALID_OPPOSITE_TRIPLES.length) + 17) % INVALID_OPPOSITE_TRIPLES.length];
+    const oppIdx1 = Math.floor(rnd() * INVALID_OPPOSITE_TRIPLES.length);
+    const opp1 = INVALID_OPPOSITE_TRIPLES[oppIdx1];
+    const opp2 = INVALID_OPPOSITE_TRIPLES[(oppIdx1 + 17) % INVALID_OPPOSITE_TRIPLES.length];
 
     if (i % 2 === 0) {
       const cols = shuffleWith(TOWER_PALETTE, rnd);
@@ -1704,14 +1747,14 @@ export function generateHardAynaSimetrisi(): QuizVisualQuestion[] {
 export function generateHardYonAlgoritma(): QuizVisualQuestion[] {
   const out: QuizVisualQuestion[] = [];
   const rnd = mulberry32(60601);
-  type ArrowDir = 'up' | 'down' | 'left' | 'right';
+  type ArrowDir = 'U' | 'D' | 'L' | 'R';
   const DELTAS: Record<ArrowDir, [number, number]> = {
-    up: [-1, 0],
-    down: [1, 0],
-    left: [0, -1],
-    right: [0, 1],
+    U: [-1, 0],
+    D: [1, 0],
+    L: [0, -1],
+    R: [0, 1],
   };
-  const ALL_DIRS: ArrowDir[] = ['up', 'down', 'left', 'right'];
+  const ALL_DIRS: ArrowDir[] = ['U', 'D', 'L', 'R'];
 
   function genWindingPath(rows: number, cols: number, start: [number, number], steps: number) {
     for (let attempt = 0; attempt < 80; attempt++) {
@@ -1741,7 +1784,7 @@ export function generateHardYonAlgoritma(): QuizVisualQuestion[] {
       if (ok) return { arrows, cells, end: [r, c] as [number, number] };
     }
     return {
-      arrows: ['right', 'up', 'right', 'down', 'down', 'left'] as ArrowDir[],
+      arrows: ['R', 'U', 'R', 'D', 'D', 'L'] as ArrowDir[],
       cells: [[2, 4], [1, 4], [1, 5], [2, 5], [3, 5], [3, 4]] as [number, number][],
       end: [3, 4] as [number, number],
     };
@@ -2314,22 +2357,38 @@ export function generateHardGolge(): QuizVisualQuestion[] {
     { figure: 'mushroom_sil', detailVariant: 'thin_stem', name: 'mantar' },
     { figure: 'sword', detailVariant: 'blunt_tip', name: 'kılıç' },
     { figure: 'flower_pot', detailVariant: 'small_flower', name: 'saksı çiçeği' },
-    { figure: 'alarm_clock', detailVariant: 'wrong_rot_90', name: 'çalar saat' },
-    { figure: 'watering_can', detailVariant: 'wrong_rot_90', name: 'sulama kabı' },
-    { figure: 'backpack_sil', detailVariant: 'wrong_rot_180', name: 'sırt çantası' },
-    { figure: 'book_stack', detailVariant: 'wrong_rot_neg90', name: 'kitap yığını' },
-    { figure: 'bicycle', detailVariant: 'wrong_rot_180', name: 'bisiklet' },
-    { figure: 'locomotive', detailVariant: 'wrong_rot_90', name: 'lokomotif' },
-    { figure: 'elephant', detailVariant: 'wrong_rot_neg90', name: 'fil' },
+    { figure: 'alarm_clock', detailVariant: 'one_bell', name: 'çalar saat' },
+    { figure: 'watering_can', detailVariant: 'no_rose', name: 'sulama kabı' },
+    { figure: 'backpack_sil', detailVariant: 'no_side_pocket', name: 'sırt çantası' },
+    { figure: 'book_stack', detailVariant: 'no_bookmark', name: 'kitap yığını' },
+    { figure: 'bicycle', detailVariant: 'no_seat', name: 'bisiklet' },
+    { figure: 'locomotive', detailVariant: 'no_chimney', name: 'lokomotif' },
+    { figure: 'elephant', detailVariant: 'no_tail', name: 'fil' },
   ];
+
+  // Yatay simetrik figürlerde 'mirrored' veya flipX kullanılırsa gölge birebir aynı kalır — asla kullanma!
+  const SYM_SHADOW_FIGURES = new Set([
+    'rocket',
+    'butterfly',
+    'crown',
+    'trophy',
+    'anchor',
+    'sword',
+    'guitar',
+    'alarm_clock',
+    'car_sil',
+  ]);
 
   FIGURES.forEach((f, i) => {
     const diff = i < 12 ? 'zor' : 'cok_zor';
+    const isSym = SYM_SHADOW_FIGURES.has(f.figure);
     const angle = diff === 'cok_zor' ? [90, 180, 270, 45, -45, 135][i % 6] : [90, -90, 180, 45][i % 4];
-    const flipX = diff === 'cok_zor' && i % 2 === 1;
+    const flipX = !isSym && diff === 'cok_zor' && i % 2 === 1;
 
     const wrongVariants: string[] = [];
-    const candidates = [f.detailVariant, 'mirrored', 'wrong_rot_90', 'wrong_rot_180', 'wrong_rot_neg90'];
+    const candidates = isSym
+      ? [f.detailVariant, 'wrong_rot_90', 'wrong_rot_180', 'wrong_rot_neg90']
+      : [f.detailVariant, 'mirrored', 'wrong_rot_90', 'wrong_rot_180', 'wrong_rot_neg90'];
     for (const v of candidates) {
       if (!wrongVariants.includes(v)) wrongVariants.push(v);
       if (wrongVariants.length === 3) break;
@@ -2760,9 +2819,9 @@ export function generateHardGorselAyirtEtme(): SpotOddRound[] {
         ? CHANGES_COK_ZOR[i % CHANGES_COK_ZOR.length]
         : CHANGES_ZOR[i % CHANGES_ZOR.length];
 
-    // inner_rot mutlaka dönüşü belirgin bir iç şekil (triangle / star / square) kullanmalı
+    // inner_rot mutlaka 180° döndüğünde bariz ters duran bir iç şekil (triangle / star) kullanmalı
     const innerPool: ShapeKind[] =
-      oddChange === 'inner_rot' ? ['triangle', 'star', 'square'] : ['triangle', 'star', 'diamond', 'hexagon', 'square'];
+      oddChange === 'inner_rot' ? ['triangle', 'star'] : ['triangle', 'star', 'diamond', 'hexagon', 'square'];
     const outerShape = SHAPES[i % SHAPES.length];
     const innerShape = innerPool[(i + 2) % innerPool.length];
     const primaryColor = COLORS[i % COLORS.length];

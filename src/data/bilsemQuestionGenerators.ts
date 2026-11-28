@@ -560,7 +560,7 @@ export function generateExtraGolge(): QuizVisualQuestion[] {
     { fig: 'anchor', name: 'Çapa', wrongs: ['no_ring', 'no_crossbar', 'wrong_rot_90'], hint: 'Üst halka, yatay çubuk ve iki sivri ucu takip et.' },
     { fig: 'snowman', name: 'Kardan Adam', wrongs: ['no_hat', 'no_nose', 'no_arm'], hint: 'Şapka, sağa bakan havuç burun ve soldaki kolu kontrol et.' },
     { fig: 'owl_sil', name: 'Baykuş', wrongs: ['no_ears', 'flat_wings', 'mirrored'], hint: 'İki kulak tüyü, sağ kanat çıkıntısı ve ayaklara bak.' },
-    { fig: 'car_sil', name: 'Araba', wrongs: ['no_siren', 'one_wheel', 'mirrored'], hint: 'Tavan sireni, iki tekerlek ve eğimli ön camı incele.' },
+    { fig: 'car_sil', name: 'Araba', wrongs: ['no_siren', 'one_wheel', 'wrong_rot_90'], hint: 'Tavan sireni, iki tekerlek ve arabanın duruş yönünü incele.' },
     { fig: 'mushroom_sil', name: 'Mantar', wrongs: ['thin_stem', 'no_mini', 'mirrored'], hint: 'Kalın sap ve sağ alttaki küçük mantar çıkıntısına dikkat et.' },
     { fig: 'sword', name: 'Kılıç', wrongs: ['blunt_tip', 'no_guard', 'wrong_rot_90'], hint: 'Sivri uç, yatay koruma ve yuvarlak alt topuzu incele.' },
     { fig: 'flower_pot', name: 'Saksı Çiçeği', wrongs: ['no_leaf', 'small_flower', 'mirrored'], hint: 'Sağa uzanan tek yaprak ve 5 büyük taç yaprağı kontrol et.' },
@@ -625,20 +625,26 @@ export function generateExtraGolge(): QuizVisualQuestion[] {
     { fig: 'flower_pot', name: 'Çiçek', angle: 0, flipX: true, badVariant: 'no_leaf' },
   ];
 
+  const SYM_SHADOW_FIGS = new Set(['rocket', 'car_sil', 'butterfly', 'crown', 'trophy', 'anchor', 'sword', 'guitar', 'alarm_clock']);
   rotatedConfigs.forEach((rc, i) => {
+    const isSym = SYM_SHADOW_FIGS.has(rc.fig);
     const wrongAngle = rc.angle === 0 ? 90 : -rc.angle;
+    const altWrongAngle = rc.angle === 0 ? 180 : 0;
+    const effFlipX = isSym ? false : rc.flipX;
     out.push({
       id: `ge-g-rot-${i + 1}`,
       prompt: `${rc.name} figürünün verilen konumdaki birebir gölgesini bul!`,
       hint: 'Hem figürün baktığı yöne hem de dış hat detaylarına aynı anda dikkat et.',
       explanation: `Dönüş/yön ve detayların tamamı birebir eşleşen gölge doğru cevaptır.`,
       visualType: 'shadow',
-      visualData: { figure: rc.fig, angle: rc.angle, flipX: rc.flipX },
+      visualData: { figure: rc.fig, angle: rc.angle, flipX: effFlipX },
       options: [
-        { id: 'a', visual: { figure: rc.fig, angle: rc.angle, flipX: rc.flipX, variant: 'exact' }, isCorrect: true },
-        { id: 'b', visual: { figure: rc.fig, angle: rc.angle, flipX: !rc.flipX, variant: 'exact' }, isCorrect: false },
-        { id: 'c', visual: { figure: rc.fig, angle: rc.angle, flipX: rc.flipX, variant: rc.badVariant }, isCorrect: false },
-        { id: 'd', visual: { figure: rc.fig, angle: wrongAngle, flipX: rc.flipX, variant: 'exact' }, isCorrect: false },
+        { id: 'a', visual: { figure: rc.fig, angle: rc.angle, flipX: effFlipX, variant: 'exact' }, isCorrect: true },
+        isSym
+          ? { id: 'b', visual: { figure: rc.fig, angle: altWrongAngle, flipX: effFlipX, variant: 'exact' }, isCorrect: false }
+          : { id: 'b', visual: { figure: rc.fig, angle: rc.angle, flipX: !effFlipX, variant: 'exact' }, isCorrect: false },
+        { id: 'c', visual: { figure: rc.fig, angle: rc.angle, flipX: effFlipX, variant: rc.badVariant }, isCorrect: false },
+        { id: 'd', visual: { figure: rc.fig, angle: wrongAngle, flipX: effFlipX, variant: 'exact' }, isCorrect: false },
       ],
     });
   });
@@ -1035,8 +1041,11 @@ export function generateExtraGorselAyirtEtme(): SpotOddRound[] {
 
   for (let i = 0; i < 28; i++) {
     const outerShape = pick(SHAPES, i);
-    const innerShape = pick(['triangle', 'star', 'diamond'] as ShapeKind[], i);
     const oddChange = oddChanges[i % oddChanges.length];
+    const innerShape =
+      oddChange === 'inner_rot'
+        ? pick(['triangle', 'star'] as ShapeKind[], i)
+        : pick(['triangle', 'star', 'diamond'] as ShapeKind[], i);
     const primaryColor = pick(COLORS, i);
     const accentColor = pick(COLORS, i + 2);
     const glyphSpec: SpotOddGlyphSpec = {

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { QuizVisualQuestion } from '../data/bilsemActivitiesData';
+import { BilsemPdf15QuestionVisual, BilsemPdf15OptionVisual } from './BilsemPdf15Visuals';
 
 type Dir = 'U' | 'D' | 'L' | 'R';
 
@@ -415,6 +416,245 @@ const PolyominoSVG: React.FC<{
   );
 };
 
+// ============================================================================
+// YENİ BİLSEM MATRİS & DOMİNO SVG BİLEŞENLERİ (6 Görsel Soru Tipi)
+// ============================================================================
+const QuadGridCellSVG: React.FC<{
+  quad: (string | null)[];
+  sizeClass?: string;
+}> = ({ quad, sizeClass = 'w-14 h-14 sm:w-16 sm:h-16' }) => {
+  const coords: [number, number][] = [
+    [6, 6],
+    [50, 6],
+    [6, 50],
+    [50, 50],
+  ];
+  return (
+    <svg viewBox="0 0 100 100" className={sizeClass}>
+      {coords.map(([x, y], idx) => (
+        <rect
+          key={idx}
+          x={x}
+          y={y}
+          width="44"
+          height="44"
+          fill={quad[idx] || '#ffffff'}
+          stroke="#0f172a"
+          strokeWidth="3.5"
+        />
+      ))}
+    </svg>
+  );
+};
+
+const renderBasicPolygon = (
+  shape: string,
+  fill: string,
+  scale = 1
+): React.ReactNode => {
+  const cx = 50;
+  const cy = 50;
+  const r = 34 * scale;
+  if (shape === 'circle') {
+    return <circle cx={cx} cy={cy} r={r} fill={fill} stroke="#0f172a" strokeWidth="3.4" />;
+  }
+  if (shape === 'square') {
+    return (
+      <rect
+        x={cx - r * 0.92}
+        y={cy - r * 0.92}
+        width={r * 1.84}
+        height={r * 1.84}
+        rx="2"
+        fill={fill}
+        stroke="#0f172a"
+        strokeWidth="3.4"
+      />
+    );
+  }
+  if (shape === 'triangle') {
+    const pts = `${cx},${cy - r * 1.02} ${cx + r * 1.06},${cy + r * 0.88} ${cx - r * 1.06},${cy + r * 0.88}`;
+    return <polygon points={pts} fill={fill} stroke="#0f172a" strokeWidth="3.4" strokeLinejoin="round" />;
+  }
+  if (shape === 'diamond') {
+    const pts = `${cx},${cy - r * 1.06} ${cx + r * 1.02},${cy} ${cx},${cy + r * 1.06} ${cx - r * 1.02},${cy}`;
+    return <polygon points={pts} fill={fill} stroke="#0f172a" strokeWidth="3.4" strokeLinejoin="round" />;
+  }
+  // hexagon
+  const pts = [0, 60, 120, 180, 240, 300]
+    .map((deg) => {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      return `${(cx + Math.cos(rad) * r).toFixed(1)},${(cy + Math.sin(rad) * r).toFixed(1)}`;
+    })
+    .join(' ');
+  return <polygon points={pts} fill={fill} stroke="#0f172a" strokeWidth="3.4" strokeLinejoin="round" />;
+};
+
+const ShapeCombineCellSVG: React.FC<{
+  cell: {
+    shape?: string;
+    fill?: string;
+    features?: { kind: string; color: string }[];
+  };
+  sizeClass?: string;
+}> = ({ cell, sizeClass = 'w-14 h-14 sm:w-16 sm:h-16' }) => {
+  const isTri = cell.shape === 'triangle';
+  const dotY = isTri ? 60 : 50;
+  return (
+    <svg viewBox="0 0 100 100" className={sizeClass}>
+      {cell.shape && renderBasicPolygon(cell.shape, cell.fill || '#ffffff', 1)}
+      {(cell.features || []).map((f, idx) => {
+        if (f.kind === 'v_line') {
+          return <line key={idx} x1="50" y1="10" x2="50" y2="90" stroke={f.color} strokeWidth="5.5" strokeLinecap="round" />;
+        }
+        if (f.kind === 'h_line') {
+          return <line key={idx} x1="12" y1="50" x2="88" y2="50" stroke={f.color} strokeWidth="5.5" strokeLinecap="round" />;
+        }
+        if (f.kind === 'diag_line') {
+          return <line key={idx} x1="20" y1="80" x2="80" y2="20" stroke={f.color} strokeWidth="5.5" strokeLinecap="round" />;
+        }
+        if (f.kind === 'cross') {
+          return (
+            <g key={idx}>
+              <line x1="50" y1="18" x2="50" y2="82" stroke={f.color} strokeWidth="5" strokeLinecap="round" />
+              <line x1="18" y1="50" x2="82" y2="50" stroke={f.color} strokeWidth="5" strokeLinecap="round" />
+            </g>
+          );
+        }
+        if (f.kind === 'inner_ring') {
+          return <circle key={idx} cx="50" cy={dotY} r="15" fill="none" stroke={f.color} strokeWidth="4.2" />;
+        }
+        if (f.kind === 'two_dots') {
+          return (
+            <g key={idx}>
+              <circle cx="38" cy={dotY + 4} r="7.5" fill={f.color} stroke="#0f172a" strokeWidth="2" />
+              <circle cx="62" cy={dotY + 4} r="7.5" fill={f.color} stroke="#0f172a" strokeWidth="2" />
+            </g>
+          );
+        }
+        // center_dot
+        return <circle key={idx} cx="50" cy={dotY} r="10" fill={f.color} stroke="#0f172a" strokeWidth="2.2" />;
+      })}
+    </svg>
+  );
+};
+
+const ShapeDotsCellSVG: React.FC<{
+  cell: { shape: string; color: string; dots: number };
+  sizeClass?: string;
+}> = ({ cell, sizeClass = 'w-14 h-14 sm:w-16 sm:h-16' }) => {
+  const isTri = cell.shape === 'triangle';
+  const dotCoords = (n: number): [number, number][] => {
+    if (isTri) {
+      if (n === 1) return [[50, 61]];
+      if (n === 2) return [[38, 66], [62, 66]];
+      if (n === 3) return [[50, 47], [37, 68], [63, 68]];
+      return [[50, 42], [38, 59], [62, 59], [50, 72]];
+    }
+    if (n === 1) return [[50, 50]];
+    if (n === 2) return [[37, 50], [63, 50]];
+    if (n === 3) return [[50, 38], [38, 60], [62, 60]];
+    return [[38, 39], [62, 39], [38, 61], [62, 61]];
+  };
+  const pts = dotCoords(cell.dots);
+  return (
+    <svg viewBox="0 0 100 100" className={sizeClass}>
+      {renderBasicPolygon(cell.shape, cell.color, 1)}
+      {pts.map(([cx, cy], idx) => (
+        <circle key={idx} cx={cx} cy={cy} r={cell.dots === 4 ? 5.8 : 6.8} fill="#0f172a" />
+      ))}
+    </svg>
+  );
+};
+
+const CORNER_POS_100: [number, number][] = [
+  [24, 24], // 0: TL
+  [76, 24], // 1: TR
+  [76, 76], // 2: BR
+  [24, 76], // 3: BL
+  [50, 50], // 4: Center
+];
+
+const CornerDotCellSVG: React.FC<{
+  cell: { dot1: number; dot1Color?: string; dot2?: number; dot2Color?: string };
+  sizeClass?: string;
+}> = ({ cell, sizeClass = 'w-14 h-14 sm:w-16 sm:h-16' }) => {
+  const [x1, y1] = CORNER_POS_100[cell.dot1] || [24, 24];
+  const has2 = cell.dot2 !== undefined;
+  const [x2, y2] = has2 ? CORNER_POS_100[cell.dot2!] || [76, 76] : [0, 0];
+  return (
+    <svg viewBox="0 0 100 100" className={sizeClass}>
+      <rect x="8" y="8" width="84" height="84" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="4" />
+      <circle cx={x1} cy={y1} r="10.5" fill={cell.dot1Color || '#0f172a'} stroke="#0f172a" strokeWidth="1.5" />
+      {has2 && (
+        <circle cx={x2} cy={y2} r="10.5" fill={cell.dot2Color || '#ef4444'} stroke="#0f172a" strokeWidth="1.5" />
+      )}
+    </svg>
+  );
+};
+
+const DualColorDominoSVG: React.FC<{
+  top: number;
+  bottom: number;
+  isQuestion?: boolean;
+  sizeClass?: string;
+}> = ({ top, bottom, isQuestion = false, sizeClass = 'w-12 h-24 sm:w-14 sm:h-28' }) => {
+  const renderPips = (n: number, yOffset: number, color: string) => {
+    const pts = DOMINO_PIP_POS[n] || [];
+    return pts.map(([px, py], i) => (
+      <circle
+        key={i}
+        cx={px}
+        cy={yOffset + py * 0.88}
+        r="9.2"
+        fill={color}
+      />
+    ));
+  };
+  return (
+    <svg viewBox="0 0 100 190" className={sizeClass}>
+      <rect x="6" y="6" width="88" height="178" rx="16" fill="#ffffff" stroke="#0f172a" strokeWidth="5.5" />
+      <line x1="6" y1="95" x2="94" y2="95" stroke="#0f172a" strokeWidth="5" />
+      {isQuestion ? (
+        <>
+          <text x="50" y="66" textAnchor="middle" fontSize="46" fontWeight="900" fill="#d97706">?</text>
+          <text x="50" y="156" textAnchor="middle" fontSize="46" fontWeight="900" fill="#d97706">?</text>
+        </>
+      ) : (
+        <>
+          {renderPips(top, 7, '#2563eb')}
+          {renderPips(bottom, 96, '#ef4444')}
+        </>
+      )}
+    </svg>
+  );
+};
+
+const ArrowGrowCellSVG: React.FC<{
+  cell: { shape: string; color: string; size: 'sm' | 'md' | 'lg'; arrowCorner: number };
+  sizeClass?: string;
+}> = ({ cell, sizeClass = 'w-14 h-14 sm:w-16 sm:h-16' }) => {
+  const scale = cell.size === 'sm' ? 0.45 : cell.size === 'md' ? 0.66 : 0.88;
+  // Köşe oku (0=TL ↘, 1=TR →, 2=BR ↘, 3=BL ↙) — net, kalın ok
+  const arrowCfg: Record<number, { x: number; y: number; rot: number }> = {
+    0: { x: 17, y: 17, rot: 45 },
+    1: { x: 83, y: 17, rot: 0 },
+    2: { x: 83, y: 83, rot: 45 },
+    3: { x: 17, y: 83, rot: 135 },
+  };
+  const ac = arrowCfg[cell.arrowCorner] || arrowCfg[0];
+  return (
+    <svg viewBox="0 0 100 100" className={sizeClass}>
+      <rect x="4" y="4" width="92" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
+      {renderBasicPolygon(cell.shape, cell.color, scale)}
+      <g transform={`translate(${ac.x} ${ac.y}) rotate(${ac.rot})`}>
+        <line x1="-9" y1="0" x2="7" y2="0" stroke="#0f172a" strokeWidth="4.2" strokeLinecap="round" />
+        <polyline points="2,-5 8,0 2,5" fill="none" stroke="#0f172a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+};
+
 export const BilsemSampleQuestionVisual: React.FC<{
   question: QuizVisualQuestion;
   flashPhase?: 'memorize' | 'answer';
@@ -749,7 +989,55 @@ export const BilsemSampleQuestionVisual: React.FC<{
     );
   }
 
-  return null;
+  if (
+    visualType === 'matrix_quad_rot' ||
+    visualType === 'matrix_shape_combine' ||
+    visualType === 'matrix_shape_dots' ||
+    visualType === 'matrix_corner_dot' ||
+    visualType === 'matrix_arrow_grow'
+  ) {
+    const cells: any[] = visualData.cells || [];
+    return (
+      <div className="grid grid-cols-3 gap-1.5 p-2 rounded-2xl bg-slate-800 border-2 border-slate-900 max-w-[260px] mx-auto shadow-md">
+        {cells.map((cell, idx) => (
+          <div
+            key={idx}
+            className={`aspect-square rounded-xl flex items-center justify-center p-1 ${
+              cell ? 'bg-white' : 'bg-amber-50 border-2 border-dashed border-amber-500'
+            }`}
+          >
+            {!cell ? (
+              <span className="text-3xl font-black text-amber-600">?</span>
+            ) : visualType === 'matrix_quad_rot' ? (
+              <QuadGridCellSVG quad={cell} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+            ) : visualType === 'matrix_shape_combine' ? (
+              <ShapeCombineCellSVG cell={cell} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+            ) : visualType === 'matrix_shape_dots' ? (
+              <ShapeDotsCellSVG cell={cell} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+            ) : visualType === 'matrix_corner_dot' ? (
+              <CornerDotCellSVG cell={cell} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+            ) : (
+              <ArrowGrowCellSVG cell={cell} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (visualType === 'domino_sequence') {
+    const tiles: { top: number; bottom: number }[] = visualData.tiles || [];
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 bg-white px-4 py-3 rounded-2xl border-2 border-slate-200 shadow-sm">
+        {tiles.map((t, idx) => (
+          <DualColorDominoSVG key={idx} top={t.top} bottom={t.bottom} sizeClass="w-12 h-24 sm:w-14 sm:h-28" />
+        ))}
+        <DualColorDominoSVG top={0} bottom={0} isQuestion={true} sizeClass="w-12 h-24 sm:w-14 sm:h-28" />
+      </div>
+    );
+  }
+
+  return <BilsemPdf15QuestionVisual question={question} />;
 };
 
 export const BilsemSampleOptionVisual: React.FC<{
@@ -943,5 +1231,29 @@ export const BilsemSampleOptionVisual: React.FC<{
     );
   }
 
-  return null;
+  if (visualType === 'matrix_quad_rot' && Array.isArray(visual.quad)) {
+    return <QuadGridCellSVG quad={visual.quad} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />;
+  }
+
+  if (visualType === 'matrix_shape_combine' && visual.cell) {
+    return <ShapeCombineCellSVG cell={visual.cell} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />;
+  }
+
+  if (visualType === 'matrix_shape_dots' && visual.cell) {
+    return <ShapeDotsCellSVG cell={visual.cell} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />;
+  }
+
+  if (visualType === 'matrix_corner_dot' && visual.cell) {
+    return <CornerDotCellSVG cell={visual.cell} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />;
+  }
+
+  if (visualType === 'domino_sequence' && visual.tile) {
+    return <DualColorDominoSVG top={visual.tile.top} bottom={visual.tile.bottom} sizeClass="w-11 h-22 sm:w-12 sm:h-24" />;
+  }
+
+  if (visualType === 'matrix_arrow_grow' && visual.cell) {
+    return <ArrowGrowCellSVG cell={visual.cell} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />;
+  }
+
+  return <BilsemPdf15OptionVisual question={question} visual={visual} />;
 };
