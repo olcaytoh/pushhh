@@ -1,4 +1,5 @@
 import React from 'react';
+import { LazyMotion, domAnimation, m, MotionConfig } from 'motion/react';
 import { Home, RotateCcw, Check, Play, X, Star } from 'lucide-react';
 
 /* 
@@ -335,29 +336,47 @@ export const GlossyCompleteCard: React.FC<GlossyCompleteCardProps> = ({
   className = ''
 }) => {
   return (
-    <div className={`relative flex flex-col items-center justify-center p-1 sm:p-2 my-1 w-full max-w-md mx-auto ${className}`}>
-      
-      {/* 3 MODERN 3D STARS (No background green card) */}
-      <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2.5 z-20">
-        {[1, 2, 3].map((starIndex) => {
-          const isActive = starIndex <= starsCount;
-          return (
-            <Modern3DStar
-              key={starIndex}
-              sizePx={48}
-              isActive={isActive}
-              isCenter={starIndex === 2}
-            />
-          );
-        })}
-      </div>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <div className={`relative flex flex-col items-center justify-center p-1 sm:p-2 my-1 w-full max-w-md mx-auto ${className}`}>
+          
+          {/* 3 MODERN 3D STARS (One-shot staggered spring entrance, 0% idle CPU) */}
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2.5 z-20">
+            {[1, 2, 3].map((starIndex) => {
+              const isActive = starIndex <= starsCount;
+              return (
+                <m.div
+                  key={starIndex}
+                  initial={{ opacity: 0, scale: 0.45, y: 10, rotate: starIndex === 1 ? -14 : starIndex === 3 ? 14 : 0 }}
+                  animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 340,
+                    damping: 20,
+                    delay: 0.05 + (starIndex - 1) * 0.09,
+                  }}
+                >
+                  <Modern3DStar
+                    sizePx={48}
+                    isActive={isActive}
+                    isCenter={starIndex === 2}
+                  />
+                </m.div>
+              );
+            })}
+          </div>
 
-      {/* MODERN GLOSSY TITLE BANNER */}
-      <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-2 border-yellow-200 rounded-full px-6 sm:px-8 py-2 shadow-[0_8px_20px_rgba(245,158,11,0.5),inset_0_2px_4px_rgba(255,255,255,0.8)] z-10">
-        <h3 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase drop-shadow-xs">
-          {title}
-        </h3>
-      </div>
+          {/* MODERN GLOSSY TITLE BANNER */}
+          <m.div
+            initial={{ opacity: 0, scale: 0.9, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: 0.14, ease: 'easeOut' }}
+            className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-2 border-yellow-200 rounded-full px-6 sm:px-8 py-2 shadow-[0_8px_20px_rgba(245,158,11,0.5),inset_0_2px_4px_rgba(255,255,255,0.8)] z-10"
+          >
+            <h3 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase drop-shadow-xs">
+              {title}
+            </h3>
+          </m.div>
 
       {subtitle && (
         <p className="text-xs sm:text-sm font-bold text-amber-200 drop-shadow-md z-10 mt-1.5 max-w-xs text-center">
@@ -401,7 +420,9 @@ export const GlossyCompleteCard: React.FC<GlossyCompleteCardProps> = ({
           )}
         </div>
       )}
-    </div>
+        </div>
+      </LazyMotion>
+    </MotionConfig>
   );
 };
 
@@ -461,7 +482,7 @@ export const GoldCoinDisplayCard: React.FC<GoldCoinDisplayCardProps> = ({ sessio
         className="relative text-white font-black px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-600/90 via-yellow-600/90 to-amber-600/90 border border-amber-300/40 shadow-lg flex items-center justify-center gap-2 shrink-0 min-w-[130px] sm:min-w-[160px] min-h-[40px] sm:min-h-[46px]"
       >
         {/* 3D Coin Icon */}
-        <div className="text-lg sm:text-2xl filter drop-shadow-md animate-pulse shrink-0">
+        <div className="text-lg sm:text-2xl filter drop-shadow-md shrink-0">
           🪙
         </div>
 

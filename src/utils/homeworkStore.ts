@@ -55,12 +55,13 @@ export function sanitizeHomeworkForUser(
     return { ...hwData };
   }
 
-  // Diğer öğretmenler için Olcayto Hoca'nın 2-A sınıfındaki 23 öğrencinin ödev kayıtlarını ayıkla
+  // Diğer öğretmenler için yalnızca Olcayto Hoca'nın sabit legacy ID'li (std_g2_1..23) kayıtlarını ayıkla
+  const legacyOlcaytoIdRegex = /^std_g2_(?:[1-9]|1[0-9]|2[0-3])$/;
   const result: Record<string, StudentHomeworkData> = {};
   Object.entries(hwData).forEach(([k, item]) => {
     if (!item) return;
     const norm = normalizeStudentName(item.studentName || '');
-    const isOlcayto = (k.startsWith('std_g2_') && !k.includes('sample')) && OLCAYTO_2A_NAMES_SET.has(norm);
+    const isOlcayto = legacyOlcaytoIdRegex.test(k) && OLCAYTO_2A_NAMES_SET.has(norm);
     if (!isOlcayto) {
       result[k] = item;
     }

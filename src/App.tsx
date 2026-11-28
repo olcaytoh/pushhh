@@ -188,6 +188,13 @@ const OkumaYazmaGameModal = lazyComponent(() => import('./components/OkumaYazmaG
 const WordGameModal = lazyComponent(() => import('./components/WordGameModal'), 'WordGameModal');
 const FeedbackModal = lazyComponent(() => import('./components/FeedbackModal'), 'FeedbackModal');
 import { GlossyRoundButton, GlossyPillButton, GlossyCompleteCard, GlossyArrowIcon, GlossyScreenRotateIcon, GoldCoinDisplayCard } from './components/GameUIButtons';
+import {
+  GameCelebrationStage,
+  GameTrophyMotion,
+  GameVictoryBadges,
+  BadgeUnlockToastMotion
+} from './components/AchievementMotionBadges';
+import { evaluateGameResultBadges } from './utils/achievementBadges';
 const ModernStatsView = lazyComponent(() => import('./components/ModernStatsView'), 'ModernStatsView');
 const ClassCountersModal = lazyComponent(() => import('./components/ClassCountersModal'), 'ClassCountersModal');
 import { Student } from './types/student';
@@ -262,6 +269,7 @@ import { ALL_ACTIVITIES_LIST, findActivityIndex, OTHER_GAMES_HUB_LIST, AKIL_ZEKA
 import {
   BILSEM_ACTIVITIES,
   BilsemActivityId,
+  BilsemDifficultyMode,
   BilsemGrade,
   getActivitiesForGrade,
   normalizeBilsemGrade,
@@ -3310,6 +3318,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const [openedFromAkilZekaHub, setOpenedFromAkilZekaHub] = useState(false);
   const [activeBilsemActivityId, setActiveBilsemActivityId] = useState<BilsemActivityId | null>(null);
   const [bilsemSelectedGrade, setBilsemSelectedGrade] = useState<BilsemGrade>(2);
+  const [bilsemDifficultyMode, setBilsemDifficultyMode] = useState<BilsemDifficultyMode>('asamali');
   const [completedBilsemIds, setCompletedBilsemIds] = useState<string[]>([]);
   const [showOkumaYazmaHub, setShowOkumaYazmaHub] = useState(false);
   const [activeOkumaYazmaActivityId, setActiveOkumaYazmaActivityId] = useState<OkumaYazmaActivityId | null>(null);
@@ -3869,11 +3878,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   // Debounced auto-sync to Cloud (safeguarded against quota exhaustion)
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hwSyncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastImmediateSyncAtRef = useRef<number>(0);
 
   const triggerImmediateCloudSync = (
     updatedStudents?: Student[],
     updatedCounters?: ClassCountersData,
-    updatedSelectedIds?: (string | null)[]
+    updatedSelectedIds?: (string | null)[],
+    immediate: boolean = false
   ) => {
     if (!auth.currentUser) return;
     if (cloudSyncMode === 'manual') return;
@@ -3885,22 +3896,19 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     const selIds = updatedSelectedIds || selectedStudentIds;
     const hwData = loadHomeworkData(targetUid, email);
 
-    if (syncTimeoutRef.current) {
-      clearTimeout(syncTimeoutRef.current);
-    }
-    syncTimeoutRef.current = setTimeout(async () => {
+    const runSync = async () => {
       if (!auth.currentUser || auth.currentUser.uid !== targetUid) return;
       if (isFirestoreQuotaExceeded()) return;
       try {
         setIsCloudSyncing(true);
         const syncTime = await saveUserDataToCloud(
-          targetUid, 
-          sList, 
-          cData, 
-          selIds, 
-          email, 
-          hwData, 
-          false,
+          targetUid,
+          sList,
+          cData,
+          selIds,
+          email,
+          hwData,
+          immediate,
           {
             singleStats: singleStatsData,
             statsData: statsData,
@@ -3913,6 +3921,22 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       } finally {
         setIsCloudSyncing(false);
       }
+    };
+
+    if (syncTimeoutRef.current) {
+      clearTimeout(syncTimeoutRef.current);
+      syncTimeoutRef.current = null;
+    }
+
+    if (immediate) {
+      lastImmediateSyncAtRef.current = Date.now();
+      void runSync();
+      return;
+    }
+
+    syncTimeoutRef.current = setTimeout(() => {
+      syncTimeoutRef.current = null;
+      void runSync();
     }, 15000);
   };
 
@@ -3925,6 +3949,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (isApplyingCloudUpdateRef.current) return;
     if (cloudSyncMode === 'manual') return;
     if (isFirestoreQuotaExceeded()) return;
+    if (Date.now() - lastImmediateSyncAtRef.current < 1500) return;
     triggerImmediateCloudSync(students, countersData, selectedStudentIds);
   }, [students, selectedStudentIds, currentUser, cloudSyncMode]);
 
@@ -12572,7 +12597,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           <div className="relative z-10 w-full max-w-3xl flex flex-col items-center justify-center my-auto">
             {/* MULTI-PLAYER AWARD SECTION (CENTERED IN CREAM AREA OVER DERE3.JPEG) */}
             {playerCountMode >= 2 ? (
-              <div className="relative w-full max-w-[560px] sm:max-w-[660px] md:max-w-[720px] flex flex-col items-center justify-center select-none px-2 py-1">
+              <GameCelebrationStage
+                isVictory={true}
+                celebrationKey={`mp-${currentTopic}-${duelWinnerIndex}-${players.map(p => p.score).join('-')}`}
+                className="max-w-[560px] sm:max-w-[660px] md:max-w-[720px] justify-center select-none px-2 py-1"
+              >
                 {/* 1. TOP HEADER SECTION: BANNER & WINNER ANNOUNCEMENT (INSIDE CREAM REGION) */}
                 <div className="relative z-10 flex flex-col items-center shrink-0 w-full mb-1 sm:mb-2">
                   <div className="relative w-full max-w-[360px] xs:max-w-[440px] sm:max-w-[520px] rounded-2xl bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-amber-400/90 shadow-[0_0_20px_rgba(245,158,11,0.35)] border-l-4 border-l-amber-400 flex items-center justify-center px-4 py-2">
@@ -12640,7 +12669,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             {/* SCORE BADGE DIRECTLY ABOVE IMAGE */}
                             <div className="mb-0.5 flex flex-col items-center shrink-0">
                               {isWinner && (
-                                <span className="text-xs xs:text-sm sm:text-lg filter drop-shadow-md animate-bounce mb-0.5">👑</span>
+                                <span className="text-xs xs:text-sm sm:text-lg filter drop-shadow-md mb-0.5">👑</span>
                               )}
                               <div
                                 className={`px-1.5 xs:px-2 sm:px-2.5 py-0.5 rounded-full font-black text-[7.5px] xs:text-[8.5px] sm:text-[11px] tracking-wider shadow-lg border uppercase whitespace-nowrap ${
@@ -12656,7 +12685,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             {/* CHARACTER IMAGE */}
                             <div className={`relative flex items-center justify-center ${isWinner ? 'scale-105 sm:scale-115' : 'scale-90 sm:scale-95'} transition-transform`}>
                               {isWinner && (
-                                <div className="absolute inset-0 bg-yellow-400/25 rounded-full blur-xl pointer-events-none" />
+                                <div className="absolute inset-0 bg-yellow-400/20 rounded-full pointer-events-none" />
                               )}
                               <img
                                 src={group.img}
@@ -12696,6 +12725,27 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     })()}
                   </div>
                 </div>
+
+                {/* MULTIPLAYER ACHIEVEMENT BADGES (ONE-SHOT MOTION) */}
+                {(() => {
+                  const activeScores = players
+                    .slice(0, playerCountMode === 2 ? 2 : 3)
+                    .map(p => p?.score || 0)
+                    .sort((a, b) => b - a);
+                  const mpBadges = evaluateGameResultBadges({
+                    isMultiplayer: true,
+                    score: activeScores[0] || 0,
+                    winnerScore: activeScores[0] || 0,
+                    runnerUpScore: activeScores[1] || 0,
+                  });
+                  return (
+                    <GameVictoryBadges
+                      badges={mpBadges}
+                      celebrationKey={`mp-badges-${currentTopic}-${duelWinnerIndex}-${activeScores.join('-')}`}
+                      compact
+                    />
+                  );
+                })()}
 
                 {/* 3. ACTION BUTTONS (INSIDE CREAM REGION, DIRECTLY UNDER PODIUM STANDS) */}
                 <div className="relative z-50 shrink-0 flex items-center justify-center gap-3 sm:gap-5 w-full max-w-sm mt-2.5 sm:mt-3.5">
@@ -12771,10 +12821,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     />
                   </button>
                 </div>
-              </div>
+              </GameCelebrationStage>
             ) : (
               /* SINGLE PLAYER WIN / LOSS SECTION */
-              <div className="relative flex flex-col items-center justify-center w-full max-w-lg select-none px-2 py-1">
+              <GameCelebrationStage
+                isVictory={gameResult.reason === 'puan'}
+                celebrationKey={`sp-${currentTopic}-${gameResult.reason}-${gameResult.score}-${gameResult.livesLeft}`}
+                className="max-w-lg justify-center select-none px-2 py-1"
+              >
                 {/* 1. TOP HEADER SECTION */}
                 <div className="relative flex flex-col items-center shrink-0 w-full z-10 mb-1">
                   {gameResult.reason === 'puan' ? (
@@ -12825,22 +12879,34 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       </div>
                     ) : (
-                      <div className="h-24 sm:h-32 flex flex-col items-center justify-center relative select-none">
-                        <div className="text-4xl sm:text-5xl animate-bounce">🏆</div>
-                        <div className="text-amber-300 font-black text-sm sm:text-base mt-1 drop-shadow-md">Tebrikler!</div>
-                      </div>
+                      <GameTrophyMotion
+                        emoji="🏆"
+                        label="Tebrikler!"
+                        isVictory={true}
+                        celebrationKey={`sp-win-${currentTopic}-${gameResult.score}`}
+                      />
                     )
                   ) : (
-                    <div className="h-24 sm:h-32 flex flex-col items-center justify-center relative select-none">
-                      <div className="text-4xl sm:text-5xl animate-pulse">
-                        {gameResult.reason === 'sure' ? '⌛' : '💪'}
-                      </div>
-                      <div className="text-amber-200 font-black text-sm sm:text-base mt-1 drop-shadow-md">
-                        {gameResult.reason === 'sure' ? '100 Saniyede 10 Doğruya Ulaşılamadı!' : 'Harika Bir Denemeydi!'}
-                      </div>
-                    </div>
+                    <GameTrophyMotion
+                      emoji={gameResult.reason === 'sure' ? '⌛' : '💪'}
+                      label={gameResult.reason === 'sure' ? '100 Saniyede 10 Doğruya Ulaşılamadı!' : 'Harika Bir Denemeydi!'}
+                      isVictory={false}
+                      celebrationKey={`sp-end-${currentTopic}-${gameResult.reason}-${gameResult.score}`}
+                    />
                   )}
                 </div>
+
+                {/* SINGLE PLAYER ACHIEVEMENT BADGES (ONE-SHOT MOTION) */}
+                <GameVictoryBadges
+                  badges={evaluateGameResultBadges({
+                    isMultiplayer: false,
+                    reason: gameResult.reason,
+                    score: gameResult.score,
+                    livesLeft: gameResult.livesLeft,
+                    streak,
+                  })}
+                  celebrationKey={`sp-badges-${currentTopic}-${gameResult.reason}-${gameResult.score}-${gameResult.livesLeft}`}
+                />
 
                 {/* 3. ACTION BUTTONS (INSIDE CREAM REGION) */}
                 <div className="relative z-50 shrink-0 flex items-center justify-center gap-3 sm:gap-5 w-full max-w-sm mt-2">
@@ -12905,7 +12971,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     />
                   </button>
                 </div>
-              </div>
+              </GameCelebrationStage>
             )}
           </div>
         </div>
@@ -12913,7 +12979,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
       {/* NEWLY UNLOCKED BADGE / TROPHY TOAST NOTIFICATION */}
       {newlyUnlockedBadge && (
-        <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-[99999] animate-bounce px-4 w-full max-w-md pointer-events-none">
+        <BadgeUnlockToastMotion toastKey={`toast-${newlyUnlockedBadge.title}`}>
           <div className={`p-4 rounded-3xl bg-gradient-to-r ${newlyUnlockedBadge.badgeColor} border-4 ${newlyUnlockedBadge.borderColor} shadow-[0_12px_30px_rgba(0,0,0,0.6)] text-white flex items-center gap-3.5`}>
             <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0 shadow-inner overflow-hidden p-1">
               {newlyUnlockedBadge.imageSrc ? (
@@ -12930,7 +12996,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
               <div className="text-xs opacity-90 line-clamp-1">{newlyUnlockedBadge.desc}</div>
             </div>
           </div>
-        </div>
+        </BadgeUnlockToastMotion>
       )}
 
       {/* STATS & TROPHY ROOM MODAL */}
@@ -13005,7 +13071,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           setStudents(updated);
           saveStudents(updated, currentUser?.uid);
           if (currentUser?.uid) {
-            triggerImmediateCloudSync(updated, countersData, selectedStudentIds);
+            triggerImmediateCloudSync(updated, countersData, selectedStudentIds, true);
           }
         }}
         currentGrade={rosterModalGrade || statsModalGrade || activeGradeNumber}
@@ -13047,8 +13113,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         onSignOut={async () => {
           await signOutUser();
           setCurrentUser(null);
-          setActiveStoreUserId(null);
-          const guestStudents = loadStudents(null);
+          setActiveStoreUser(null, null);
+          setActiveStoreHomeworkUser(null, null);
+          setActiveCounterEmail(null);
+          const guestStudents = loadStudents(null, null);
           setStudents(guestStudents);
           setSelectedStudentIds([null, null, null]);
           setLastCloudSyncedAt(null);
@@ -14894,6 +14962,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onGoHome={handleGoHome}
           selectedGrade={bilsemSelectedGrade}
           onSelectGrade={(g) => setBilsemSelectedGrade(g)}
+          difficultyMode={bilsemDifficultyMode}
+          onSelectDifficultyMode={(m) => setBilsemDifficultyMode(m)}
           onSelectActivity={(id, grade) => {
             setBilsemSelectedGrade(grade);
             setActiveBilsemActivityId(id);
@@ -14935,6 +15005,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           key={`${bilsemSelectedGrade}-${activeBilsemActivityId}`}
           activityId={activeBilsemActivityId}
           bilsemGrade={bilsemSelectedGrade}
+          difficultyMode={bilsemDifficultyMode}
+          onChangeDifficultyMode={(m) => setBilsemDifficultyMode(m)}
           onClose={() => {
             setActiveBilsemActivityId(null);
             setShowBilsemHub(true);

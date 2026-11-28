@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Brain, ArrowRight, Home } from 'lucide-react';
+import { CheckCircle2, Brain, ArrowRight, Home, Layers } from 'lucide-react';
 import {
+  BILSEM_DIFFICULTY_META,
+  BILSEM_DIFFICULTY_MODES,
   BilsemActivityId,
+  BilsemDifficulty,
+  BilsemDifficultyMode,
   BilsemGrade,
   getActivitiesForGrade,
   getPoolSize,
@@ -17,15 +21,19 @@ interface BilsemHubProps {
   onSelectActivity: (activityId: BilsemActivityId, grade: BilsemGrade) => void;
   selectedGrade?: number | null;
   onSelectGrade?: (grade: BilsemGrade) => void;
+  difficultyMode?: BilsemDifficultyMode;
+  onSelectDifficultyMode?: (mode: BilsemDifficultyMode) => void;
   completedIds?: string[];
   playMp3?: (src: string, onEnded?: () => void) => void;
 }
 
 const GRADE_TABS: { grade: BilsemGrade; label: string; focus: string }[] = [
-  { grade: 1, label: '1. Sınıf', focus: 'Görsel Algı · Dikkat · Gölge' },
-  { grade: 2, label: '2. Sınıf', focus: 'Matris · Simetri · Hafıza' },
-  { grade: 3, label: '3. Sınıf', focus: '3B Küp · Örüntü · Mantık' },
+  { grade: 1, label: '1. Sınıf', focus: 'Kolay → Zor → Çok Zor · Görsel Algı · Dikkat · Gölge' },
+  { grade: 2, label: '2. Sınıf', focus: 'Kolay → Zor → Çok Zor · Matris · Simetri · Hafıza' },
+  { grade: 3, label: '3. Sınıf', focus: 'Kolay → Zor → Çok Zor · 3B Küp · Örüntü · Mantık' },
 ];
+
+const DIFFICULTY_TIERS_ORDER: BilsemDifficulty[] = ['kolay', 'zor', 'cok_zor'];
 
 const ACCENT_CLASSES: Record<string, { border: string; iconBg: string; action: string; numberText: string }> = {
   amber: {
@@ -96,10 +104,15 @@ export const BilsemHub: React.FC<BilsemHubProps> = ({
   onSelectActivity,
   selectedGrade,
   onSelectGrade,
+  difficultyMode,
+  onSelectDifficultyMode,
   completedIds = [],
   playMp3,
 }) => {
   const [activeGrade, setActiveGrade] = useState<BilsemGrade>(() => normalizeBilsemGrade(selectedGrade));
+  const [localDifficultyMode, setLocalDifficultyMode] = useState<BilsemDifficultyMode>('asamali');
+
+  const activeDifficultyMode = difficultyMode ?? localDifficultyMode;
 
   useEffect(() => {
     if (selectedGrade === 1 || selectedGrade === 2 || selectedGrade === 3 || selectedGrade === 4) {
@@ -113,11 +126,25 @@ export const BilsemHub: React.FC<BilsemHubProps> = ({
     onSelectGrade?.(grade);
   };
 
+  const handleDifficultyModeChange = (mode: BilsemDifficultyMode) => {
+    playMp3?.('/op.mp3');
+    setLocalDifficultyMode(mode);
+    onSelectDifficultyMode?.(mode);
+  };
+
   const gradeActivities = getActivitiesForGrade(activeGrade);
   const completedInGrade = gradeActivities.filter(
     (item) => completedIds.includes(`${activeGrade}:${item.id}`) || completedIds.includes(item.id)
   ).length;
   const activeGradeMeta = GRADE_TABS.find((t) => t.grade === activeGrade) || GRADE_TABS[1];
+  const activeModeLabel =
+    BILSEM_DIFFICULTY_MODES.find((m) => m.id === activeDifficultyMode)?.label ?? 'Kolay → Çok Zor';
+
+  // Her etkinlik için genel sıra numarasını (01, 02...) kolaydan çok zora doğru koru
+  const globalIndexById = new Map<BilsemActivityId, number>();
+  gradeActivities.forEach((item, idx) => {
+    globalIndexById.set(item.id, idx + 1);
+  });
 
   return (
     <div
@@ -164,107 +191,188 @@ export const BilsemHub: React.FC<BilsemHubProps> = ({
             </button>
           </div>
 
-          {/* SINIF SEÇİM SEKMELERİ (1. SINIF - 3. SINIF) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
-            <div
-              className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto"
-              role="tablist"
-              aria-label="BİLSEM Sınıf Seçimi"
-            >
-              {GRADE_TABS.map((tab) => {
-                const isActive = tab.grade === activeGrade;
-                return (
-                  <button
-                    key={tab.grade}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleGradeChange(tab.grade)}
-                    className={`min-h-[44px] px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      isActive
-                        ? 'bg-white text-slate-900 shadow-sm border border-slate-300'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+          {/* SINIF SEÇİM SEKMELERİ VE ZORLUK MODU SEÇİCİSİ */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto"
+                role="tablist"
+                aria-label="BİLSEM Sınıf Seçimi"
+              >
+                {GRADE_TABS.map((tab) => {
+                  const isActive = tab.grade === activeGrade;
+                  return (
+                    <button
+                      key={tab.grade}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleGradeChange(tab.grade)}
+                      className={`min-h-[40px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                        isActive
+                          ? 'bg-white text-slate-900 shadow-sm border border-slate-300'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="text-xs font-semibold text-slate-500 hidden xl:inline">
+                {activeGradeMeta.focus}
+              </span>
             </div>
-            <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
-              {activeGradeMeta.focus}
-            </span>
+
+            {/* ZORLUK MODU SEÇİCİSİ (TÜM SINIFLARDA AYNI: AŞAMALI / KOLAY / ZOR / ÇOK ZOR) */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black text-slate-600 uppercase tracking-wide mr-0.5">
+                <Layers className="w-3.5 h-3.5 text-amber-600" />
+                <span>Seviye:</span>
+              </span>
+              <div
+                className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto"
+                role="radiogroup"
+                aria-label="BİLSEM Zorluk Modu"
+              >
+                {BILSEM_DIFFICULTY_MODES.map((m) => {
+                  const isSelected = activeDifficultyMode === m.id;
+                  const activeCls =
+                    m.id === 'asamali'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                      : BILSEM_DIFFICULTY_META[m.id].activeTabClass;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => handleDifficultyModeChange(m.id)}
+                      className={`min-h-[36px] px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black border transition-all cursor-pointer whitespace-nowrap ${
+                        isSelected
+                          ? activeCls
+                          : 'bg-transparent border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* SINIFA ÖZEL BİLSEM ETKİNLİK KARTLARI (İKON + ETKİNLİK GÖRSELİ + BAŞLIK) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-4">
-          {gradeActivities.map((item, idx) => {
-            const theme = ACCENT_CLASSES[item.accentColor] || ACCENT_CLASSES.sky;
-            const isCompleted =
-              completedIds.includes(`${activeGrade}:${item.id}`) || completedIds.includes(item.id);
-            const paddedOrder = String(idx + 1).padStart(2, '0');
-            const taskCount = getTaskCountForGrade(item.id, activeGrade);
+        {/* KOLAY → ZOR → ÇOK ZOR AŞAMALI ETKİNLİK BÖLÜMLERİ (TÜM SINIFLARDA AYNI YAPI) */}
+        <div className="flex flex-col gap-4 pb-5">
+          {DIFFICULTY_TIERS_ORDER.map((tier) => {
+            const tierMeta = BILSEM_DIFFICULTY_META[tier];
+            const tierItems = gradeActivities.filter((item) => item.difficultyTier === tier);
+            if (tierItems.length === 0) return null;
 
             return (
-              <button
-                key={`${activeGrade}-${item.id}`}
-                type="button"
-                onClick={() => {
-                  playMp3?.('/coin.mp3');
-                  onSelectActivity(item.id, activeGrade);
-                }}
-                className={`group relative w-full text-left rounded-2xl bg-white/95 hover:bg-slate-50 backdrop-blur-md border ${theme.border} p-3 sm:p-3.5 shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2.5 sm:gap-3 cursor-pointer min-h-[88px]`}
-              >
-                {/* İkon */}
+              <section key={tier} className="flex flex-col gap-2.5">
+                {/* Aşama Başlık Şeridi */}
                 <div
-                  className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border ${theme.iconBg} flex items-center justify-center shrink-0 p-1.5`}
+                  className={`rounded-2xl border px-3.5 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 ${tierMeta.sectionHeaderClass}`}
                 >
-                  <img
-                    src={item.iconKey}
-                    alt={item.title}
-                    className="w-full h-full object-contain drop-shadow group-hover:scale-110 transition-transform pointer-events-none"
-                  />
-                </div>
-
-                {/* İkonun Yanında Etkinliği Anlatan Görsel Şema */}
-                <div className="w-[88px] h-12 sm:w-[108px] sm:h-14 rounded-xl bg-slate-50 border border-slate-200 p-1 flex items-center justify-center shrink-0">
-                  <BilsemActivityMiniPreview activityId={item.id} />
-                </div>
-
-                {/* Başlık & Kısa Görev Sayısı */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start gap-1.5">
-                    <span className={`text-xs sm:text-sm font-black tabular-nums shrink-0 mt-0.5 ${theme.numberText}`}>
-                      {paddedOrder}.
-                    </span>
-                    <h2 className="font-black text-xs sm:text-sm md:text-[15px] text-slate-900 group-hover:text-sky-700 transition-colors leading-snug break-words">
-                      {item.title}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`w-3 h-3 rounded-full shrink-0 ${tierMeta.dotClass}`} />
+                    <h2 className="text-xs sm:text-sm font-black uppercase tracking-wide">
+                      {tierMeta.stageLabel}
                     </h2>
-                    {isCompleted && (
-                      <CheckCircle2
-                        className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
-                        aria-label="Tamamlandı"
-                      />
-                    )}
+                    <span className="text-[11px] sm:text-xs font-semibold opacity-80 hidden sm:inline">
+                      · {tierMeta.shortDesc}
+                    </span>
                   </div>
-                  <div className="text-[11px] sm:text-xs font-semibold text-slate-500 mt-1 tabular-nums">
-                    {activeGrade}. Sınıf · {taskCount} Soru · {getPoolSize(item.id)} Soru Havuzu
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-black tabular-nums">
+                    <span>{tierItems.length} Etkinlik</span>
+                    <span className="opacity-50">•</span>
+                    <span>+{tierMeta.points} Puan/Soru</span>
                   </div>
                 </div>
 
-                {/* Başla Butonu */}
-                <div className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-xl bg-slate-100 border border-slate-300 group-hover:border-slate-400 transition-colors">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-800 hidden sm:inline">
-                    Başla
-                  </span>
-                  <div
-                    className={`w-7 h-7 rounded-lg ${theme.action} flex items-center justify-center shadow-sm group-hover:translate-x-0.5 transition-transform`}
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </div>
+                {/* Aşama Kartları */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {tierItems.map((item) => {
+                    const theme = ACCENT_CLASSES[item.accentColor] || ACCENT_CLASSES.sky;
+                    const isCompleted =
+                      completedIds.includes(`${activeGrade}:${item.id}`) ||
+                      completedIds.includes(item.id);
+                    const orderNumber = globalIndexById.get(item.id) ?? item.order;
+                    const paddedOrder = String(orderNumber).padStart(2, '0');
+                    const taskCount = getTaskCountForGrade(item.id, activeGrade);
+
+                    return (
+                      <button
+                        key={`${activeGrade}-${item.id}`}
+                        type="button"
+                        onClick={() => {
+                          playMp3?.('/coin.mp3');
+                          onSelectActivity(item.id, activeGrade);
+                        }}
+                        className={`group relative w-full text-left rounded-2xl bg-white/95 hover:bg-slate-50 backdrop-blur-md border ${theme.border} p-3 sm:p-3.5 shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2.5 sm:gap-3 cursor-pointer min-h-[88px]`}
+                      >
+                        {/* İkon */}
+                        <div
+                          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border ${theme.iconBg} flex items-center justify-center shrink-0 p-1.5`}
+                        >
+                          <img
+                            src={item.iconKey}
+                            alt={item.title}
+                            className="w-full h-full object-contain drop-shadow group-hover:scale-110 transition-transform pointer-events-none"
+                          />
+                        </div>
+
+                        {/* İkonun Yanında Etkinliği Anlatan Görsel Şema */}
+                        <div className="w-[88px] h-12 sm:w-[108px] sm:h-14 rounded-xl bg-slate-50 border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                          <BilsemActivityMiniPreview activityId={item.id} />
+                        </div>
+
+                        {/* Başlık, Zorluk Rozeti & Kısa Görev Sayısı */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start gap-1.5 flex-wrap">
+                            <span className={`text-xs sm:text-sm font-black tabular-nums shrink-0 mt-0.5 ${theme.numberText}`}>
+                              {paddedOrder}.
+                            </span>
+                            <h3 className="font-black text-xs sm:text-sm md:text-[15px] text-slate-900 group-hover:text-sky-700 transition-colors leading-snug break-words">
+                              {item.title}
+                            </h3>
+                            {isCompleted && (
+                              <CheckCircle2
+                                className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                                aria-label="Tamamlandı"
+                              />
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-black leading-none ${tierMeta.badgeClass}`}
+                            >
+                              {tierMeta.label}
+                            </span>
+                            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 tabular-nums">
+                              {taskCount} Soru · {activeModeLabel} · {getPoolSize(item.id)} Havuz
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Başla Butonu */}
+                        <div className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-xl bg-slate-100 border border-slate-300 group-hover:border-slate-400 transition-colors">
+                          <span className="text-xs font-black uppercase tracking-wider text-slate-800 hidden sm:inline">
+                            Başla
+                          </span>
+                          <div
+                            className={`w-7 h-7 rounded-lg ${theme.action} flex items-center justify-center shadow-sm group-hover:translate-x-0.5 transition-transform`}
+                          >
+                            <ArrowRight className="w-4 h-4" />
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              </button>
+              </section>
             );
           })}
         </div>

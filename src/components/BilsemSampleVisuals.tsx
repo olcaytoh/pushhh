@@ -710,12 +710,15 @@ export const BilsemSampleQuestionVisual: React.FC<{
       );
     }
     if (visualData.subType === 'sequence' && Array.isArray(visualData.sequence)) {
+      const longSeq = visualData.sequence.length >= 6;
       return (
-        <div className="flex items-center justify-center gap-2 bg-white px-5 py-4 rounded-2xl border-2 border-indigo-400 shadow-md">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-white px-4 py-3.5 rounded-2xl border-2 border-indigo-400 shadow-md max-w-full">
           {visualData.sequence.map((item: string, idx: number) => (
             <span
               key={idx}
-              className="w-12 h-14 rounded-xl bg-indigo-600 text-white font-black text-2xl flex items-center justify-center shadow"
+              className={`${
+                longSeq ? 'w-9 h-11 sm:w-11 sm:h-13 text-lg sm:text-xl' : 'w-12 h-14 text-2xl'
+              } rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center shadow`}
             >
               {item}
             </span>
@@ -909,12 +912,15 @@ export const BilsemSampleOptionVisual: React.FC<{
 
   if (visualType === 'flash_memory') {
     if (Array.isArray(visual.sequence)) {
+      const longSeq = visual.sequence.length >= 6;
       return (
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex flex-wrap items-center justify-center gap-1 max-w-full">
           {visual.sequence.map((item: string, idx: number) => (
             <span
               key={idx}
-              className="w-8 h-9 rounded-lg bg-indigo-50 border-2 border-indigo-400 font-black text-base text-indigo-900 flex items-center justify-center"
+              className={`${
+                longSeq ? 'w-6 h-7 sm:w-7 sm:h-8 text-xs sm:text-sm' : 'w-8 h-9 text-base'
+              } rounded-lg bg-indigo-50 border-2 border-indigo-400 font-black text-indigo-900 flex items-center justify-center`}
             >
               {item}
             </span>

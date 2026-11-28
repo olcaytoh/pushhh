@@ -34,6 +34,44 @@ import {
   generateSampleDesen,
   generateSampleGolgeQuestions,
 } from './bilsemSampleGenerators';
+import {
+  generateHardCokluZeka,
+  generateHardOnTest,
+  generateHardGolge,
+  generateHardDesen,
+  generateHardSekilBulmaca,
+  generateHardSekilNesne,
+  generateHardAynaSimetrisi,
+  generateHardKupAcilimi,
+  generateHardOruntuDizileri,
+  generateHardKagitKatlama,
+  generateHardYonAlgoritma,
+  generateHardKisaSureliHafiza,
+  generateHardZihinselDondurme,
+  generateHardBiliselUyarim,
+  generateHardDikkatiGuclendirme,
+  generateHardGorselAyirtEtme,
+} from './bilsemHardQuestions';
+import {
+  BILSEM_DIFFICULTY_META,
+  BILSEM_DIFFICULTY_MODES,
+  BilsemDifficulty,
+  BilsemDifficultyMode,
+  getPointsForDifficulty,
+  getProgressivePlan,
+  partitionByDifficulty,
+  scoreMemoryRoundDifficulty,
+  scoreQuizQuestionDifficulty,
+  scoreScanRoundDifficulty,
+  scoreSpotOddRoundDifficulty,
+} from './bilsemDifficulty';
+
+export {
+  BILSEM_DIFFICULTY_META,
+  BILSEM_DIFFICULTY_MODES,
+  getPointsForDifficulty,
+};
+export type { BilsemDifficulty, BilsemDifficultyMode };
 
 export type BilsemActivityId =
   | 'coklu_zeka'
@@ -65,56 +103,14 @@ export interface BilsemActivityMeta {
   iconKey: string;
   questionCountLabel: string;
   grades: BilsemGrade[];
+  difficultyTier: BilsemDifficulty;
 }
 
 export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
-  {
-    id: 'coklu_zeka',
-    order: 1,
-    title: 'Çoklu Zeka Etkinlikleri',
-    shortDesc: 'Mantıksal, uzamsal, sözel ve sayısal zeka alanlarını birlikte geliştiren çok yönlü sorular.',
-    skillFocus: 'Çoklu Zeka · Analoji · Uzamsal Düşünme',
-    accentColor: 'amber',
-    iconKey: '/MENUIKON/grid_icon_27.webp',
-    questionCountLabel: '83 Etkinlik',
-    grades: [2, 3],
-  },
-  {
-    id: 'on_test',
-    order: 2,
-    title: 'BİLSEM Ön Test Sınav Aktiviteleri',
-    shortDesc: 'MEB tablet tarama formatında 3x3 matris, şifreleme, döndürme, küp, kağıt katlama ve simetri denemesi.',
-    skillFocus: 'Matris · Şifreleme · Sınav Pratiği',
-    accentColor: 'sky',
-    iconKey: '/MENUIKON/grid_icon_14.webp',
-    questionCountLabel: '83 Soru',
-    grades: [1, 2, 3],
-  },
-  {
-    id: 'bilissel_uyarim',
-    order: 3,
-    title: 'Bilişsel Uyarım Aktiviteleri',
-    shortDesc: '3x3, 4x4 ve 5x5 çalışma belleği matrisi ile konumları aklında tut ve zihinsel esneklik kazan.',
-    skillFocus: 'Çalışma Belleği · Zihinsel Hız',
-    accentColor: 'violet',
-    iconKey: '/MENUIKON/grid_icon_07.webp',
-    questionCountLabel: '60 Seviye',
-    grades: [1, 2, 3],
-  },
-  {
-    id: 'dikkati_guclendirme',
-    order: 4,
-    title: 'Dikkati Güçlendirme Etkinlikleri',
-    shortDesc: 'Karmaşık sembol tablosunda kurala uyan tüm hedef nesneleri hatasız bul ve işaretle.',
-    skillFocus: 'Seçici Dikkat · Görsel Tarama',
-    accentColor: 'emerald',
-    iconKey: '/MENUIKON/grid_icon_17.webp',
-    questionCountLabel: '60 Görev',
-    grades: [1, 2, 3],
-  },
+  // ==================== 1. AŞAMA · KOLAY ====================
   {
     id: 'golge_etkinlikleri',
-    order: 5,
+    order: 1,
     title: 'Dikkati Geliştirme Gölge Etkinlikleri',
     shortDesc: 'Renkli nesne veya birleşik figürün birebir doğru siyah gölgesini çeldiriciler arasından seç.',
     skillFocus: 'Siluet Algısı · Dış Hat Takibi',
@@ -122,43 +118,11 @@ export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
     iconKey: '/MENUIKON/grid_icon_25.webp',
     questionCountLabel: '60 Bulmaca',
     grades: [1, 2, 3],
-  },
-  {
-    id: 'desen_etkinlikleri',
-    order: 6,
-    title: 'Dikkati Geliştirme Desen Etkinlikleri',
-    shortDesc: 'Mozaik, simetri ve dönüş kuralına göre eksik kalan deseni kusursuz tamamla.',
-    skillFocus: 'Desen Tamamlama · Simetri',
-    accentColor: 'rose',
-    iconKey: '/MENUIKON/grid_icon_37.webp',
-    questionCountLabel: '90 Desen',
-    grades: [1, 2, 3],
-  },
-  {
-    id: 'sekil_bulmaca',
-    order: 7,
-    title: 'Şekil Bulmaca (Puzzle) Etkinlikleri',
-    shortDesc: 'Bütünden çıkarılmış eksik parçayı kenar, açı ve renk uyumuna göre bularak yerleştir.',
-    skillFocus: 'Parça-Bütün · Tangram Mantığı',
-    accentColor: 'orange',
-    iconKey: '/MENUIKON/grid_icon_10.webp',
-    questionCountLabel: '60 Puzzle',
-    grades: [1, 2, 3],
-  },
-  {
-    id: 'sekil_nesne_bulma',
-    order: 8,
-    title: 'Dikkati Geliştirme Şekil Nesne Bulma',
-    shortDesc: 'İç içe geçmiş geometrik çizgiler arasında gizlenen hedef şekli ve sayısını keşfet.',
-    skillFocus: 'Şekil-Zemin Ayrımı · Derin Odak',
-    accentColor: 'indigo',
-    iconKey: '/MENUIKON/grid_icon_03.webp',
-    questionCountLabel: '60 Görev',
-    grades: [1, 2, 3],
+    difficultyTier: 'kolay',
   },
   {
     id: 'gorsel_ayirt_etme',
-    order: 9,
+    order: 2,
     title: 'Dikkati Geliştirme Görsel Ayırt Etme Etkinlikleri',
     shortDesc: 'Birbirinin neredeyse aynısı olan görseller arasında küçük detayı farklı olanı hemen yakala.',
     skillFocus: 'Detay Yakalama · Fark Bulma',
@@ -166,10 +130,60 @@ export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
     iconKey: '/MENUIKON/grid_icon_15.webp',
     questionCountLabel: '60 Karşılaştırma',
     grades: [1, 2, 3],
+    difficultyTier: 'kolay',
+  },
+  {
+    id: 'sekil_bulmaca',
+    order: 3,
+    title: 'Şekil Bulmaca (Puzzle) Etkinlikleri',
+    shortDesc: 'Bütünden çıkarılmış eksik parçayı kenar, açı ve renk uyumuna göre bularak yerleştir.',
+    skillFocus: 'Parça-Bütün · Tangram Mantığı',
+    accentColor: 'orange',
+    iconKey: '/MENUIKON/grid_icon_10.webp',
+    questionCountLabel: '60 Puzzle',
+    grades: [1, 2, 3],
+    difficultyTier: 'kolay',
+  },
+  {
+    id: 'desen_etkinlikleri',
+    order: 4,
+    title: 'Dikkati Geliştirme Desen Etkinlikleri',
+    shortDesc: 'Mozaik, simetri ve dönüş kuralına göre eksik kalan deseni kusursuz tamamla.',
+    skillFocus: 'Desen Tamamlama · Simetri',
+    accentColor: 'rose',
+    iconKey: '/MENUIKON/grid_icon_37.webp',
+    questionCountLabel: '90 Desen',
+    grades: [1, 2, 3],
+    difficultyTier: 'kolay',
+  },
+  {
+    id: 'dikkati_guclendirme',
+    order: 5,
+    title: 'Dikkati Güçlendirme Etkinlikleri',
+    shortDesc: 'Karmaşık sembol tablosunda kurala uyan tüm hedef nesneleri hatasız bul ve işaretle.',
+    skillFocus: 'Seçici Dikkat · Görsel Tarama',
+    accentColor: 'emerald',
+    iconKey: '/MENUIKON/grid_icon_17.webp',
+    questionCountLabel: '60 Görev',
+    grades: [1, 2, 3],
+    difficultyTier: 'kolay',
+  },
+  // ==================== 2. AŞAMA · ZOR ====================
+  {
+    id: 'sekil_nesne_bulma',
+    order: 6,
+    title: 'Dikkati Geliştirme Şekil Nesne Bulma',
+    shortDesc: 'İç içe geçmiş geometrik çizgiler arasında gizlenen hedef şekli ve sayısını keşfet.',
+    skillFocus: 'Şekil-Zemin Ayrımı · Derin Odak',
+    accentColor: 'indigo',
+    iconKey: '/MENUIKON/grid_icon_03.webp',
+    questionCountLabel: '60 Görev',
+    grades: [1, 2, 3],
+    difficultyTier: 'zor',
   },
   {
     id: 'ayna_simetrisi',
-    order: 10,
+    order: 7,
     title: 'Ayna Simetrisi ve Yansıma Etkinlikleri',
     shortDesc: 'Dikey ve yatay ayna eksenine göre şekillerin, piksellerin ve okların doğru yansımasını bul.',
     skillFocus: 'Uzamsal Yansıma · Yön Algısı',
@@ -177,21 +191,35 @@ export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
     iconKey: '/MENUIKON/grid_icon_30.webp',
     questionCountLabel: '90 Etkinlik',
     grades: [1, 2, 3],
+    difficultyTier: 'zor',
   },
   {
-    id: 'kup_acilimi',
-    order: 11,
-    title: 'Küp Açılımı ve 3B Uzamsal Düşünme',
-    shortDesc: 'Açık küp ağlarında karşılıklı yüzleri, katlanmış küpü ve blokların üstten görünümünü çöz.',
-    skillFocus: '3B Tasarım · Katlama · Perspektif',
-    accentColor: 'amber',
-    iconKey: '/MENUIKON/grid_icon_33.webp',
-    questionCountLabel: '60 Görev',
-    grades: [3],
+    id: 'kisa_sureli_hafiza',
+    order: 8,
+    title: 'Görsel & Sayısal Hafıza (Aklında Tut)',
+    shortDesc: 'Kısa süre görünen nesneleri ve sayı/harf dizilerini sırasıyla aklında tutup doğru seçeneği yakala.',
+    skillFocus: 'Kısa Süreli Bellek · Sıralı Hatırlama',
+    accentColor: 'indigo',
+    iconKey: '/MENUIKON/grid_icon_22.webp',
+    questionCountLabel: '64 Hafıza',
+    grades: [1, 2, 3],
+    difficultyTier: 'zor',
+  },
+  {
+    id: 'bilissel_uyarim',
+    order: 9,
+    title: 'Bilişsel Uyarım Aktiviteleri',
+    shortDesc: '3x3, 4x4 ve 5x5 çalışma belleği matrisi ile konumları aklında tut ve zihinsel esneklik kazan.',
+    skillFocus: 'Çalışma Belleği · Zihinsel Hız',
+    accentColor: 'violet',
+    iconKey: '/MENUIKON/grid_icon_07.webp',
+    questionCountLabel: '60 Seviye',
+    grades: [1, 2, 3],
+    difficultyTier: 'zor',
   },
   {
     id: 'oruntu_dizileri',
-    order: 12,
+    order: 10,
     title: 'Sayısal & Şekilsel Örüntü Dizileri',
     shortDesc: 'Artan sayı dizileri, dönen sembol örüntüleri ve mantıksal sınıflamada kuralı yakala.',
     skillFocus: 'Akıl Yürütme · Örüntü Kurma',
@@ -199,6 +227,32 @@ export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
     iconKey: '/MENUIKON/grid_icon_20.webp',
     questionCountLabel: '129 Bulmaca',
     grades: [2, 3],
+    difficultyTier: 'zor',
+  },
+  // ==================== 3. AŞAMA · ÇOK ZOR ====================
+  {
+    id: 'yon_algoritma',
+    order: 11,
+    title: 'Yön Takibi, Kodlama & Görsel Mantık',
+    shortDesc: 'Ok yönleriyle hedef kareyi bul ve şekil birleştirme / çakıştırma (XOR) kurallarını çöz.',
+    skillFocus: 'Algoritmik Düşünme · Görsel İşlem',
+    accentColor: 'teal',
+    iconKey: '/MENUIKON/grid_icon_38.webp',
+    questionCountLabel: '92 Görev',
+    grades: [1, 2, 3],
+    difficultyTier: 'cok_zor',
+  },
+  {
+    id: 'zihinsel_dondurme',
+    order: 12,
+    title: 'Zihinsel Döndürme & Farklı Şekil',
+    shortDesc: 'Çokgenlerin döndürülmüş hâlini ve renkli şekiller arasında ters çevrilmiş farklı parçayı bul.',
+    skillFocus: 'Zihinsel Döndürme · Uzamsal Algı',
+    accentColor: 'orange',
+    iconKey: '/MENUIKON/grid_icon_18.webp',
+    questionCountLabel: '64 Bulmaca',
+    grades: [1, 2, 3],
+    difficultyTier: 'cok_zor',
   },
   {
     id: 'kagit_katlama',
@@ -210,39 +264,43 @@ export const BILSEM_ACTIVITIES: BilsemActivityMeta[] = [
     iconKey: '/MENUIKON/grid_icon_29.webp',
     questionCountLabel: '88 Görev',
     grades: [2, 3],
+    difficultyTier: 'cok_zor',
   },
   {
-    id: 'yon_algoritma',
+    id: 'coklu_zeka',
     order: 14,
-    title: 'Yön Takibi, Kodlama & Görsel Mantık',
-    shortDesc: 'Ok yönleriyle hedef kareyi bul ve şekil birleştirme / çakıştırma (XOR) kurallarını çöz.',
-    skillFocus: 'Algoritmik Düşünme · Görsel İşlem',
-    accentColor: 'teal',
-    iconKey: '/MENUIKON/grid_icon_38.webp',
-    questionCountLabel: '92 Görev',
-    grades: [1, 2, 3],
+    title: 'Çoklu Zeka Etkinlikleri',
+    shortDesc: 'Mantıksal, uzamsal, sözel ve sayısal zeka alanlarını birlikte geliştiren çok yönlü sorular.',
+    skillFocus: 'Çoklu Zeka · Analoji · Uzamsal Düşünme',
+    accentColor: 'amber',
+    iconKey: '/MENUIKON/grid_icon_27.webp',
+    questionCountLabel: '83 Etkinlik',
+    grades: [2, 3],
+    difficultyTier: 'cok_zor',
   },
   {
-    id: 'kisa_sureli_hafiza',
+    id: 'kup_acilimi',
     order: 15,
-    title: 'Görsel & Sayısal Hafıza (Aklında Tut)',
-    shortDesc: 'Kısa süre görünen nesneleri ve sayı/harf dizilerini sırasıyla aklında tutup doğru seçeneği yakala.',
-    skillFocus: 'Kısa Süreli Bellek · Sıralı Hatırlama',
-    accentColor: 'indigo',
-    iconKey: '/MENUIKON/grid_icon_22.webp',
-    questionCountLabel: '64 Hafıza',
-    grades: [1, 2, 3],
+    title: 'Küp Açılımı ve 3B Uzamsal Düşünme',
+    shortDesc: 'Açık küp ağlarında karşılıklı yüzleri, katlanmış küpü ve blokların üstten görünümünü çöz.',
+    skillFocus: '3B Tasarım · Katlama · Perspektif',
+    accentColor: 'amber',
+    iconKey: '/MENUIKON/grid_icon_33.webp',
+    questionCountLabel: '60 Görev',
+    grades: [3],
+    difficultyTier: 'cok_zor',
   },
   {
-    id: 'zihinsel_dondurme',
+    id: 'on_test',
     order: 16,
-    title: 'Zihinsel Döndürme & Farklı Şekil',
-    shortDesc: 'Çokgenlerin döndürülmüş hâlini ve renkli şekiller arasında ters çevrilmiş farklı parçayı bul.',
-    skillFocus: 'Zihinsel Döndürme · Uzamsal Algı',
-    accentColor: 'orange',
-    iconKey: '/MENUIKON/grid_icon_18.webp',
-    questionCountLabel: '64 Bulmaca',
+    title: 'BİLSEM Ön Test Sınav Aktiviteleri',
+    shortDesc: 'MEB tablet tarama formatında 3x3 matris, şifreleme, döndürme, küp, kağıt katlama ve simetri denemesi.',
+    skillFocus: 'Matris · Şifreleme · Sınav Pratiği',
+    accentColor: 'sky',
+    iconKey: '/MENUIKON/grid_icon_14.webp',
+    questionCountLabel: '83 Soru',
     grades: [1, 2, 3],
+    difficultyTier: 'cok_zor',
   },
 ];
 
@@ -263,6 +321,7 @@ export interface MatrixCellSpec {
 
 export interface QuizVisualQuestion {
   id: string;
+  difficulty?: BilsemDifficulty;
   prompt: string;
   hint: string;
   explanation: string;
@@ -308,6 +367,7 @@ export interface QuizVisualQuestion {
 
 export interface MemoryMatrixRound {
   id: string;
+  difficulty?: BilsemDifficulty;
   title: string;
   gridSize: 3 | 4 | 5;
   targets: number[]; // flat indices
@@ -317,6 +377,7 @@ export interface MemoryMatrixRound {
 
 export interface TargetScanRound {
   id: string;
+  difficulty?: BilsemDifficulty;
   prompt: string;
   gridCols: 4 | 5;
   items: {
@@ -348,6 +409,7 @@ export type SpotOddTheme =
 
 export interface SpotOddRound {
   id: string;
+  difficulty?: BilsemDifficulty;
   prompt: string;
   sceneTheme: SpotOddTheme;
   /** 0 = ilk görünüm, 1 = aynı temanın ikinci (farklı detaylı) görünümü */
@@ -4270,61 +4332,85 @@ const mergeUnique = <T,>(base: T[], extra: T[], sig: (x: T) => string): T[] => {
 const EXTRA_QUIZ: Partial<Record<BilsemActivityId, QuizVisualQuestion[]>> = {
   coklu_zeka: mergeUnique(
     COKLU_ZEKA_QUESTIONS,
-    [...generateSampleCokluZeka(), ...generateExtraCokluZeka(), ...generateMoreCokluZeka()],
+    [...generateSampleCokluZeka(), ...generateExtraCokluZeka(), ...generateMoreCokluZeka(), ...generateHardCokluZeka()],
     quizSig
   ),
   on_test: mergeUnique(
     ON_TEST_QUESTIONS,
-    [...generateSampleOnTest(), ...generateExtraOnTest(), ...generateMoreOnTest()],
+    [...generateSampleOnTest(), ...generateExtraOnTest(), ...generateMoreOnTest(), ...generateHardOnTest()],
     quizSig
   ),
   golge_etkinlikleri: mergeUnique(
     GOLGE_QUESTIONS,
-    [...generateSampleGolgeQuestions(), ...generateExtraGolge()],
+    [...generateSampleGolgeQuestions(), ...generateExtraGolge(), ...generateHardGolge()],
     quizSig
   ),
   desen_etkinlikleri: mergeUnique(
     DESEN_QUESTIONS,
-    [...generateSampleDesen(), ...generateExtraDesen(), ...generateMoreDesen()],
+    [...generateSampleDesen(), ...generateExtraDesen(), ...generateMoreDesen(), ...generateHardDesen()],
     quizSig
   ),
   sekil_bulmaca: mergeUnique(
     SEKIL_BULMACA_QUESTIONS,
-    [...generateSampleSekilBulmaca(), ...generateExtraSekilBulmaca()],
+    [...generateSampleSekilBulmaca(), ...generateExtraSekilBulmaca(), ...generateHardSekilBulmaca()],
     quizSig
   ),
-  sekil_nesne_bulma: mergeUnique(SEKIL_NESNE_QUESTIONS, generateExtraSekilNesne(), quizSig),
+  sekil_nesne_bulma: mergeUnique(
+    SEKIL_NESNE_QUESTIONS,
+    [...generateExtraSekilNesne(), ...generateHardSekilNesne()],
+    quizSig
+  ),
   ayna_simetrisi: mergeUnique(
     AYNA_SIMETRI_QUESTIONS,
-    [...generateSampleAynaSimetrisi(), ...generateExtraAynaSimetrisi(), ...generateMoreAyna()],
+    [...generateSampleAynaSimetrisi(), ...generateExtraAynaSimetrisi(), ...generateMoreAyna(), ...generateHardAynaSimetrisi()],
     quizSig
   ),
   kup_acilimi: mergeUnique(
     KUP_ACILIMI_QUESTIONS,
-    [...generateSampleKupAcilimi(), ...generateExtraKupAcilimi()],
+    [...generateSampleKupAcilimi(), ...generateExtraKupAcilimi(), ...generateHardKupAcilimi()],
     quizSig
   ),
   oruntu_dizileri: mergeUnique(
     ORUNTU_DIZILERI_QUESTIONS,
-    [...generateSampleOruntuDizileri(), ...generateExtraOruntuDizileri(), ...generateMoreOruntu()],
+    [...generateSampleOruntuDizileri(), ...generateExtraOruntuDizileri(), ...generateMoreOruntu(), ...generateHardOruntuDizileri()],
     quizSig
   ),
   kagit_katlama: mergeUnique(
     KAGIT_KATLAMA_QUESTIONS,
-    [...generateExtraKagitKatlama(), ...generateMoreKagitKatlama()],
+    [...generateExtraKagitKatlama(), ...generateMoreKagitKatlama(), ...generateHardKagitKatlama()],
     quizSig
   ),
   yon_algoritma: mergeUnique(
     YON_ALGORITMA_QUESTIONS,
-    [...generateSampleYonAlgoritma(), ...generateExtraYonAlgoritma()],
+    [...generateSampleYonAlgoritma(), ...generateExtraYonAlgoritma(), ...generateHardYonAlgoritma()],
     quizSig
   ),
-  kisa_sureli_hafiza: mergeUnique([], generateKisaSureliHafizaQuestions(), quizSig),
-  zihinsel_dondurme: mergeUnique([], generateZihinselDondurmeQuestions(), quizSig),
+  kisa_sureli_hafiza: mergeUnique(
+    [],
+    [...generateKisaSureliHafizaQuestions(), ...generateHardKisaSureliHafiza()],
+    quizSig
+  ),
+  zihinsel_dondurme: mergeUnique(
+    [],
+    [...generateZihinselDondurmeQuestions(), ...generateHardZihinselDondurme()],
+    quizSig
+  ),
 };
-const EXTRA_MEMORY = mergeUnique(BILISSEL_UYARIM_ROUNDS, generateExtraBiliselUyarim(), memorySig);
-const EXTRA_SCAN = mergeUnique(DIKKATI_GUCLENDIRME_ROUNDS, generateExtraDikkatiGuclendirme(), scanSig);
-const EXTRA_SPOT = mergeUnique(GORSEL_AYIRT_ETME_ROUNDS, generateExtraGorselAyirtEtme(), spotSig);
+const EXTRA_MEMORY = mergeUnique(
+  BILISSEL_UYARIM_ROUNDS,
+  [...generateExtraBiliselUyarim(), ...generateHardBiliselUyarim()],
+  memorySig
+);
+const EXTRA_SCAN = mergeUnique(
+  DIKKATI_GUCLENDIRME_ROUNDS,
+  [...generateExtraDikkatiGuclendirme(), ...generateHardDikkatiGuclendirme()],
+  scanSig
+);
+const EXTRA_SPOT = mergeUnique(
+  GORSEL_AYIRT_ETME_ROUNDS,
+  [...generateExtraGorselAyirtEtme(), ...generateHardGorselAyirtEtme()],
+  spotSig
+);
 
 /** Bir oturumda (bir kez oynayışta) çıkacak soru sayısı */
 export const SESSION_SIZE: Record<BilsemGrade, number> = { 1: 10, 2: 10, 3: 10, 4: 10 };
@@ -4708,12 +4794,13 @@ function pickFreshSession<T extends { id: string }>(
   return picked;
 }
 
-/** Küçük sınıflara fazla zor gelecek ek soruları ayıklar (havuzun >= 50 kalmasını korur). */
+/** Küçük sınıflara fazla zor gelecek ek soruları ayıklar (açık Zor/Çok Zor havuzu tüm sınıflarda aynı kalır). */
 const isExtraAllowedForGrade = (
   activityId: BilsemActivityId,
   grade: BilsemGrade,
   q: QuizVisualQuestion
 ): boolean => {
+  if (q.difficulty === 'zor' || q.difficulty === 'cok_zor') return true;
   if (activityId === 'on_test' && grade === 1 && q.visualType === 'cubes3d') return false;
   if (activityId === 'oruntu_dizileri' && grade === 2 && q.id.startsWith('od-m-hard')) return false;
   if (activityId === 'yon_algoritma') {
@@ -4753,10 +4840,62 @@ const getBaseQuizPool = (activityId: BilsemActivityId): QuizVisualQuestion[] => 
   }
 };
 
+/**
+ * Tüm BİLSEM etkinliklerinde (1., 2., 3. sınıf ayrımı olmadan aynı yapıda):
+ * - 'asamali': Kolay (1-3) -> Zor (4-7) -> Çok Zor (8-10) kademeli ilerler.
+ * - 'kolay' / 'zor' / 'cok_zor': Yalnızca seçilen zorluk bandından taze sorular getirir.
+ */
+function pickSessionWithDifficulty<T extends { id: string; difficulty?: BilsemDifficulty }>(
+  baseKey: string,
+  pool: T[],
+  count: number,
+  seed: number,
+  difficultyMode: BilsemDifficultyMode,
+  scoreFn: (item: T, originalIndex: number) => number,
+  getBucket?: (item: T) => string
+): (T & { difficulty: BilsemDifficulty })[] {
+  if (pool.length === 0) return [];
+  const { kolay, zor, cok_zor, scoreMap } = partitionByDifficulty(pool, scoreFn);
+  type TieredItem = T & { difficulty: BilsemDifficulty };
+  const sortAsc = (arr: TieredItem[]) =>
+    [...arr].sort(
+      (a, b) => (scoreMap.get(a as unknown as object) ?? 0) - (scoreMap.get(b as unknown as object) ?? 0)
+    );
+  const tieredBucket = getBucket ? (item: TieredItem) => getBucket(item) : undefined;
+
+  if (difficultyMode !== 'asamali') {
+    const tierPool =
+      difficultyMode === 'kolay' ? kolay : difficultyMode === 'zor' ? zor : cok_zor;
+    const effectivePool = tierPool.length > 0 ? tierPool : [...kolay, ...zor, ...cok_zor];
+    const picked = pickFreshSession<TieredItem>(
+      `${baseKey}:${difficultyMode}`,
+      effectivePool,
+      count,
+      seed,
+      tieredBucket
+    );
+    return sortAsc(picked);
+  }
+
+  const plan = getProgressivePlan(Math.min(count, pool.length));
+  const pickedKolay = sortAsc(
+    pickFreshSession<TieredItem>(`${baseKey}:kolay`, kolay, plan.kolay, (seed ^ 0x11111111) >>> 0, tieredBucket)
+  );
+  const pickedZor = sortAsc(
+    pickFreshSession<TieredItem>(`${baseKey}:zor`, zor, plan.zor, (seed ^ 0x22222222) >>> 0, tieredBucket)
+  );
+  const pickedCokZor = sortAsc(
+    pickFreshSession<TieredItem>(`${baseKey}:cok_zor`, cok_zor, plan.cok_zor, (seed ^ 0x33333333) >>> 0, tieredBucket)
+  );
+
+  return [...pickedKolay, ...pickedZor, ...pickedCokZor];
+}
+
 export const getQuizQuestionsForGrade = (
   activityId: BilsemActivityId,
   grade: BilsemGrade,
-  seed = 0
+  seed = 0,
+  difficultyMode: BilsemDifficultyMode = 'asamali'
 ): QuizVisualQuestion[] => {
   const curated = getCuratedQuizQuestions(activityId, grade);
   const fullBase = getBaseQuizPool(activityId);
@@ -4764,40 +4903,72 @@ export const getQuizQuestionsForGrade = (
   const pool = dedupeById([...curated, ...fullBase, ...extras]);
   if (pool.length === 0) return [];
 
-  const picked = pickFreshSession(
+  const picked = pickSessionWithDifficulty(
     `quiz:${activityId}:${grade}`,
     pool,
     SESSION_SIZE[grade],
     seed,
+    difficultyMode,
+    scoreQuizQuestionDifficulty,
     getQuizDiversityBucket
-  );
+  ).map((q) => {
+    if (q.visualType !== 'flash_memory' || !q.visualData) return q;
+    const baseMs = Number(q.visualData.previewMs ?? 4000);
+    const tierDelta = q.difficulty === 'kolay' ? 800 : q.difficulty === 'cok_zor' ? -600 : 0;
+    return {
+      ...q,
+      visualData: {
+        ...q.visualData,
+        previewMs: Math.max(2400, baseMs + tierDelta),
+      },
+    };
+  });
+
   return withShuffledOptions(picked, seed);
 };
 
-export const getMemoryRoundsForGrade = (grade: BilsemGrade, seed = 0): MemoryMatrixRound[] => {
+export const getMemoryRoundsForGrade = (
+  grade: BilsemGrade,
+  seed = 0,
+  difficultyMode: BilsemDifficultyMode = 'asamali'
+): MemoryMatrixRound[] => {
   const curated = getCuratedMemoryRounds(grade);
-  const bonus = grade === 1 ? 450 : 0;
-  const pool = dedupeById([...curated, ...BILISSEL_UYARIM_ROUNDS, ...EXTRA_MEMORY]).map((r) => ({
-    ...r,
-    previewMs: r.previewMs + (r.gridSize === 5 && grade === 1 ? bonus + 250 : bonus),
-  }));
-  return pickFreshSession(
+  const gradeBonus = grade === 1 ? 450 : 0;
+  const pool = dedupeById([...curated, ...BILISSEL_UYARIM_ROUNDS, ...EXTRA_MEMORY]);
+  const picked = pickSessionWithDifficulty(
     `memory:${grade}`,
     pool,
     SESSION_SIZE[grade],
     seed,
+    difficultyMode,
+    scoreMemoryRoundDifficulty,
     (r) => `${r.gridSize}x${r.targets.length}`
   );
+
+  return picked.map((r) => {
+    const tierDelta = r.difficulty === 'kolay' ? 500 : r.difficulty === 'cok_zor' ? -400 : 0;
+    const extra1 = r.gridSize === 5 && grade === 1 ? 250 : 0;
+    return {
+      ...r,
+      previewMs: Math.max(1600, r.previewMs + gradeBonus + extra1 + tierDelta),
+    };
+  });
 };
 
-export const getScanRoundsForGrade = (grade: BilsemGrade, seed = 0): TargetScanRound[] => {
+export const getScanRoundsForGrade = (
+  grade: BilsemGrade,
+  seed = 0,
+  difficultyMode: BilsemDifficultyMode = 'asamali'
+): TargetScanRound[] => {
   const curated = getCuratedScanRounds(grade);
   const pool = dedupeById([...curated, ...DIKKATI_GUCLENDIRME_ROUNDS, ...EXTRA_SCAN]);
-  return pickFreshSession(
+  return pickSessionWithDifficulty(
     `scan:${grade}`,
     pool,
     SESSION_SIZE[grade],
     seed,
+    difficultyMode,
+    scoreScanRoundDifficulty,
     (r) => {
       const firstTarget = r.items.find((i) => i.isTarget);
       return `${r.gridCols}:${firstTarget?.shape ?? 'any'}:${firstTarget?.color ?? 'any'}`;
@@ -4805,13 +4976,19 @@ export const getScanRoundsForGrade = (grade: BilsemGrade, seed = 0): TargetScanR
   );
 };
 
-export const getSpotOddRoundsForGrade = (grade: BilsemGrade, seed = 0): SpotOddRound[] => {
+export const getSpotOddRoundsForGrade = (
+  grade: BilsemGrade,
+  seed = 0,
+  difficultyMode: BilsemDifficultyMode = 'asamali'
+): SpotOddRound[] => {
   const pool = dedupeById([...GORSEL_AYIRT_ETME_ROUNDS, ...EXTRA_SPOT]);
-  const picked = pickFreshSession(
+  const picked = pickSessionWithDifficulty(
     `spot:${grade}`,
     pool,
     SESSION_SIZE[grade],
     seed,
+    difficultyMode,
+    scoreSpotOddRoundDifficulty,
     (r) =>
       r.glyphSpec
         ? `glyph:${r.glyphSpec.outerShape}:${r.glyphSpec.oddChange}`

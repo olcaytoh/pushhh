@@ -141,9 +141,9 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
   // Çift öğrenci kaydı tespit edilirse otomatik temizle ve birleştir
   useEffect(() => {
     if (isOpen && Array.isArray(students) && students.length > 0) {
-      const deduped = deduplicateStudents(students);
+      const deduped = deduplicateStudents(students, currentUser?.email);
       if (deduped.length < students.length) {
-        saveStudents(deduped);
+        saveStudents(deduped, currentUser?.uid);
         onStudentsUpdated(deduped);
         setSuccessNotice(`🧹 Çift öğrenci kayıtları temizlendi (${students.length} → ${deduped.length} öğrenci).`);
         setTimeout(() => setSuccessNotice(null), 4000);
@@ -153,8 +153,8 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
 
   const handleCleanDuplicates = () => {
     playMp3?.('/op.mp3');
-    const deduped = deduplicateStudents(students);
-    saveStudents(deduped);
+    const deduped = deduplicateStudents(students, currentUser?.email);
+    saveStudents(deduped, currentUser?.uid);
     onStudentsUpdated(deduped);
     playMp3?.('/coin.mp3');
     setSuccessNotice(`🧹 Çift öğrenci kayıtları başarıyla temizlendi, toplam ${deduped.length} tekil öğrenci kaydedildi! ✨`);
@@ -202,7 +202,7 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
       targetBranch
     );
 
-    saveStudents(updated);
+    saveStudents(updated, currentUser?.uid);
     onStudentsUpdated(updated);
     setImportText('');
     setShowImportBox(false);
@@ -230,6 +230,7 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const newStd: Student = {
       id: `std_g${targetGrade}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       name: newStudentName.trim(),
@@ -242,11 +243,12 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
       gamesPlayed: 0,
       gamesWon: 0,
       topicStats: {},
-      createdAt: new Date().toISOString()
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     const updated = [...students, newStd];
-    saveStudents(updated);
+    saveStudents(updated, currentUser?.uid);
     onStudentsUpdated(updated);
     setNewStudentName('');
     setShowAddSingle(false);
@@ -272,10 +274,11 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
         grade: editingGrade,
         avatar: avatarOpt ? avatarOpt.emoji : s.avatar,
         avatarBg: avatarOpt ? avatarOpt.bg : s.avatarBg,
-        className: editingClassName.trim() || `${editingGrade}-A`
+        className: editingClassName.trim() || `${editingGrade}-A`,
+        updatedAt: new Date().toISOString()
       };
     });
-    saveStudents(updated);
+    saveStudents(updated, currentUser?.uid);
     onStudentsUpdated(updated);
     setEditingStudentId(null);
     setEditingAvatarId(null);
@@ -288,7 +291,7 @@ export const StudentRosterModal: React.FC<StudentRosterModalProps> = ({
   const handleDeleteStudent = (studentId: string) => {
     playMp3?.('/op.mp3');
     const updated = students.filter(s => s.id !== studentId);
-    saveStudents(updated);
+    saveStudents(updated, currentUser?.uid);
     onStudentsUpdated(updated);
   };
 

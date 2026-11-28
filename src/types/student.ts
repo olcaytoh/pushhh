@@ -24,6 +24,7 @@ export interface Student {
   topicStats: Record<string, StudentTopicStat>;
   dailyHistory?: Record<string, StudentDailyRecord>; // YYYY-MM-DD keyed daily solution history
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface AvatarOption {

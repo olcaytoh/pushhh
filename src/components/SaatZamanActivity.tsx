@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Clock,
   RotateCcw,
   CheckCircle2,
-  X,
   Sparkles,
   ArrowRight,
   ArrowLeft,
   Home,
-  HelpCircle,
-  Volume2,
   Trophy,
   ChevronLeft,
   ChevronRight,
-  Sliders,
   Heart
 } from 'lucide-react';
 import { Student } from '../types/student';
@@ -85,8 +80,25 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
   const [isAfternoon, setIsAfternoon] = useState<boolean>(false);
 
   const clockRef = useRef<HTMLDivElement>(null);
-  const isDraggingMinute = useRef(false);
-  const isDraggingHour = useRef(false);
+  const [activeDragHand, setActiveDragHand] = useState<'minute' | 'hour' | null>(null);
+  const dragMetaRef = useRef<{
+    hand: 'minute' | 'hour' | null;
+    startX: number;
+    startY: number;
+    moved: boolean;
+    startedOnHand: boolean;
+    pointerId: number | null;
+  }>({
+    hand: null,
+    startX: 0,
+    startY: 0,
+    moved: false,
+    startedOnHand: false,
+    pointerId: null,
+  });
+
+  const isClockInteractive = gameTab !== 'oku' && !isGameOver;
+  const hideDigitalAnswer = gameTab === 'oku' && feedback !== 'correct';
 
   // Rastgele Hedef Zaman Üret
   const generateNewQuestion = useCallback((mode: ModeFilter) => {
@@ -151,8 +163,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
   const hourAngle = ((currentHour % 12) + currentMinute / 60) * 30;
 
   // Türkçe Saat Okunuşu Açıklaması
-  const getTurkishTimeDescription = (h: number, m: number, afternoon: boolean) => {
-    const displayHour = afternoon ? (h === 12 ? 12 : h + 12) : h;
+  const getTurkishTimeDescription = (h: number, m: number, _afternoon: boolean) => {
     const hourWords = [
       '', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı',
       'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki'
@@ -177,17 +188,30 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
     return `Saat ${hourWords[nextHour]}'e ${60 - m} var`;
   };
 
-  // Saat Dokunmatik / Sürükleme Hesaplaması
-  const handlePointerMove = useCallback((e: MouseEvent | TouchEvent) => {
-    if (!clockRef.current || (!isDraggingMinute.current && !isDraggingHour.current)) return;
+  // Butonla Dakika/Saat Değiştir
+  const adjustMinute = useCallback((delta: number) => {
+    setCurrentMinute(prev => {
+      let next = (prev + delta) % 60;
+      if (next < 0) next += 60;
+      return next;
+    });
+    setFeedback(prev => (prev === 'wrong' ? 'none' : prev));
+  }, []);
 
+  const adjustHour = useCallback((delta: number) => {
+    setCurrentHour(prev => {
+      const next = ((prev - 1 + delta) % 12 + 12) % 12 + 1;
+      return next;
+    });
+    setFeedback(prev => (prev === 'wrong' ? 'none' : prev));
+  }, []);
+
+  // Saat Dokunmatik / Fare Tıklama ve Sürükleme Hesaplaması (Pointer Events)
+  const updateHandFromPoint = useCallback((clientX: number, clientY: number, hand: 'minute' | 'hour') => {
+    if (!clockRef.current) return;
     const rect = clockRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
     const dx = clientX - centerX;
     const dy = clientY - centerY;
 
@@ -195,61 +219,120 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
     let theta = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
     if (theta < 0) theta += 360;
 
-    if (isDraggingMinute.current) {
-      // 5'er dakika veya 15'er dakikaya yapışma (snap)
-      let rawMin = Math.round(theta / 6) % 60;
-      if (filterMode === 'tam') {
-        rawMin = 0;
-      } else if (filterMode === 'yarim') {
-        rawMin = rawMin >= 15 && rawMin < 45 ? 30 : 0;
-      } else if (filterMode === 'ceyrek') {
-        const snaps = [0, 15, 30, 45];
-        rawMin = snaps.reduce((prev, curr) =>
-          Math.abs(curr - rawMin) < Math.abs(prev - rawMin) ? curr : prev
-        );
+    if (hand === 'minute') {
+      if (gameTab === 'kesfet') {
+        const rawMin = Math.round(theta / 6) % 60;
+        setCurrentMinute(rawMin);
+      } else {
+        // Ayarla modunda tüm konularda (tam/yarım/çeyrek/hepsi) yelkovan her zaman 5'er dakikalık adımlarla serbestçe döner
+        const snapped5 = (Math.round(theta / 30) * 5) % 60;
+        setCurrentMinute(snapped5);
       }
-      setCurrentMinute(rawMin);
-    } else if (isDraggingHour.current) {
-      let rawHour = Math.round(theta / 30);
+    } else {
+      let rawHour = Math.round(theta / 30) % 12;
       if (rawHour === 0) rawHour = 12;
       setCurrentHour(rawHour);
     }
-  }, [filterMode]);
+  }, [gameTab]);
 
-  const handlePointerUp = useCallback(() => {
-    isDraggingMinute.current = false;
-    isDraggingHour.current = false;
-    window.removeEventListener('mousemove', handlePointerMove);
-    window.removeEventListener('mouseup', handlePointerUp);
-    window.removeEventListener('touchmove', handlePointerMove);
-    window.removeEventListener('touchend', handlePointerUp);
-  }, [handlePointerMove]);
+  const startClockInteraction = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, forcedHand?: 'minute' | 'hour') => {
+      if (!isClockInteractive || !clockRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
 
-  const startDrag = (target: 'minute' | 'hour') => {
-    if (target === 'minute') isDraggingMinute.current = true;
-    else isDraggingHour.current = true;
+      const rect = clockRef.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+      const radius = rect.width / 2;
 
-    window.addEventListener('mousemove', handlePointerMove);
-    window.addEventListener('mouseup', handlePointerUp);
-    window.addEventListener('touchmove', handlePointerMove);
-    window.addEventListener('touchend', handlePointerUp);
-  };
+      const chosenHand: 'minute' | 'hour' =
+        forcedHand ?? (dist > radius * 0.44 ? 'minute' : 'hour');
 
-  // Butonla Dakika/Saat Değiştir
-  const adjustMinute = (delta: number) => {
-    setCurrentMinute(prev => {
-      let next = (prev + delta) % 60;
-      if (next < 0) next += 60;
-      return next;
-    });
-  };
+      try {
+        clockRef.current.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
 
-  const adjustHour = (delta: number) => {
-    setCurrentHour(prev => {
-      let next = ((prev - 1 + delta) % 12 + 12) % 12 + 1;
-      return next;
-    });
-  };
+      dragMetaRef.current = {
+        hand: chosenHand,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        startedOnHand: Boolean(forcedHand),
+        pointerId: e.pointerId,
+      };
+      setActiveDragHand(chosenHand);
+      setFeedback(prev => (prev === 'wrong' ? 'none' : prev));
+
+      // Saat kadranındaki bir sayıya/noktaya doğrudan tıklandığında ibreyi anında o konuma getir
+      if (!forcedHand) {
+        updateHandFromPoint(e.clientX, e.clientY, chosenHand);
+      }
+    },
+    [isClockInteractive, updateHandFromPoint]
+  );
+
+  const handleClockPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const meta = dragMetaRef.current;
+      if (!meta.hand) return;
+      if (meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
+      e.preventDefault();
+
+      if (!meta.moved && Math.hypot(e.clientX - meta.startX, e.clientY - meta.startY) > 6) {
+        meta.moved = true;
+      }
+      updateHandFromPoint(e.clientX, e.clientY, meta.hand);
+    },
+    [updateHandFromPoint]
+  );
+
+  const handleClockPointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const meta = dragMetaRef.current;
+      if (!meta.hand) return;
+      if (meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
+
+      try {
+        if (clockRef.current?.hasPointerCapture?.(e.pointerId)) {
+          clockRef.current.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+
+      // Kullanıcı doğrudan yelkovan veya akrebe sürüklemeden tek tıkladıysa bir adım ilerlet
+      if (meta.startedOnHand && !meta.moved) {
+        if (meta.hand === 'minute') {
+          const step =
+            gameTab === 'ayarla'
+              ? filterMode === 'ceyrek'
+                ? 15
+                : filterMode === 'yarim'
+                ? 30
+                : 5
+              : 5;
+          adjustMinute(step);
+        } else {
+          adjustHour(1);
+        }
+      }
+
+      dragMetaRef.current = {
+        hand: null,
+        startX: 0,
+        startY: 0,
+        moved: false,
+        startedOnHand: false,
+        pointerId: null,
+      };
+      setActiveDragHand(null);
+    },
+    [adjustHour, adjustMinute, filterMode, gameTab]
+  );
 
   // Yeniden Başla
   const handleRestartGame = () => {
@@ -265,7 +348,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
   // Ayarla Modunda Kontrol Et
   const handleCheckSetTime = () => {
-    if (isGameOver) return;
+    if (isGameOver || feedback === 'correct') return;
     const isHourMatch = currentHour === targetHour;
     const isMinuteMatch = currentMinute === targetMinute;
 
@@ -312,7 +395,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
   // Okuma Modunda Şık Seçimi
   const handleSelectOption = (opt: string) => {
-    if (isGameOver) return;
+    if (isGameOver || feedback === 'correct') return;
     setSelectedOption(opt);
     const targetStr = `${String(targetHour).padStart(2, '0')}:${String(targetMinute).padStart(2, '0')}`;
 
@@ -358,23 +441,23 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
   };
 
   return (
-    <div 
+    <div
       style={{ top: 'var(--app-header-height, 74px)' }}
       className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-gradient-to-br from-[#0284c7] via-[#2563eb] to-[#7c3aed] text-white flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
     >
-      {/* ÇOCUKLAR İÇİN NEŞELİ UÇAN ZAMAN VE GÖKYÜZÜ İKONLARI */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20 flex justify-between items-center text-3xl sm:text-4xl select-none px-4">
+      {/* ÇOCUKLAR İÇİN SADE ARKA PLAN ZAMAN VE GÖKYÜZÜ İKONLARI */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-15 flex justify-between items-center text-3xl sm:text-4xl select-none px-4">
         <div className="flex flex-col gap-12 sm:gap-16">
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>☀️</span>
-          <span className="animate-bounce" style={{ animationDuration: '7s' }}>⏰</span>
-          <span className="animate-bounce" style={{ animationDuration: '6s' }}>☁️</span>
-          <span className="animate-bounce" style={{ animationDuration: '4.5s' }}>⭐</span>
+          <span>☀️</span>
+          <span>⏰</span>
+          <span>☁️</span>
+          <span>⭐</span>
         </div>
         <div className="flex flex-col gap-14 sm:gap-20">
-          <span className="animate-bounce" style={{ animationDuration: '6.5s' }}>🕒</span>
-          <span className="animate-bounce" style={{ animationDuration: '5.5s' }}>🌈</span>
-          <span className="animate-bounce" style={{ animationDuration: '7.5s' }}>✨</span>
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>🎈</span>
+          <span>🕒</span>
+          <span>🌈</span>
+          <span>✨</span>
+          <span>🎈</span>
         </div>
       </div>
 
@@ -508,11 +591,11 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
         <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
           <div className="w-full max-w-md bg-gradient-to-b from-[#0f172a] via-[#1a2c4e] to-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
             {mistakes >= 3 ? (
-              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3">
                 💔
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3">
                 🏆
               </div>
             )}
@@ -521,8 +604,8 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               {mistakes >= 3 ? '3 Hata Hakkı Doldu!' : 'Tebrikler! 10 Soru Tamamlandı!'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 mb-5">
-              {mistakes >= 3 
-                ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.' 
+              {mistakes >= 3
+                ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.'
                 : 'Saat okuma ve ayarlama görevlerini başarıyla tamamladın!'}
             </p>
 
@@ -571,7 +654,13 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
         <div className="relative flex flex-col items-center justify-center shrink-0 bg-[#0b3356]/95 border-3 border-amber-300 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md">
           <div
             ref={clockRef}
-            className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-slate-100 via-white to-slate-200 border-[10px] sm:border-[14px] border-[#08223c] shadow-[0_0_35px_rgba(6,182,212,0.4),inset_0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center select-none"
+            onPointerDown={(e) => startClockInteraction(e)}
+            onPointerMove={handleClockPointerMove}
+            onPointerUp={handleClockPointerEnd}
+            onPointerCancel={handleClockPointerEnd}
+            className={`relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-slate-100 via-white to-slate-200 border-[10px] sm:border-[14px] border-[#08223c] shadow-[0_0_35px_rgba(6,182,212,0.4),inset_0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center select-none touch-none ${
+              isClockInteractive ? 'cursor-pointer' : 'cursor-default'
+            }`}
           >
             {/* Altın Çerçeve Halkası */}
             <div className="absolute inset-0 rounded-full border-4 border-amber-400 pointer-events-none" />
@@ -610,32 +699,46 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               );
             })}
 
-            {/* AKREP (Kısa, Mavi/Lacivert) */}
+            {/* AKREP (Kısa, Mavi/Lacivert — geniş dokunmatik tutma alanı) */}
             <div
-              className="absolute w-2.5 sm:w-3.5 h-20 sm:h-24 md:h-28 rounded-full bg-gradient-to-t from-blue-700 via-sky-600 to-cyan-400 shadow-[0_3px_8px_rgba(0,0,0,0.5)] z-20 cursor-grab active:cursor-grabbing origin-bottom transition-transform duration-100 ease-out flex flex-col items-center justify-start border border-white"
+              className={`absolute w-10 sm:w-12 h-20 sm:h-24 md:h-28 z-20 origin-bottom flex flex-col items-center justify-start touch-none ${
+                activeDragHand ? '' : 'transition-transform duration-150 ease-out'
+              } ${isClockInteractive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
               style={{
                 bottom: '50%',
                 transform: `rotate(${hourAngle}deg)`
               }}
-              onMouseDown={() => startDrag('hour')}
-              onTouchStart={() => startDrag('hour')}
-              title="Akrepi çevirmek için sürükle"
+              onPointerDown={(e) => startClockInteraction(e, 'hour')}
+              title="Akrepi çevirmek için tıkla veya sürükle"
             >
-              <div className="w-4 h-4 rounded-full bg-white -mt-1 shadow" />
+              <div
+                className={`relative w-2.5 sm:w-3.5 h-full rounded-full bg-gradient-to-t from-blue-700 via-sky-600 to-cyan-400 shadow-[0_3px_8px_rgba(0,0,0,0.45)] border border-white flex flex-col items-center justify-start ${
+                  activeDragHand === 'hour' ? 'ring-4 ring-cyan-300/80' : ''
+                }`}
+              >
+                <div className="w-4 h-4 rounded-full bg-white -mt-1.5 shadow border border-sky-500" />
+              </div>
             </div>
 
-            {/* YELKOVAN (Uzun, Kırmızı/Turuncu) */}
+            {/* YELKOVAN (Uzun, Kırmızı/Turuncu — akrebin üstünde, geniş dokunmatik tutma alanı) */}
             <div
-              className="absolute w-2 sm:w-2.5 h-28 sm:h-36 md:h-40 rounded-full bg-gradient-to-t from-red-600 via-orange-500 to-amber-300 shadow-[0_3px_8px_rgba(0,0,0,0.5)] z-20 cursor-grab active:cursor-grabbing origin-bottom transition-transform duration-100 ease-out flex flex-col items-center justify-start border border-white"
+              className={`absolute w-10 sm:w-12 h-28 sm:h-36 md:h-40 z-[25] origin-bottom flex flex-col items-center justify-start touch-none ${
+                activeDragHand ? '' : 'transition-transform duration-150 ease-out'
+              } ${isClockInteractive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
               style={{
                 bottom: '50%',
                 transform: `rotate(${minuteAngle}deg)`
               }}
-              onMouseDown={() => startDrag('minute')}
-              onTouchStart={() => startDrag('minute')}
-              title="Yelkovanı çevirmek için sürükle"
+              onPointerDown={(e) => startClockInteraction(e, 'minute')}
+              title="Yelkovanı çevirmek için tıkla veya sürükle"
             >
-              <div className="w-3 h-3 rounded-full bg-white -mt-1 shadow" />
+              <div
+                className={`relative w-2.5 sm:w-3 h-full rounded-full bg-gradient-to-t from-red-600 via-orange-500 to-amber-300 shadow-[0_3px_8px_rgba(0,0,0,0.45)] border border-white flex flex-col items-center justify-start ${
+                  activeDragHand === 'minute' ? 'ring-4 ring-amber-300/80' : ''
+                }`}
+              >
+                <div className="w-4 h-4 rounded-full bg-white -mt-1.5 shadow border border-orange-500" />
+              </div>
             </div>
 
             {/* Merkez Göbek Altın Rozeti */}
@@ -657,31 +760,48 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
         {/* SAĞ: PANEL, GÖREV KARTLARI VE KONTROLLER */}
         <div className="flex-1 w-full max-w-md flex flex-col items-center justify-center gap-4">
-          {/* DİJİTAL SAAT EKRANI */}
+          {/* DİJİTAL SAAT EKRANI (Saat Kaç? modunda doğru cevap verilene kadar gizli) */}
           <div className="w-full bg-[#08223c]/95 border-2 border-cyan-300 rounded-3xl p-4 shadow-2xl flex flex-col items-center backdrop-blur-md">
             <span className="text-[10px] sm:text-xs font-black uppercase text-cyan-200 tracking-widest mb-1">
-              DİJİTAL SAAT GÖSTERGESİ
+              {hideDigitalAnswer ? 'SAAT KAÇ?' : 'DİJİTAL SAAT GÖSTERGESİ'}
             </span>
-            <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-cyan-300 drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]">
-              <span>{String(isAfternoon ? (currentHour === 12 ? 12 : currentHour + 12) : currentHour).padStart(2, '0')}</span>
-              <span className="animate-pulse">:</span>
-              <span>{String(currentMinute).padStart(2, '0')}</span>
-            </div>
+            {hideDigitalAnswer ? (
+              <>
+                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.45)]">
+                  <span>??</span>
+                  <span>:</span>
+                  <span>??</span>
+                </div>
+                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-cyan-100 bg-cyan-500/15 px-3 py-1 rounded-xl border border-cyan-300/40">
+                  Analog saate bakarak doğru şıkkı seç!
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-cyan-300 drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]">
+                  <span>{String(isAfternoon ? (currentHour === 12 ? 12 : currentHour + 12) : currentHour).padStart(2, '0')}</span>
+                  <span>:</span>
+                  <span>{String(currentMinute).padStart(2, '0')}</span>
+                </div>
 
-            {/* Türkçe Okunuş Kartı */}
-            <div className="mt-2 text-center text-xs sm:text-sm font-bold text-amber-200 bg-amber-400/20 px-3 py-1 rounded-xl border border-amber-300/60 shadow">
-              🗣️ {getTurkishTimeDescription(currentHour, currentMinute, isAfternoon)}
-            </div>
+                {/* Türkçe Okunuş Kartı */}
+                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-amber-200 bg-amber-400/20 px-3 py-1 rounded-xl border border-amber-300/60 shadow">
+                  🗣️ {getTurkishTimeDescription(currentHour, currentMinute, isAfternoon)}
+                </div>
 
-            {/* 12h / 24h Geçiş Butonu */}
-            <div className="mt-2 flex items-center gap-2 text-xs">
-              <button
-                onClick={() => setIsAfternoon(prev => !prev)}
-                className="px-3 py-1 rounded-xl bg-[#0b3356] hover:bg-[#0e416d] text-cyan-200 font-bold border border-cyan-400/60 cursor-pointer shadow transition-all"
-              >
-                {isAfternoon ? '🌙 Öğleden Sonra (PM)' : '☀️ Öğleden Önce (AM)'}
-              </button>
-            </div>
+                {/* 12h / 24h Geçiş Butonu */}
+                {gameTab !== 'oku' && (
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <button
+                      onClick={() => setIsAfternoon(prev => !prev)}
+                      className="px-3 py-1 rounded-xl bg-[#0b3356] hover:bg-[#0e416d] text-cyan-200 font-bold border border-cyan-400/60 cursor-pointer shadow transition-all"
+                    >
+                      {isAfternoon ? '🌙 Öğleden Sonra (PM)' : '☀️ Öğleden Önce (AM)'}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
           {/* OYUN TABINA GÖRE İÇERİK */}
@@ -697,14 +817,19 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
                 </p>
               </div>
 
-              {/* Hızlı İbre Ayar Butonları */}
-              <div className="w-full flex items-center justify-center gap-2 pt-1 border-t border-cyan-400/30 text-xs">
+              {/* Hızlı İbre Ayar Butonları (Saat + Dakika) */}
+              <div className="w-full flex flex-col items-center justify-center gap-2 pt-1.5 border-t border-cyan-400/30 text-xs">
                 <div className="flex items-center gap-1.5 flex-wrap justify-center">
-                  <span className="text-cyan-200 text-xs font-bold">Dakika:</span>
-                  <button onClick={() => adjustMinute(-15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow">-15dk</button>
-                  <button onClick={() => adjustMinute(-5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow">-5dk</button>
-                  <button onClick={() => adjustMinute(5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow">+5dk</button>
-                  <button onClick={() => adjustMinute(15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow">+15dk</button>
+                  <span className="text-sky-300 text-xs font-bold">Saat:</span>
+                  <button onClick={() => adjustHour(-1)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-sky-200 font-black border border-sky-400/50 cursor-pointer shadow active:scale-95">-1 Saat</button>
+                  <button onClick={() => adjustHour(1)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-sky-200 font-black border border-sky-400/50 cursor-pointer shadow active:scale-95">+1 Saat</button>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                  <span className="text-amber-300 text-xs font-bold">Dakika:</span>
+                  <button onClick={() => adjustMinute(-15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">-15dk</button>
+                  <button onClick={() => adjustMinute(-5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">-5dk</button>
+                  <button onClick={() => adjustMinute(5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">+5dk</button>
+                  <button onClick={() => adjustMinute(15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">+15dk</button>
                 </div>
               </div>
 
@@ -719,7 +844,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
               {/* Geri Bildirim */}
               {feedback === 'correct' && (
-                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm animate-bounce shadow">
+                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm shadow">
                   🎉 HARİKA! Saati tam doğru ayarladın! (+10 Puan)
                 </div>
               )}
@@ -760,7 +885,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               </div>
 
               {feedback === 'correct' && (
-                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm animate-bounce shadow">
+                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm shadow">
                   🎉 TEBRİKLER! Saati doğru okudun!
                 </div>
               )}
@@ -769,10 +894,10 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
           {gameTab === 'kesfet' && (
             <div className="w-full bg-[#0b3356]/95 border-2 border-purple-300 rounded-3xl p-4 flex flex-col items-center text-center gap-2 shadow-2xl backdrop-blur-md">
-              <Sparkles className="w-6 h-6 text-yellow-300 animate-spin" style={{ animationDuration: '6s' }} />
+              <Sparkles className="w-6 h-6 text-yellow-300" />
               <h4 className="text-base font-black text-white">Akıllı Tahta Serbest İnceleme</h4>
               <p className="text-xs text-cyan-100 leading-relaxed">
-                Soldaki saatin akrep ve yelkovanını parmağınızla veya fareyle çevirin. Dijital saat ve Türkçe okunuş anlık olarak güncellenecektir.
+                Soldaki saatin kadranına tıklayın veya akrep ve yelkovanı sürükleyin. Dijital saat ve Türkçe okunuş anlık olarak güncellenecektir.
               </p>
               <div className="w-full flex justify-center gap-2 mt-2">
                 <button

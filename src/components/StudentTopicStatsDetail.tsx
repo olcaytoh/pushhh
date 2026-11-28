@@ -17,6 +17,8 @@ import { Student } from '../types/student';
 import { getTopicInfo, getCurriculumTopicsForGrade } from '../utils/topicHelper';
 import { exportStudentsToPDF } from '../utils/studentPdfExport';
 import { StudentPerformanceChart } from './StudentPerformanceChart';
+import { evaluateStudentAchievementBadges } from '../utils/achievementBadges';
+import { StatsBadgeShelf } from './AchievementMotionBadges';
 
 interface StudentTopicStatsDetailProps {
   student: Student;
@@ -46,6 +48,7 @@ export const StudentTopicStatsDetail: React.FC<StudentTopicStatsDetailProps> = (
   const totalQuestions = student.totalCorrect + student.totalWrong;
   const overallSuccessRate = totalQuestions > 0 ? Math.round((student.totalCorrect / totalQuestions) * 100) : 0;
   const winRate = student.gamesPlayed > 0 ? Math.round((student.gamesWon / student.gamesPlayed) * 100) : 0;
+  const earnedStudentBadges = evaluateStudentAchievementBadges(student);
 
   // Prepare list of topics to display based on mode
   interface DisplayTopicItem {
@@ -234,6 +237,16 @@ export const StudentTopicStatsDetail: React.FC<StudentTopicStatsDetailProps> = (
           )}
         </div>
       </div>
+
+      {/* 1.2. ÖĞRENCİ BAŞARI ROZETLERİ (TEK SEFERLİK HAFİF ANİMASYON) */}
+      {earnedStudentBadges.length > 0 && (
+        <StatsBadgeShelf
+          badges={earnedStudentBadges}
+          animationKey={`student-${student.id}-${earnedStudentBadges.map(b => b.id).join('-')}`}
+          heading={`${student.name} Başarı Rozetleri`}
+          compact
+        />
+      )}
 
       {/* 1.5. ZAMAN İÇİNDEKİ BAŞARI İVMESİ GRAFİĞİ */}
       {showPerformanceChart && (

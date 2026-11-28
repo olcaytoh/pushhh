@@ -17,11 +17,16 @@ import {
 } from 'lucide-react';
 import {
   BILSEM_ACTIVITIES,
+  BILSEM_DIFFICULTY_META,
+  BILSEM_DIFFICULTY_MODES,
   BilsemActivityId,
+  BilsemDifficulty,
+  BilsemDifficultyMode,
   BilsemGrade,
   generateFreshBilsemSeed,
   getActivitiesForGrade,
   getMemoryRoundsForGrade,
+  getPointsForDifficulty,
   getQuizQuestionsForGrade,
   getScanRoundsForGrade,
   getSpotOddRoundsForGrade,
@@ -40,6 +45,8 @@ import { Student } from '../types/student';
 interface BilsemGameModalProps {
   activityId: BilsemActivityId;
   bilsemGrade?: BilsemGrade;
+  difficultyMode?: BilsemDifficultyMode;
+  onChangeDifficultyMode?: (mode: BilsemDifficultyMode) => void;
   onClose: () => void;
   onGoHome?: () => void;
   onSwitchActivity?: (nextId: BilsemActivityId) => void;
@@ -74,6 +81,8 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
   activityId,
   bilsemGrade,
+  difficultyMode,
+  onChangeDifficultyMode,
   onClose,
   onSwitchActivity,
   onCompleted,
@@ -87,6 +96,10 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
   onGameCompleted,
 }) => {
   const activeGrade: BilsemGrade = normalizeBilsemGrade(bilsemGrade ?? currentGrade);
+  const [localDifficultyMode, setLocalDifficultyMode] = useState<BilsemDifficultyMode>(
+    difficultyMode ?? 'asamali'
+  );
+  const activeDifficultyMode: BilsemDifficultyMode = difficultyMode ?? localDifficultyMode;
 
   const gradeActivities = useMemo(
     () => getActivitiesForGrade(activeGrade),
@@ -107,10 +120,10 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
   );
 
   const mode = getModeForActivity(activityId);
-  // Her etkinlik açılışında, üst/iç ileri-geri geçişte, sınıf değişiminde ve tekrarda benzersiz yeni seed üretilir.
+  // Her etkinlik açılışında, zorluk/sınıf değişiminde ve tekrarda benzersiz yeni seed üretilir.
   const [runSeed, setRunSeed] = useState(0);
   const seedStateRef = useRef<{ sig: string; seed: number } | null>(null);
-  const currentSeedSig = `${activityId}:${activeGrade}:${runSeed}`;
+  const currentSeedSig = `${activityId}:${activeGrade}:${activeDifficultyMode}:${runSeed}`;
   if (!seedStateRef.current || seedStateRef.current.sig !== currentSeedSig) {
     seedStateRef.current = {
       sig: currentSeedSig,
@@ -120,20 +133,32 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
   const sessionSeed = seedStateRef.current.seed;
 
   const quizQuestions = useMemo(
-    () => (mode === 'quiz' ? getQuizQuestionsForGrade(activityId, activeGrade, sessionSeed) : []),
-    [mode, activityId, activeGrade, sessionSeed]
+    () =>
+      mode === 'quiz'
+        ? getQuizQuestionsForGrade(activityId, activeGrade, sessionSeed, activeDifficultyMode)
+        : [],
+    [mode, activityId, activeGrade, sessionSeed, activeDifficultyMode]
   );
   const memoryRounds = useMemo(
-    () => (mode === 'memory' ? getMemoryRoundsForGrade(activeGrade, sessionSeed) : []),
-    [mode, activeGrade, sessionSeed]
+    () =>
+      mode === 'memory'
+        ? getMemoryRoundsForGrade(activeGrade, sessionSeed, activeDifficultyMode)
+        : [],
+    [mode, activeGrade, sessionSeed, activeDifficultyMode]
   );
   const scanRounds = useMemo(
-    () => (mode === 'scan' ? getScanRoundsForGrade(activeGrade, sessionSeed) : []),
-    [mode, activeGrade, sessionSeed]
+    () =>
+      mode === 'scan'
+        ? getScanRoundsForGrade(activeGrade, sessionSeed, activeDifficultyMode)
+        : [],
+    [mode, activeGrade, sessionSeed, activeDifficultyMode]
   );
   const spotRounds = useMemo(
-    () => (mode === 'spot_odd' ? getSpotOddRoundsForGrade(activeGrade, sessionSeed) : []),
-    [mode, activeGrade, sessionSeed]
+    () =>
+      mode === 'spot_odd'
+        ? getSpotOddRoundsForGrade(activeGrade, sessionSeed, activeDifficultyMode)
+        : [],
+    [mode, activeGrade, sessionSeed, activeDifficultyMode]
   );
 
   const totalSteps =
@@ -144,6 +169,15 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
       : mode === 'scan'
       ? scanRounds.length
       : spotRounds.length;
+
+  const stepDifficulties: BilsemDifficulty[] = useMemo(() => {
+    const fallback: BilsemDifficulty =
+      activeDifficultyMode === 'asamali' ? 'kolay' : activeDifficultyMode;
+    if (mode === 'quiz') return quizQuestions.map((q) => q.difficulty ?? fallback);
+    if (mode === 'memory') return memoryRounds.map((r) => r.difficulty ?? fallback);
+    if (mode === 'scan') return scanRounds.map((r) => r.difficulty ?? fallback);
+    return spotRounds.map((r) => r.difficulty ?? fallback);
+  }, [mode, quizQuestions, memoryRounds, scanRounds, spotRounds, activeDifficultyMode]);
 
   // Shared game progress state
   const [stepIndex, setStepIndex] = useState(0);
@@ -250,6 +284,22 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
     setRunSeed((prev) => prev + 1);
   };
 
+  const handleDifficultyChange = (nextMode: BilsemDifficultyMode) => {
+    if (nextMode === activeDifficultyMode) return;
+    playMp3?.('/op.mp3');
+    setLocalDifficultyMode(nextMode);
+    onChangeDifficultyMode?.(nextMode);
+    resetRoundStates();
+    setStepIndex(0);
+    setCorrectCount(0);
+    setWrongCount(0);
+    setScore(0);
+    setIsFinished(false);
+    setFailedByThreeStrikes(false);
+    setAutoNextSeconds(null);
+    setRunSeed((prev) => prev + 1);
+  };
+
   useEffect(() => {
     resetRoundStates();
     setStepIndex(0);
@@ -261,7 +311,7 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
     setAutoNextSeconds(null);
     return () => clearTimers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activityId, activeGrade]);
+  }, [activityId, activeGrade, activeDifficultyMode]);
 
   // Memory Matrix timer setup for preview phase
   useEffect(() => {
@@ -398,6 +448,23 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
     }
   };
 
+  // Current round references
+  const activeQuiz = mode === 'quiz' ? quizQuestions[stepIndex] : null;
+  const activeMemory = mode === 'memory' ? memoryRounds[stepIndex] : null;
+  const activeScan = mode === 'scan' ? scanRounds[stepIndex] : null;
+  const activeSpot = mode === 'spot_odd' ? spotRounds[stepIndex] : null;
+
+  const currentStepDifficulty: BilsemDifficulty =
+    stepDifficulties[stepIndex] ??
+    (activeDifficultyMode === 'asamali' ? 'kolay' : activeDifficultyMode);
+  const currentStepDifficultyMeta = BILSEM_DIFFICULTY_META[currentStepDifficulty];
+  const currentStepPoints = getPointsForDifficulty(currentStepDifficulty);
+  const prevStepDifficulty = stepIndex > 0 ? stepDifficulties[stepIndex - 1] : null;
+  const justLeveledUp =
+    activeDifficultyMode === 'asamali' &&
+    prevStepDifficulty !== null &&
+    prevStepDifficulty !== currentStepDifficulty;
+
   // --------------------------------------------------------------------------
   // HANDLERS BY MODE
   // --------------------------------------------------------------------------
@@ -409,7 +476,7 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
     if (isCorrect) {
       setQuizOutcome('correct');
       setCorrectCount((c) => c + 1);
-      setScore((s) => s + 20);
+      setScore((s) => s + currentStepPoints);
       playMp3?.('/dogru.mp3');
       onQuestionAnswered?.(true, 0);
     } else {
@@ -431,7 +498,7 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
       if (nextSelected.length === round.targets.length) {
         setMemoryPhase('won');
         setCorrectCount((c) => c + 1);
-        setScore((s) => s + 25);
+        setScore((s) => s + currentStepPoints);
         playMp3?.('/dogru.mp3');
         onQuestionAnswered?.(true, 0);
       } else {
@@ -484,7 +551,7 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
       if (nextSelected.length === totalTargets) {
         setScanCompletedRound(true);
         setCorrectCount((c) => c + 1);
-        setScore((s) => s + 25);
+        setScore((s) => s + currentStepPoints);
         playMp3?.('/dogru.mp3');
         onQuestionAnswered?.(true, 0);
       } else {
@@ -505,7 +572,7 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
     if (variant === 'odd') {
       setSpotOutcome('correct');
       setCorrectCount((c) => c + 1);
-      setScore((s) => s + 20);
+      setScore((s) => s + currentStepPoints);
       playMp3?.('/dogru.mp3');
       onQuestionAnswered?.(true, 0);
     } else {
@@ -515,12 +582,6 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
       onQuestionAnswered?.(false, 0);
     }
   };
-
-  // Current round references
-  const activeQuiz = mode === 'quiz' ? quizQuestions[stepIndex] : null;
-  const activeMemory = mode === 'memory' ? memoryRounds[stepIndex] : null;
-  const activeScan = mode === 'scan' ? scanRounds[stepIndex] : null;
-  const activeSpot = mode === 'spot_odd' ? spotRounds[stepIndex] : null;
 
   const currentHint =
     activeQuiz?.hint ||
@@ -638,12 +699,85 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
+
+          {/* ZORLUK SEÇİCİ ŞERİT (AŞAMALI / KOLAY / ZOR / ÇOK ZOR) */}
+          <div className="w-full pt-1.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Zorluk Seviyesi">
+              {BILSEM_DIFFICULTY_MODES.map((m) => {
+                const isSelected = activeDifficultyMode === m.id;
+                const activeCls =
+                  m.id === 'asamali'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                    : BILSEM_DIFFICULTY_META[m.id].activeTabClass;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => handleDifficultyChange(m.id)}
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] sm:text-xs font-black transition cursor-pointer whitespace-nowrap ${
+                      isSelected
+                        ? activeCls
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {m.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 10 Soruluk Renkli Zorluk İlerleme Çubuğu */}
+            {!isFinished && totalSteps > 0 && (
+              <div className="flex items-center gap-2 ml-auto">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[11px] font-black whitespace-nowrap ${currentStepDifficultyMeta.badgeClass}`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${currentStepDifficultyMeta.dotClass}`} />
+                  <span>{currentStepDifficultyMeta.stageLabel}</span>
+                  <span className="opacity-75">+{currentStepPoints}P</span>
+                </span>
+                <div className="hidden sm:flex items-center gap-1" aria-label="Soru Zorluk Dağılımı">
+                  {stepDifficulties.map((tier, idx) => {
+                    const tierDot = BILSEM_DIFFICULTY_META[tier].dotClass;
+                    const isCurrent = idx === stepIndex;
+                    const isPast = idx < stepIndex;
+                    return (
+                      <span
+                        key={idx}
+                        title={`Soru ${idx + 1}: ${BILSEM_DIFFICULTY_META[tier].label}`}
+                        className={`h-2 rounded-full transition-all ${tierDot} ${
+                          isCurrent
+                            ? 'w-5 ring-2 ring-slate-900/40'
+                            : isPast
+                            ? 'w-2.5 opacity-95'
+                            : 'w-2.5 opacity-30'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* ORTA ETKİNLİK SAHNESİ */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto px-2 sm:px-4 py-1.5 sm:py-2 flex flex-col items-center justify-start">
         <div className="w-full max-w-4xl my-auto rounded-2xl sm:rounded-3xl bg-slate-100/95 backdrop-blur-md border border-slate-300 shadow-2xl p-2.5 sm:p-5 flex flex-col gap-2 sm:gap-3 text-slate-900">
+          {!isFinished && justLeveledUp && (
+            <div
+              className={`rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-black flex items-center justify-center gap-2 ${currentStepDifficultyMeta.sectionHeaderClass}`}
+            >
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span>
+                Seviye Yükseldi! Şimdi {currentStepDifficultyMeta.stageLabel} Soruları (+{currentStepPoints} Puan)
+              </span>
+            </div>
+          )}
+
           {showHint && !isFinished && (
             <div className="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
               <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -715,6 +849,26 @@ export const BilsemGameModal: React.FC<BilsemGameModalProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                {!failedByThreeStrikes && activeDifficultyMode === 'kolay' && (
+                  <button
+                    type="button"
+                    onClick={() => handleDifficultyChange('zor')}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer active:scale-95 transition"
+                  >
+                    <span>Zor Seviyeye Geç</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+                {!failedByThreeStrikes && activeDifficultyMode === 'zor' && (
+                  <button
+                    type="button"
+                    onClick={() => handleDifficultyChange('cok_zor')}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer active:scale-95 transition"
+                  >
+                    <span>Çok Zor Seviyeye Geç</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleRestartActivity}

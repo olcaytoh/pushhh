@@ -36,6 +36,8 @@ import { topics2ndGrade } from '../data/topics2ndGrade';
 import { topics3rdGrade } from '../data/topics3rdGrade';
 import { topics4thGrade } from '../data/topics4thGrade';
 import { halatCekmeTopics } from '../data/halatCekmeTopics';
+import { evaluateGradeStatsBadges } from '../utils/achievementBadges';
+import { StatsBadgeShelf, StatsModalMotionShell } from './AchievementMotionBadges';
 
 export const Cute3DRobotMascotSVG: React.FC<{ sizePx?: number; className?: string }> = ({ sizePx = 90, className = '' }) => (
   <div className={`relative flex items-center justify-center shrink-0 ${className}`} style={{ width: sizePx, height: sizePx }}>
@@ -727,10 +729,73 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
     { grade: 4, label: '4. SINIF', icon: '/icon_4.webp', theme: 'from-purple-600 to-fuchsia-700', ring: 'ring-purple-400' }
   ];
 
+  const gradeAchievementBadges = (() => {
+    if (viewMode === 'tek_kisilik') {
+      const activeSingleTopics = topicKeys.filter(
+        k => ((singleTopicStats[k]?.dogru || 0) + (singleTopicStats[k]?.yanlis || 0)) > 0
+      ).length;
+      return evaluateGradeStatsBadges({
+        totalCorrect: gradeSingleDogru,
+        totalWrong: gradeSingleYanlis,
+        accuracy: gradeSingleAccuracy,
+        wins: currentSingleStats?.wins || 0,
+        activeTopicsCount: activeSingleTopics,
+      });
+    }
+    if (viewMode === 'ogrenciler') {
+      const stuCorrect = gradeStudents.reduce((s, st) => s + (st.totalCorrect || 0), 0);
+      const stuWrong = gradeStudents.reduce((s, st) => s + (st.totalWrong || 0), 0);
+      const stuWins = gradeStudents.reduce((s, st) => s + (st.gamesWon || 0), 0);
+      const stuTopicsSet = new Set<string>();
+      gradeStudents.forEach(st => {
+        Object.entries(st.topicStats || {}).forEach(([tk, val]) => {
+          if ((val.correct || 0) + (val.wrong || 0) > 0) stuTopicsSet.add(tk);
+        });
+      });
+      return evaluateGradeStatsBadges({
+        totalCorrect: stuCorrect,
+        totalWrong: stuWrong,
+        accuracy: studentAvgAccuracy,
+        wins: stuWins,
+        activeTopicsCount: stuTopicsSet.size,
+        studentsCount: gradeStudents.length,
+      });
+    }
+    if (viewMode === 'gruplar') {
+      const grpCorrect = groupsList.reduce((s, g) => s + (g.dogru || 0), 0);
+      const grpWrong = groupsList.reduce((s, g) => s + (g.yanlis || 0), 0);
+      const grpTotal = grpCorrect + grpWrong;
+      const grpWins = groupsList.reduce((s, g) => s + (g.wins || 0), 0);
+      const grpTopicsSet = new Set<string>();
+      groupsList.forEach(g => {
+        Object.entries(g.topicStats || {}).forEach(([tk, val]) => {
+          if ((val.dogru || 0) + (val.yanlis || 0) > 0) grpTopicsSet.add(tk);
+        });
+      });
+      return evaluateGradeStatsBadges({
+        totalCorrect: grpCorrect,
+        totalWrong: grpWrong,
+        accuracy: grpTotal > 0 ? Math.round((grpCorrect / grpTotal) * 100) : 0,
+        wins: grpWins,
+        activeTopicsCount: grpTopicsSet.size,
+      });
+    }
+    const activeGradeTopics = Object.values(activeGradeStats).filter(
+      st => ((st?.dogru || 0) + (st?.yanlis || 0)) > 0
+    ).length;
+    return evaluateGradeStatsBadges({
+      totalCorrect: gradeTotalDogru,
+      totalWrong: gradeTotalYanlis,
+      accuracy: gradeAccuracy,
+      wins: currentSingleStats?.wins || 0,
+      activeTopicsCount: activeGradeTopics,
+    });
+  })();
+
   return (
     <div className="fixed inset-0 bg-[#0f0a2e]/95 backdrop-blur-xl z-[300] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
       {/* VIBRANT PURPLE CONTAINER FRAME - USING FULL EXPANDABLE HEIGHT */}
-      <div className="bg-gradient-to-b from-[#3b239b] via-[#2f1b82] to-[#1e0f5c] text-white rounded-[22px] sm:rounded-[30px] border-2 sm:border-3 border-[#7d60ff]/50 shadow-[0_25px_70px_rgba(15,5,45,0.95)] max-w-3xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden relative">
+      <StatsModalMotionShell className="bg-gradient-to-b from-[#3b239b] via-[#2f1b82] to-[#1e0f5c] text-white rounded-[22px] sm:rounded-[30px] border-2 sm:border-3 border-[#7d60ff]/50 shadow-[0_25px_70px_rgba(15,5,45,0.95)] max-w-3xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden relative">
         
         {/* COMPACT TOP HEADER - REDUCED HEIGHT FOR MORE TOPIC SPACE */}
         <div className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-[#240e78] via-[#351996] to-[#240e78] border-b border-[#7d60ff]/30 shrink-0 flex items-center justify-between gap-2">
@@ -872,7 +937,7 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
               <Award size={13} className="text-amber-300 shrink-0" />
               <span>🎓 {currentGrade}. Sınıf Öğrencileri ({gradeStudents.length})</span>
               {studentTotalQuestions > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] shadow-sm ml-0.5 animate-pulse">
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] shadow-sm ml-0.5">
                   {studentTotalQuestions} Soru
                 </span>
               )}
@@ -1125,6 +1190,16 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+          {gradeAchievementBadges.length > 0 && (
+            <div className="mt-1.5">
+              <StatsBadgeShelf
+                badges={gradeAchievementBadges}
+                animationKey={`grade-${currentGrade}-${viewMode}-${gradeAchievementBadges.map(b => b.id).join('-')}`}
+                heading={`${currentGrade}. Sınıf Başarı Rozetleri`}
+                compact
+              />
             </div>
           )}
         </div>
@@ -1878,7 +1953,7 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
           </div>
         </div>
 
-      </div>
+      </StatsModalMotionShell>
     </div>
   );
 };

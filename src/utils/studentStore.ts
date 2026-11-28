@@ -257,6 +257,9 @@ export function setActiveStoreUser(userId: string | null, userEmail?: string | n
 }
 
 export function setActiveStoreUserId(userId: string | null): void {
+  if (!userId || userId !== currentStoreUserId) {
+    currentStoreUserEmail = null;
+  }
   currentStoreUserId = userId;
 }
 
@@ -333,195 +336,37 @@ export function normalizeStudentName(name: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-const OLCAYTO_FULL_NAME_BY_ID: Record<string, string> = {
-  'std_g2_1': 'Aybüke Yaylak',
-  'std_g2_2': 'Betül Sare Topkara',
-  'std_g2_3': 'Buğlem Can',
-  'std_g2_4': 'Çınar Eymen Karaca',
-  'std_g2_5': 'Derin Defne Gökhan',
-  'std_g2_6': 'Efekan Yörükoğlu',
-  'std_g2_7': 'Elif Su Tekin',
-  'std_g2_8': 'Eslem Deri',
-  'std_g2_9': 'Eymen Toprak',
-  'std_g2_10': 'Güneş Karadoğan',
-  'std_g2_11': 'Hatice Kübra Demir',
-  'std_g2_12': 'Harun Ali Gökcan',
-  'std_g2_13': 'Harun Yıldırım',
-  'std_g2_14': 'Miraç Kütük',
-  'std_g2_15': 'Muhammed E. Çetin',
-  'std_g2_16': 'Osman Emir Öztürk',
-  'std_g2_17': 'Ömer Asaf Tekin',
-  'std_g2_18': 'Ömer Faruk Öcel',
-  'std_g2_19': 'Ravza Fidan',
-  'std_g2_20': 'Sudem Can',
-  'std_g2_21': 'Umut Kılıç',
-  'std_g2_22': 'Zeynep Koç',
-  'std_g2_23': 'Zilan Demir'
-};
-
-const OLCAYTO_FULL_NAME_BY_FIRSTNAME: Record<string, string> = {
-  // Spaceless normalized keys (from normalizeStudentName)
-  'aybuke': 'Aybüke Yaylak',
-  'aybukeyaylak': 'Aybüke Yaylak',
-  'betulsare': 'Betül Sare Topkara',
-  'betul': 'Betül Sare Topkara',
-  'betulsaretopkara': 'Betül Sare Topkara',
-  'buglem': 'Buğlem Can',
-  'buglemcan': 'Buğlem Can',
-  'cinareymen': 'Çınar Eymen Karaca',
-  'cinar': 'Çınar Eymen Karaca',
-  'cinareymenkaraca': 'Çınar Eymen Karaca',
-  'derindefne': 'Derin Defne Gökhan',
-  'derin': 'Derin Defne Gökhan',
-  'derindefnegokhan': 'Derin Defne Gökhan',
-  'efekan': 'Efekan Yörükoğlu',
-  'efekanyorukoglu': 'Efekan Yörükoğlu',
-  'elifsu': 'Elif Su Tekin',
-  'elif': 'Elif Su Tekin',
-  'elifsutekin': 'Elif Su Tekin',
-  'eslem': 'Eslem Deri',
-  'eslemderi': 'Eslem Deri',
-  'eymen': 'Eymen Toprak',
-  'eymentoprak': 'Eymen Toprak',
-  'gunes': 'Güneş Karadoğan',
-  'guneskaradogan': 'Güneş Karadoğan',
-  'haticekubra': 'Hatice Kübra',
-  'hatice': 'Hatice Kübra',
-  'harunali': 'Harun Ali Gökcan',
-  'harunaligokcan': 'Harun Ali Gökcan',
-  'harun': 'Harun Yıldırım',
-  'harunyildirim': 'Harun Yıldırım',
-  'mirac': 'Miraç Kütük',
-  'mirackutuk': 'Miraç Kütük',
-  'muhammedeymen': 'Muhammed E. Çetin',
-  'muhammedecetin': 'Muhammed E. Çetin',
-  'muhammed': 'Muhammed E. Çetin',
-  'osmanemir': 'Osman Emir Öztürk',
-  'osman': 'Osman Emir Öztürk',
-  'osmanemirozturk': 'Osman Emir Öztürk',
-  'omerasaf': 'Ömer Asaf Tekin',
-  'omerasaftekin': 'Ömer Asaf Tekin',
-  'omerfaruk': 'Ömer Faruk Öcel',
-  'omerfarukocel': 'Ömer Faruk Öcel',
-  'oykuliya': 'Hatice Kübra',
-  'ravza': 'Ravza Fidan',
-  'ravzafidan': 'Ravza Fidan',
-  'sudem': 'Sudem Can',
-  'sudemcan': 'Sudem Can',
-  'umut': 'Umut Kılıç',
-  'umutkilic': 'Umut Kılıç',
-  'zeynep': 'Zeynep Koç',
-  'zeynepkoc': 'Zeynep Koç',
-  'zilan': 'Zilan Demir',
-  'zilandemir': 'Zilan Demir',
-
-  // Raw spaced keys as backup
-  'aybuke yaylak': 'Aybüke Yaylak',
-  'betul sare': 'Betül Sare Topkara',
-  'betul sare topkara': 'Betül Sare Topkara',
-  'buglem can': 'Buğlem Can',
-  'cinar eymen': 'Çınar Eymen Karaca',
-  'cinar eymen karaca': 'Çınar Eymen Karaca',
-  'derin defne': 'Derin Defne Gökhan',
-  'derin defne gokhan': 'Derin Defne Gökhan',
-  'efekan yorukoglu': 'Efekan Yörükoğlu',
-  'elif su': 'Elif Su Tekin',
-  'elif su tekin': 'Elif Su Tekin',
-  'eslem deri': 'Eslem Deri',
-  'eymen toprak': 'Eymen Toprak',
-  'gunes karadogan': 'Güneş Karadoğan',
-  'hatice kubra': 'Hatice Kübra',
-  'harun ali': 'Harun Ali Gökcan',
-  'harun ali gokcan': 'Harun Ali Gökcan',
-  'harun yildirim': 'Harun Yıldırım',
-  'mirac kutuk': 'Miraç Kütük',
-  'muhammed eymen': 'Muhammed E. Çetin',
-  'muhammed e. cetin': 'Muhammed E. Çetin',
-  'muhammed e cetin': 'Muhammed E. Çetin',
-  'osman emir': 'Osman Emir Öztürk',
-  'osman emir ozturk': 'Osman Emir Öztürk',
-  'omer asaf': 'Ömer Asaf Tekin',
-  'omer asaf tekin': 'Ömer Asaf Tekin',
-  'omer faruk': 'Ömer Faruk Öcel',
-  'omer faruk ocel': 'Ömer Faruk Öcel',
-  'oyku liya': 'Hatice Kübra',
-  'ravza fidan': 'Ravza Fidan',
-  'sudem can': 'Sudem Can',
-  'umut kilic': 'Umut Kılıç',
-  'zeynep koc': 'Zeynep Koç',
-  'zilan demir': 'Zilan Demir'
-};
-
 /**
- * 23 kişilik sınıf listesindeki öğrencilere 2. isim ve soyadlarını otomatik ekler.
- * Mevcut çözülen soru ve oyun istatistiklerini kesinlikle sıfırlamadan korur.
+ * Öğrenci adlarına başka bir öğretmenin veya sınıfın soyadının otomatik eklenmesini
+ * önlemek için öğrenci isimlerine kesinlikle müdahale etmez.
  */
-export function upgradeOlcaytoStudentNames(students: Student[], userEmail?: string | null): Student[] {
+export function upgradeOlcaytoStudentNames(students: Student[], _userEmail?: string | null): Student[] {
   if (!Array.isArray(students) || students.length === 0) return [];
-  const email = (userEmail || currentStoreUserEmail || '').trim().toLowerCase();
-  const isOlcayto = isOlcaytoUser(email);
-  const isBanu = isBanuUser(email);
-  if (!isOlcayto && !isBanu) return students;
-
-  return students.map(s => {
-    if (!s || !s.name) return s;
-
-    // Check by ID first (std_g2_1 .. std_g2_23)
-    let newFullName: string | null = (s.id && OLCAYTO_FULL_NAME_BY_ID[s.id]) ? OLCAYTO_FULL_NAME_BY_ID[s.id] : null;
-
-    if (!newFullName) {
-      // Check by normalized name (without spaces or accents)
-      const norm = normalizeStudentName(s.name);
-      newFullName = OLCAYTO_FULL_NAME_BY_FIRSTNAME[norm] || null;
-    }
-
-    if (!newFullName) {
-      // Check raw lowercase trimmed
-      const rawLower = s.name.trim().toLowerCase();
-      newFullName = OLCAYTO_FULL_NAME_BY_FIRSTNAME[rawLower] || null;
-    }
-
-    if (newFullName) {
-      let preferredClass = s.className;
-      if (isOlcayto) {
-        preferredClass = '2-C';
-      } else if (isBanu) {
-        preferredClass = (preferredClass === '2-A' || !preferredClass) ? '2-B' : preferredClass;
-      } else if (!preferredClass) {
-        preferredClass = '2-C';
-      }
-      return {
-        ...s,
-        name: newFullName,
-        className: preferredClass,
-        grade: 2
-      };
-    }
-    return s;
-  });
+  return students;
 }
 
 /**
- * Deduplicates any student array so each student (by grade + normalized name) appears exactly once.
- * Merges duplicate records preserving the highest statistics, won games, and topic details.
+ * Deduplicates any student array so each student (by ID or by grade + normalized name) appears exactly once.
+ * Merges duplicate records preserving the highest statistics, won games, and topic details,
+ * while strictly respecting manual name/class edits (preferring the newest updatedAt).
  */
 export function deduplicateStudents(students: Student[] = [], userEmail?: string | null): Student[] {
   if (!Array.isArray(students) || students.length === 0) return [];
   const effectiveEmail = (userEmail || currentStoreUserEmail || '').trim().toLowerCase();
 
-  // Always upgrade Olcayto's 23 students so 2nd names and surnames are guaranteed
-  const preparedStudents = upgradeOlcaytoStudentNames(students, effectiveEmail);
-
   const map = new Map<string, Student>();
+  const idToKey = new Map<string, string>();
   const order: string[] = [];
 
-  for (const s of preparedStudents) {
+  for (const s of students) {
     if (!s || !s.name || typeof s.name !== 'string' || !s.name.trim()) continue;
     const grade = (s.grade && [1, 2, 3, 4].includes(Number(s.grade))) ? Number(s.grade) : 2;
     const normKey = `${grade}__${normalizeStudentName(s.name)}`;
+    const existingKeyById = s.id ? idToKey.get(s.id) : undefined;
+    const matchKey = existingKeyById ?? (map.has(normKey) ? normKey : undefined);
 
-    if (map.has(normKey)) {
-      const existing = map.get(normKey)!;
+    if (matchKey && map.has(matchKey)) {
+      const existing = map.get(matchKey)!;
       const mergedTopicStats = { ...(existing.topicStats || {}) };
 
       if (s.topicStats) {
@@ -539,32 +384,44 @@ export function deduplicateStudents(students: Student[] = [], userEmail?: string
         });
       }
 
-      const preferredId = (existing.id && existing.id.startsWith('std_g2_')) 
-        ? existing.id 
-        : (s.id && s.id.startsWith('std_g2_')) 
-        ? s.id 
-        : (existing.id || s.id);
+      const existingUpdated = existing.updatedAt ? Date.parse(existing.updatedAt) || 0 : 0;
+      const incomingUpdated = s.updatedAt ? Date.parse(s.updatedAt) || 0 : 0;
+      const incomingIsNewer = incomingUpdated > existingUpdated;
 
-      let preferredClassName = existing.className || s.className;
-      if (grade === 2 && isOlcaytoUser(effectiveEmail)) {
-        preferredClassName = '2-C';
-      } else if (grade === 2 && isBanuUser(effectiveEmail)) {
-        preferredClassName = (preferredClassName === '2-A' || !preferredClassName) ? '2-B' : preferredClassName;
-      } else if (grade === 3 && isMushatUser(effectiveEmail)) {
-        preferredClassName = '3/C';
-      } else if (!preferredClassName) {
-        preferredClassName = `${grade}-A`;
+      const primary = incomingIsNewer ? s : existing;
+      const secondary = incomingIsNewer ? existing : s;
+
+      const preferredId = existing.id || s.id;
+      const preferredGrade = (primary.grade && [1, 2, 3, 4].includes(Number(primary.grade)))
+        ? Number(primary.grade)
+        : grade;
+
+      let preferredClassName = primary.className || secondary.className;
+      if (!preferredClassName) {
+        if (preferredGrade === 2 && isOlcaytoUser(effectiveEmail)) {
+          preferredClassName = '2-C';
+        } else if (preferredGrade === 2 && isBanuUser(effectiveEmail)) {
+          preferredClassName = '2-B';
+        } else if (preferredGrade === 3 && isMushatUser(effectiveEmail)) {
+          preferredClassName = '3/C';
+        } else {
+          preferredClassName = `${preferredGrade}-A`;
+        }
       }
 
-      const cleanName = existing.name || s.name;
+      const cleanName = primary.name.trim() || secondary.name.trim();
+      const latestUpdatedAt = incomingIsNewer
+        ? s.updatedAt
+        : (existing.updatedAt || s.updatedAt);
 
       const merged: Student = {
-        ...existing,
+        ...secondary,
+        ...primary,
         id: preferredId,
         name: cleanName,
-        avatar: existing.avatar || s.avatar,
-        avatarBg: existing.avatarBg || s.avatarBg,
-        grade,
+        avatar: primary.avatar || secondary.avatar,
+        avatarBg: primary.avatarBg || secondary.avatarBg,
+        grade: preferredGrade,
         className: preferredClassName,
         totalCorrect: Math.max(existing.totalCorrect || 0, s.totalCorrect || 0),
         totalWrong: Math.max(existing.totalWrong || 0, s.totalWrong || 0),
@@ -572,27 +429,34 @@ export function deduplicateStudents(students: Student[] = [], userEmail?: string
         gamesWon: Math.max(existing.gamesWon || 0, s.gamesWon || 0),
         topicStats: mergedTopicStats,
         dailyHistory: mergeDailyHistory(existing.dailyHistory, s.dailyHistory),
-        createdAt: existing.createdAt || s.createdAt || new Date().toISOString()
+        createdAt: existing.createdAt || s.createdAt || new Date().toISOString(),
+        ...(latestUpdatedAt ? { updatedAt: latestUpdatedAt } : {})
       };
 
-      map.set(normKey, merged);
+      map.set(matchKey, merged);
+      if (merged.id) idToKey.set(merged.id, matchKey);
     } else {
       let finalClass = s.className;
-      if (grade === 2 && isOlcaytoUser(effectiveEmail)) {
-        finalClass = '2-C';
-      } else if (grade === 2 && isBanuUser(effectiveEmail)) {
-        finalClass = (finalClass === '2-A' || !finalClass) ? '2-B' : finalClass;
-      } else if (grade === 3 && isMushatUser(effectiveEmail)) {
-        finalClass = '3/C';
-      } else if (!finalClass) {
-        finalClass = `${grade}-A`;
+      if (!finalClass) {
+        if (grade === 2 && isOlcaytoUser(effectiveEmail)) {
+          finalClass = '2-C';
+        } else if (grade === 2 && isBanuUser(effectiveEmail)) {
+          finalClass = '2-B';
+        } else if (grade === 3 && isMushatUser(effectiveEmail)) {
+          finalClass = '3/C';
+        } else {
+          finalClass = `${grade}-A`;
+        }
       }
 
-      map.set(normKey, {
+      const cleanStudent: Student = {
         ...s,
+        name: s.name.trim(),
         grade,
         className: finalClass
-      });
+      };
+      map.set(normKey, cleanStudent);
+      if (cleanStudent.id) idToKey.set(cleanStudent.id, normKey);
       order.push(normKey);
     }
   }
