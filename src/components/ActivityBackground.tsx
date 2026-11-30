@@ -131,7 +131,7 @@ export const ActivityBackground: React.FC<ActivityBackgroundProps> = ({
       {currentTheme === 'akvaryum' && (
         <div className="absolute inset-0">
           <img 
-            src="/akvaryum_arkaplan.jpeg" 
+            src="/assets/aistudio/Renkli_Mercan_Resifinde_Gu_nes__Is__nlar__0e66d933.png" 
             alt="Akvaryum Arka Planı"
             className="w-full h-full object-cover object-center filter brightness-105 contrast-105"
           />

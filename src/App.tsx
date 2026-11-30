@@ -13,6 +13,8 @@ import { speakTurkish } from './utils/turkishSpeech';
 import { AppLanguageProvider, useAppLanguage } from './utils/appLanguage';
 import { QuestionData, StatRecord, PlayerData, GroupStatsRecord, SinglePlayerStatsRecord } from './types';
 import { RecentTopicsTicker, RecentTopicActionId } from './components/RecentTopicsTicker';
+import { ScreenDrawOverlay } from './components/ScreenDrawOverlay';
+import { PenToolIcon } from './pdfEditor/components/Icons';
 
 const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'header' | 'home' }> = ({
   onPlayClick,
@@ -2795,6 +2797,7 @@ const getPlayerLevelInfo = (statsData: Record<string, StatRecord>, badgeCounts: 
 export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void } = {}) {
   const [isLandscape, setIsLandscape] = useState<boolean>(false);
   const [showOrientationToast, setShowOrientationToast] = useState<string | null>(null);
+  const [isScreenDrawOpen, setIsScreenDrawOpen] = useState<boolean>(false);
 
   const toggleOrientation = () => {
     try {
@@ -8814,11 +8817,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         {/* AYIRICI ÇİZGİ */}
         <div className="h-7 sm:h-10 w-0.5 bg-slate-700/80 rounded-full mx-0.5 shrink-0" />
 
-        {/* ÇEVRİMDIŞI PDF GÖRÜNTÜLEYİCİ VE NOT EDİTÖRÜ BUTONU */}
-        <div className="flex items-center bg-[#0f182c] p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md shrink-0">
+        {/* ÇEVRİMDIŞI PDF GÖRÜNTÜLEYİCİ VE EKRAN ÜSTÜ YAZI KALEMİ */}
+        <div className="flex items-center gap-1 bg-[#0f182c] p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md shrink-0">
           <button
             onClick={() => {
               playMp3('/op.mp3');
+              setIsScreenDrawOpen(false);
               if (onOpenPdfEditor) {
                 onOpenPdfEditor();
               } else {
@@ -8847,6 +8851,33 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
               <path d="M8 17h5" />
             </svg>
             <span>PDF</span>
+          </button>
+
+          {/* EKRAN ÜSTÜ YAZI YAZMA KALEMİ (Kapanınca tüm yazılanlar silinir) */}
+          <button
+            type="button"
+            onClick={() => {
+              playMp3('/op.mp3');
+              setIsScreenDrawOpen((prev) => !prev);
+            }}
+            aria-pressed={isScreenDrawOpen}
+            title={
+              isScreenDrawOpen
+                ? 'Ekran Kalemini Kapat (Yazılan her şey silinir)'
+                : 'Ekran Üstüne Yazı Yaz (Kalem, Silgi, İmleç — Kapanınca yazılanlar silinir)'
+            }
+            aria-label="Ekran Kalemi"
+            className={`relative group h-8 xs:h-9 sm:h-11 px-2.5 sm:px-3 rounded-lg sm:rounded-xl active:scale-95 border flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 text-white font-black text-xs sm:text-sm tracking-wide ${
+              isScreenDrawOpen
+                ? 'bg-gradient-to-b from-emerald-500 to-teal-600 border-emerald-300 ring-2 ring-emerald-300/70 shadow-[0_0_14px_rgba(16,185,129,0.55)]'
+                : 'bg-gradient-to-b from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 border-emerald-400/70 shadow-[0_2px_8px_rgba(16,185,129,0.3)]'
+            }`}
+          >
+            <PenToolIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
+            <span className="hidden sm:inline">Kalem</span>
+            {isScreenDrawOpen && (
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]" />
+            )}
           </button>
         </div>
 
@@ -15715,6 +15746,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         isOpen={showAndroidAppsModal}
         onClose={() => setShowAndroidAppsModal(false)}
         playMp3={playMp3}
+      />
+
+      {/* EKRAN ÜSTÜ YAZI YAZMA KALEMİ KATMANI (Kapandığında yazılan her şey silinir) */}
+      <ScreenDrawOverlay
+        isOpen={isScreenDrawOpen}
+        onClose={() => setIsScreenDrawOpen(false)}
       />
     </div>
     </AppLanguageProvider>

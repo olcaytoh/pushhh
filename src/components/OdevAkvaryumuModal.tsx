@@ -1006,7 +1006,7 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
           ref={aquariumRef}
           className="relative flex-1 w-full min-h-0 overflow-hidden select-none cursor-default bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: "url('/akvaryum_arkaplan.jpeg')",
+            backgroundImage: "url('/assets/aistudio/Renkli_Mercan_Resifinde_Gu_nes__Is__nlar__0e66d933.png')",
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
