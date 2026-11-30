@@ -15,6 +15,8 @@ import { QuestionData, StatRecord, PlayerData, GroupStatsRecord, SinglePlayerSta
 import { RecentTopicsTicker, RecentTopicActionId } from './components/RecentTopicsTicker';
 import { ScreenDrawOverlay } from './components/ScreenDrawOverlay';
 import { PenToolIcon } from './pdfEditor/components/Icons';
+import { HomeEducationalGuide } from './components/HomeEducationalGuide';
+import { createSpaLinkHandler } from './utils/siteNavigation';
 
 const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'header' | 'home' }> = ({
   onPlayClick,
@@ -2961,18 +2963,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const [selectedGrade, setSelectedGrade] = useState<number | null>(null);
   const [selectedSubject, setSelectedSubject] = useState<'matematik' | 'turkce' | 'hayat_bilgisi'>('matematik');
   const [lastSelectedGrade, setLastSelectedGrade] = useState<number | null>(1);
-  const [showIntro, setShowIntro] = useState(true);
-  const introVideoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    if (showIntro && introVideoRef.current) {
-      const v = introVideoRef.current;
-      v.muted = true;
-      v.defaultMuted = true;
-      v.playsInline = true;
-      v.play().catch(() => {});
-    }
-  }, [showIntro]);
 
   const appHeaderRef = useRef<HTMLElement | null>(null);
 
@@ -3451,7 +3441,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
   // SADECE 2. SINIF MATEMATİK VE İNGİLİZCEYE UYGUN DİĞER OYUNLARDA İNGİLİZCE DİL SEÇENEĞİ AKTİF OLUR
   const isNonEnglishEligibleOverlay = Boolean(
-    showIntro ||
     showEnglishGamesModal ||
     showBilsemHub ||
     activeBilsemActivityId !== null ||
@@ -3541,7 +3530,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       ro.disconnect();
       window.removeEventListener('resize', updateHeaderHeight);
     };
-  }, [showIntro, isInsideAnyGame]);
+  }, [isInsideAnyGame]);
 
   const [currentActivityIndex, setCurrentActivityIndex] = useState<number>(0);
   const [statsModalTab, setStatsModalTab] = useState<'rozetler' | 'istatistik'>('rozetler');
@@ -7991,9 +7980,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         </div>
       )}
 
-      {/* GLOBAL HEADER BAR - CLEAN NEUTRAL DARK SLATE UI (HIDDEN ON INTRO) */}
-      {!showIntro && (
-        <header ref={appHeaderRef} className="bg-[#09101f] border-b border-slate-700/80 px-1 sm:px-2 py-1 flex flex-col shadow-lg z-[300] relative shrink-0 w-full min-h-[52px] sm:min-h-[60px]">
+      {/* GLOBAL HEADER BAR - CLEAN NEUTRAL DARK SLATE UI */}
+      <header ref={appHeaderRef} className="bg-[#09101f] border-b border-slate-700/80 px-1 sm:px-2 py-1 flex flex-col shadow-lg z-[300] relative shrink-0 w-full min-h-[52px] sm:min-h-[60px]">
           {/* ÜST BUTONLAR SATIRI */}
           <div className="w-full flex items-center justify-between min-h-[50px] sm:min-h-[58px]">
           {/* ORTADAKİ TÜM BUTONLAR GRUBU (SOLA TAŞMAYI VE 1. SINIF BUTONUNUN KESİLMESİNİ ÖNLEYEN YAPI) */}
@@ -9047,7 +9035,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       </div>
     )}
   </header>
-      )}
 
       {/* FLOATING ACTIVITY TOAST NOTIFICATION */}
       {activityToast && (
@@ -9796,6 +9783,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                   </div>
                 </div>
               </div>
+
+              {/* ÖZGÜN EĞİTİM REHBERİ, MÜFREDAT BİLGİLERİ VE SSS (YAYINCI İÇERİĞİ) */}
+              <HomeEducationalGuide />
             </div>
           ) : selectedCategoryId === null ? (
             /* CATEGORY CARDS SCREEN */
@@ -12584,18 +12574,59 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       )}
 
 
-      {/* WEB REKLAM ALANI (GOOGLE ADSENSE — YALNIZCA MENÜ EKRANLARINDA, OYUN İÇİNDE GİZLİ) */}
-      {!showIntro && !isInsideAnyGame && gameState !== 'playing' && (
+      {/* WEB REKLAM ALANI (GOOGLE ADSENSE — YALNIZCA ZENGİN İÇERİKLİ ANA SAYFADA, OYUN VE MENÜLERDE GİZLİ) */}
+      {isRootHomeScreen && (
         <AdSenseBanner />
       )}
 
-      {/* GLOBAL FOOTER WITH COPYRIGHT TEXT & DISCREET SAYAÇ BUTTON (SADECE OYUN OYNANMIYORKEN GÖSTERİLİR) */}
+      {/* GLOBAL FOOTER WITH COPYRIGHT, KURUMSAL BAĞLANTILAR & DISCREET SAYAÇ BUTTON (SADECE OYUN OYNANMIYORKEN GÖSTERİLİR) */}
       {gameState !== 'playing' && (
-        <footer className="mt-auto z-30 shrink-0 bg-slate-950 dark:bg-[#070D1E] border-t-2 border-yellow-400/90 dark:border-yellow-500/80 py-2 sm:py-2.5 px-3 sm:px-4 flex items-center justify-between shadow-xl w-full">
-          <div className="w-8 sm:w-16 shrink-0" />
-          <p className="text-yellow-400 dark:text-yellow-300 font-bold text-xs sm:text-sm tracking-wide text-center drop-shadow-sm truncate">
+        <footer className="mt-auto z-30 shrink-0 bg-slate-950 dark:bg-[#070D1E] border-t-2 border-yellow-400/90 dark:border-yellow-500/80 py-2.5 px-3 sm:px-5 flex flex-col md:flex-row items-center justify-between gap-2.5 shadow-xl w-full">
+          <p className="text-yellow-400 dark:text-yellow-300 font-bold text-xs sm:text-sm tracking-wide text-center md:text-left drop-shadow-sm whitespace-nowrap shrink-0">
             © 2026 OLCİCO Tüm hakları saklıdır.
           </p>
+
+          <nav
+            aria-label="Site Bilgi ve Yasal Sayfalar"
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-semibold text-slate-300"
+          >
+            <a
+              href="/egitim-rehberi"
+              onClick={createSpaLinkHandler('/egitim-rehberi')}
+              className="hover:text-yellow-300 transition-colors whitespace-nowrap"
+            >
+              Eğitim Rehberi
+            </a>
+            <a
+              href="/hakkimizda"
+              onClick={createSpaLinkHandler('/hakkimizda')}
+              className="hover:text-yellow-300 transition-colors whitespace-nowrap"
+            >
+              Hakkımızda
+            </a>
+            <a
+              href="/gizlilik-politikasi"
+              onClick={createSpaLinkHandler('/gizlilik-politikasi')}
+              className="hover:text-yellow-300 transition-colors whitespace-nowrap"
+            >
+              Gizlilik Politikası
+            </a>
+            <a
+              href="/hizmet-sartlari"
+              onClick={createSpaLinkHandler('/hizmet-sartlari')}
+              className="hover:text-yellow-300 transition-colors whitespace-nowrap"
+            >
+              Hizmet Şartları
+            </a>
+            <a
+              href="/iletisim"
+              onClick={createSpaLinkHandler('/iletisim')}
+              className="hover:text-yellow-300 transition-colors whitespace-nowrap"
+            >
+              İletişim
+            </a>
+          </nav>
+
           <button
             onClick={async () => {
               playMp3('/op.mp3');
@@ -12606,12 +12637,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 setCountersData(loadCounters());
               }
             }}
-            className="group px-2 py-1 rounded-lg bg-slate-900/60 hover:bg-slate-800 text-slate-500 hover:text-amber-400 border border-slate-800/80 hover:border-amber-400/30 transition-all cursor-pointer flex items-center gap-1.5 opacity-60 hover:opacity-100 shrink-0 shadow-sm"
+            className="group px-2 py-1 rounded-lg bg-slate-900/60 hover:bg-slate-800 text-slate-500 hover:text-amber-400 border border-slate-800/80 hover:border-amber-400/30 transition-all cursor-pointer flex items-center gap-1.5 opacity-70 hover:opacity-100 shrink-0 shadow-sm"
             title="Dünya Geneli Canlı Ziyaretçi & Sınıf Sayaç Paneli"
             aria-label="Sayaç Paneli"
           >
             <Globe size={13} className="text-cyan-400 group-hover:rotate-12 transition-transform" />
-            <span className="text-[10px] font-mono font-bold tracking-tight text-slate-300 group-hover:text-amber-300">
+            <span className="text-[10px] font-mono font-bold tracking-tight text-slate-300 group-hover:text-amber-300 tabular-nums">
               {countersData.visits.total.toLocaleString('tr-TR')}
             </span>
           </button>
@@ -15631,49 +15662,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           setTimeout(() => setActivityToast(null), 3000);
         }}
       />
-
-      {/* FULL SCREEN GAME INTRO OVERLAY */}
-      {showIntro && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-end p-4 sm:p-8 overflow-hidden animate-fadeIn">
-          {/* Full Screen Intro Background Video */}
-          <video
-            ref={introVideoRef}
-            src="/introh.mp4"
-            poster="/dere3.webp"
-            autoPlay
-            muted
-            playsInline
-            // @ts-ignore
-            webkit-playsinline="true"
-            // @ts-ignore
-            x5-playsinline="true"
-            disablePictureInPicture
-            controls={false}
-            className="absolute inset-0 w-full h-full object-cover sm:object-contain bg-slate-950 pointer-events-none select-none"
-          />
-
-          {/* Subtle Bottom Gradient Shade for Button Readability */}
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 via-black/30 to-transparent pointer-events-none" />
-
-          {/* Giriş Button Overlay positioned higher from the bottom using grs.png */}
-          <div className="relative z-10 mb-12 sm:mb-20 md:mb-24 flex flex-col items-center">
-            <button
-              onClick={() => {
-                playMp3('/coin.mp3');
-                setShowIntro(false);
-              }}
-              className="group focus:outline-none cursor-pointer transition-transform transform hover:scale-105 active:scale-95 duration-200"
-              aria-label="Oyuna Başla"
-            >
-              <img
-                src="/grs.webp"
-                alt="Giriş Yap"
-                className="h-16 sm:h-24 md:h-28 w-auto object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-transform group-hover:brightness-110"
-              />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* REPLAY CHAMPIONSHIP VIDEO MODAL */}
       {showPodiumVideoModal && duelWinnerIndex !== null && (

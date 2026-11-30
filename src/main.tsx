@@ -159,6 +159,10 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
 }
 
 import { HizmetSartlariPage } from './pages/HizmetSartlariPage';
+import { GizlilikPolitikasiPage } from './pages/GizlilikPolitikasiPage';
+import { HakkimizdaPage } from './pages/HakkimizdaPage';
+import { IletisimPage } from './pages/IletisimPage';
+import { EgitimRehberiPage } from './pages/EgitimRehberiPage';
 
 // PDF Editörü yalnızca kullanıcı PDF butonuna tıkladığında tembel yüklenir; açıkken ana site tamamen unmount edilir
 const LazyPdfEditorApp = React.lazy(() => import('./pdfEditor/PdfEditorApp'));
@@ -174,6 +178,21 @@ function checkIsPdfLocation(): boolean {
     search.includes('page=pdf') ||
     hash === '#pdf' ||
     hash.includes('pdf-editor')
+  );
+}
+
+function matchesInfoRoute(
+  slug: string,
+  currentPath: string,
+  search: string,
+  hash: string
+): boolean {
+  return (
+    currentPath.includes(`/${slug}`) ||
+    currentPath.endsWith(`${slug}.html`) ||
+    currentPath.endsWith(slug) ||
+    search.includes(`page=${slug}`) ||
+    hash.includes(slug)
   );
 }
 
@@ -246,15 +265,20 @@ function RootComponent() {
   const search = typeof window !== 'undefined' ? window.location.search.toLowerCase() : '';
   const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
 
-  const isHizmetSartlari = 
-    currentPath.includes('/hizmet-sartlari') ||
-    currentPath.endsWith('hizmet-sartlari.html') ||
-    currentPath.endsWith('hizmet-sartlari') ||
-    search.includes('page=hizmet-sartlari') ||
-    hash.includes('hizmet-sartlari');
-
-  if (isHizmetSartlari) {
+  if (matchesInfoRoute('hizmet-sartlari', currentPath, search, hash)) {
     return <HizmetSartlariPage />;
+  }
+  if (matchesInfoRoute('gizlilik-politikasi', currentPath, search, hash)) {
+    return <GizlilikPolitikasiPage />;
+  }
+  if (matchesInfoRoute('hakkimizda', currentPath, search, hash)) {
+    return <HakkimizdaPage />;
+  }
+  if (matchesInfoRoute('iletisim', currentPath, search, hash)) {
+    return <IletisimPage />;
+  }
+  if (matchesInfoRoute('egitim-rehberi', currentPath, search, hash)) {
+    return <EgitimRehberiPage />;
   }
 
   return <App onOpenPdfEditor={openPdfMode} />;
