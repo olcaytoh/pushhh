@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Sun, Moon, Volume2, VolumeX, Trophy, Heart, Flame, RotateCcw, Home, BarChart2,
   ChevronDown, ChevronRight, Play, Sparkles, X, Trash2, ArrowLeft, Grid, Check, Image, Plus,
-  Award, Lock, ShieldCheck, Medal, Activity, SkipBack, SkipForward, Mail, Users, UserPlus,
+  Award, Lock, ShieldCheck, Medal, Activity, SkipBack, SkipForward, Mail, User as UserIcon, Users, UserPlus,
   Cloud, Globe
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -19,6 +19,7 @@ import { HomeEducationalGuide } from './components/HomeEducationalGuide';
 import { createSpaLinkHandler } from './utils/siteNavigation';
 import { NewActivityRenderer } from './components/newActivities/NewActivityRenderer';
 import { NEW_ACTIVITIES_META, isNewActivityId, type NewActivityId } from './components/newActivities/newActivitiesRegistry';
+import type { RitmikStep } from './components/RitmikBalonPatlatmaGame';
 
 const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'header' | 'home' }> = ({
   onPlayClick,
@@ -3338,7 +3339,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const [showOnuBul, setShowOnuBul] = useState(false);
   const [showYirmiyiBul, setShowYirmiyiBul] = useState(false);
   const [showRitmikBalon, setShowRitmikBalon] = useState(false);
-  const [ritmikBalonStep, setRitmikBalonStep] = useState<3 | 4 | 5 | 6 | 7 | 8 | 9>(3);
+  const [ritmikBalonStep, setRitmikBalonStep] = useState<RitmikStep>(3);
+  const [ritmikBalonPlayerMode, setRitmikBalonPlayerMode] = useState<1 | 2>(1);
   const [showCarpimBalon, setShowCarpimBalon] = useState(false);
   const [carpimBalonStep, setCarpimBalonStep] = useState<2 | 3 | 4 | 5 | 6>(2);
   const [showKuralliCumle, setShowKuralliCumle] = useState(false);
@@ -5163,55 +5165,111 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     }
   };
 
-  // 3. ve 4. sınıf: 2 Kişilik Ritmik Balon Patlatma Düellosu (6'şar, 7'şer, 8'er, 9'ar)
-  const renderRitmikBalonPanelForGrade = (gradeNo: 3 | 4) => (
-    <div className="p-2 sm:p-3 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#2c0f24]/90 via-[#3d1338]/85 to-[#2c0f24]/90 border-2 border-pink-500/50 shadow-[0_0_20px_rgba(236,72,153,0.25)] space-y-2 sm:space-y-2.5">
-      <div className="flex items-center justify-between px-1 sm:px-2 py-0.5">
-        <div className="flex items-center gap-2">
-          <span className="text-xl sm:text-2xl animate-bounce">🎈</span>
-          <div>
-            <h3 className="font-black text-xs sm:text-sm md:text-base text-pink-200 uppercase tracking-wide">
-              2 Kişilik Ritmik Balon Patlatma Düellosu
-            </h3>
-            <p className="text-[10px] sm:text-xs text-pink-300/80 hidden sm:block">
-              Karışık balonları sırayla patlat, ilk bitiren kazanır! (3 hata yapan yanar, 100s)
-            </p>
+  // 1., 2., 3. ve 4. sınıf: Tek Kişilik & 2 Kişilik Ritmik Balon Patlatma Paneli
+  const renderRitmikBalonPanelForGrade = (gradeNo: 1 | 2 | 3 | 4) => {
+    const items: { key: string; step: RitmikStep; title: string }[] =
+      gradeNo === 1
+        ? [
+            { key: 'ritmik_balon_2', step: 2, title: "2'şer Ritmik Balon (2-20)" },
+            { key: 'ritmik_balon_3', step: 3, title: "3'er Ritmik Balon (3-30)" },
+            { key: 'ritmik_balon_5', step: 5, title: "5'er Ritmik Balon (5-50)" },
+            { key: 'ritmik_balon_10', step: 10, title: "10'ar Ritmik Balon (10-100)" },
+          ]
+        : gradeNo === 2
+        ? [
+            { key: 'ritmik_balon_3', step: 3, title: "3'er Ritmik Balon (3-30)" },
+            { key: 'ritmik_balon_4', step: 4, title: "4'er Ritmik Balon (4-40)" },
+            { key: 'ritmik_balon_5', step: 5, title: "5'er Ritmik Balon (5-50)" },
+            { key: 'ritmik_balon_6', step: 6, title: "6'şar Ritmik Balon (6-60)" },
+          ]
+        : [
+            { key: 'ritmik_balon_6', step: 6, title: "6'şar Ritmik Balon (6-60)" },
+            { key: 'ritmik_balon_7', step: 7, title: "7'şer Ritmik Balon (7-70)" },
+            { key: 'ritmik_balon_8', step: 8, title: "8'er Ritmik Balon (8-80)" },
+            { key: 'ritmik_balon_9', step: 9, title: "9'ar Ritmik Balon (9-90)" },
+          ];
+    const isSolo = ritmikBalonPlayerMode === 1;
+    return (
+      <div className="p-2 sm:p-3 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#2c0f24]/90 via-[#3d1338]/85 to-[#2c0f24]/90 border-2 border-pink-500/50 shadow-[0_0_20px_rgba(236,72,153,0.25)] space-y-2 sm:space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2 py-0.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xl sm:text-2xl">🎈</span>
+            <div className="min-w-0">
+              <h3 className="font-black text-xs sm:text-sm md:text-base text-pink-100 uppercase tracking-wide truncate">
+                {isSolo ? 'Tek Kişilik Ritmik Balon Patlatma' : '2 Kişilik Ritmik Balon Patlatma Düellosu'}
+              </h3>
+              <p className="text-[10px] sm:text-xs text-pink-200/80 hidden sm:block">
+                {isSolo
+                  ? 'Balonları sırayla patlat, kendi süreni geliştir! (İpucu gizleme, 3 can, 100s)'
+                  : 'Karışık balonları sırayla patlat, ilk bitiren kazanır! (3 hata yapan yanar, 100s)'}
+              </p>
+            </div>
+          </div>
+
+          {/* 1 Kişilik / 2 Kişilik Mod Seçici */}
+          <div
+            className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/85 border border-pink-400/50 shrink-0"
+            role="group"
+            aria-label="Ritmik balon oyuncu modu"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                playMp3('/coin.mp3');
+                setRitmikBalonPlayerMode(1);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isSolo
+                  ? 'bg-emerald-400 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <UserIcon size={13} />
+              <span>Tek Kişilik</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playMp3('/coin.mp3');
+                setRitmikBalonPlayerMode(2);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                !isSolo
+                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Users size={13} />
+              <span>2 Kişilik</span>
+            </button>
           </div>
         </div>
-        <span className="px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase shadow-lg border border-yellow-200">
-          ✨ YENİ
-        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
+          {items.map(item => (
+            <TopicButtonReferenceStyle
+              key={item.key}
+              topicKey={item.key}
+              title={item.title}
+              badgeText={isSolo ? 'TEK KİŞİLİK' : '2 KİŞİLİK DÜELLO'}
+              isNew={true}
+              onClick={() => {
+                playMp3('/op.mp3');
+                setRitmikBalonStep(item.step);
+                setShowRitmikBalon(true);
+                setGameState('welcome');
+                const idx = findActivityIndex('ritmik_balon', item.key, gradeNo);
+                if (idx !== -1) {
+                  setCurrentActivityIndex(idx);
+                }
+              }}
+              categoryTheme="sayilar"
+              compact
+            />
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
-        {([
-          { key: 'ritmik_balon_6', step: 6, title: "6'şar Ritmik Balon (6-60)" },
-          { key: 'ritmik_balon_7', step: 7, title: "7'şer Ritmik Balon (7-70)" },
-          { key: 'ritmik_balon_8', step: 8, title: "8'er Ritmik Balon (8-80)" },
-          { key: 'ritmik_balon_9', step: 9, title: "9'ar Ritmik Balon (9-90)" },
-        ] as const).map(item => (
-          <TopicButtonReferenceStyle
-            key={item.key}
-            topicKey={item.key}
-            title={item.title}
-            badgeText="2 KİŞİLİK DÜELLO"
-            isNew={true}
-            onClick={() => {
-              playMp3('/op.mp3');
-              setRitmikBalonStep(item.step);
-              setShowRitmikBalon(true);
-              setGameState('welcome');
-              const idx = findActivityIndex('ritmik_balon', item.key, gradeNo);
-              if (idx !== -1) {
-                setCurrentActivityIndex(idx);
-              }
-            }}
-            categoryTheme="sayilar"
-            compact
-          />
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   const selectTopicAndStart = (topicKey: string, gradeOverride?: 1 | 2 | 3 | 4, skipIndexUpdate?: boolean) => {
     playMp3('/op.mp3');
@@ -5297,7 +5355,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
     if (topicKey.startsWith('ritmik_balon_')) {
       const parsedStep = Number(topicKey.replace('ritmik_balon_', ''));
-      const step = (parsedStep >= 3 && parsedStep <= 9 ? parsedStep : 3) as 3 | 4 | 5 | 6 | 7 | 8 | 9;
+      const step = (parsedStep >= 2 && parsedStep <= 10 ? parsedStep : 3) as RitmikStep;
       setRitmikBalonStep(step);
       setShowRitmikBalon(true);
       setGameState('welcome');
@@ -5720,7 +5778,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       }
       {
         const ps = Number(String(entry.topicKey || '').replace('ritmik_balon_', ''));
-        setRitmikBalonStep((ps >= 3 && ps <= 9 ? ps : 3) as 3 | 4 | 5 | 6 | 7 | 8 | 9);
+        setRitmikBalonStep((ps >= 2 && ps <= 10 ? ps : 3) as RitmikStep);
       }
       setGameState('welcome');
       setShowRitmikBalon(true);
@@ -6587,7 +6645,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     else if (entry.id === 'other_es_sesli') setShowEsSesli(true);
     else if (entry.id === 'other_denge_terazisi') setShowDengeTerazisi(true);
     else if (entry.id === 'other_kodlama_mutfagi') setShowKodlamaMutfagi(true);
+    else if (entry.id === 'other_ritmik_balon_solo') {
+      setRitmikBalonPlayerMode(1);
+      setRitmikBalonStep(3);
+      setShowRitmikBalon(true);
+    }
     else if (entry.id === 'other_ritmik_balon' || entry.type === 'ritmik_balon') {
+      setRitmikBalonPlayerMode(2);
       setRitmikBalonStep(3);
       setShowRitmikBalon(true);
     }
@@ -6686,7 +6750,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       setGameState('welcome');
       {
         const ps = Number(String(entry.topicKey || '').replace('ritmik_balon_', ''));
-        setRitmikBalonStep((ps >= 3 && ps <= 9 ? ps : 3) as 3 | 4 | 5 | 6 | 7 | 8 | 9);
+        setRitmikBalonStep((ps >= 2 && ps <= 10 ? ps : 3) as RitmikStep);
       }
       setShowRitmikBalon(true);
     } else if (entry.type === 'carpim_balon') {
@@ -7895,7 +7959,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (showAynisiniBul) return 'Aynısını Bul';
     if (showOnuBul) return "10'u Bul";
     if (showYirmiyiBul) return "20'yi Bul";
-    if (showRitmikBalon) return `${ritmikBalonStep}'${ritmikBalonStep === 6 ? 'şar' : ritmikBalonStep === 7 ? 'şer' : ritmikBalonStep === 9 ? 'ar' : 'er'} Ritmik Balon (${ritmikBalonStep}-${ritmikBalonStep * 10})`;
+    if (showRitmikBalon) {
+      const suffix = ritmikBalonStep === 2 || ritmikBalonStep === 7 ? 'şer' : ritmikBalonStep === 6 ? 'şar' : ritmikBalonStep === 9 || ritmikBalonStep === 10 ? 'ar' : 'er';
+      return `${ritmikBalonPlayerMode === 1 ? 'Tek Kişilik ' : ''}${ritmikBalonStep}'${suffix} Ritmik Balon (${ritmikBalonStep}-${ritmikBalonStep * 10})`;
+    }
     if (showCarpimBalon) return `${carpimBalonStep}'${carpimBalonStep === 6 ? 'lar' : 'ler'} Çarpım Tablosu Balonu`;
     if (showKuralliCumle) return 'Kurallı Cümle Oluştur';
     if (showHeceSayisi) return 'Kelimelerin Hece Sayısı';
@@ -9341,7 +9408,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           setOpenedFromOtherGamesModal(false);
                           setShowKodlamaMutfagi(true);
                           break;
+                        case 'ritmik_balon_solo':
+                          setRitmikBalonPlayerMode(1);
+                          setRitmikBalonStep(3);
+                          setShowRitmikBalon(true);
+                          break;
                         case 'ritmik_balon':
+                          setRitmikBalonPlayerMode(2);
                           setRitmikBalonStep(3);
                           setShowRitmikBalon(true);
                           break;
@@ -11696,54 +11769,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       )}
                     </div>
 
-                    {/* 2. SINIF RİTMİK BALON PATLATMA DÜELLOSU (3'er, 4'er, 5'er, 6'şar) - İLERİ 2'ŞER RİTMİK SAYMA ÖNCESİ */}
-                    {selectedGrade === 2 && (
-                      <div className="p-2 sm:p-3 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#2c0f24]/90 via-[#3d1338]/85 to-[#2c0f24]/90 border-2 border-pink-500/50 shadow-[0_0_20px_rgba(236,72,153,0.25)] space-y-2 sm:space-y-2.5">
-                        <div className="flex items-center justify-between px-1 sm:px-2 py-0.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xl sm:text-2xl animate-bounce">🎈</span>
-                            <div>
-                              <h3 className="font-black text-xs sm:text-sm md:text-base text-pink-200 uppercase tracking-wide flex items-center gap-1.5">
-                                <span>2 Kişilik Ritmik Balon Patlatma Düellosu</span>
-                              </h3>
-                              <p className="text-[10px] sm:text-xs text-pink-300/80 hidden sm:block">
-                                Karışık balonları sırayla patlat, ilk bitiren kazanır! (3 hata yapan yanar, 100s)
-                              </p>
-                            </div>
-                          </div>
-                          <span className="px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase shadow-lg animate-pulse border border-yellow-200">
-                            ✨ YENİ
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
-                          {([
-                            { key: 'ritmik_balon_3', step: 3, title: "3'er Ritmik Balon (3-30)", badge: "2 KİŞİLİK DÜELLO" },
-                            { key: 'ritmik_balon_4', step: 4, title: "4'er Ritmik Balon (4-40)", badge: "2 KİŞİLİK DÜELLO" },
-                            { key: 'ritmik_balon_5', step: 5, title: "5'er Ritmik Balon (5-50)", badge: "2 KİŞİLİK DÜELLO" },
-                            { key: 'ritmik_balon_6', step: 6, title: "6'şar Ritmik Balon (6-60)", badge: "2 KİŞİLİK DÜELLO" },
-                          ] as const).map(item => (
-                            <TopicButtonReferenceStyle
-                              key={item.key}
-                              topicKey={item.key}
-                              title={item.title}
-                              badgeText={item.badge}
-                              isNew={true}
-                              onClick={() => {
-                                setRitmikBalonStep(item.step);
-                                setShowRitmikBalon(true);
-                                setGameState('welcome');
-                                const idx = findActivityIndex('ritmik_balon', item.key, 2);
-                                if (idx !== -1) {
-                                  setCurrentActivityIndex(idx);
-                                }
-                              }}
-                              categoryTheme="sayilar"
-                              compact
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    {/* 1. & 2. SINIF RİTMİK BALON PATLATMA (TEK KİŞİLİK & 2 KİŞİLİK DÜELLO) */}
+                    {(selectedGrade === 1 || selectedGrade === 2) && renderRitmikBalonPanelForGrade(selectedGrade)}
 
                     {/* Ritmik Saymalar Group Section */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
@@ -13734,7 +13761,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onOpenEsSesli={() => { const i = OTHER_GAMES_HUB_LIST.findIndex(g => g.id === 'other_es_sesli'); if (i !== -1) switchToOtherGameByIndex(i); }}
           onOpenDengeTerazisi={() => { const i = OTHER_GAMES_HUB_LIST.findIndex(g => g.id === 'other_denge_terazisi'); if (i !== -1) switchToOtherGameByIndex(i); }}
           onOpenKodlamaMutfagi={() => { const i = OTHER_GAMES_HUB_LIST.findIndex(g => g.id === 'other_kodlama_mutfagi'); if (i !== -1) switchToOtherGameByIndex(i); }}
-          onOpenRitmikBalon={(step) => {
+          onOpenRitmikBalon={(step, mode) => {
+            setRitmikBalonPlayerMode(mode ?? 2);
             setRitmikBalonStep(step || 3);
             setShowRitmikBalon(true);
             setShowOtherGamesModal(false);
@@ -15349,10 +15377,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         />
       )}
 
-      {/* 2 KİŞİLİK RİTMİK BALON PATLATMA DÜELLOSU (3'er, 4'er, 5'er, 6'şar) */}
+      {/* RİTMİK BALON PATLATMA (TEK KİŞİLİK & 2 KİŞİLİK DÜELLO) */}
       {showRitmikBalon && (
         <RitmikBalonPatlatmaGame
           initialStep={ritmikBalonStep}
+          initialPlayerMode={ritmikBalonPlayerMode}
+          gradeContext={((selectedGrade && selectedGrade >= 1 && selectedGrade <= 4) ? selectedGrade : 2) as 1 | 2 | 3 | 4}
+          onPlayerModeChange={setRitmikBalonPlayerMode}
           onStepChange={(step) => {
             setRitmikBalonStep(step);
             const idx = findActivityIndex('ritmik_balon', `ritmik_balon_${step}`, selectedGrade || 2);

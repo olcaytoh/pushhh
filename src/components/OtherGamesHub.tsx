@@ -74,7 +74,7 @@ interface OtherGamesHubProps {
   onOpenEsSesli?: () => void;
   onOpenDengeTerazisi?: () => void;
   onOpenKodlamaMutfagi?: () => void;
-  onOpenRitmikBalon?: (step?: 3 | 4 | 5 | 6) => void;
+  onOpenRitmikBalon?: (step?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, mode?: 1 | 2) => void;
   onOpenCarpimBalon?: (step?: 2 | 3 | 4 | 5 | 6) => void;
   playMp3?: (src: string, onEnded?: () => void) => void;
 }
@@ -136,6 +136,17 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
 
   const games = [
     {
+      id: 'ritmik_balon_solo',
+      title: 'Tek Kişilik Ritmik Balon Patlatma',
+      subtitle: "1 Kişilik Ritmik Sayma (2'şer - 10'ar)",
+      icon: '/MENUIKON/grid_icon_03.webp',
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenRitmikBalon) onOpenRitmikBalon(3, 1);
+      },
+    },
+    {
       id: 'ritmik_balon',
       title: 'Ritmik Balon Patlatma Düellosu',
       subtitle: '2 Kişilik Ritmik Sayma Yarışı (3, 4, 5, 6)',
@@ -143,7 +154,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
       sound: '/op.mp3',
       isNew: true,
       action: () => {
-        if (onOpenRitmikBalon) onOpenRitmikBalon(3);
+        if (onOpenRitmikBalon) onOpenRitmikBalon(3, 2);
       },
     },
     {
@@ -539,7 +550,29 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
                     </h4>
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    {game.id === 'ritmik_balon' && onOpenRitmikBalon ? (
+                    {game.id === 'ritmik_balon_solo' && onOpenRitmikBalon ? (
+                      <div className="flex items-center gap-1 flex-wrap z-20" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        {([2, 3, 4, 5, 6, 7, 8, 9, 10] as const).map(step => {
+                          const suffix = step === 2 || step === 7 ? 'şer' : step === 6 ? 'şar' : step === 9 || step === 10 ? 'ar' : 'er';
+                          return (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerSound('/op.mp3');
+                                onOpenRitmikBalon(step, 1);
+                              }}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              className="px-1.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-950 font-black text-[10px] shadow cursor-pointer transition-all border border-emerald-200"
+                              title={`Tek Kişilik ${step}'${suffix} Ritmik Balon`}
+                            >
+                              {step}'{suffix}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : game.id === 'ritmik_balon' && onOpenRitmikBalon ? (
                       <div className="flex items-center gap-1 z-20" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                         {([3, 4, 5, 6] as const).map(step => (
                           <button
@@ -548,7 +581,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               triggerSound('/op.mp3');
-                              onOpenRitmikBalon(step);
+                              onOpenRitmikBalon(step, 2);
                             }}
                             onKeyDown={(e) => e.stopPropagation()}
                             className="px-1.5 py-0.5 rounded bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-[10px] shadow cursor-pointer transition-all border border-amber-200"

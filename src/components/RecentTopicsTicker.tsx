@@ -22,6 +22,7 @@ export type RecentTopicActionId =
   | 'kure'
   | 'kodlama_mutfagi'
   | 'ritmik_balon'
+  | 'ritmik_balon_solo'
   | 'carpim_balon'
   | 'en_yakin_onluk_oyunu'
   | 'simetri_aynasi'
@@ -52,6 +53,14 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'ritmik_balon_solo',
+    title: 'Tek Kişilik Ritmik Balon Patlatma',
+    categoryLabel: '1.–4. Sınıf Matematik',
+    addedAt: '2026-12-07',
+    icon: '/MENUIKON/grid_icon_03.webp',
+    accentText: 'text-emerald-300',
+  },
   {
     id: 'simetri_aynasi',
     title: 'Simetri Aynası ve Desen Tamamlama',

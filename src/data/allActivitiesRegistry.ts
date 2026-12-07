@@ -17,6 +17,7 @@ export interface ActivityRegistryItem {
 }
 
 const resolveTitle = (key: string, grade?: number): string => {
+  if (key === 'ritmik_balon_2') return "2'şer Ritmik Balon (2-20)";
   if (key === 'ritmik_balon_3') return "3'er Ritmik Balon (3-30)";
   if (key === 'ritmik_balon_4') return "4'er Ritmik Balon (4-40)";
   if (key === 'ritmik_balon_5') return "5'er Ritmik Balon (5-50)";
@@ -24,6 +25,7 @@ const resolveTitle = (key: string, grade?: number): string => {
   if (key === 'ritmik_balon_7') return "7'şer Ritmik Balon (7-70)";
   if (key === 'ritmik_balon_8') return "8'er Ritmik Balon (8-80)";
   if (key === 'ritmik_balon_9') return "9'ar Ritmik Balon (9-90)";
+  if (key === 'ritmik_balon_10') return "10'ar Ritmik Balon (10-100)";
   if (key === 'carpim_balon_2') return "2'ler Çarpım Tablosu Balon";
   if (key === 'carpim_balon_3') return "3'ler Çarpım Tablosu Balon";
   if (key === 'carpim_balon_4') return "4'ler Çarpım Tablosu Balon";
@@ -925,6 +927,13 @@ export const OTHER_GAMES_HUB_LIST: ActivityRegistryItem[] = [
     id: 'other_kodlama_mutfagi',
     type: 'kodlama_mutfagi',
     title: 'Kodlama & Algoritma Mutfağı',
+    categoryLabel: 'Diğer Oyunlar'
+  },
+  {
+    id: 'other_ritmik_balon_solo',
+    type: 'ritmik_balon',
+    topicKey: 'ritmik_balon_3',
+    title: 'Tek Kişilik Ritmik Balon Patlatma',
     categoryLabel: 'Diğer Oyunlar'
   },
   {
