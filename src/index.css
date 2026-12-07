@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../dist-pdf-offline";
+@source not "../public";
  
 @variant dark (&:where(.dark, .dark *));
  

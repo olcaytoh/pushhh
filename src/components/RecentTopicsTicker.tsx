@@ -23,7 +23,17 @@ export type RecentTopicActionId =
   | 'kodlama_mutfagi'
   | 'ritmik_balon'
   | 'carpim_balon'
-  | 'en_yakin_onluk_oyunu';
+  | 'en_yakin_onluk_oyunu'
+  | 'simetri_aynasi'
+  | 'cetvel_iletki'
+  | 'sayi_dogrusu'
+  | 'cetele_grafik'
+  | 'elektrik_devresi'
+  | 'miknatis_madde'
+  | 'es_zit_eslestir'
+  | 'hizli_okuma'
+  | 'deprem_cantasi'
+  | 'turkiye_yonler';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -31,6 +41,7 @@ export interface RecentTopicEntry {
   categoryLabel: string;
   addedAt: string; // YYYY-MM-DD
   icon: string;
+  emoji?: string;
   whiteIconBg?: boolean;
   accentText: string;
 }
@@ -41,6 +52,106 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'simetri_aynasi',
+    title: 'Simetri Aynası ve Desen Tamamlama',
+    categoryLabel: '2.–4. Sınıf Matematik',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🪞',
+    whiteIconBg: true,
+    accentText: 'text-violet-300',
+  },
+  {
+    id: 'cetvel_iletki',
+    title: 'Sanal Cetvel ve İletki Atölyesi',
+    categoryLabel: '2.–4. Sınıf Matematik',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '📏',
+    whiteIconBg: true,
+    accentText: 'text-amber-300',
+  },
+  {
+    id: 'sayi_dogrusu',
+    title: 'Sayı Doğrusunda Zıplama',
+    categoryLabel: '1.–3. Sınıf Matematik',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🐸',
+    whiteIconBg: true,
+    accentText: 'text-emerald-300',
+  },
+  {
+    id: 'cetele_grafik',
+    title: 'Çetele Tablosu ve Sütun Grafiği',
+    categoryLabel: '2.–4. Sınıf Matematik',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '📊',
+    whiteIconBg: true,
+    accentText: 'text-sky-300',
+  },
+  {
+    id: 'elektrik_devresi',
+    title: 'Basit Elektrik Devresi Laboratuvarı',
+    categoryLabel: '3.–4. Sınıf Fen Bilimleri',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '💡',
+    whiteIconBg: true,
+    accentText: 'text-yellow-300',
+  },
+  {
+    id: 'miknatis_madde',
+    title: 'Mıknatıs ve Maddenin Halleri',
+    categoryLabel: '3.–4. Sınıf Fen Bilimleri',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🧲',
+    whiteIconBg: true,
+    accentText: 'text-rose-300',
+  },
+  {
+    id: 'es_zit_eslestir',
+    title: 'Eş & Zıt Anlamlı Sürükle-Bırak',
+    categoryLabel: '2.–4. Sınıf Türkçe',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🔤',
+    whiteIconBg: true,
+    accentText: 'text-fuchsia-300',
+  },
+  {
+    id: 'hizli_okuma',
+    title: 'Hızlı Okuma ve Göz Egzersizi',
+    categoryLabel: '1.–4. Sınıf Türkçe',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '👀',
+    whiteIconBg: true,
+    accentText: 'text-cyan-300',
+  },
+  {
+    id: 'deprem_cantasi',
+    title: 'Deprem Çantası ve Afet Güvenliği',
+    categoryLabel: '2.–4. Sınıf Hayat Bilgisi',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🎒',
+    whiteIconBg: true,
+    accentText: 'text-orange-300',
+  },
+  {
+    id: 'turkiye_yonler',
+    title: 'Türkiye Haritası ve Yön Bulma',
+    categoryLabel: '3.–4. Sınıf Sosyal Bilgiler',
+    addedAt: '2026-12-05',
+    icon: '',
+    emoji: '🧭',
+    whiteIconBg: true,
+    accentText: 'text-teal-300',
+  },
   {
     id: 'pentago',
     title: 'Pentago (5’li Sıra & Dönen Bloklar)',
@@ -287,11 +398,15 @@ export const RecentTopicsTicker: React.FC<RecentTopicsTickerProps> = ({ onSelect
               isTransitioning ? 'opacity-0 scale-90' : 'opacity-100 scale-100 group-hover:scale-105'
             }`}
           >
-            <img
-              src={current.icon}
-              alt={current.title}
-              className="w-full h-full object-contain select-none pointer-events-none"
-            />
+            {current.emoji ? (
+              <span className="text-xl sm:text-2xl leading-none select-none">{current.emoji}</span>
+            ) : (
+              <img
+                src={current.icon}
+                alt={current.title}
+                className="w-full h-full object-contain select-none pointer-events-none"
+              />
+            )}
           </div>
 
           {/* Metin Alanı (Yüksek Kontrastlı Beyaz & Parlak Sarı) */}

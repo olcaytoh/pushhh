@@ -17,6 +17,8 @@ import { ScreenDrawOverlay } from './components/ScreenDrawOverlay';
 import { PenToolIcon } from './pdfEditor/components/Icons';
 import { HomeEducationalGuide } from './components/HomeEducationalGuide';
 import { createSpaLinkHandler } from './utils/siteNavigation';
+import { NewActivityRenderer } from './components/newActivities/NewActivityRenderer';
+import { NEW_ACTIVITIES_META, isNewActivityId, type NewActivityId } from './components/newActivities/newActivitiesRegistry';
 
 const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'header' | 'home' }> = ({
   onPlayClick,
@@ -2110,6 +2112,18 @@ const CATEGORY_MAP = [
       "g4_sutun_grafigi_ve_tablolar",
       "g4_olaylarin_olasiligi"
     ]
+  },
+  {
+    id: 'g3_fen_sosyal',
+    name: '6. Fen, Sosyal & Türkçe Atölyesi',
+    icon: '🔬',
+    keys: ['elektrik_devresi', 'miknatis_madde', 'turkiye_yonler', 'deprem_cantasi', 'es_zit_eslestir', 'hizli_okuma']
+  },
+  {
+    id: 'g4_fen_sosyal',
+    name: '6. Fen, Sosyal & Türkçe Atölyesi',
+    icon: '🔬',
+    keys: ['elektrik_devresi', 'miknatis_madde', 'turkiye_yonler', 'deprem_cantasi', 'es_zit_eslestir', 'hizli_okuma']
   }
 ];
 
@@ -3346,6 +3360,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const [showGuvenliInternet, setShowGuvenliInternet] = useState(false);
   const [showSaglikliBuyume, setShowSaglikliBuyume] = useState(false);
   const [showTrafikLevhalari, setShowTrafikLevhalari] = useState(false);
+  const [activeNewActivity, setActiveNewActivity] = useState<NewActivityId | null>(null);
   const [showIstekIhtiyac, setShowIstekIhtiyac] = useState(false);
   const [showMevsimGardirobu, setShowMevsimGardirobu] = useState(false);
   const [showAdresimiBiliyorum, setShowAdresimiBiliyorum] = useState(false);
@@ -3411,6 +3426,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showGuvenliInternet ||
     showSaglikliBuyume ||
     showTrafikLevhalari ||
+    activeNewActivity !== null ||
     showIstekIhtiyac || 
     showMevsimGardirobu || 
     showAdresimiBiliyorum ||
@@ -3462,6 +3478,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showGuvenliInternet ||
     showSaglikliBuyume ||
     showTrafikLevhalari ||
+    activeNewActivity !== null ||
     showIstekIhtiyac ||
     showMevsimGardirobu ||
     showAdresimiBiliyorum ||
@@ -5245,6 +5262,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -5267,6 +5285,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowEsSesli(false);
     setShowDengeTerazisi(false);
     setWordGameType(null);
+
+    if (isNewActivityId(topicKey)) {
+      setCurrentTopic(topicKey);
+      setActiveNewActivity(topicKey);
+      setGameState('welcome');
+      const idx = findActivityIndex(topicKey, topicKey, selectedGrade, null, false);
+      if (idx !== -1) setCurrentActivityIndex(idx);
+      return;
+    }
 
     if (topicKey.startsWith('ritmik_balon_')) {
       const parsedStep = Number(topicKey.replace('ritmik_balon_', ''));
@@ -5586,6 +5613,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -6069,6 +6097,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       setSelectedSubject('hayat_bilgisi');
       setGameState('welcome');
       setShowTrafikLevhalari(true);
+    } else if (isNewActivityId(entry.type)) {
+      if (entry.grade) {
+        setSelectedGrade(entry.grade);
+        setLastSelectedGrade(entry.grade);
+      }
+      if (entry.grade === 2 && entry.categoryLabel.includes('Türkçe')) {
+        setSelectedSubject('turkce');
+      } else if (entry.grade === 2 && entry.categoryLabel.includes('Hayat Bilgisi')) {
+        setSelectedSubject('hayat_bilgisi');
+      } else if (entry.grade === 2) {
+        setSelectedSubject('matematik');
+      }
+      setGameState('welcome');
+      setCurrentTopic(entry.type);
+      setActiveNewActivity(entry.type);
     }
 
     setActivityToast(`[${index + 1}/${ALL_ACTIVITIES_LIST.length}] ${entry.categoryLabel} ➜ ${entry.title}`);
@@ -6106,6 +6149,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (showGuvenliInternet && (cur.type === 'guvenli_internet' || cur.id.includes('guvenli_internet'))) return currentActivityIndex;
         if (showSaglikliBuyume && (cur.type === 'saglikli_buyume' || cur.id.includes('saglikli_buyume'))) return currentActivityIndex;
         if (showTrafikLevhalari && (cur.type === 'trafik_levhalari' || cur.id.includes('trafik_levhalari'))) return currentActivityIndex;
+        if (activeNewActivity && cur.type === activeNewActivity && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showIstekIhtiyac && (cur.type === 'istek_ihtiyac' || cur.id.includes('istek_ihtiyac')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showMevsimGardirobu && (cur.type === 'mevsim_gardirobu' || cur.id.includes('mevsim_gardirobu')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showAblukaGame && (cur.type === 'abluka' || cur.id.includes('abluka')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
@@ -6303,6 +6347,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === 'g2_hb_trafik_levhalari' || a.type === 'trafik_levhalari');
       if (idx !== -1) return idx;
     }
+    if (activeNewActivity) {
+      const idx = findActivityIndex(activeNewActivity, activeNewActivity, selectedGrade, null, false);
+      if (idx !== -1) return idx;
+    }
     if (showIstekIhtiyac) {
       const idx = findActivityIndex('istek_ihtiyac', 'istek_ihtiyac', selectedGrade, null, isOther);
       if (idx !== -1) return idx;
@@ -6457,6 +6505,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -6845,6 +6894,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -6879,6 +6929,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     // Seçilen Hayat Bilgisi etkinliğini aç
     if (entry.id === 'g2_hb_trafik_levhalari' || entry.type === 'trafik_levhalari') {
       setShowTrafikLevhalari(true);
+    } else if (entry.id === 'g2_hb_deprem_cantasi' || entry.type === 'deprem_cantasi') {
+      setActiveNewActivity('deprem_cantasi');
     } else if (entry.id === 'g2_hb_guvenli_internet' || entry.type === 'guvenli_internet') {
       setShowGuvenliInternet(true);
     } else if (entry.id === 'g2_hb_saglikli_buyume' || entry.type === 'saglikli_buyume') {
@@ -6979,6 +7031,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -7084,6 +7137,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     // 2. Sınıf Hayat Bilgisi İçindeyken Sıralı Geçiş
     const isInsideHayatBilgisi =
       showTrafikLevhalari ||
+      (activeNewActivity === 'deprem_cantasi' && selectedGrade === 2 && selectedSubject === 'hayat_bilgisi') ||
       showGuvenliInternet ||
       showSaglikliBuyume ||
       ((showSaglikliTabak || showGeriDonusum || showIstekIhtiyac || showMevsimGardirobu || showAdresimiBiliyorum) && (!openedFromOtherGamesModal || selectedSubject === 'hayat_bilgisi')) ||
@@ -7092,6 +7146,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (isInsideHayatBilgisi) {
       let curHbIdx = 0;
       if (showTrafikLevhalari) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'trafik_levhalari'));
+      else if (activeNewActivity === 'deprem_cantasi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'deprem_cantasi'));
       else if (showGuvenliInternet) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'guvenli_internet'));
       else if (showSaglikliBuyume) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_buyume'));
       else if (showSaglikliTabak) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_tabak'));
@@ -7174,6 +7229,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     // 2. Sınıf Hayat Bilgisi İçindeyken Sıralı Geçiş
     const isInsideHayatBilgisi =
       showTrafikLevhalari ||
+      (activeNewActivity === 'deprem_cantasi' && selectedGrade === 2 && selectedSubject === 'hayat_bilgisi') ||
       showGuvenliInternet ||
       showSaglikliBuyume ||
       ((showSaglikliTabak || showGeriDonusum || showIstekIhtiyac || showMevsimGardirobu || showAdresimiBiliyorum) && (!openedFromOtherGamesModal || selectedSubject === 'hayat_bilgisi')) ||
@@ -7182,6 +7238,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (isInsideHayatBilgisi) {
       let curHbIdx = 0;
       if (showTrafikLevhalari) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'trafik_levhalari'));
+      else if (activeNewActivity === 'deprem_cantasi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'deprem_cantasi'));
       else if (showGuvenliInternet) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'guvenli_internet'));
       else if (showSaglikliBuyume) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_buyume'));
       else if (showSaglikliTabak) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_tabak'));
@@ -7262,6 +7319,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowGuvenliInternet(false);
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
+    setActiveNewActivity(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -7866,6 +7924,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (showGuvenliInternet) return 'Güvenli İnternet Dünyası';
     if (showSaglikliBuyume) return 'Sağlıklı Büyüme ve Alışkanlıklar';
     if (showTrafikLevhalari) return 'Trafik İşaret Levhaları (Sürükle-Bırak)';
+    if (activeNewActivity) return NEW_ACTIVITIES_META[activeNewActivity].title;
     if (showHarfCorbasi) return 'Harf Çorbası';
     if (showGeriDonusum) return 'Geri Dönüşüm Kahramanı';
     if (showSaglikliTabak) return 'Sağlıklı Tabak Şefi';
@@ -7936,6 +7995,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         g4_tema2: '4. Sınıf Tema 2: Sayılar ve Nicelikler (2)',
         g4_tema3: '4. Sınıf Tema 3: İşlemlerden Cebirsel Düşünmeye',
         g4_tema4: '4. Sınıf Tema 4: Geometri, Veri ve Olasılık',
+        g3_fen_sosyal: '3. Sınıf Fen, Sosyal & Türkçe Atölyesi',
+        g4_fen_sosyal: '4. Sınıf Fen, Sosyal & Türkçe Atölyesi',
       };
       return catMap[selectedCategoryId] || selectedCategoryId;
     }
@@ -8997,7 +9058,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             <h1 className="font-black text-[11px] sm:text-sm md:text-base lg:text-lg text-white uppercase tracking-wide sm:tracking-wider text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] truncate max-w-[185px] sm:max-w-none sm:whitespace-nowrap">
               {currentActivityTitle}
             </h1>
-            {(showOnlukYuvarlamaOyunu || showRitmikBalon || showCarpimBalon || showNoktalamaSurukle || showGuvenliInternet || showSaglikliBuyume || showTrafikLevhalari || showAdresimiBiliyorum || (currentTopic && (
+            {(showOnlukYuvarlamaOyunu || showRitmikBalon || showCarpimBalon || showNoktalamaSurukle || showGuvenliInternet || showSaglikliBuyume || showTrafikLevhalari || activeNewActivity !== null || showAdresimiBiliyorum || (currentTopic && (
               currentTopic.includes('yuvarlama') ||
               currentTopic === 'en_yakin_onluk' ||
               currentTopic === 'g4_en_yakin_onluk_yuzluk' ||
@@ -9179,6 +9240,31 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           setOpenedFromOtherGamesModal(false);
                           setShowTrafikLevhalari(true);
                           break;
+                        case 'simetri_aynasi':
+                        case 'cetvel_iletki':
+                        case 'sayi_dogrusu':
+                        case 'cetele_grafik':
+                        case 'elektrik_devresi':
+                        case 'miknatis_madde':
+                        case 'es_zit_eslestir':
+                        case 'hizli_okuma':
+                        case 'deprem_cantasi':
+                        case 'turkiye_yonler': {
+                          const meta = NEW_ACTIVITIES_META[actionId];
+                          const targetGrade = meta.grades[0] || 2;
+                          setSelectedGrade(targetGrade);
+                          setLastSelectedGrade(targetGrade);
+                          if (targetGrade === 2) {
+                            if (actionId === 'es_zit_eslestir' || actionId === 'hizli_okuma') setSelectedSubject('turkce');
+                            else if (actionId === 'deprem_cantasi') setSelectedSubject('hayat_bilgisi');
+                            else setSelectedSubject('matematik');
+                          }
+                          setOpenedFromOtherGamesModal(false);
+                          const idx = findActivityIndex(actionId, actionId, targetGrade, null, false);
+                          if (idx !== -1) setCurrentActivityIndex(idx);
+                          setActiveNewActivity(actionId);
+                          break;
+                        }
                         case 'farkli_olani_bul':
                           setOpenedFromOtherGamesModal(false);
                           setShowFarkliOlaniBul(true);
@@ -9960,8 +10046,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     </button>
                   </div>
 
-                  {/* ROW 3: 5. DİĞER OYUNLAR (4. SINIF) (PEMBE / GÜL TEMA) */}
-                  <div className="w-full">
+                  {/* ROW 3: 5. DİĞER OYUNLAR & 6. FEN, SOSYAL & TÜRKÇE ATÖLYESİ (4. SINIF) */}
+                  <div className="grid grid-cols-1 min-[700px]:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3 w-full">
                     <button
                       onClick={() => {
                         playMp3('/op.mp3');
@@ -9985,6 +10071,39 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 group-hover:bg-black/40 border border-pink-400/30 shadow-inner group-hover:scale-105 group-hover:translate-x-1 transition-all">
                         <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-pink-300 tracking-wider uppercase drop-shadow">BAŞLA</span>
                         <div className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 rounded-lg bg-pink-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs shadow group-hover:rotate-6 transition-transform">
+                          ▶
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        setSelectedCategoryId('g4_fen_sosyal');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#0d2a29] via-[#154542] to-[#0d2a29] hover:from-[#123836] hover:via-[#1c5955] hover:to-[#123836] text-white rounded-2xl p-2 sm:p-2.5 md:p-3 border-2 border-teal-400/90 border-l-4 border-l-teal-400 shadow-[0_0_20px_rgba(45,212,191,0.28)] hover:shadow-[0_0_25px_rgba(45,212,191,0.48)] transition-all transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[64px] xs:min-h-[72px] sm:min-h-[80px] md:min-h-[88px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border border-teal-400/40 flex items-center justify-center text-3xl sm:text-4xl">
+                        🔬
+                      </div>
+
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-teal-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                            6. Fen, Sosyal & Türkçe Atölyesi
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] tracking-wider uppercase border border-yellow-200 shrink-0">
+                            ✨ YENİ
+                          </span>
+                        </div>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-teal-200/80 mt-0.5 break-words leading-tight">
+                          Elektrik Devresi, Mıknatıs, Türkiye Haritası, Deprem Çantası, Eş/Zıt & Hızlı Okuma
+                        </p>
+                      </div>
+
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 group-hover:bg-black/40 border border-teal-400/30 shadow-inner group-hover:scale-105 group-hover:translate-x-1 transition-all">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-teal-300 tracking-wider uppercase drop-shadow">BAŞLA</span>
+                        <div className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 rounded-lg bg-teal-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs shadow group-hover:rotate-6 transition-transform">
                           ▶
                         </div>
                       </div>
@@ -10116,8 +10235,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     </button>
                   </div>
 
-                  {/* ROW 3: 5. DİĞER OYUNLAR (3. SINIF) (PEMBE / GÜL TEMA) */}
-                  <div className="w-full">
+                  {/* ROW 3: 5. DİĞER OYUNLAR & 6. FEN, SOSYAL & TÜRKÇE ATÖLYESİ (3. SINIF) */}
+                  <div className="grid grid-cols-1 min-[700px]:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3 w-full">
                     <button
                       onClick={() => {
                         playMp3('/op.mp3');
@@ -10141,6 +10260,39 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 group-hover:bg-black/40 border border-pink-400/30 shadow-inner group-hover:scale-105 group-hover:translate-x-1 transition-all">
                         <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-pink-300 tracking-wider uppercase drop-shadow">BAŞLA</span>
                         <div className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 rounded-lg bg-pink-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs shadow group-hover:rotate-6 transition-transform">
+                          ▶
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        setSelectedCategoryId('g3_fen_sosyal');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#0d2a29] via-[#154542] to-[#0d2a29] hover:from-[#123836] hover:via-[#1c5955] hover:to-[#123836] text-white rounded-2xl p-2 sm:p-2.5 md:p-3 border-2 border-teal-400/90 border-l-4 border-l-teal-400 shadow-[0_0_20px_rgba(45,212,191,0.28)] hover:shadow-[0_0_25px_rgba(45,212,191,0.48)] transition-all transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[64px] xs:min-h-[72px] sm:min-h-[80px] md:min-h-[88px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border border-teal-400/40 flex items-center justify-center text-3xl sm:text-4xl">
+                        🔬
+                      </div>
+
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-teal-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                            6. Fen, Sosyal & Türkçe Atölyesi
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] tracking-wider uppercase border border-yellow-200 shrink-0">
+                            ✨ YENİ
+                          </span>
+                        </div>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-teal-200/80 mt-0.5 break-words leading-tight">
+                          Elektrik Devresi, Mıknatıs, Türkiye Haritası, Deprem Çantası, Eş/Zıt & Hızlı Okuma
+                        </p>
+                      </div>
+
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 group-hover:bg-black/40 border border-teal-400/30 shadow-inner group-hover:scale-105 group-hover:translate-x-1 transition-all">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-teal-300 tracking-wider uppercase drop-shadow">BAŞLA</span>
+                        <div className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 rounded-lg bg-teal-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs shadow group-hover:rotate-6 transition-transform">
                           ▶
                         </div>
                       </div>
@@ -10670,6 +10822,66 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         </div>
                       </div>
                     </button>
+
+                    {/* CARD 12: EŞ & ZIT ANLAMLI SÜRÜKLE-BIRAK */}
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        const idx = findActivityIndex('es_zit_eslestir', 'es_zit_eslestir', 2);
+                        if (idx !== -1) setCurrentActivityIndex(idx);
+                        setActiveNewActivity('es_zit_eslestir');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#2c1038] via-[#431854] to-[#2c1038] hover:from-[#381447] hover:via-[#56206b] hover:to-[#381447] text-white rounded-2xl p-2 sm:p-2.5 md:p-3 border-2 border-fuchsia-400/90 border-l-4 border-l-fuchsia-400 shadow-[0_0_20px_rgba(232,121,249,0.28)] transition-all transform hover:-translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[64px] xs:min-h-[72px] sm:min-h-[80px] md:min-h-[88px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border border-fuchsia-400/40 flex items-center justify-center text-3xl">
+                        🔤
+                      </div>
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-fuchsia-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                            12. Eş & Zıt Anlamlı Sürükle-Bırak
+                          </h3>
+                          <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-[9px] uppercase">✨ YENİ</span>
+                        </div>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-fuchsia-200/80 mt-0.5 break-words leading-tight">
+                          4 Kelimeyi Karşısındaki Eş veya Zıt Anlamlısına Sürükle
+                        </p>
+                      </div>
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 border border-fuchsia-400/30">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-fuchsia-300 tracking-wider uppercase">BAŞLA</span>
+                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-fuchsia-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      </div>
+                    </button>
+
+                    {/* CARD 13: HIZLI OKUMA VE GÖZ EGZERSİZİ */}
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        const idx = findActivityIndex('hizli_okuma', 'hizli_okuma', 2);
+                        if (idx !== -1) setCurrentActivityIndex(idx);
+                        setActiveNewActivity('hizli_okuma');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#0b2736] via-[#123d54] to-[#0b2736] hover:from-[#0f3447] hover:via-[#184f6d] hover:to-[#0f3447] text-white rounded-2xl p-2 sm:p-2.5 md:p-3 border-2 border-cyan-400/90 border-l-4 border-l-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all transform hover:-translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[64px] xs:min-h-[72px] sm:min-h-[80px] md:min-h-[88px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border border-cyan-400/40 flex items-center justify-center text-3xl">
+                        👀
+                      </div>
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-cyan-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                            13. Hızlı Okuma ve Göz Egzersizi
+                          </h3>
+                          <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-[9px] uppercase">✨ YENİ</span>
+                        </div>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-cyan-200/80 mt-0.5 break-words leading-tight">
+                          Takistoskop, Kelime Piramidi ve Göz Takip Noktası
+                        </p>
+                      </div>
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 border border-cyan-400/30">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-cyan-300 tracking-wider uppercase">BAŞLA</span>
+                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-cyan-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      </div>
+                    </button>
                   </div>
                 </div>
               ) : selectedGrade === 2 && selectedSubject === 'hayat_bilgisi' ? (
@@ -10708,6 +10920,39 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         <div className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs shadow group-hover:rotate-6 transition-transform">
                           ▶
                         </div>
+                      </div>
+                    </button>
+
+                    {/* CARD 0B: DEPREM ÇANTASI VE AFET GÜVENLİĞİ */}
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        setOpenedFromOtherGamesModal(false);
+                        const idx = findActivityIndex('deprem_cantasi', 'deprem_cantasi', 2);
+                        if (idx !== -1) setCurrentActivityIndex(idx);
+                        setActiveNewActivity('deprem_cantasi');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#3b150c] via-[#592013] to-[#3b150c] hover:from-[#4c1c10] hover:via-[#6e2718] hover:to-[#4c1c10] text-white rounded-2xl p-2.5 sm:p-3 border-2 border-orange-400 border-l-4 border-l-orange-400 shadow-[0_0_20px_rgba(251,146,60,0.3)] transition-all transform hover:-translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[72px] sm:min-h-[84px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border-2 border-orange-400/60 flex items-center justify-center text-3xl sm:text-4xl">
+                        🎒
+                      </div>
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] uppercase border border-yellow-200">
+                            ✨ YENİ
+                          </span>
+                        </div>
+                        <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-white group-hover:text-orange-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                          Deprem Çantası ve Afet Güvenliği
+                        </h3>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-orange-100/85 mt-0.5 break-words leading-tight">
+                          Acil Durum Çantasını Hazırla & Çök–Kapan–Tutun Senaryolarını Çöz
+                        </p>
+                      </div>
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-orange-400/50">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-orange-300 tracking-wider uppercase">OYNA</span>
+                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-orange-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
                       </div>
                     </button>
 
@@ -11312,6 +11557,22 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       subText: 'text-indigo-300',
                       accent: 'text-indigo-400',
                     },
+                    g3_fen_sosyal: {
+                      bg: 'bg-gradient-to-r from-[#0d2a29] via-[#154542] to-[#0d2a29]',
+                      border: 'border-2 border-teal-400/90 border-l-4 border-l-teal-400',
+                      glow: 'shadow-[0_0_20px_rgba(45,212,191,0.3)]',
+                      text: 'text-white',
+                      subText: 'text-teal-300',
+                      accent: 'text-teal-400',
+                    },
+                    g4_fen_sosyal: {
+                      bg: 'bg-gradient-to-r from-[#0d2a29] via-[#154542] to-[#0d2a29]',
+                      border: 'border-2 border-teal-400/90 border-l-4 border-l-teal-400',
+                      glow: 'shadow-[0_0_20px_rgba(45,212,191,0.3)]',
+                      text: 'text-white',
+                      subText: 'text-teal-300',
+                      accent: 'text-teal-400',
+                    },
                   };
 
                   const themeStyle = selectedCategoryId && headerThemeStyles[selectedCategoryId]
@@ -11383,6 +11644,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       );
                     })}
+                    {selectedGrade === 2 && (
+                      <TopicButtonReferenceStyle
+                        topicKey="simetri_aynasi"
+                        title="Simetri Aynası ve Desen Tamamlama"
+                        badgeText="YENİ ATÖLYE"
+                        isNew={true}
+                        onClick={() => selectTopicAndStart('simetri_aynasi')}
+                        categoryTheme="geometri"
+                      />
+                    )}
                   </div>
                 )}
 
@@ -11413,6 +11684,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           </div>
                         );
                       })}
+                      {selectedGrade === 2 && (
+                        <TopicButtonReferenceStyle
+                          topicKey="cetvel_iletki"
+                          title="Sanal Cetvel ve İletki Atölyesi"
+                          badgeText="YENİ ATÖLYE"
+                          isNew={true}
+                          onClick={() => selectTopicAndStart('cetvel_iletki')}
+                          categoryTheme="sayilar"
+                        />
+                      )}
                     </div>
 
                     {/* 2. SINIF RİTMİK BALON PATLATMA DÜELLOSU (3'er, 4'er, 5'er, 6'şar) - İLERİ 2'ŞER RİTMİK SAYMA ÖNCESİ */}
@@ -11606,6 +11887,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         })}
                       </div>
                     )}
+                    <div className="grid grid-cols-1 gap-2 sm:gap-2.5 md:gap-3">
+                      <TopicButtonReferenceStyle
+                        topicKey="sayi_dogrusu"
+                        title="Sayı Doğrusunda Zıplama (Toplama, Çıkarma & Çarpma)"
+                        badgeText="YENİ ATÖLYE"
+                        isNew={true}
+                        onClick={() => selectTopicAndStart('sayi_dogrusu')}
+                        categoryTheme="islemler"
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -11628,6 +11919,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       );
                     })}
+                    {selectedGrade === 2 && (
+                      <TopicButtonReferenceStyle
+                        topicKey="cetele_grafik"
+                        title="Çetele Tablosu ve Sütun Grafiği"
+                        badgeText="YENİ ATÖLYE"
+                        isNew={true}
+                        onClick={() => selectTopicAndStart('cetele_grafik')}
+                        categoryTheme="olcme"
+                      />
+                    )}
                   </div>
                 )}
 
@@ -11704,6 +12005,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           />
                         );
                       })}
+                      {selectedGrade === 1 && (
+                        <TopicButtonReferenceStyle
+                          topicKey="hizli_okuma"
+                          title="Hızlı Okuma ve Göz Egzersizi"
+                          badgeText="YENİ ATÖLYE"
+                          isNew={true}
+                          onClick={() => selectTopicAndStart('hizli_okuma')}
+                          categoryTheme="diger_oyunlar"
+                        />
+                      )}
                     </div>
                   </div>
                 )}
@@ -11817,6 +12128,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       );
                     })}
+                    <TopicButtonReferenceStyle
+                      topicKey="sayi_dogrusu"
+                      title="Sayı Doğrusunda Zıplama (İşlemler & Kesirler)"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('sayi_dogrusu')}
+                      categoryTheme="sayilar"
+                    />
                   </div>
                 )}
 
@@ -11865,6 +12184,30 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       );
                     })}
+                    <TopicButtonReferenceStyle
+                      topicKey="simetri_aynasi"
+                      title="Simetri Aynası ve Desen Tamamlama"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('simetri_aynasi')}
+                      categoryTheme="geometri"
+                    />
+                    <TopicButtonReferenceStyle
+                      topicKey="cetvel_iletki"
+                      title="Sanal Cetvel ve İletki Atölyesi"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('cetvel_iletki')}
+                      categoryTheme="geometri"
+                    />
+                    <TopicButtonReferenceStyle
+                      topicKey="cetele_grafik"
+                      title="Çetele Tablosu ve Sütun Grafiği"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('cetele_grafik')}
+                      categoryTheme="geometri"
+                    />
                   </div>
                 )}
 
@@ -11982,6 +12325,56 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         />
                       );
                     })}
+                    <TopicButtonReferenceStyle
+                      topicKey="simetri_aynasi"
+                      title="Simetri Aynası ve Desen Tamamlama"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('simetri_aynasi')}
+                      categoryTheme="geometri"
+                    />
+                    <TopicButtonReferenceStyle
+                      topicKey="cetvel_iletki"
+                      title="Sanal Cetvel ve İletki Atölyesi"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('cetvel_iletki')}
+                      categoryTheme="geometri"
+                    />
+                    <TopicButtonReferenceStyle
+                      topicKey="cetele_grafik"
+                      title="Çetele Tablosu ve Sütun Grafiği"
+                      badgeText="YENİ ATÖLYE"
+                      isNew={true}
+                      onClick={() => selectTopicAndStart('cetele_grafik')}
+                      categoryTheme="geometri"
+                    />
+                  </div>
+                )}
+
+                {/* 3. VE 4. SINIF: 6. FEN, SOSYAL & TÜRKÇE ATÖLYESİ */}
+                {(selectedCategoryId === 'g3_fen_sosyal' || selectedCategoryId === 'g4_fen_sosyal') && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
+                    {(
+                      [
+                        { key: 'elektrik_devresi', title: 'Basit Elektrik Devresi Laboratuvarı', badge: 'FEN BİLİMLERİ' },
+                        { key: 'miknatis_madde', title: 'Mıknatıs ve Maddenin Halleri Deneyi', badge: 'FEN BİLİMLERİ' },
+                        { key: 'turkiye_yonler', title: 'Türkiye Haritası ve Yön Bulma', badge: 'SOSYAL BİLGİLER' },
+                        { key: 'deprem_cantasi', title: 'Deprem Çantası ve Afet Güvenliği', badge: 'AFET GÜVENLİĞİ' },
+                        { key: 'es_zit_eslestir', title: 'Eş & Zıt Anlamlı Sürükle-Bırak', badge: 'TÜRKÇE' },
+                        { key: 'hizli_okuma', title: 'Hızlı Okuma ve Göz Egzersizi', badge: 'TÜRKÇE' },
+                      ] as const
+                    ).map(item => (
+                      <TopicButtonReferenceStyle
+                        key={item.key}
+                        topicKey={item.key}
+                        title={item.title}
+                        badgeText={item.badge}
+                        isNew={true}
+                        onClick={() => selectTopicAndStart(item.key)}
+                        categoryTheme="geometri"
+                      />
+                    ))}
                   </div>
                 )}
 
@@ -14141,6 +14534,53 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           }}
           onQuestionAnswered={(isCorrect, pIdx = 0) => {
             handleUniversalActivityAnswer('geri_donusum', isCorrect, pIdx, 'otherGames');
+          }}
+          onGameCompleted={(winnerIdx, pCount) => {
+            handleUniversalGameCompleted(winnerIdx, pCount);
+          }}
+        />
+      )}
+
+      {/* 10 YENİ İLKOKUL İNTERAKTİF ETKİNLİK ATÖLYESİ */}
+      {activeNewActivity && (
+        <NewActivityRenderer
+          activeId={activeNewActivity}
+          grade={selectedGrade || NEW_ACTIVITIES_META[activeNewActivity].grades[0] || 2}
+          onClose={() => {
+            setActiveNewActivity(null);
+            if (openedFromOtherGamesModal || selectedGrade === null) {
+              setShowOtherGamesModal(true);
+            }
+          }}
+          onGoHome={handleGoHome}
+          onPrevActivity={handlePrevActivity}
+          onNextActivity={handleNextActivity}
+          playMp3={playMp3}
+          students={students}
+          selectedStudentId={selectedStudentIds[0] || null}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudent={(id) => {
+            setSelectedStudentIds(prev => [
+              prev[0] === id ? null : id,
+              prev[1] || null,
+              prev[2] || null
+            ]);
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRoster={() => {
+            setRosterModalGrade(selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
+          onAnswerRecorded={(isCorrect, pIdx = 0) => {
+            handleUniversalActivityAnswer(activeNewActivity, isCorrect, pIdx, 'otherGames');
           }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);

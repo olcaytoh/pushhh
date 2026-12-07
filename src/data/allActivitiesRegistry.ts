@@ -6,7 +6,7 @@ import { halatCekmeTopics, sureliExtraTopics } from './halatCekmeTopics';
 
 export interface ActivityRegistryItem {
   id: string;
-  type: 'lesson_video' | 'grade_topic' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari';
+  type: 'lesson_video' | 'grade_topic' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'deprem_cantasi' | 'turkiye_yonler';
   grade?: 1 | 2 | 3 | 4;
   topicKey?: string;
   wordGameType?: 'zit_anlam' | 'es_anlam' | 'ingilizce';
@@ -125,6 +125,14 @@ g1Islemler.forEach(key => {
     categoryLabel: '1. Sınıf İşlemler'
   });
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g1_sayi_dogrusu',
+  type: 'sayi_dogrusu',
+  grade: 1,
+  topicKey: 'sayi_dogrusu',
+  title: 'Sayı Doğrusunda Zıplama',
+  categoryLabel: '1. Sınıf İşlemler'
+});
 
 // 4. Veri İşleme & Ölçme
 const g1Olcme = ['veri_grafik'];
@@ -154,6 +162,14 @@ g1Diger.forEach(key => {
     title: resolveTitle(key, 1),
     categoryLabel: '1. Sınıf Diğer Oyunlar'
   });
+});
+ALL_ACTIVITIES_LIST.push({
+  id: 'g1_hizli_okuma',
+  type: 'hizli_okuma',
+  grade: 1,
+  topicKey: 'hizli_okuma',
+  title: 'Hızlı Okuma ve Göz Egzersizi',
+  categoryLabel: '1. Sınıf Diğer Oyunlar'
 });
 
 // ==========================================
@@ -186,6 +202,14 @@ g2Geometri.forEach(key => {
     title: resolveTitle(key, 2),
     categoryLabel: '2. Sınıf Geometri'
   });
+});
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_simetri_aynasi',
+  type: 'simetri_aynasi',
+  grade: 2,
+  topicKey: 'simetri_aynasi',
+  title: 'Simetri Aynası ve Desen Tamamlama',
+  categoryLabel: '2. Sınıf Geometri'
 });
 
 // 2. Sayılar ve Nicelikler
@@ -233,6 +257,14 @@ g2Sayilar.forEach(key => {
     categoryLabel: '2. Sınıf Sayılar'
   });
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_cetvel_iletki',
+  type: 'cetvel_iletki',
+  grade: 2,
+  topicKey: 'cetvel_iletki',
+  title: 'Sanal Cetvel ve İletki Atölyesi',
+  categoryLabel: '2. Sınıf Sayılar'
+});
 
 // 3. İşlemlerden Cebirsel Düşünmeye
 const g2Islemler = [
@@ -264,6 +296,14 @@ g2Islemler.forEach(key => {
     categoryLabel: '2. Sınıf İşlemler'
   });
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_sayi_dogrusu',
+  type: 'sayi_dogrusu',
+  grade: 2,
+  topicKey: 'sayi_dogrusu',
+  title: 'Sayı Doğrusunda Zıplama',
+  categoryLabel: '2. Sınıf İşlemler'
+});
 
 // 4. Veri İşleme & Ölçme
 const g2Olcme = ['veri_grafik', 'takvim_olcme'];
@@ -276,6 +316,14 @@ g2Olcme.forEach(key => {
     title: resolveTitle(key, 2),
     categoryLabel: '2. Sınıf Veri ve Ölçme'
   });
+});
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_cetele_grafik',
+  type: 'cetele_grafik',
+  grade: 2,
+  topicKey: 'cetele_grafik',
+  title: 'Çetele Tablosu ve Sütun Grafiği',
+  categoryLabel: '2. Sınıf Veri ve Ölçme'
 });
 
 // ==========================================
@@ -368,6 +416,22 @@ ALL_ACTIVITIES_LIST.push({
   title: 'Satır Sonu Hece Ayırma',
   categoryLabel: '2. Sınıf Türkçe'
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_turkce_es_zit_eslestir',
+  type: 'es_zit_eslestir',
+  grade: 2,
+  topicKey: 'es_zit_eslestir',
+  title: 'Eş & Zıt Anlamlı Sürükle-Bırak',
+  categoryLabel: '2. Sınıf Türkçe'
+});
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_turkce_hizli_okuma',
+  type: 'hizli_okuma',
+  grade: 2,
+  topicKey: 'hizli_okuma',
+  title: 'Hızlı Okuma ve Göz Egzersizi',
+  categoryLabel: '2. Sınıf Türkçe'
+});
 
 // ==========================================
 // 2. SINIF HAYAT BİLGİSİ DERSİ ETKİNLİKLERİ
@@ -379,6 +443,14 @@ export const G2_HAYAT_BILGISI_ACTIVITIES: ActivityRegistryItem[] = [
     grade: 2,
     topicKey: 'hb_trafik_levhalari',
     title: 'Trafik İşaret Levhaları (Sürükle-Bırak)',
+    categoryLabel: '2. Sınıf Hayat Bilgisi'
+  },
+  {
+    id: 'g2_hb_deprem_cantasi',
+    type: 'deprem_cantasi',
+    grade: 2,
+    topicKey: 'deprem_cantasi',
+    title: 'Deprem Çantası ve Afet Güvenliği',
     categoryLabel: '2. Sınıf Hayat Bilgisi'
   },
   {
@@ -526,6 +598,14 @@ g3Tema2.forEach(key => {
     categoryLabel: '3. Sınıf Sayılar (2)'
   });
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g3_sayi_dogrusu',
+  type: 'sayi_dogrusu',
+  grade: 3,
+  topicKey: 'sayi_dogrusu',
+  title: 'Sayı Doğrusunda Zıplama',
+  categoryLabel: '3. Sınıf Sayılar (2)'
+});
 
 // Tema 3: İşlemlerden Cebirsel Düşünmeye
 const g3Tema3 = [
@@ -562,6 +642,80 @@ g3Tema4.forEach(key => {
     categoryLabel: '3. Sınıf Geometri'
   });
 });
+ALL_ACTIVITIES_LIST.push(
+  {
+    id: 'g3_simetri_aynasi',
+    type: 'simetri_aynasi',
+    grade: 3,
+    topicKey: 'simetri_aynasi',
+    title: 'Simetri Aynası ve Desen Tamamlama',
+    categoryLabel: '3. Sınıf Geometri'
+  },
+  {
+    id: 'g3_cetvel_iletki',
+    type: 'cetvel_iletki',
+    grade: 3,
+    topicKey: 'cetvel_iletki',
+    title: 'Sanal Cetvel ve İletki Atölyesi',
+    categoryLabel: '3. Sınıf Geometri'
+  },
+  {
+    id: 'g3_cetele_grafik',
+    type: 'cetele_grafik',
+    grade: 3,
+    topicKey: 'cetele_grafik',
+    title: 'Çetele Tablosu ve Sütun Grafiği',
+    categoryLabel: '3. Sınıf Geometri'
+  },
+  {
+    id: 'g3_elektrik_devresi',
+    type: 'elektrik_devresi',
+    grade: 3,
+    topicKey: 'elektrik_devresi',
+    title: 'Basit Elektrik Devresi Laboratuvarı',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g3_miknatis_madde',
+    type: 'miknatis_madde',
+    grade: 3,
+    topicKey: 'miknatis_madde',
+    title: 'Mıknatıs ve Maddenin Halleri Deneyi',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g3_turkiye_yonler',
+    type: 'turkiye_yonler',
+    grade: 3,
+    topicKey: 'turkiye_yonler',
+    title: 'Türkiye Haritası ve Yön Bulma',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g3_deprem_cantasi',
+    type: 'deprem_cantasi',
+    grade: 3,
+    topicKey: 'deprem_cantasi',
+    title: 'Deprem Çantası ve Afet Güvenliği',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g3_es_zit_eslestir',
+    type: 'es_zit_eslestir',
+    grade: 3,
+    topicKey: 'es_zit_eslestir',
+    title: 'Eş & Zıt Anlamlı Sürükle-Bırak',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g3_hizli_okuma',
+    type: 'hizli_okuma',
+    grade: 3,
+    topicKey: 'hizli_okuma',
+    title: 'Hızlı Okuma ve Göz Egzersizi',
+    categoryLabel: '3. Sınıf Fen & Sosyal'
+  }
+);
 
 // 5. Diğer Oyunlar (3. Sınıf Mini Oyunları)
 const g3Diger = [
@@ -671,6 +825,80 @@ g4Tema4.forEach(key => {
     categoryLabel: '4. Sınıf Geometri & Veri'
   });
 });
+ALL_ACTIVITIES_LIST.push(
+  {
+    id: 'g4_simetri_aynasi',
+    type: 'simetri_aynasi',
+    grade: 4,
+    topicKey: 'simetri_aynasi',
+    title: 'Simetri Aynası ve Desen Tamamlama',
+    categoryLabel: '4. Sınıf Geometri & Veri'
+  },
+  {
+    id: 'g4_cetvel_iletki',
+    type: 'cetvel_iletki',
+    grade: 4,
+    topicKey: 'cetvel_iletki',
+    title: 'Sanal Cetvel ve İletki Atölyesi',
+    categoryLabel: '4. Sınıf Geometri & Veri'
+  },
+  {
+    id: 'g4_cetele_grafik',
+    type: 'cetele_grafik',
+    grade: 4,
+    topicKey: 'cetele_grafik',
+    title: 'Çetele Tablosu ve Sütun Grafiği',
+    categoryLabel: '4. Sınıf Geometri & Veri'
+  },
+  {
+    id: 'g4_elektrik_devresi',
+    type: 'elektrik_devresi',
+    grade: 4,
+    topicKey: 'elektrik_devresi',
+    title: 'Basit Elektrik Devresi Laboratuvarı',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g4_miknatis_madde',
+    type: 'miknatis_madde',
+    grade: 4,
+    topicKey: 'miknatis_madde',
+    title: 'Mıknatıs ve Maddenin Halleri Deneyi',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g4_turkiye_yonler',
+    type: 'turkiye_yonler',
+    grade: 4,
+    topicKey: 'turkiye_yonler',
+    title: 'Türkiye Haritası ve Yön Bulma',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g4_deprem_cantasi',
+    type: 'deprem_cantasi',
+    grade: 4,
+    topicKey: 'deprem_cantasi',
+    title: 'Deprem Çantası ve Afet Güvenliği',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g4_es_zit_eslestir',
+    type: 'es_zit_eslestir',
+    grade: 4,
+    topicKey: 'es_zit_eslestir',
+    title: 'Eş & Zıt Anlamlı Sürükle-Bırak',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  },
+  {
+    id: 'g4_hizli_okuma',
+    type: 'hizli_okuma',
+    grade: 4,
+    topicKey: 'hizli_okuma',
+    title: 'Hızlı Okuma ve Göz Egzersizi',
+    categoryLabel: '4. Sınıf Fen & Sosyal'
+  }
+);
 
 // 5. Diğer Oyunlar (4. Sınıf Mini Oyunları)
 const g4Diger = [

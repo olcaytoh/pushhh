@@ -7,6 +7,9 @@ export default defineConfig(() => {
   return {
     base: './',
     plugins: [react(), tailwindcss()],
+    optimizeDeps: {
+      entries: ['index.html'],
+    },
     build: {
       // Ağır kütüphaneleri ayrı dosyalara böl: ilk açılış küçülür, tarayıcı sadece gerekeni indirir/derler.
       chunkSizeWarningLimit: 900,
