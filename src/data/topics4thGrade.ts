@@ -1,4 +1,5 @@
 import { QuestionData } from '../types';
+import { createRitimLabirentTopic } from './ritimLabirentGenerator';
 
 // Öğrenci İsimleri
 const SINIF_OGRENCILERI = [
@@ -2225,5 +2226,11 @@ export const topics4thGrade: Record<string, { title: string; desc: string; gener
         isLong: false
       };
     }
-  }
+  },
+
+  ritim_labirent: createRitimLabirentTopic({
+    steps: [8, 9],
+    maxNumber: 135,
+    desc: "8'er ve 9'ar ileri-geriye ritmik sayarak labirentteki eksik adımı bul.",
+  }),
 };

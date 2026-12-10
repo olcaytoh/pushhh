@@ -1,4 +1,5 @@
 import { QuestionData } from '../types';
+import { createRitimLabirentTopic } from './ritimLabirentGenerator';
 
 // Öğrenci İsimleri
 const OGRENCILER = [
@@ -2014,44 +2015,11 @@ export const topics1stGrade: Record<string, { title: string; desc: string; gener
     }
   },
 
-  ritim_labirent: {
-    title: "🌀 Ritim Labirenti",
-    desc: "2'şer veya 5'er ritmik sayarak labirentten çıkışı bul.",
-    generate: () => {
-      const adim = Math.random() < 0.5 ? 2 : 5;
-      const baslangic = adim * 2;
-      const eksik: number = baslangic + adim * 2;
-      const sira: (number | string)[] = [baslangic, baslangic + adim, "?", baslangic + adim * 3];
-
-      const questionHTML = `
-        <div class="flex flex-col items-center justify-center gap-2 sm:gap-3 text-center my-auto w-full px-1">
-          <div class="text-sm xs:text-base sm:text-lg font-black text-white px-2 leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-            🌀 <span class="text-cyan-300 underline decoration-cyan-400 font-extrabold text-base xs:text-lg sm:text-xl">${adim}'şer</span> ritmik sayarak labirentte ilerliyoruz:
-          </div>
-          <!-- FARKLI RENKTE VE AYRI BİR SATIRDAKİ RİTMİK ADIM KUTULARI -->
-          <div class="flex items-center justify-center gap-2 sm:gap-3 my-1.5 flex-wrap">
-            ${sira.map((item) => {
-              if (item === "?") {
-                return `<div class="px-3.5 py-1.5 xs:px-4 xs:py-2 sm:px-5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-500 via-rose-600 to-pink-600 border-2 border-white text-white font-black text-xl xs:text-2xl sm:text-3xl shadow-[0_4px_16px_rgba(244,63,94,0.7)] ring-2 ring-rose-400/50 shrink-0 select-none">?</div>`;
-              }
-              return `<div class="px-3.5 py-1.5 xs:px-4 xs:py-2 sm:px-5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 border-2 border-white text-slate-950 font-black text-xl xs:text-2xl sm:text-3xl shadow-[0_4px_14px_rgba(245,158,11,0.5)] shrink-0">${item}</div>`;
-            }).join('')}
-          </div>
-          <div class="text-xs xs:text-sm sm:text-base font-black text-white px-2 leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] mt-0.5">
-            Soru işareti (<span class="text-rose-400 font-black">?</span>) yerine hangi adım gelmelidir?
-          </div>
-        </div>
-      `;
-
-      return {
-        question: `🌀 ${adim}'şer ritmik sayarak labirentte ilerliyoruz:\n\n[ ${sira.join("  -  ")} ]\n\nSoru işareti (?) yerine hangi adım gelmelidir?`,
-        questionHTML,
-        correct: eksik,
-        wrong: benzersizYanlislar(eksik, [eksik + adim, eksik - adim, eksik + 1], 1),
-        isLong: true
-      };
-    }
-  },
+  ritim_labirent: createRitimLabirentTopic({
+    steps: [2, 5],
+    maxNumber: 50,
+    desc: "2'şer ve 5'er ileri-geriye ritmik sayarak labirentteki eksik adımı bul.",
+  }),
 
   geometri_eslestirme: {
     title: "🔺 Geometri Eşleştirme",

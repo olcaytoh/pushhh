@@ -1,5 +1,6 @@
 import { QuestionData } from "../types";
 import { getAppLanguage } from "../utils/appLanguage";
+import { createRitimLabirentTopic } from "./ritimLabirentGenerator";
 
 const isEn = (): boolean => getAppLanguage() === 'en';
 
@@ -3845,6 +3846,12 @@ export const topics2ndGrade: Record<string, { title: string; desc: string; gener
           isLong: false
         };
       }
-    }
+    },
+
+    ritim_labirent: createRitimLabirentTopic({
+      steps: [2, 3, 4, 5],
+      maxNumber: 60,
+      desc: "2'şer, 3'er, 4'er ve 5'er ileri-geriye ritmik sayarak labirentteki eksik adımı bul.",
+    }),
   
 };
