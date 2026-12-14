@@ -3,6 +3,14 @@ import { Sparkles, ArrowLeft, Swords, BookOpen, Brain, Play, Star, Flame, Trophy
 import { getIconAccentColor } from '../App';
 import { ActivityBackground } from './ActivityBackground';
 import { useAppLanguage } from '../utils/appLanguage';
+import { YerliGameId } from '../data/yerliSavunmaData';
+import {
+  kaanImg,
+  kizilelmaImg,
+  gokbeyImg,
+  tcgAnadoluImg,
+  toggImg,
+} from './YerliSavunmaVehicleArt';
 
 const EN_COMPATIBLE_GAME_IDS = new Set([
   'dortlu_sira',
@@ -76,6 +84,7 @@ interface OtherGamesHubProps {
   onOpenKodlamaMutfagi?: () => void;
   onOpenRitmikBalon?: (step?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, mode?: 1 | 2) => void;
   onOpenCarpimBalon?: (step?: 2 | 3 | 4 | 5 | 6) => void;
+  onOpenYerliGame?: (gameId: YerliGameId) => void;
   playMp3?: (src: string, onEnded?: () => void) => void;
 }
 
@@ -123,6 +132,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
   onOpenKodlamaMutfagi,
   onOpenRitmikBalon,
   onOpenCarpimBalon,
+  onOpenYerliGame,
   playMp3
 }) => {
   const { lang, setLang, effectiveLang } = useAppLanguage();
@@ -166,6 +176,66 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
       isNew: true,
       action: () => {
         if (onOpenCarpimBalon) onOpenCarpimBalon(2);
+      },
+    },
+    {
+      id: 'yerli_teknoloji_filosu',
+      title: 'Yerli Teknoloji Filosu',
+      subtitle: '1–3 Kişilik • Kara, Hava, Deniz',
+      icon: kaanImg,
+      isRoundedIcon: true,
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenYerliGame) onOpenYerliGame('yerli_teknoloji_filosu');
+      },
+    },
+    {
+      id: 'yerli_muhendislik_atolyesi',
+      title: 'Yerli Mühendislik Atölyesi',
+      subtitle: '1–3 Kişilik • Görev & Araç Eşle',
+      icon: tcgAnadoluImg,
+      isRoundedIcon: true,
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenYerliGame) onOpenYerliGame('yerli_muhendislik_atolyesi');
+      },
+    },
+    {
+      id: 'yerli_kimim_ben',
+      title: 'Kimim Ben? Yerli Araç Tahmini',
+      subtitle: '1–3 Kişilik • 3 İpucu ile Bul',
+      icon: kizilelmaImg,
+      isRoundedIcon: true,
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenYerliGame) onOpenYerliGame('yerli_kimim_ben');
+      },
+    },
+    {
+      id: 'yerli_savunma_matematik',
+      title: 'Savunma Sanayii Matematik',
+      subtitle: '1–3 Kişilik • 1–4. Sınıf Görevi',
+      icon: gokbeyImg,
+      isRoundedIcon: true,
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenYerliGame) onOpenYerliGame('yerli_savunma_matematik');
+      },
+    },
+    {
+      id: 'yerli_uretim_dedektifi',
+      title: 'Yerli Üretim Dedektifi',
+      subtitle: '1–3 Kişilik • Yerli Ürün & D/Y',
+      icon: toggImg,
+      isRoundedIcon: true,
+      sound: '/op.mp3',
+      isNew: true,
+      action: () => {
+        if (onOpenYerliGame) onOpenYerliGame('yerli_uretim_dedektifi');
       },
     },
     {

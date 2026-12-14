@@ -187,6 +187,31 @@ const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; ico
     desc: 'Atıkları cam, plastik, kağıt ve metal kutularına ayırma',
     icon: '/MENUIKON/grid_icon_11.webp',
   },
+  yerli_teknoloji_filosu: {
+    title: 'Yerli Teknoloji Filosu',
+    desc: 'Yerli savunma ve teknoloji araçlarını kara, hava ve deniz olarak sınıflandırma',
+    icon: '/MENUIKON/grid_icon_03.webp',
+  },
+  yerli_muhendislik_atolyesi: {
+    title: 'Yerli Mühendislik Atölyesi',
+    desc: 'Görev ipuçlarına göre doğru yerli savunma ve teknoloji aracını eşleştirme',
+    icon: '/MENUIKON/grid_icon_27.webp',
+  },
+  yerli_kimim_ben: {
+    title: 'Kimim Ben? Yerli Araç Tahmini',
+    desc: 'Üç aşamalı ipuçlarıyla yerli üretim araçlarımızı tahmin etme',
+    icon: '/MENUIKON/grid_icon_26.webp',
+  },
+  yerli_savunma_matematik: {
+    title: 'Savunma Sanayii Matematik Görevi',
+    desc: '1–4. sınıf seviyesinde yerli teknoloji temalı matematik problemleri',
+    icon: '/MENUIKON/grid_icon_15.webp',
+  },
+  yerli_uretim_dedektifi: {
+    title: 'Yerli Üretim Dedektifi',
+    desc: 'Yerli ürünleri ayırt etme ve Yerli Malı Haftası doğru/yanlış bilgi kartları',
+    icon: '/MENUIKON/grid_icon_20.webp',
+  },
   istek_ihtiyac: {
     title: 'İstek mi, İhtiyaç mı?',
     desc: 'Zorunlu ihtiyaçlar ile keyifli istekleri ayırt etme',
@@ -588,7 +613,12 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
       key === 'trafik_levhalari' ||
       key === 'hb_trafik_levhalari' ||
       key === 'guvenli_internet' ||
-      key === 'saglikli_buyume'
+      key === 'saglikli_buyume' ||
+      key === 'yerli_teknoloji_filosu' ||
+      key === 'yerli_muhendislik_atolyesi' ||
+      key === 'yerli_kimim_ben' ||
+      key === 'yerli_savunma_matematik' ||
+      key === 'yerli_uretim_dedektifi'
     ) return 'hayat_bilgisi';
 
     if (

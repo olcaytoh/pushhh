@@ -15,6 +15,9 @@ import { saveToMultiUserVault } from '../utils/studentStore';
 const AUTO_BACKUP_PREFIX = 'olcico_auto_backup_done_';
 const LAST_AUTO_BACKUP_KEY = 'olcico_last_auto_backup_time';
 
+const completedBackupsInMemory = new Set<string>();
+let isAutoBackupRunning = false;
+
 export interface DailyBackupStatus {
   isDoneToday: boolean;
   lastBackupTimeFormatted: string | null;
@@ -33,6 +36,7 @@ export function getDailyBackupStatus(userId?: string | null): DailyBackupStatus 
   try {
     const today = getTodayKey();
     const uid = userId || 'guest';
+    const memKey = `${today}_${uid}`;
     const flag = localStorage.getItem(`${AUTO_BACKUP_PREFIX}${today}_${uid}`);
     const lastTime = localStorage.getItem(LAST_AUTO_BACKUP_KEY);
 
@@ -43,7 +47,7 @@ export function getDailyBackupStatus(userId?: string | null): DailyBackupStatus 
     }
 
     return {
-      isDoneToday: flag === 'true',
+      isDoneToday: completedBackupsInMemory.has(memKey) || flag === 'true',
       lastBackupTimeFormatted: formatted,
       targetTime: '10:00'
     };
@@ -66,11 +70,16 @@ export async function executeDailyAutoBackup(
   selectedStudentIds: (string | null)[],
   onToast?: (msg: string) => void
 ): Promise<boolean> {
+  if (isAutoBackupRunning) return false;
+  isAutoBackupRunning = true;
   try {
     const today = getTodayKey();
     const uid = user ? user.uid : 'guest';
+    const memKey = `${today}_${uid}`;
     const email = user?.email || null;
     const nowIso = new Date().toISOString();
+
+    completedBackupsInMemory.add(memKey);
 
     // 1. Save local snapshot
     const backupSnapshot = {
@@ -91,30 +100,35 @@ export async function executeDailyAutoBackup(
       localStorage.setItem(LAST_AUTO_BACKUP_KEY, nowIso);
       localStorage.setItem(`${AUTO_BACKUP_PREFIX}${today}_${uid}`, 'true');
     } catch (e) {
-      console.warn('Local snapshot save error:', e);
+      // Mark completion flag separately even if full snapshot exceeds localStorage quota
+      try {
+        localStorage.setItem(LAST_AUTO_BACKUP_KEY, nowIso);
+        localStorage.setItem(`${AUTO_BACKUP_PREFIX}${today}_${uid}`, 'true');
+      } catch {}
+      console.warn('Local snapshot save warning:', e);
     }
 
     // 2. Also save to multi-user vault
     if (uid) saveToMultiUserVault(uid, students);
     if (email) saveToMultiUserVault(email, students);
 
-    // 3. If logged into Google/Firebase, upload to Cloud
+    // 3. If logged into Google/Firebase, sync diffs to Cloud without forcing duplicate full blobs
     if (user && !isFirestoreQuotaExceeded()) {
       try {
         const hwData = loadHomeworkData(user.uid, user.email);
-        await saveUserDataToCloud(user.uid, students, counters, selectedStudentIds, user.email, hwData, true);
+        await saveUserDataToCloud(user.uid, students, counters, selectedStudentIds, user.email, hwData, false);
 
-        // Dedicated daily backup document in Firestore subcollection (skip if quota tripped above)
+        // Write a tiny daily backup marker (metadata only — full roster lives in data/classroom to save write bandwidth)
         if (!isFirestoreQuotaExceeded()) {
+          const totalSolved = students.reduce((acc, s) => acc + (s.totalCorrect || 0) + (s.totalWrong || 0), 0);
           const dailyRef = doc(db, 'users', user.uid, 'daily_backups', today);
           await safeSetDocWithQuotaGuard(dailyRef, {
             date: today,
             backedUpAt: nowIso,
             scheduledTarget: '10:00',
             studentsCount: students.length,
-            studentsJson: JSON.stringify(students),
-            countersJson: JSON.stringify(counters),
-            userEmail: email
+            totalSolved,
+            userEmail: email || ''
           }, { merge: true });
         }
       } catch (cloudErr) {
@@ -130,12 +144,14 @@ export async function executeDailyAutoBackup(
   } catch (err) {
     console.error('executeDailyAutoBackup error:', err);
     return false;
+  } finally {
+    isAutoBackupRunning = false;
   }
 }
 
 /**
  * Initializes the background scheduled timer for daily 10:00 AM backup.
- * Runs check immediately and every 30 seconds.
+ * Runs check after a short startup delay and every 5 minutes thereafter.
  */
 export function startDailyAutoBackupScheduler(
   getCurrentState: () => {
@@ -148,28 +164,35 @@ export function startDailyAutoBackupScheduler(
 ): () => void {
   const checkAndRun = () => {
     try {
+      if (isAutoBackupRunning) return;
       const now = new Date();
       const currentHours = now.getHours();
       const today = getTodayKey();
       const { user, students, counters, selectedStudentIds } = getCurrentState();
       const uid = user ? user.uid : 'guest';
+      const memKey = `${today}_${uid}`;
 
-      const alreadyDone = localStorage.getItem(`${AUTO_BACKUP_PREFIX}${today}_${uid}`) === 'true';
+      const alreadyDone =
+        completedBackupsInMemory.has(memKey) ||
+        localStorage.getItem(`${AUTO_BACKUP_PREFIX}${today}_${uid}`) === 'true';
 
       // Trigger if it is 10:00 or later today and not yet backed up today
       if (currentHours >= 10 && !alreadyDone && students && students.length > 0) {
-        executeDailyAutoBackup(user, students, counters, selectedStudentIds, onToast);
+        void executeDailyAutoBackup(user, students, counters, selectedStudentIds, onToast);
       }
     } catch (e) {
       console.warn('Daily auto-backup scheduler check error:', e);
     }
   };
 
-  // Immediate check on mount/start
-  checkAndRun();
+  // Delay startup check slightly so initial cloud load finishes before backup runs
+  const startupTimer = setTimeout(checkAndRun, 8000);
 
-  // Periodic check every 30 seconds
-  const intervalId = setInterval(checkAndRun, 30000);
+  // Periodic check every 5 minutes
+  const intervalId = setInterval(checkAndRun, 300000);
 
-  return () => clearInterval(intervalId);
+  return () => {
+    clearTimeout(startupTimer);
+    clearInterval(intervalId);
+  };
 }

@@ -524,23 +524,71 @@ export function appendSmoothedPoint(
 }
 
 /**
- * Akıllı tahta / dokunmatik kalem için O(1) yerinde (in-place) nokta ekleme ve hafif EMA sabitleme.
- * Her pointermove olayında dizi kopyalamadan yüksek frekanslı (coalesced) örnekleri işler.
+ * Akıllı tahta / dokunmatik kalem için O(1) yerinde (in-place) nokta ekleme ve hız duyarlı EMA sabitleme.
+ * Çocuklar yavaş yazdığında mikro hareketleri kesmeden izler; hızlı hareketlerde el titremesini yumuşatır.
  */
 export function appendSmoothedPointInPlace(
   points: StrokePoint[],
   next: StrokePoint,
   smoothing: StrokeSmoothingLevel = 'normal',
+  surfaceWidthPx?: number,
+  surfaceHeightPx?: number,
 ): boolean {
   if (points.length === 0) {
     points.push(next);
     return true;
   }
 
-  const minNormDistance =
-    smoothing === 'off' ? 0.0009 : smoothing === 'high' ? 0.0022 : 0.0014;
-
   const last = points[points.length - 1];
+  const hasSurfaceSize =
+    typeof surfaceWidthPx === 'number' &&
+    surfaceWidthPx > 0 &&
+    typeof surfaceHeightPx === 'number' &&
+    surfaceHeightPx > 0;
+
+  if (hasSurfaceSize) {
+    const pixelDist = Math.hypot(
+      (next.x - last.x) * surfaceWidthPx,
+      (next.y - last.y) * surfaceHeightPx,
+    );
+    const minPx = smoothing === 'off' ? 0.45 : smoothing === 'high' ? 0.95 : 0.65;
+    if (pixelDist < minPx) {
+      return false;
+    }
+
+    if (smoothing === 'off' || points.length === 1) {
+      points.push(next);
+      return true;
+    }
+
+    // Yavaş yazımda kalem ucunu gecikmesiz takip et (yüksek alpha), hızlı çizimde titreşimi sönümle
+    const slowBlend = pixelDist <= 3.5;
+    const alpha =
+      smoothing === 'high'
+        ? slowBlend
+          ? 0.72
+          : 0.48
+        : slowBlend
+          ? 0.9
+          : 0.74;
+
+    const stabilized: StrokePoint = {
+      x: Math.max(0, Math.min(1, last.x + alpha * (next.x - last.x))),
+      y: Math.max(0, Math.min(1, last.y + alpha * (next.y - last.y))),
+    };
+
+    const stabilizedPx = Math.hypot(
+      (stabilized.x - last.x) * surfaceWidthPx,
+      (stabilized.y - last.y) * surfaceHeightPx,
+    );
+
+    points.push(stabilizedPx < 0.25 ? next : stabilized);
+    return true;
+  }
+
+  const minNormDistance =
+    smoothing === 'off' ? 0.00035 : smoothing === 'high' ? 0.0007 : 0.00045;
+
   const rawDist = Math.hypot(next.x - last.x, next.y - last.y);
   if (rawDist < minNormDistance) {
     return false;
@@ -551,15 +599,15 @@ export function appendSmoothedPointInPlace(
     return true;
   }
 
-  // Dokunmatik tahtada gecikme hissini önlemek için daha tepkisel EMA ağırlığı
-  const alpha = smoothing === 'high' ? 0.42 : 0.72;
+  const alpha = smoothing === 'high' ? 0.62 : 0.82;
   const stabilized: StrokePoint = {
     x: Math.max(0, Math.min(1, last.x + alpha * (next.x - last.x))),
     y: Math.max(0, Math.min(1, last.y + alpha * (next.y - last.y))),
   };
 
-  if (Math.hypot(stabilized.x - last.x, stabilized.y - last.y) < minNormDistance * 0.4) {
-    return false;
+  if (Math.hypot(stabilized.x - last.x, stabilized.y - last.y) < minNormDistance * 0.25) {
+    points.push(next);
+    return true;
   }
 
   points.push(stabilized);
@@ -664,9 +712,7 @@ function chaikinCornerAwarePass(
 
 /**
  * Kalem kaldırıldığında (pointerUp) tamamlanan serbest çizime son iyileştirme uygular:
- * 1) Ağırlıklı hareketli ortalama ile mikro titreme giderme
- * 2) RDP ile gereksiz nokta sadeleştirme
- * 3) Köşe duyarlı Chaikin eğri yumuşatma
+ * Küçük harf/rakam kıvrımlarını kaybetmeden mikro titremeyi giderir.
  */
 export function smoothCompletedStroke(
   points: StrokePoint[],
@@ -674,7 +720,7 @@ export function smoothCompletedStroke(
   pageWidthPx: number,
   pageHeightPx: number,
 ): StrokePoint[] {
-  if (smoothing === 'off' || points.length < 3) {
+  if (smoothing === 'off' || points.length < 4) {
     return points;
   }
 
@@ -685,7 +731,7 @@ export function smoothCompletedStroke(
     if (idx === 0 || idx === points.length - 1) return pt;
     const prev = points[idx - 1];
     const next = points[idx + 1];
-    const wCenter = smoothing === 'high' ? 0.5 : 0.64;
+    const wCenter = smoothing === 'high' ? 0.56 : 0.72;
     const wSide = (1 - wCenter) / 2;
     return {
       x: prev.x * wSide + pt.x * wCenter + next.x * wSide,
@@ -693,8 +739,8 @@ export function smoothCompletedStroke(
     };
   });
 
-  // 2. RDP sadeleştirme (titreme noktalarını temizle)
-  const epsilon = smoothing === 'high' ? 0.0026 : 0.0013;
+  // 2. İnce RDP sadeleştirme (küçük el yazısı harf/rakam kıvrımlarını koru)
+  const epsilon = smoothing === 'high' ? 0.00095 : 0.00045;
   refined = simplifyStrokeRDP(refined, epsilon, aspectRatio);
 
   // 3. Köşe duyarlı Chaikin yumuşatma
@@ -721,7 +767,7 @@ export function buildSmoothSvgPath(
   const p0y = points[0].y * heightPx;
 
   if (points.length === 1) {
-    return `M ${p0x.toFixed(2)} ${p0y.toFixed(2)} L ${(p0x + 0.01).toFixed(2)} ${p0y.toFixed(2)}`;
+    return `M ${p0x.toFixed(2)} ${p0y.toFixed(2)} L ${(p0x + 0.25).toFixed(2)} ${p0y.toFixed(2)}`;
   }
 
   if (points.length === 2) {

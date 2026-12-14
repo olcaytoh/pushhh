@@ -124,6 +124,7 @@ import {
   mergeGroupStats,
   getLocalLastSyncedAt,
   isFirestoreQuotaExceeded,
+  onFirestoreQuotaExceeded,
   getCloudSyncMode,
   setCloudSyncMode,
   CloudSyncMode
@@ -157,6 +158,8 @@ const NoktalamaAvcisiGame = lazyComponent(() => import('./components/NoktalamaAv
 const NoktalamaSurukleBirakGame = lazyComponent(() => import('./components/NoktalamaSurukleBirakGame'), 'NoktalamaSurukleBirakGame');
 const HarfCorbasiGame = lazyComponent(() => import('./components/HarfCorbasiGame'), 'HarfCorbasiGame');
 const GeriDonusumGame = lazyComponent(() => import('./components/GeriDonusumGame'), 'GeriDonusumGame');
+const YerliSavunmaGames = lazyComponent(() => import('./components/YerliSavunmaGames'), 'YerliSavunmaGames');
+import type { YerliGameId } from './data/yerliSavunmaData';
 const SaglikliTabakGame = lazyComponent(() => import('./components/SaglikliTabakGame'), 'SaglikliTabakGame');
 const GuvenliInternetGame = lazyComponent(() => import('./components/GuvenliInternetGame'), 'GuvenliInternetGame');
 const SaglikliBuyumeGame = lazyComponent(() => import('./components/SaglikliBuyumeGame'), 'SaglikliBuyumeGame');
@@ -3363,6 +3366,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const [showSaglikliBuyume, setShowSaglikliBuyume] = useState(false);
   const [showTrafikLevhalari, setShowTrafikLevhalari] = useState(false);
   const [activeNewActivity, setActiveNewActivity] = useState<NewActivityId | null>(null);
+  const [activeYerliGame, setActiveYerliGame] = useState<YerliGameId | null>(null);
   const [showIstekIhtiyac, setShowIstekIhtiyac] = useState(false);
   const [showMevsimGardirobu, setShowMevsimGardirobu] = useState(false);
   const [showAdresimiBiliyorum, setShowAdresimiBiliyorum] = useState(false);
@@ -3429,6 +3433,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showSaglikliBuyume ||
     showTrafikLevhalari ||
     activeNewActivity !== null ||
+    activeYerliGame !== null ||
     showIstekIhtiyac || 
     showMevsimGardirobu || 
     showAdresimiBiliyorum ||
@@ -3481,6 +3486,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showSaglikliBuyume ||
     showTrafikLevhalari ||
     activeNewActivity !== null ||
+    activeYerliGame !== null ||
     showIstekIhtiyac ||
     showMevsimGardirobu ||
     showAdresimiBiliyorum ||
@@ -3683,12 +3689,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           }
         } finally {
           setIsCloudSyncing(false);
-          // Mark initial load complete on next tick so initial setStudents doesn't immediately echo-write back to Firestore
+          // Mark initial load complete and wait past React effect flush so initial setStudents doesn't echo-write to Firestore
           isApplyingCloudUpdateRef.current = true;
           isInitialCloudSyncDone.current = true;
           setTimeout(() => {
             isApplyingCloudUpdateRef.current = false;
-          }, 0);
+          }, 150);
         }
 
         // 4. Attach real-time cloud listener so smartboard, school PC, and home MacBook stay 100% in sync
@@ -3762,7 +3768,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             }
             setTimeout(() => {
               isApplyingCloudUpdateRef.current = false;
-            }, 0);
+            }, 150);
           }
         );
       } else {
@@ -3784,6 +3790,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       }
     });
 
+    // Unsubscribe real-time listener immediately if Firestore quota/bandwidth limit trips
+    const unsubscribeQuotaBreaker = onFirestoreQuotaExceeded(() => {
+      if (cloudSubscriptionRef.current) {
+        cloudSubscriptionRef.current();
+        cloudSubscriptionRef.current = null;
+      }
+    });
+
     // Ödev akvaryumu güncellemelerini buluta tasarruflu toplu kaydet (6 sn debounce)
     const handleHwSaved = () => {
       if (getCloudSyncMode() === 'manual') return;
@@ -3799,6 +3813,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
     return () => {
       unsubscribe();
+      unsubscribeQuotaBreaker();
       if (cloudSubscriptionRef.current) {
         cloudSubscriptionRef.current();
         cloudSubscriptionRef.current = null;
@@ -3862,7 +3877,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           }
           setTimeout(() => {
             isApplyingCloudUpdateRef.current = false;
-          }, 0);
+          }, 150);
         }).catch(() => {});
       }
     };
@@ -3886,10 +3901,28 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setTimeout(() => setActivityToast(null), 3500);
   };
 
-  // Debounced auto-sync to Cloud (safeguarded against quota exhaustion)
+  // Debounced auto-sync to Cloud (safeguarded against quota & bandwidth exhaustion)
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hwSyncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastImmediateSyncAtRef = useRef<number>(0);
+  const latestCloudStateRef = useRef<{
+    user: User | null;
+    students: Student[];
+    counters: ClassCountersData;
+    selectedStudentIds: (string | null)[];
+  }>({
+    user: currentUser,
+    students,
+    counters: countersData,
+    selectedStudentIds,
+  });
+
+  latestCloudStateRef.current = {
+    user: currentUser,
+    students,
+    counters: countersData,
+    selectedStudentIds,
+  };
 
   const triggerImmediateCloudSync = (
     updatedStudents?: Student[],
@@ -3902,14 +3935,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (isFirestoreQuotaExceeded()) return;
     const targetUid = auth.currentUser.uid;
     const email = auth.currentUser.email;
-    const sList = updatedStudents || students;
-    const cData = updatedCounters || countersData;
-    const selIds = updatedSelectedIds || selectedStudentIds;
-    const hwData = loadHomeworkData(targetUid, email);
 
     const runSync = async () => {
       if (!auth.currentUser || auth.currentUser.uid !== targetUid) return;
       if (isFirestoreQuotaExceeded()) return;
+      const latest = latestCloudStateRef.current;
+      const sList = updatedStudents || latest.students;
+      const cData = updatedCounters || latest.counters;
+      const selIds = updatedSelectedIds || latest.selectedStudentIds;
+      const hwData = loadHomeworkData(targetUid, email);
+      const localStats = loadLocalGameStats();
       try {
         setIsCloudSyncing(true);
         const syncTime = await saveUserDataToCloud(
@@ -3921,9 +3956,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           hwData,
           immediate,
           {
-            singleStats: singleStatsData,
-            statsData: statsData,
-            groupStats: groupStatsData
+            singleStats: localStats.singleStats,
+            statsData: localStats.statsData,
+            groupStats: localStats.groupStats
           }
         );
         setLastCloudSyncedAt(syncTime);
@@ -4164,15 +4199,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     saveStudents(students, targetUid);
   }, [students, currentUser]);
 
-  // Her sabah saat 10:00'da otomatik bulut & yerel yedekleme sistemi
+  // Her sabah saat 10:00'da otomatik bulut & yerel yedekleme sistemi (Ref tabanlı, soru çözümlerinde yeniden başlatılmaz)
   useEffect(() => {
     const stopScheduler = startDailyAutoBackupScheduler(
-      () => ({
-        user: currentUser,
-        students,
-        counters: countersData,
-        selectedStudentIds
-      }),
+      () => latestCloudStateRef.current,
       (msg) => {
         setActivityToast(msg);
         setTimeout(() => setActivityToast(null), 4000);
@@ -4181,7 +4211,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     return () => {
       stopScheduler();
     };
-  }, [currentUser, students, countersData, selectedStudentIds]);
+  }, [currentUser?.uid]);
 
   // Clean up selected student slots only if a student was completely deleted from roster
   useEffect(() => {
@@ -4362,11 +4392,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     const updatedStudents = resetGradeStudentStats(grade);
     setStudents(updatedStudents);
 
-    // 6. Sync to cloud if user is authenticated
+    // 6. Sync to cloud if user is authenticated (debounced/diffed)
     if (currentUser) {
-      saveUserDataToCloud(currentUser.uid, updatedStudents, countersData, selectedStudentIds, currentUser.email).catch(e => {
-        console.error('Cloud sync after grade reset failed:', e);
-      });
+      triggerImmediateCloudSync(updatedStudents, countersData, selectedStudentIds, false);
     }
   };
 
@@ -4439,11 +4467,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     const updatedStudents = resetTopicStatsForAllStudents(topicKey, grade);
     setStudents(updatedStudents);
 
-    // 5. Cloud sync if authenticated
+    // 5. Cloud sync if authenticated (debounced/diffed)
     if (currentUser) {
-      saveUserDataToCloud(currentUser.uid, updatedStudents, countersData, selectedStudentIds, currentUser.email).catch(e => {
-        console.error('Cloud sync after topic reset failed:', e);
-      });
+      triggerImmediateCloudSync(updatedStudents, countersData, selectedStudentIds, false);
     }
   };
 
@@ -4502,11 +4528,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     const clearedCounters = resetAllCounters();
     setCountersData(clearedCounters);
 
-    // Cloud sync
+    // Cloud sync (debounced/diffed)
     if (currentUser) {
-      saveUserDataToCloud(currentUser.uid, resetStudents, clearedCounters, selectedStudentIds, currentUser.email).catch(e => {
-        console.error('Cloud sync after all reset failed:', e);
-      });
+      triggerImmediateCloudSync(resetStudents, clearedCounters, selectedStudentIds, false);
     }
   };
 
@@ -4649,11 +4673,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (playerCountMode === 1) {
           kaydetSingleIstatistik(currentTopic, false);
           if (selectedStudentIds[0]) {
-            setStudents(prev => {
-              const updated = recordStudentAnswer(selectedStudentIds[0]!, currentTopic, false, prev, currentUser?.uid);
-              triggerImmediateCloudSync(updated);
-              return updated;
-            });
+            setStudents(prev => recordStudentAnswer(selectedStudentIds[0]!, currentTopic, false, prev, currentUser?.uid));
           }
         }
         setStreak(0);
@@ -4681,11 +4701,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (playerCountMode === 1) {
           kaydetSingleIstatistik(currentTopic, false);
           if (selectedStudentIds[0]) {
-            setStudents(prev => {
-              const updated = recordStudentAnswer(selectedStudentIds[0]!, currentTopic, false, prev, currentUser?.uid);
-              triggerImmediateCloudSync(updated);
-              return updated;
-            });
+            setStudents(prev => recordStudentAnswer(selectedStudentIds[0]!, currentTopic, false, prev, currentUser?.uid));
           }
         }
         setStreak(0);
@@ -5321,6 +5337,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -5672,6 +5689,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -5957,6 +5975,17 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       }
       setGameState('welcome');
       setShowGeriDonusum(true);
+    } else if (
+      entry.type === 'yerli_teknoloji_filosu' ||
+      entry.type === 'yerli_muhendislik_atolyesi' ||
+      entry.type === 'yerli_kimim_ben' ||
+      entry.type === 'yerli_savunma_matematik' ||
+      entry.type === 'yerli_uretim_dedektifi'
+    ) {
+      setSelectedGrade(null);
+      setGameState('welcome');
+      setOpenedFromOtherGamesModal(true);
+      setActiveYerliGame(entry.type);
     } else if (entry.type === 'saglikli_tabak' || entry.id.includes('saglikli_tabak')) {
       if (entry.grade) {
         setSelectedGrade(entry.grade);
@@ -6208,6 +6237,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (showSaglikliBuyume && (cur.type === 'saglikli_buyume' || cur.id.includes('saglikli_buyume'))) return currentActivityIndex;
         if (showTrafikLevhalari && (cur.type === 'trafik_levhalari' || cur.id.includes('trafik_levhalari'))) return currentActivityIndex;
         if (activeNewActivity && cur.type === activeNewActivity && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
+        if (activeYerliGame && cur.type === activeYerliGame) return currentActivityIndex;
         if (showIstekIhtiyac && (cur.type === 'istek_ihtiyac' || cur.id.includes('istek_ihtiyac')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showMevsimGardirobu && (cur.type === 'mevsim_gardirobu' || cur.id.includes('mevsim_gardirobu')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showAblukaGame && (cur.type === 'abluka' || cur.id.includes('abluka')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
@@ -6409,6 +6439,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       const idx = findActivityIndex(activeNewActivity, activeNewActivity, selectedGrade, null, false);
       if (idx !== -1) return idx;
     }
+    if (activeYerliGame) {
+      const idx = findActivityIndex(activeYerliGame, undefined, null, null, true);
+      if (idx !== -1) return idx;
+    }
     if (showIstekIhtiyac) {
       const idx = findActivityIndex('istek_ihtiyac', 'istek_ihtiyac', selectedGrade, null, isOther);
       if (idx !== -1) return idx;
@@ -6499,6 +6533,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       if (item.id === 'other_noktalama_avcisi' && showNoktalamaAvcisi) return true;
       if (item.id === 'other_harf_corbasi' && showHarfCorbasi) return true;
       if (item.id === 'other_geri_donusum' && showGeriDonusum) return true;
+      if (activeYerliGame && item.type === activeYerliGame) return true;
       if (item.id === 'other_saglikli_tabak' && showSaglikliTabak) return true;
       if (item.id === 'other_istek_ihtiyac' && showIstekIhtiyac) return true;
       if (item.id === 'other_mevsim_gardirobu' && showMevsimGardirobu) return true;
@@ -6564,6 +6599,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -6645,6 +6681,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     else if (entry.id === 'other_es_sesli') setShowEsSesli(true);
     else if (entry.id === 'other_denge_terazisi') setShowDengeTerazisi(true);
     else if (entry.id === 'other_kodlama_mutfagi') setShowKodlamaMutfagi(true);
+    else if (
+      entry.type === 'yerli_teknoloji_filosu' ||
+      entry.type === 'yerli_muhendislik_atolyesi' ||
+      entry.type === 'yerli_kimim_ben' ||
+      entry.type === 'yerli_savunma_matematik' ||
+      entry.type === 'yerli_uretim_dedektifi'
+    ) {
+      setActiveYerliGame(entry.type);
+    }
     else if (entry.id === 'other_ritmik_balon_solo') {
       setRitmikBalonPlayerMode(1);
       setRitmikBalonStep(3);
@@ -6705,6 +6750,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowNoktalamaSurukle(false);
     setShowHarfCorbasi(false);
     setShowGeriDonusum(false);
+    setActiveYerliGame(null);
     setShowSaglikliTabak(false);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
@@ -6881,6 +6927,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     } else if (entry.type === 'kodlama_mutfagi') {
       setGameState('welcome');
       setShowKodlamaMutfagi(true);
+    } else if (
+      entry.type === 'yerli_teknoloji_filosu' ||
+      entry.type === 'yerli_muhendislik_atolyesi' ||
+      entry.type === 'yerli_kimim_ben' ||
+      entry.type === 'yerli_savunma_matematik' ||
+      entry.type === 'yerli_uretim_dedektifi'
+    ) {
+      setGameState('welcome');
+      setActiveYerliGame(entry.type);
     } else if (entry.type === 'grade_topic' && entry.topicKey) {
       selectTopicAndStart(entry.topicKey, grade);
     }
@@ -6959,6 +7014,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -7096,6 +7152,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -7384,6 +7441,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowSaglikliBuyume(false);
     setShowTrafikLevhalari(false);
     setActiveNewActivity(null);
+    setActiveYerliGame(null);
     setShowIstekIhtiyac(false);
     setShowMevsimGardirobu(false);
     setShowAdresimiBiliyorum(false);
@@ -7569,16 +7627,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       kaydetGrupIstatistik(playerIndex, topicKey, isCorrect);
     }
 
-    // 4. Student individual stats
+    // 4. Student individual stats (useEffect([students]) handles debounced cloud sync)
     const studentId = selectedStudentIds[playerIndex] || (playerCountMode === 1 ? selectedStudentIds[0] : null);
     if (studentId) {
-      setStudents(prev => {
-        const updated = recordStudentAnswer(studentId, topicKey, isCorrect, prev, currentUser?.uid);
-        triggerImmediateCloudSync(updated, updatedCounters);
-        return updated;
-      });
+      setStudents(prev => recordStudentAnswer(studentId, topicKey, isCorrect, prev, currentUser?.uid));
     } else {
-      triggerImmediateCloudSync(students, updatedCounters);
+      triggerImmediateCloudSync(undefined, updatedCounters);
     }
   };
 
@@ -7603,7 +7657,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           current = recordStudentGameResult(sId, false, current, currentUser?.uid);
         }
       });
-      triggerImmediateCloudSync(current);
       return current;
     });
   };
@@ -7625,15 +7678,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       kaydetSingleIstatistik(currentTopic, isCorrect);
     }
 
-    // 3. Student individual stats
+    // 3. Student individual stats (useEffect([students]) handles debounced cloud sync)
     if (selectedStudentIds[0]) {
-      setStudents(prev => {
-        const updated = recordStudentAnswer(selectedStudentIds[0]!, currentTopic, isCorrect, prev, currentUser?.uid);
-        triggerImmediateCloudSync(updated, updatedCounters);
-        return updated;
-      });
+      setStudents(prev => recordStudentAnswer(selectedStudentIds[0]!, currentTopic, isCorrect, prev, currentUser?.uid));
     } else {
-      triggerImmediateCloudSync(students, updatedCounters);
+      triggerImmediateCloudSync(undefined, updatedCounters);
     }
 
     if (isCorrect) {
@@ -7688,11 +7737,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         }
 
         if (selectedStudentIds[0]) {
-          setStudents(prev => {
-            const updated = recordStudentGameResult(selectedStudentIds[0]!, true, prev, currentUser?.uid);
-            triggerImmediateCloudSync(updated);
-            return updated;
-          });
+          setStudents(prev => recordStudentGameResult(selectedStudentIds[0]!, true, prev, currentUser?.uid));
         }
 
         // Increment topic win count (repeat success counter)
@@ -7770,15 +7815,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     kaydetIstatistik(currentTopic, isCorrect);
     kaydetGrupIstatistik(pIndex, currentTopic, isCorrect);
 
-    // 3. Student individual stats
+    // 3. Student individual stats (useEffect([students]) handles debounced cloud sync)
     if (selectedStudentIds[pIndex]) {
-      setStudents(prev => {
-        const updated = recordStudentAnswer(selectedStudentIds[pIndex]!, currentTopic, isCorrect, prev, currentUser?.uid);
-        triggerImmediateCloudSync(updated, updatedCounters);
-        return updated;
-      });
+      setStudents(prev => recordStudentAnswer(selectedStudentIds[pIndex]!, currentTopic, isCorrect, prev, currentUser?.uid));
     } else {
-      triggerImmediateCloudSync(students, updatedCounters);
+      triggerImmediateCloudSync(undefined, updatedCounters);
     }
 
     if (isCorrect) {
@@ -7814,7 +7855,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 updated = recordStudentGameResult(sId, false, updated, currentUser?.uid);
               }
             });
-            triggerImmediateCloudSync(updated);
             return updated;
           });
         }
@@ -7906,7 +7946,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     updated = recordStudentGameResult(sId, false, updated, currentUser?.uid);
                   }
                 });
-                triggerImmediateCloudSync(updated);
                 return updated;
               });
             }
@@ -7994,6 +8033,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (activeNewActivity) return NEW_ACTIVITIES_META[activeNewActivity].title;
     if (showHarfCorbasi) return 'Harf Çorbası';
     if (showGeriDonusum) return 'Geri Dönüşüm Kahramanı';
+    if (activeYerliGame === 'yerli_teknoloji_filosu') return 'Yerli Teknoloji Filosu (Kara - Hava - Deniz)';
+    if (activeYerliGame === 'yerli_muhendislik_atolyesi') return 'Yerli Mühendislik Atölyesi';
+    if (activeYerliGame === 'yerli_kimim_ben') return 'Kimim Ben? Yerli Araç Tahmini';
+    if (activeYerliGame === 'yerli_savunma_matematik') return 'Savunma Sanayii Matematik Görevi';
+    if (activeYerliGame === 'yerli_uretim_dedektifi') return 'Yerli Üretim Dedektifi';
     if (showSaglikliTabak) return 'Sağlıklı Tabak Şefi';
     if (showIstekIhtiyac) return 'İstek mi, İhtiyaç mı?';
     if (showMevsimGardirobu) return 'Mevsim Gardırobu';
@@ -8119,8 +8163,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             {[1, 2, 3, 4, 5, 6, 7, 8].map((g) => {
               const isSelected = 
                 (g === 1 && (showOkumaYazmaHub || activeOkumaYazmaActivityId !== null)) ||
-                (g <= 4 && selectedGrade === g && !showOtherGamesModal && !showAkilZekaHub && !openedFromAkilZekaHub && !showEnglishGamesModal && !showBilsemHub && activeBilsemActivityId === null && !showOkumaYazmaHub && activeOkumaYazmaActivityId === null && !openedFromOtherGamesModal && !showXOXGame && !showAynisiniBul && !showOnuBul && !showYirmiyiBul && !showRitmikBalon && !showCarpimBalon && !showOnlukYuvarlamaOyunu && !showKuralliCumle && !showSozlukSirala && !showKelimeSirala && !showHeceMakasi && !showYazimDedektifi && !showHeceSayisi && !showGeometrikSekilleriBul && !showDedektif5N1K && !showNoktalamaAvcisi && !showNoktalamaSurukle && !showHarfCorbasi && !showGeriDonusum && !showSaglikliTabak && !showIstekIhtiyac && !showMevsimGardirobu && !showSchoolLifeGame && !showSiviTahminAkvaryum && !showSaatZaman && !showMarketKasasi && !showKesirDuvariPizza && !showEsSesli && !showDengeTerazisi && !showKodlamaMutfagi && !showKureGame && !showPentago && !showQBitz && !showDortluSira && !showTrafiktenCikis && !showHafizaMelodisi && !showHanoiKulesi && !showFarkliOlaniBul && wordGameType === null) ||
-                (g === 5 && !openedFromAkilZekaHub && !showAkilZekaHub && (showOtherGamesModal || openedFromOtherGamesModal || showOnuBul || showYirmiyiBul || (showRitmikBalon && openedFromOtherGamesModal) || (showCarpimBalon && openedFromOtherGamesModal) || (showOnlukYuvarlamaOyunu && openedFromOtherGamesModal) || showKuralliCumle || showSozlukSirala || showKelimeSirala || showHeceMakasi || showYazimDedektifi || showHeceSayisi || showGeometrikSekilleriBul || showDedektif5N1K || showNoktalamaAvcisi || showHarfCorbasi || showGeriDonusum || showSaglikliTabak || showIstekIhtiyac || showMevsimGardirobu || showSiviTahminAkvaryum || showSaatZaman || showMarketKasasi || showKesirDuvariPizza || showEsSesli || showDengeTerazisi || (wordGameType !== null && wordGameType !== 'ingilizce'))) ||
+                (g <= 4 && selectedGrade === g && !showOtherGamesModal && !showAkilZekaHub && !openedFromAkilZekaHub && !showEnglishGamesModal && !showBilsemHub && activeBilsemActivityId === null && !showOkumaYazmaHub && activeOkumaYazmaActivityId === null && !openedFromOtherGamesModal && !showXOXGame && !showAynisiniBul && !showOnuBul && !showYirmiyiBul && !showRitmikBalon && !showCarpimBalon && !showOnlukYuvarlamaOyunu && !showKuralliCumle && !showSozlukSirala && !showKelimeSirala && !showHeceMakasi && !showYazimDedektifi && !showHeceSayisi && !showGeometrikSekilleriBul && !showDedektif5N1K && !showNoktalamaAvcisi && !showNoktalamaSurukle && !showHarfCorbasi && !showGeriDonusum && !activeYerliGame && !showSaglikliTabak && !showIstekIhtiyac && !showMevsimGardirobu && !showSchoolLifeGame && !showSiviTahminAkvaryum && !showSaatZaman && !showMarketKasasi && !showKesirDuvariPizza && !showEsSesli && !showDengeTerazisi && !showKodlamaMutfagi && !showKureGame && !showPentago && !showQBitz && !showDortluSira && !showTrafiktenCikis && !showHafizaMelodisi && !showHanoiKulesi && !showFarkliOlaniBul && wordGameType === null) ||
+                (g === 5 && !openedFromAkilZekaHub && !showAkilZekaHub && (showOtherGamesModal || openedFromOtherGamesModal || showOnuBul || showYirmiyiBul || (showRitmikBalon && openedFromOtherGamesModal) || (showCarpimBalon && openedFromOtherGamesModal) || (showOnlukYuvarlamaOyunu && openedFromOtherGamesModal) || showKuralliCumle || showSozlukSirala || showKelimeSirala || showHeceMakasi || showYazimDedektifi || showHeceSayisi || showGeometrikSekilleriBul || showDedektif5N1K || showNoktalamaAvcisi || showHarfCorbasi || showGeriDonusum || activeYerliGame !== null || showSaglikliTabak || showIstekIhtiyac || showMevsimGardirobu || showSiviTahminAkvaryum || showSaatZaman || showMarketKasasi || showKesirDuvariPizza || showEsSesli || showDengeTerazisi || (wordGameType !== null && wordGameType !== 'ingilizce'))) ||
                 (g === 6 && (showEnglishGamesModal || wordGameType === 'ingilizce' || showSchoolLifeGame)) ||
                 (g === 7 && (showBilsemHub || activeBilsemActivityId !== null)) ||
                 (g === 8 && (showAkilZekaHub || openedFromAkilZekaHub || showQBitz || showPentago || showDortluSira || showTrafiktenCikis || showHafizaMelodisi || showHanoiKulesi || showKureGame || showAblukaGame || showFarkliOlaniBul || showSudokuGame || showGorselliSudoku || showKodlamaMutfagi || showAynisiniBul || showXOXGame));
@@ -8163,6 +8207,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       setShowNoktalamaSurukle(false);
                       setShowHarfCorbasi(false);
                       setShowGeriDonusum(false);
+                      setActiveYerliGame(null);
                       setShowSaglikliTabak(false);
                       setShowIstekIhtiyac(false);
                       setShowMevsimGardirobu(false);
@@ -8217,6 +8262,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       setShowNoktalamaSurukle(false);
                       setShowHarfCorbasi(false);
                       setShowGeriDonusum(false);
+                      setActiveYerliGame(null);
                       setShowSaglikliTabak(false);
                       setShowIstekIhtiyac(false);
                       setShowMevsimGardirobu(false);
@@ -8278,6 +8324,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       setShowNoktalamaSurukle(false);
                       setShowHarfCorbasi(false);
                       setShowGeriDonusum(false);
+                      setActiveYerliGame(null);
                       setShowSaglikliTabak(false);
                       setShowIstekIhtiyac(false);
                       setShowMevsimGardirobu(false);
@@ -8339,6 +8386,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       setShowNoktalamaSurukle(false);
                       setShowHarfCorbasi(false);
                       setShowGeriDonusum(false);
+                      setActiveYerliGame(null);
                       setShowSaglikliTabak(false);
                       setShowIstekIhtiyac(false);
                       setShowMevsimGardirobu(false);
@@ -8403,6 +8451,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       setShowNoktalamaSurukle(false);
                       setShowHarfCorbasi(false);
                       setShowGeriDonusum(false);
+                      setActiveYerliGame(null);
                       setShowSaglikliTabak(false);
                       setShowIstekIhtiyac(false);
                       setShowMevsimGardirobu(false);
@@ -9125,7 +9174,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             <h1 className="font-black text-[11px] sm:text-sm md:text-base lg:text-lg text-white uppercase tracking-wide sm:tracking-wider text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] truncate max-w-[185px] sm:max-w-none sm:whitespace-nowrap">
               {currentActivityTitle}
             </h1>
-            {(showOnlukYuvarlamaOyunu || showRitmikBalon || showCarpimBalon || showNoktalamaSurukle || showGuvenliInternet || showSaglikliBuyume || showTrafikLevhalari || activeNewActivity !== null || showAdresimiBiliyorum || (currentTopic && (
+            {(showOnlukYuvarlamaOyunu || showRitmikBalon || showCarpimBalon || showNoktalamaSurukle || showGuvenliInternet || showSaglikliBuyume || showTrafikLevhalari || activeNewActivity !== null || activeYerliGame !== null || showAdresimiBiliyorum || (currentTopic && (
               currentTopic.includes('yuvarlama') ||
               currentTopic === 'en_yakin_onluk' ||
               currentTopic === 'g4_en_yakin_onluk_yuzluk' ||
@@ -9425,6 +9474,20 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'en_yakin_onluk_oyunu':
                           selectTopicAndStart('en_yakin_onluk_oyunu', 2);
                           break;
+                        case 'yerli_teknoloji_filosu':
+                        case 'yerli_muhendislik_atolyesi':
+                        case 'yerli_kimim_ben':
+                        case 'yerli_savunma_matematik':
+                        case 'yerli_uretim_dedektifi': {
+                          setOpenedFromOtherGamesModal(true);
+                          const idx = OTHER_GAMES_HUB_LIST.findIndex(g => g.type === actionId);
+                          if (idx !== -1) {
+                            switchToOtherGameByIndex(idx);
+                          } else {
+                            setActiveYerliGame(actionId);
+                          }
+                          break;
+                        }
                       }
                     }}
                   />
@@ -13553,7 +13616,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           setStudents(updated);
           saveStudents(updated, currentUser?.uid);
           if (currentUser?.uid) {
-            triggerImmediateCloudSync(updated, countersData, selectedStudentIds, true);
+            triggerImmediateCloudSync(updated, countersData, selectedStudentIds, false);
           }
         }}
         currentGrade={rosterModalGrade || statsModalGrade || activeGradeNumber}
@@ -13715,7 +13778,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       )}
 
       {/* DİĞER OYUNLAR ANA SEÇİM HUB MODAL */}
-      {showOtherGamesModal && !showXOXGame && !showAynisiniBul && !showOnuBul && !showYirmiyiBul && !showRitmikBalon && !showCarpimBalon && !showKuralliCumle && !showSozlukSirala && !showKelimeSirala && !showHeceMakasi && !showYazimDedektifi && !showGeometrikSekilleriBul && !showDedektif5N1K && !showSatirSonuHece && !showNoktalamaAvcisi && !showHarfCorbasi && !showGeriDonusum && !showSaglikliTabak && !showIstekIhtiyac && !showMevsimGardirobu && !showAdresimiBiliyorum && !showAblukaGame && !showKureGame && !showPentago && !showQBitz && !showDortluSira && !showTrafiktenCikis && !showHafizaMelodisi && !showHanoiKulesi && !showFarkliOlaniBul && !showSudokuGame && !showGorselliSudoku && !showSchoolLifeGame && !showSiviTahminAkvaryum && !showSaatZaman && !showMarketKasasi && !showKesirDuvariPizza && !showEsSesli && !showDengeTerazisi && !showKodlamaMutfagi && !wordGameType && !show3DLab && !showGeoboard && !showGeometricNets && (
+      {showOtherGamesModal && !showXOXGame && !showAynisiniBul && !showOnuBul && !showYirmiyiBul && !showRitmikBalon && !showCarpimBalon && !showKuralliCumle && !showSozlukSirala && !showKelimeSirala && !showHeceMakasi && !showYazimDedektifi && !showGeometrikSekilleriBul && !showDedektif5N1K && !showSatirSonuHece && !showNoktalamaAvcisi && !showHarfCorbasi && !showGeriDonusum && !activeYerliGame && !showSaglikliTabak && !showIstekIhtiyac && !showMevsimGardirobu && !showAdresimiBiliyorum && !showAblukaGame && !showKureGame && !showPentago && !showQBitz && !showDortluSira && !showTrafiktenCikis && !showHafizaMelodisi && !showHanoiKulesi && !showFarkliOlaniBul && !showSudokuGame && !showGorselliSudoku && !showSchoolLifeGame && !showSiviTahminAkvaryum && !showSaatZaman && !showMarketKasasi && !showKesirDuvariPizza && !showEsSesli && !showDengeTerazisi && !showKodlamaMutfagi && !wordGameType && !show3DLab && !showGeoboard && !showGeometricNets && (
         <OtherGamesHub
           onClose={() => {
             setShowOtherGamesModal(false);
@@ -13773,6 +13836,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             setShowCarpimBalon(true);
             setShowOtherGamesModal(false);
             setOpenedFromOtherGamesModal(true);
+          }}
+          onOpenYerliGame={(gameId) => {
+            const i = OTHER_GAMES_HUB_LIST.findIndex(g => g.type === gameId);
+            if (i !== -1) {
+              switchToOtherGameByIndex(i);
+            } else {
+              setOpenedFromOtherGamesModal(true);
+              setShowOtherGamesModal(false);
+              setActiveYerliGame(gameId);
+            }
           }}
           playMp3={playMp3}
         />
@@ -14562,6 +14635,55 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           }}
           onQuestionAnswered={(isCorrect, pIdx = 0) => {
             handleUniversalActivityAnswer('geri_donusum', isCorrect, pIdx, 'otherGames');
+          }}
+          onGameCompleted={(winnerIdx, pCount) => {
+            handleUniversalGameCompleted(winnerIdx, pCount);
+          }}
+        />
+      )}
+
+      {/* YERLİ MALI HAFTASI & MİLLİ SAVUNMA / TEKNOLOJİ OYUNLARI (5 OYUN, 1-3 KİŞİLİK) */}
+      {activeYerliGame && (
+        <YerliSavunmaGames
+          activeGame={activeYerliGame}
+          initialGrade={selectedGrade || 2}
+          onClose={() => {
+            setActiveYerliGame(null);
+            if (openedFromOtherGamesModal || selectedGrade === null) {
+              setShowOtherGamesModal(true);
+            }
+          }}
+          onGoHome={handleGoHome}
+          onPrevActivity={handlePrevActivity}
+          onNextActivity={handleNextActivity}
+          playMp3={playMp3}
+          playerCountMode={playerCountMode}
+          onSwitchPlayerCountMode={switchPlayerCountMode}
+          students={students}
+          selectedStudentId={selectedStudentIds[0] || null}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudent={(id) => {
+            setSelectedStudentIds(prev => [
+              prev[0] === id ? null : id,
+              prev[1] || null,
+              prev[2] || null
+            ]);
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
+          onQuestionAnswered={(isCorrect, pIdx = 0) => {
+            handleUniversalActivityAnswer(activeYerliGame, isCorrect, pIdx, 'otherGames');
           }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);

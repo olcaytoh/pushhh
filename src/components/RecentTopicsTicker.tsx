@@ -34,7 +34,12 @@ export type RecentTopicActionId =
   | 'es_zit_eslestir'
   | 'hizli_okuma'
   | 'deprem_cantasi'
-  | 'turkiye_yonler';
+  | 'turkiye_yonler'
+  | 'yerli_teknoloji_filosu'
+  | 'yerli_muhendislik_atolyesi'
+  | 'yerli_kimim_ben'
+  | 'yerli_savunma_matematik'
+  | 'yerli_uretim_dedektifi';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -53,6 +58,56 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'yerli_teknoloji_filosu',
+    title: 'Yerli Teknoloji Filosu (Kara-Hava-Deniz)',
+    categoryLabel: 'Yerli Malı Haftası · 1–3 Kişilik',
+    addedAt: '2026-12-14',
+    icon: '',
+    emoji: '✈️',
+    whiteIconBg: true,
+    accentText: 'text-sky-300',
+  },
+  {
+    id: 'yerli_muhendislik_atolyesi',
+    title: 'Yerli Mühendislik Atölyesi',
+    categoryLabel: 'Yerli Malı Haftası · 1–3 Kişilik',
+    addedAt: '2026-12-14',
+    icon: '',
+    emoji: '🚢',
+    whiteIconBg: true,
+    accentText: 'text-amber-300',
+  },
+  {
+    id: 'yerli_kimim_ben',
+    title: 'Kimim Ben? Yerli Araç Tahmini',
+    categoryLabel: 'Yerli Malı Haftası · 1–3 Kişilik',
+    addedAt: '2026-12-14',
+    icon: '',
+    emoji: '🛩️',
+    whiteIconBg: true,
+    accentText: 'text-emerald-300',
+  },
+  {
+    id: 'yerli_savunma_matematik',
+    title: 'Savunma Sanayii Matematik Görevi',
+    categoryLabel: '1–4. Sınıf · 1–3 Kişilik',
+    addedAt: '2026-12-14',
+    icon: '',
+    emoji: '🚁',
+    whiteIconBg: true,
+    accentText: 'text-indigo-300',
+  },
+  {
+    id: 'yerli_uretim_dedektifi',
+    title: 'Yerli Üretim Dedektifi & D/Y Kartları',
+    categoryLabel: 'Yerli Malı Haftası · 1–3 Kişilik',
+    addedAt: '2026-12-14',
+    icon: '',
+    emoji: '🇹🇷',
+    whiteIconBg: true,
+    accentText: 'text-rose-300',
+  },
   {
     id: 'ritmik_balon_solo',
     title: 'Tek Kişilik Ritmik Balon Patlatma',

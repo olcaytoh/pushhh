@@ -12,7 +12,6 @@ import {
 import {
   doc,
   getDoc,
-  getDocFromServer,
   setDoc,
   onSnapshot,
   Unsubscribe,
@@ -197,6 +196,70 @@ export function setLocalLastSyncedAt(timestamp: string, userId?: string | null):
 }
 
 const QUOTA_EXCEEDED_STORAGE_KEY = 'olcico_firestore_quota_exceeded_until';
+const MIN_ROUTINE_WRITE_INTERVAL_MS = 30000;
+const MAX_SAFE_PAYLOAD_BYTES = 750000;
+const MAX_CLOUD_DAILY_HISTORY_DAYS = 45;
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+const quotaListeners = new Set<() => void>();
+
+export function onFirestoreQuotaExceeded(listener: () => void): () => void {
+  quotaListeners.add(listener);
+  return () => {
+    quotaListeners.delete(listener);
+  };
+}
 
 export function isQuotaError(err: any): boolean {
   const code = String(err?.code || '').toLowerCase();
@@ -205,8 +268,16 @@ export function isQuotaError(err: any): boolean {
     code === 'resource-exhausted' ||
     code.includes('resource-exhausted') ||
     msg.includes('quota') ||
+    msg.includes('bandwidth') ||
+    msg.includes('maximum backoff') ||
     msg.includes('resource-exhausted')
   );
+}
+
+export function isPermissionError(err: any): boolean {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || '').toLowerCase();
+  return code.includes('permission-denied') || msg.includes('missing or insufficient permissions');
 }
 
 export function isFirestoreQuotaExceeded(): boolean {
@@ -224,12 +295,18 @@ export function isFirestoreQuotaExceeded(): boolean {
   }
 }
 
-export function setFirestoreQuotaExceeded(durationMs: number = 3600000 * 6): void {
+export function setFirestoreQuotaExceeded(durationMs: number = 3600000 * 2): void {
   try {
     localStorage.setItem(QUOTA_EXCEEDED_STORAGE_KEY, String(Date.now() + durationMs));
   } catch {}
+  clearPendingRoutineSyncs();
   // Terminate Firestore's internal WriteStream backoff retry loop immediately
   disableNetwork(db).catch(() => {});
+  quotaListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {}
+  });
 }
 
 export function clearFirestoreQuotaExceeded(): void {
@@ -239,16 +316,19 @@ export function clearFirestoreQuotaExceeded(): void {
   enableNetwork(db).catch(() => {});
 }
 
+// Serialize all Firestore writes sequentially so concurrent mutations never saturate WriteStream bandwidth
+let writeQueue: Promise<any> = Promise.resolve();
+
 /**
- * Wraps setDoc so that if Firestore's WriteStream hits resource-exhausted (daily write quota)
- * and silently enters an infinite exponential backoff loop without rejecting immediately,
- * we detect the stall, trip the quota breaker, and call disableNetwork(db) to halt retries.
+ * Wraps setDoc so that writes run sequentially and if Firestore's WriteStream hits
+ * resource-exhausted (daily write quota or write bandwidth limit) and enters exponential backoff,
+ * we detect the stall quickly, trip the quota breaker, and call disableNetwork(db) to halt retries.
  */
 export async function safeSetDocWithQuotaGuard(
   ref: DocumentReference,
   data: Record<string, any>,
   options: SetOptions = { merge: true },
-  timeoutMs: number = 10000
+  timeoutMs: number = 4500
 ): Promise<boolean> {
   if (isFirestoreQuotaExceeded()) return false;
 
@@ -257,45 +337,75 @@ export async function safeSetDocWithQuotaGuard(
     return false;
   }
 
-  let timer: ReturnType<typeof setTimeout> | null = null;
   try {
-    const writePromise = setDoc(ref, data, options).then(() => 'ok' as const);
-    const timeoutPromise = new Promise<'timeout'>((resolve) => {
-      timer = setTimeout(() => resolve('timeout'), timeoutMs);
-    });
+    const approxBytes = JSON.stringify(data).length;
+    if (approxBytes > MAX_SAFE_PAYLOAD_BYTES) {
+      console.warn(`Firestore write skipped: payload (${approxBytes} bytes) exceeds safe limit.`);
+      return false;
+    }
+  } catch {}
 
-    const outcome = await Promise.race([writePromise, timeoutPromise]);
-    if (outcome === 'timeout') {
-      setFirestoreQuotaExceeded();
-      console.warn('Firestore yazma isteği zaman aşımına uğradı (günlük yazma kotası dolmuş olabilir). Yerel moda geçildi.');
-      return false;
+  const task = writeQueue.then(async (): Promise<boolean> => {
+    if (isFirestoreQuotaExceeded()) return false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const writePromise = setDoc(ref, data, options).then(() => 'ok' as const);
+      const timeoutPromise = new Promise<'timeout'>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), timeoutMs);
+      });
+
+      const outcome = await Promise.race([writePromise, timeoutPromise]);
+      if (outcome === 'timeout') {
+        setFirestoreQuotaExceeded();
+        console.warn('Firestore yazma isteği zaman aşımına uğradı (yazma bant genişliği veya günlük kota dolu olabilir). Yerel moda geçildi.');
+        return false;
+      }
+      return true;
+    } catch (err: any) {
+      if (isQuotaError(err)) {
+        setFirestoreQuotaExceeded();
+        console.warn('Firebase yazma kotası/bant genişliği limiti aşıldı. Veriler yerel hafızada güvenle tutuluyor.');
+        return false;
+      }
+      if (isPermissionError(err)) {
+        handleFirestoreError(err, OperationType.WRITE, ref.path);
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    return true;
-  } catch (err: any) {
-    if (isQuotaError(err)) {
-      setFirestoreQuotaExceeded();
-      console.warn('Firebase günlük yazma kotası aşıldı. Veriler yerel hafızada güvenle tutuluyor.');
-      return false;
-    }
-    throw err;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  });
+
+  writeQueue = task.catch(() => false);
+  return task;
 }
 
 let isSignInInProgress = false;
 
 async function recordUserProfile(user: User): Promise<void> {
   if (!user || isFirestoreQuotaExceeded()) return;
+  const profileSig = `${user.email || ''}|${user.displayName || 'Öğretmen'}|${user.photoURL || ''}`;
+  const sigStorageKey = `olcico_profile_sig_${user.uid}`;
+  try {
+    if (localStorage.getItem(sigStorageKey) === profileSig) {
+      return;
+    }
+  } catch {}
+
   try {
     const userRef = doc(db, 'users', user.uid);
-    await safeSetDocWithQuotaGuard(userRef, {
+    const ok = await safeSetDocWithQuotaGuard(userRef, {
       id: user.uid,
       email: user.email || '',
       displayName: user.displayName || 'Öğretmen',
       photoURL: user.photoURL || '',
       updatedAt: new Date().toISOString()
     }, { merge: true });
+    if (ok) {
+      try {
+        localStorage.setItem(sigStorageKey, profileSig);
+      } catch {}
+    }
   } catch (profileErr: any) {
     if (isQuotaError(profileErr)) {
       setFirestoreQuotaExceeded();
@@ -406,21 +516,75 @@ export function setCloudSyncMode(mode: CloudSyncMode): void {
   } catch {}
 }
 
+type CloudFieldSnapshot = {
+  studentsJson?: string;
+  countersJson?: string;
+  selectedStudentIdsJson?: string;
+  singleStatsJson?: string;
+  statsJson?: string;
+  groupStatsJson?: string;
+  homeworkJson?: string;
+};
+
 let lastSyncedDataSignature: string | null = null;
+const lastSyncedFieldsByUser = new Map<string, CloudFieldSnapshot>();
+const lastCloudWriteAtByUser = new Map<string, number>();
+const pendingRoutineTimersByUser = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingRoutineArgsByUser = new Map<
+  string,
+  {
+    userId: string;
+    students: Student[];
+    counters: ClassCountersData;
+    selectedStudentIds?: (string | null)[] | Record<string, any>;
+    userEmail?: string | null;
+    homeworkData?: Record<string, StudentHomeworkData>;
+    extraStats?: {
+      singleStats?: SinglePlayerStatsRecord;
+      statsData?: Record<string, StatRecord>;
+      groupStats?: GroupStatsRecord;
+    };
+  }
+>();
+
+function clearPendingRoutineSyncs(userId?: string): void {
+  if (userId) {
+    const t = pendingRoutineTimersByUser.get(userId);
+    if (t) clearTimeout(t);
+    pendingRoutineTimersByUser.delete(userId);
+    pendingRoutineArgsByUser.delete(userId);
+    return;
+  }
+  pendingRoutineTimersByUser.forEach((t) => clearTimeout(t));
+  pendingRoutineTimersByUser.clear();
+  pendingRoutineArgsByUser.clear();
+}
+
+function compactStudentsForCloud(students: Student[]): Student[] {
+  return students.map((s) => {
+    if (!s.dailyHistory) return s;
+    const keys = Object.keys(s.dailyHistory);
+    if (keys.length <= MAX_CLOUD_DAILY_HISTORY_DAYS) return s;
+    const keptKeys = keys.sort().slice(-MAX_CLOUD_DAILY_HISTORY_DAYS);
+    const trimmedHistory: typeof s.dailyHistory = {};
+    keptKeys.forEach((k) => {
+      trimmedHistory[k] = s.dailyHistory![k];
+    });
+    return {
+      ...s,
+      dailyHistory: trimmedHistory,
+    };
+  });
+}
 
 export function setLastSyncedDataSignature(sig: string | null): void {
   lastSyncedDataSignature = sig;
 }
 
 /**
- * Saves classroom data (students, stats/counters, selected students) to Firestore cloud.
- * ALWAYS merges with existing cloud data first to prevent ANY possibility of overwriting
- * populated classrooms with empty/default student lists.
- */
-/**
  * Saves classroom data (students, stats/counters, selected students, and all game stats) to Firestore cloud.
- * ALWAYS merges with existing cloud data first to prevent ANY possibility of overwriting
- * populated classrooms with empty/default student lists.
+ * Uses per-field diffing + cooldown coalescing so only changed fields are sent and routine writes
+ * never exceed Firestore write bandwidth limits.
  */
 export async function saveUserDataToCloud(
   userId: string,
@@ -438,39 +602,75 @@ export async function saveUserDataToCloud(
 ): Promise<string> {
   const timestamp = new Date().toISOString();
 
+  // Direct persistence of the active roster in local vault first (zero network cost)
+  const studentsToPersist = deduplicateStudents(students, userEmail);
+  saveToMultiUserVault(userId, studentsToPersist, { userId, userEmail: userEmail || undefined });
+  if (userEmail) {
+    saveToMultiUserVault(userEmail.toLowerCase(), studentsToPersist, { userId, userEmail });
+  }
+
   // If quota was already exceeded, avoid spamming Firestore network requests
   if (isFirestoreQuotaExceeded()) {
     setLocalLastSyncedAt(timestamp, userId);
     return timestamp;
   }
 
-  const classroomRef = doc(db, 'users', userId, 'data', 'classroom');
-
-  // Direct persistence of the active roster
-  const studentsToPersist = deduplicateStudents(students, userEmail);
-
-  // Multi-user vault'a hemen kaydet (yerel çifte yedek)
-  saveToMultiUserVault(userId, studentsToPersist, { userId, userEmail: userEmail || undefined });
-  if (userEmail) {
-    saveToMultiUserVault(userEmail.toLowerCase(), studentsToPersist, { userId, userEmail });
+  // Coalesce rapid non-forced saves so routine classroom gameplay writes at most once every 30s
+  if (!force) {
+    const lastWriteAt = lastCloudWriteAtByUser.get(userId) || 0;
+    const elapsed = Date.now() - lastWriteAt;
+    if (elapsed < MIN_ROUTINE_WRITE_INTERVAL_MS) {
+      pendingRoutineArgsByUser.set(userId, {
+        userId,
+        students: studentsToPersist,
+        counters,
+        selectedStudentIds,
+        userEmail,
+        homeworkData,
+        extraStats,
+      });
+      if (!pendingRoutineTimersByUser.has(userId)) {
+        const waitMs = Math.max(1000, MIN_ROUTINE_WRITE_INTERVAL_MS - elapsed + 250);
+        const timer = setTimeout(() => {
+          pendingRoutineTimersByUser.delete(userId);
+          const latest = pendingRoutineArgsByUser.get(userId);
+          pendingRoutineArgsByUser.delete(userId);
+          if (!latest || isFirestoreQuotaExceeded()) return;
+          void saveUserDataToCloud(
+            latest.userId,
+            latest.students,
+            latest.counters,
+            latest.selectedStudentIds,
+            latest.userEmail,
+            latest.homeworkData,
+            false,
+            latest.extraStats
+          ).catch(() => {});
+        }, waitMs);
+        pendingRoutineTimersByUser.set(userId, timer);
+      }
+      return getLocalLastSyncedAt(userId) || timestamp;
+    }
+  } else {
+    clearPendingRoutineSyncs(userId);
   }
 
-  // Load and bundle all game statistics so other open devices (MacBook, PC, smartboard) see every solved question
+  const classroomRef = doc(db, 'users', userId, 'data', 'classroom');
+
+  // Load and bundle all game statistics so other open devices see solved questions
   const localStats = loadLocalGameStats();
   const singleStatsToPersist = extraStats?.singleStats || localStats.singleStats;
   const statsDataToPersist = extraStats?.statsData || localStats.statsData;
   const groupStatsToPersist = extraStats?.groupStats || localStats.groupStats;
 
-  const payload: Record<string, any> = {
-    userId,
-    userEmail: userEmail || '',
-    studentsJson: JSON.stringify(studentsToPersist),
+  const cloudStudents = compactStudentsForCloud(studentsToPersist);
+  const candidateFields: CloudFieldSnapshot = {
+    studentsJson: JSON.stringify(cloudStudents),
     countersJson: JSON.stringify(counters),
     selectedStudentIdsJson: selectedStudentIds ? JSON.stringify(selectedStudentIds) : '[]',
     singleStatsJson: JSON.stringify(singleStatsToPersist),
     statsJson: JSON.stringify(statsDataToPersist),
     groupStatsJson: JSON.stringify(groupStatsToPersist),
-    lastSyncedAt: timestamp
   };
 
   // Ödev akvaryumu verilerini belirle ve hesaba göre izole et
@@ -480,21 +680,48 @@ export async function saveUserDataToCloud(
   const hwCount = calculateTotalHomework(hwToSave);
 
   if (hwToSave && hwKeysLength > 0 && (hwCount > 0 || homeworkData !== undefined)) {
-    payload.homeworkJson = JSON.stringify(hwToSave);
+    candidateFields.homeworkJson = JSON.stringify(hwToSave);
   }
 
-  // Dirty-Checking (Kota Tasarrufu)
-  const currentSignature = `${userId}::${payload.studentsJson}::${payload.singleStatsJson}::${payload.statsJson}::${payload.groupStatsJson}::${payload.selectedStudentIdsJson}::${payload.homeworkJson || ''}`;
-  if (!force && lastSyncedDataSignature && currentSignature === lastSyncedDataSignature) {
+  // Dirty-Checking (Alan Bazlı Fark Kontrolü - Kota & Bant Genişliği Tasarrufu)
+  const currentSignature = `${userId}::${candidateFields.studentsJson}::${candidateFields.singleStatsJson}::${candidateFields.statsJson}::${candidateFields.groupStatsJson}::${candidateFields.selectedStudentIdsJson}::${candidateFields.homeworkJson || ''}`;
+  const prevFields = lastSyncedFieldsByUser.get(userId);
+
+  const diffPayload: Record<string, any> = {
+    userId,
+    userEmail: userEmail || '',
+    lastSyncedAt: timestamp,
+  };
+
+  const changedKeys: (keyof CloudFieldSnapshot)[] = [];
+  (Object.keys(candidateFields) as (keyof CloudFieldSnapshot)[]).forEach((key) => {
+    const val = candidateFields[key];
+    if (val === undefined) return;
+    if (!prevFields || prevFields[key] !== val) {
+      diffPayload[key] = val;
+      changedKeys.push(key);
+    }
+  });
+
+  if (changedKeys.length === 0) {
     return getLocalLastSyncedAt(userId) || timestamp;
   }
 
+  if (!force && lastSyncedDataSignature && currentSignature === lastSyncedDataSignature && changedKeys.length === 1 && changedKeys[0] === 'countersJson') {
+    // Allow tiny countersJson update only when cooldown elapsed, otherwise skip no-ops
+  }
+
   try {
-    const written = await safeSetDocWithQuotaGuard(classroomRef, payload, { merge: true });
+    lastCloudWriteAtByUser.set(userId, Date.now());
+    const written = await safeSetDocWithQuotaGuard(classroomRef, diffPayload, { merge: true });
     if (written) {
       lastSyncedDataSignature = currentSignature;
+      lastSyncedFieldsByUser.set(userId, {
+        ...(prevFields || {}),
+        ...candidateFields,
+      });
+      setLocalLastSyncedAt(timestamp, userId);
     }
-    setLocalLastSyncedAt(timestamp, userId);
   } catch (err: any) {
     if (isQuotaError(err)) {
       setFirestoreQuotaExceeded();
@@ -565,15 +792,15 @@ export async function loadUserDataFromCloud(
     const ref = candidateRefs[i];
     let snap: any = null;
     try {
-      snap = await getDocFromServer(ref);
+      snap = await getDoc(ref);
     } catch (readErr: any) {
       if (isQuotaError(readErr)) {
         setFirestoreQuotaExceeded();
         break;
       }
-      try {
-        snap = await getDoc(ref);
-      } catch {}
+      if (isPermissionError(readErr)) {
+        handleFirestoreError(readErr, OperationType.GET, ref.path);
+      }
     }
 
     if (!snap || !snap.exists()) continue;
@@ -720,15 +947,28 @@ export async function loadUserDataFromCloud(
   const finalStats = Object.keys(mergedStatsData).length > 0 ? mergedStatsData : undefined;
   const finalGroup = Object.keys(mergedGroupStats).length > 0 ? mergedGroupStats : undefined;
 
-  // Seed dirty-check signature so loading from cloud never immediately triggers a redundant write back
+  // Seed per-field dirty-check snapshots so loading from cloud never immediately triggers a redundant write back
   const localStatsForSig = loadLocalGameStats();
-  lastSyncedDataSignature = `${userId}::${JSON.stringify(finalDedupedStudents)}::${JSON.stringify(
-    finalSingle || localStatsForSig.singleStats
-  )}::${JSON.stringify(finalStats || localStatsForSig.statsData)}::${JSON.stringify(
-    finalGroup || localStatsForSig.groupStats
-  )}::${mergedSelectedStudentIds ? JSON.stringify(mergedSelectedStudentIds) : '[]'}::${
-    finalHw ? JSON.stringify(finalHw) : ''
+  const seededStudentsJson = JSON.stringify(compactStudentsForCloud(finalDedupedStudents));
+  const seededSingleJson = JSON.stringify(finalSingle || localStatsForSig.singleStats);
+  const seededStatsJson = JSON.stringify(finalStats || localStatsForSig.statsData);
+  const seededGroupJson = JSON.stringify(finalGroup || localStatsForSig.groupStats);
+  const seededSelectedJson = mergedSelectedStudentIds ? JSON.stringify(mergedSelectedStudentIds) : '[]';
+  const seededHwJson = finalHw ? JSON.stringify(finalHw) : undefined;
+  const seededCountersJson = JSON.stringify(mergedCounters || loadCounters(cleanEmail));
+
+  lastSyncedDataSignature = `${userId}::${seededStudentsJson}::${seededSingleJson}::${seededStatsJson}::${seededGroupJson}::${seededSelectedJson}::${
+    seededHwJson || ''
   }`;
+  lastSyncedFieldsByUser.set(userId, {
+    studentsJson: seededStudentsJson,
+    countersJson: seededCountersJson,
+    selectedStudentIdsJson: seededSelectedJson,
+    singleStatsJson: seededSingleJson,
+    statsJson: seededStatsJson,
+    groupStatsJson: seededGroupJson,
+    ...(seededHwJson ? { homeworkJson: seededHwJson } : {}),
+  });
 
   return {
     userId,
@@ -825,6 +1065,18 @@ export function subscribeToUserDataInCloud(
             groupStatsData = JSON.parse(data.groupStatsJson);
           } catch {}
         }
+
+        const existingSnapshot = lastSyncedFieldsByUser.get(userId) || {};
+        lastSyncedFieldsByUser.set(userId, {
+          ...existingSnapshot,
+          ...(data.studentsJson ? { studentsJson: JSON.stringify(compactStudentsForCloud(cleanedStudents)) } : {}),
+          ...(data.countersJson ? { countersJson: JSON.stringify(cleanedCounters) } : {}),
+          ...(selectedStudentIds ? { selectedStudentIdsJson: JSON.stringify(selectedStudentIds) } : {}),
+          ...(singleStatsData ? { singleStatsJson: JSON.stringify(singleStatsData) } : {}),
+          ...(statsData ? { statsJson: JSON.stringify(statsData) } : {}),
+          ...(groupStatsData ? { groupStatsJson: JSON.stringify(groupStatsData) } : {}),
+          ...(homeworkData ? { homeworkJson: JSON.stringify(homeworkData) } : {}),
+        });
 
         onData({
           userId,

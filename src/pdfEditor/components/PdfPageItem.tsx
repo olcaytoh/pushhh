@@ -109,6 +109,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
   registerPageElement,
 }) => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<RenderTask | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -120,6 +121,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
   // Akıllı tahtada avuç içi / ikinci parmak temasının çizimi kesmemesi için aktif işaretçi kilidi
   const activePointerIdRef = useRef<number | null>(null);
   const activeRectRef = useRef<DOMRect | null>(null);
+  const detachWindowPointerRef = useRef<(() => void) | null>(null);
 
   // Sıfır React yeniden çizimiyle canlı kalem izi tamponları (rAF + doğrudan SVG path güncelleme)
   const liveStrokeMetaRef = useRef<{ id: string; color: string; widthRatio: number } | null>(null);
@@ -308,6 +310,10 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
 
   useEffect(() => {
     return () => {
+      if (detachWindowPointerRef.current) {
+        detachWindowPointerRef.current();
+        detachWindowPointerRef.current = null;
+      }
       if (liveRafRef.current !== null) {
         window.cancelAnimationFrame(liveRafRef.current);
         liveRafRef.current = null;
@@ -406,14 +412,312 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
     }
   };
 
+  const finalizeActivePointer = (pointerId?: number) => {
+    if (activePointerIdRef.current === null) return;
+    if (typeof pointerId === 'number' && pointerId !== activePointerIdRef.current) return;
+
+    const finishedPointerId = activePointerIdRef.current;
+    activePointerIdRef.current = null;
+    activeRectRef.current = null;
+
+    if (detachWindowPointerRef.current) {
+      detachWindowPointerRef.current();
+      detachWindowPointerRef.current = null;
+    }
+
+    const overlayEl = overlayRef.current;
+    if (overlayEl) {
+      try {
+        if (overlayEl.hasPointerCapture(finishedPointerId)) {
+          overlayEl.releasePointerCapture(finishedPointerId);
+        }
+      } catch {
+        // Yoksay
+      }
+    }
+
+    if (draggingShapeRef.current) {
+      const finished = draggingShapeRef.current;
+      draggingShapeRef.current = null;
+      setDraggingShape(null);
+      if (finished.moved) {
+        onUpdateShape(
+          meta.pageNumber,
+          finished.id,
+          {
+            x1: finished.origX1 + finished.dx,
+            y1: finished.origY1 + finished.dy,
+            x2: finished.origX2 + finished.dx,
+            y2: finished.origY2 + finished.dy,
+          },
+          true,
+        );
+      }
+      return;
+    }
+
+    if (isDrawingRef.current) {
+      isDrawingRef.current = false;
+      clearLiveStrokePath();
+
+      const strokeMeta = liveStrokeMetaRef.current;
+      const rawPoints = liveStrokePointsRef.current;
+      const lastRawPt = lastRawPenPointRef.current;
+      liveStrokeMetaRef.current = null;
+      liveStrokePointsRef.current = [];
+      lastRawPenPointRef.current = null;
+
+      if (strokeMeta && rawPoints.length > 0) {
+        const pts = rawPoints.slice();
+        if (lastRawPt && pts.length >= 1) {
+          const tail = pts[pts.length - 1];
+          const tailDistPx = Math.hypot(
+            (lastRawPt.x - tail.x) * pageWidthPx,
+            (lastRawPt.y - tail.y) * pageHeightPx,
+          );
+          if (tailDistPx >= 0.4) {
+            pts.push(lastRawPt);
+          }
+        }
+        const smoothedPoints = smoothCompletedStroke(
+          pts,
+          activeStrokeSmoothing,
+          pageWidthPx,
+          pageHeightPx,
+        );
+        onAddStroke(meta.pageNumber, {
+          id: strokeMeta.id,
+          color: strokeMeta.color,
+          widthRatio: strokeMeta.widthRatio,
+          points: smoothedPoints,
+        });
+      }
+      return;
+    }
+
+    if (isDrawingShapeRef.current) {
+      isDrawingShapeRef.current = false;
+      const finalized = draftShapeRef.current;
+      draftShapeRef.current = null;
+      setDraftShape(null);
+      if (finalized) {
+        const spanPx = Math.hypot(
+          (finalized.x2 - finalized.x1) * pageWidthPx,
+          (finalized.y2 - finalized.y1) * pageHeightPx,
+        );
+        if (spanPx >= 5) {
+          onAddShape(meta.pageNumber, finalized);
+        }
+      }
+      return;
+    }
+
+    if (isPlacingStampRef.current) {
+      isPlacingStampRef.current = false;
+      stampOriginRef.current = null;
+      const finalized = draftShapeRef.current;
+      draftShapeRef.current = null;
+      setDraftShape(null);
+      if (finalized) {
+        onAddShape(meta.pageNumber, finalized);
+      }
+      return;
+    }
+
+    if (isErasingRef.current) {
+      isErasingRef.current = false;
+      const textIds = Array.from(erasedInGestureRef.current.texts);
+      const strokeIds = Array.from(erasedInGestureRef.current.strokes);
+      const shapeIds = Array.from(erasedInGestureRef.current.shapes);
+      erasedInGestureRef.current = { texts: new Set(), strokes: new Set(), shapes: new Set() };
+      if (textIds.length > 0 || strokeIds.length > 0 || shapeIds.length > 0) {
+        onEraseBatch(meta.pageNumber, textIds, strokeIds, shapeIds);
+      }
+    }
+  };
+
+  const handleWindowPointerMove = (e: PointerEvent) => {
+    if (activePointerIdRef.current === null || e.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      finalizeActivePointer(e.pointerId);
+      return;
+    }
+
+    const liveRect = wrapperRef.current?.getBoundingClientRect();
+    if (liveRect && liveRect.width > 0 && liveRect.height > 0) {
+      activeRectRef.current = liveRect;
+    }
+
+    if (draggingShapeRef.current) {
+      const ds = draggingShapeRef.current;
+      const dxPx = e.clientX - ds.startPointerX;
+      const dyPx = e.clientY - ds.startPointerY;
+      if (!ds.moved && Math.hypot(dxPx, dyPx) < 3) return;
+
+      const rawDx = dxPx / pageWidthPx;
+      const rawDy = dyPx / pageHeightPx;
+      const minX = Math.min(ds.origX1, ds.origX2);
+      const maxX = Math.max(ds.origX1, ds.origX2);
+      const minY = Math.min(ds.origY1, ds.origY2);
+      const maxY = Math.max(ds.origY1, ds.origY2);
+      const clampedDx = Math.max(-minX, Math.min(1 - maxX, rawDx));
+      const clampedDy = Math.max(-minY, Math.min(1 - maxY, rawDy));
+
+      const updated = { ...ds, dx: clampedDx, dy: clampedDy, moved: true };
+      draggingShapeRef.current = updated;
+      setDraggingShape(updated);
+      return;
+    }
+
+    if (isDrawingRef.current && liveStrokeMetaRef.current) {
+      const coalesced =
+        typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+      const samples = coalesced && coalesced.length > 0 ? coalesced : [e];
+
+      let addedAny = false;
+      for (let i = 0; i < samples.length; i++) {
+        const sample = samples[i];
+        const pt = getNormalizedPoint(sample.clientX, sample.clientY, true);
+        lastRawPenPointRef.current = pt;
+        if (
+          appendSmoothedPointInPlace(
+            liveStrokePointsRef.current,
+            pt,
+            activeStrokeSmoothing,
+            pageWidthPx,
+            pageHeightPx,
+          )
+        ) {
+          addedAny = true;
+        }
+      }
+
+      if (addedAny) {
+        scheduleLiveStrokeRender();
+      }
+      return;
+    }
+
+    if (isDrawingShapeRef.current && draftShapeRef.current) {
+      const rawPt = getNormalizedPoint(e.clientX, e.clientY, true);
+      const constrained = constrainShapeEndPoint(
+        draftShapeRef.current.shapeType,
+        { x: draftShapeRef.current.x1, y: draftShapeRef.current.y1 },
+        rawPt,
+        pageWidthPx,
+        pageHeightPx,
+        e.shiftKey,
+      );
+      const updated: ShapeAnnotation = {
+        ...draftShapeRef.current,
+        x2: constrained.x,
+        y2: constrained.y,
+      };
+      draftShapeRef.current = updated;
+      setDraftShape(updated);
+      return;
+    }
+
+    if (isPlacingStampRef.current && stampOriginRef.current && draftShapeRef.current) {
+      const rawPt = getNormalizedPoint(e.clientX, e.clientY, true);
+      const origin = stampOriginRef.current;
+      const distPx = Math.hypot(
+        (rawPt.x - origin.pt.x) * pageWidthPx,
+        (rawPt.y - origin.pt.y) * pageHeightPx,
+      );
+      if (origin.dragged || distPx >= 12) {
+        origin.dragged = true;
+        const constrained = constrainShapeEndPoint(
+          'rectangle',
+          origin.pt,
+          rawPt,
+          pageWidthPx,
+          pageHeightPx,
+          true,
+        );
+        const updated: ShapeAnnotation = {
+          ...draftShapeRef.current,
+          x1: origin.pt.x,
+          y1: origin.pt.y,
+          x2: constrained.x,
+          y2: constrained.y,
+        };
+        draftShapeRef.current = updated;
+        setDraftShape(updated);
+      }
+      return;
+    }
+
+    if (isErasingRef.current) {
+      const coalesced =
+        typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+      const samples = coalesced && coalesced.length > 0 ? coalesced : [e];
+      for (let i = 0; i < samples.length; i++) {
+        const pt = getNormalizedPoint(samples[i].clientX, samples[i].clientY, true);
+        eraseAtPoint(pt);
+      }
+      if (
+        erasedInGestureRef.current.texts.size > 0 ||
+        erasedInGestureRef.current.strokes.size > 0 ||
+        erasedInGestureRef.current.shapes.size > 0
+      ) {
+        const textIds = Array.from(erasedInGestureRef.current.texts);
+        const strokeIds = Array.from(erasedInGestureRef.current.strokes);
+        const shapeIds = Array.from(erasedInGestureRef.current.shapes);
+        erasedInGestureRef.current = { texts: new Set(), strokes: new Set(), shapes: new Set() };
+        onEraseBatch(meta.pageNumber, textIds, strokeIds, shapeIds);
+      }
+    }
+  };
+
+  const windowHandlersRef = useRef<{
+    onMove: (e: PointerEvent) => void;
+    onFinish: (pointerId?: number) => void;
+  }>({
+    onMove: () => {},
+    onFinish: () => {},
+  });
+  windowHandlersRef.current = {
+    onMove: handleWindowPointerMove,
+    onFinish: finalizeActivePointer,
+  };
+
+  const attachWindowPointerTracking = () => {
+    if (detachWindowPointerRef.current) {
+      detachWindowPointerRef.current();
+    }
+    const onMove = (ev: PointerEvent) => windowHandlersRef.current.onMove(ev);
+    const onUp = (ev: PointerEvent) => windowHandlersRef.current.onFinish(ev.pointerId);
+    const onCancel = (ev: PointerEvent) => windowHandlersRef.current.onFinish(ev.pointerId);
+    const onBlur = () => windowHandlersRef.current.onFinish();
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', onBlur);
+
+    detachWindowPointerRef.current = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('blur', onBlur);
+    };
+  };
+
   const handleOverlayPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    // Zaten aktif bir kalem/şekil/silgi/sürükleme dokunuşu varsa ikinci dokunuşu (avuç içi vb.) yoksay
+    // İkinci parmak / avuç içi dokunuşunu yoksay; yeni bir birincil kalem dokunuşunda önceki takılı kaldıysa güvenle kapat
     if (activePointerIdRef.current !== null) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
+      if (!e.isPrimary || e.pointerId === activePointerIdRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      finalizeActivePointer();
     }
 
     if (editingText) {
@@ -433,6 +737,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
           e.stopPropagation();
           onSelectObject({ type: 'shape', pageNumber: meta.pageNumber, id: shape.id });
           activePointerIdRef.current = e.pointerId;
+          attachWindowPointerTracking();
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
@@ -492,6 +797,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       e.stopPropagation();
       if (selectedObject) onSelectObject(null);
       activePointerIdRef.current = e.pointerId;
+      attachWindowPointerTracking();
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -521,6 +827,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       e.stopPropagation();
       if (selectedObject) onSelectObject(null);
       activePointerIdRef.current = e.pointerId;
+      attachWindowPointerTracking();
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -552,6 +859,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       e.stopPropagation();
       if (selectedObject) onSelectObject(null);
       activePointerIdRef.current = e.pointerId;
+      attachWindowPointerTracking();
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -586,6 +894,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       e.stopPropagation();
       if (selectedObject) onSelectObject(null);
       activePointerIdRef.current = e.pointerId;
+      attachWindowPointerTracking();
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -594,246 +903,6 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       isErasingRef.current = true;
       erasedInGestureRef.current = { texts: new Set(), strokes: new Set(), shapes: new Set() };
       eraseAtPoint(pt);
-    }
-  };
-
-  const handleOverlayPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerIdRef.current === null || e.pointerId !== activePointerIdRef.current) {
-      return;
-    }
-
-    if (draggingShapeRef.current) {
-      const ds = draggingShapeRef.current;
-      const dxPx = e.clientX - ds.startPointerX;
-      const dyPx = e.clientY - ds.startPointerY;
-      if (!ds.moved && Math.hypot(dxPx, dyPx) < 3) return;
-
-      const rawDx = dxPx / pageWidthPx;
-      const rawDy = dyPx / pageHeightPx;
-      const minX = Math.min(ds.origX1, ds.origX2);
-      const maxX = Math.max(ds.origX1, ds.origX2);
-      const minY = Math.min(ds.origY1, ds.origY2);
-      const maxY = Math.max(ds.origY1, ds.origY2);
-      const clampedDx = Math.max(-minX, Math.min(1 - maxX, rawDx));
-      const clampedDy = Math.max(-minY, Math.min(1 - maxY, rawDy));
-
-      const updated = { ...ds, dx: clampedDx, dy: clampedDy, moved: true };
-      draggingShapeRef.current = updated;
-      setDraggingShape(updated);
-      return;
-    }
-
-    if (isDrawingRef.current && liveStrokeMetaRef.current) {
-      e.preventDefault();
-      const nativeEvt = e.nativeEvent;
-      const coalesced =
-        typeof nativeEvt.getCoalescedEvents === 'function'
-          ? nativeEvt.getCoalescedEvents()
-          : null;
-      const samples = coalesced && coalesced.length > 0 ? coalesced : [nativeEvt];
-
-      let addedAny = false;
-      for (let i = 0; i < samples.length; i++) {
-        const sample = samples[i];
-        const pt = getNormalizedPoint(sample.clientX, sample.clientY, true);
-        lastRawPenPointRef.current = pt;
-        if (appendSmoothedPointInPlace(liveStrokePointsRef.current, pt, activeStrokeSmoothing)) {
-          addedAny = true;
-        }
-      }
-
-      if (addedAny) {
-        scheduleLiveStrokeRender();
-      }
-      return;
-    }
-
-    if (isDrawingShapeRef.current && draftShapeRef.current) {
-      e.preventDefault();
-      const rawPt = getNormalizedPoint(e.clientX, e.clientY, true);
-      const constrained = constrainShapeEndPoint(
-        draftShapeRef.current.shapeType,
-        { x: draftShapeRef.current.x1, y: draftShapeRef.current.y1 },
-        rawPt,
-        pageWidthPx,
-        pageHeightPx,
-        e.shiftKey,
-      );
-      const updated: ShapeAnnotation = {
-        ...draftShapeRef.current,
-        x2: constrained.x,
-        y2: constrained.y,
-      };
-      draftShapeRef.current = updated;
-      setDraftShape(updated);
-      return;
-    }
-
-    if (isPlacingStampRef.current && stampOriginRef.current && draftShapeRef.current) {
-      e.preventDefault();
-      const rawPt = getNormalizedPoint(e.clientX, e.clientY, true);
-      const origin = stampOriginRef.current;
-      const distPx = Math.hypot(
-        (rawPt.x - origin.pt.x) * pageWidthPx,
-        (rawPt.y - origin.pt.y) * pageHeightPx,
-      );
-      if (origin.dragged || distPx >= 12) {
-        origin.dragged = true;
-        const constrained = constrainShapeEndPoint(
-          'rectangle',
-          origin.pt,
-          rawPt,
-          pageWidthPx,
-          pageHeightPx,
-          true,
-        );
-        const updated: ShapeAnnotation = {
-          ...draftShapeRef.current,
-          x1: origin.pt.x,
-          y1: origin.pt.y,
-          x2: constrained.x,
-          y2: constrained.y,
-        };
-        draftShapeRef.current = updated;
-        setDraftShape(updated);
-      }
-      return;
-    }
-
-    if (isErasingRef.current) {
-      e.preventDefault();
-      const nativeEvt = e.nativeEvent;
-      const coalesced =
-        typeof nativeEvt.getCoalescedEvents === 'function'
-          ? nativeEvt.getCoalescedEvents()
-          : null;
-      const samples = coalesced && coalesced.length > 0 ? coalesced : [nativeEvt];
-      for (let i = 0; i < samples.length; i++) {
-        const pt = getNormalizedPoint(samples[i].clientX, samples[i].clientY, true);
-        eraseAtPoint(pt);
-      }
-      if (
-        erasedInGestureRef.current.texts.size > 0 ||
-        erasedInGestureRef.current.strokes.size > 0 ||
-        erasedInGestureRef.current.shapes.size > 0
-      ) {
-        const textIds = Array.from(erasedInGestureRef.current.texts);
-        const strokeIds = Array.from(erasedInGestureRef.current.strokes);
-        const shapeIds = Array.from(erasedInGestureRef.current.shapes);
-        erasedInGestureRef.current = { texts: new Set(), strokes: new Set(), shapes: new Set() };
-        onEraseBatch(meta.pageNumber, textIds, strokeIds, shapeIds);
-      }
-    }
-  };
-
-  const finishOverlayPointer = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerIdRef.current === null || e.pointerId !== activePointerIdRef.current) {
-      return;
-    }
-    activePointerIdRef.current = null;
-    activeRectRef.current = null;
-
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Yoksay
-    }
-
-    if (draggingShapeRef.current) {
-      const finished = draggingShapeRef.current;
-      draggingShapeRef.current = null;
-      setDraggingShape(null);
-      if (finished.moved) {
-        onUpdateShape(
-          meta.pageNumber,
-          finished.id,
-          {
-            x1: finished.origX1 + finished.dx,
-            y1: finished.origY1 + finished.dy,
-            x2: finished.origX2 + finished.dx,
-            y2: finished.origY2 + finished.dy,
-          },
-          true,
-        );
-      }
-      return;
-    }
-
-    if (isDrawingRef.current) {
-      isDrawingRef.current = false;
-      clearLiveStrokePath();
-
-      const strokeMeta = liveStrokeMetaRef.current;
-      const rawPoints = liveStrokePointsRef.current;
-      const lastRawPt = lastRawPenPointRef.current;
-      liveStrokeMetaRef.current = null;
-      liveStrokePointsRef.current = [];
-      lastRawPenPointRef.current = null;
-
-      if (strokeMeta && rawPoints.length > 0) {
-        const pts = rawPoints.slice();
-        if (lastRawPt && pts.length >= 2) {
-          const tail = pts[pts.length - 1];
-          if (Math.hypot(lastRawPt.x - tail.x, lastRawPt.y - tail.y) > 0.0012) {
-            pts.push(lastRawPt);
-          }
-        }
-        const smoothedPoints = smoothCompletedStroke(
-          pts,
-          activeStrokeSmoothing,
-          pageWidthPx,
-          pageHeightPx,
-        );
-        onAddStroke(meta.pageNumber, {
-          id: strokeMeta.id,
-          color: strokeMeta.color,
-          widthRatio: strokeMeta.widthRatio,
-          points: smoothedPoints,
-        });
-      }
-      return;
-    }
-
-    if (isDrawingShapeRef.current) {
-      isDrawingShapeRef.current = false;
-      const finalized = draftShapeRef.current;
-      draftShapeRef.current = null;
-      setDraftShape(null);
-      if (finalized) {
-        const spanPx = Math.hypot(
-          (finalized.x2 - finalized.x1) * pageWidthPx,
-          (finalized.y2 - finalized.y1) * pageHeightPx,
-        );
-        if (spanPx >= 5) {
-          onAddShape(meta.pageNumber, finalized);
-        }
-      }
-      return;
-    }
-
-    if (isPlacingStampRef.current) {
-      isPlacingStampRef.current = false;
-      stampOriginRef.current = null;
-      const finalized = draftShapeRef.current;
-      draftShapeRef.current = null;
-      setDraftShape(null);
-      if (finalized) {
-        onAddShape(meta.pageNumber, finalized);
-      }
-      return;
-    }
-
-    if (isErasingRef.current) {
-      isErasingRef.current = false;
-      const textIds = Array.from(erasedInGestureRef.current.texts);
-      const strokeIds = Array.from(erasedInGestureRef.current.strokes);
-      const shapeIds = Array.from(erasedInGestureRef.current.shapes);
-      erasedInGestureRef.current = { texts: new Set(), strokes: new Set(), shapes: new Set() };
-      if (textIds.length > 0 || strokeIds.length > 0 || shapeIds.length > 0) {
-        onEraseBatch(meta.pageNumber, textIds, strokeIds, shapeIds);
-      }
     }
   };
 
@@ -937,6 +1006,25 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
     toolMode === 'stamp' ||
     toolMode === 'eraser' ||
     Boolean(draggingShape);
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el || !blockTouchScroll) return;
+
+    // Yavaş yazımda tarayıcı/işletim sistemi uzun basma (sağ tık) ve kaydırma iptallerini (pointercancel) engelle
+    const preventTouchDefault = (ev: TouchEvent) => {
+      if (ev.cancelable) {
+        ev.preventDefault();
+      }
+    };
+
+    el.addEventListener('touchstart', preventTouchDefault, { passive: false });
+    el.addEventListener('touchmove', preventTouchDefault, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', preventTouchDefault);
+      el.removeEventListener('touchmove', preventTouchDefault);
+    };
+  }, [blockTouchScroll]);
 
   const renderSvgShape = (shape: ShapeAnnotation, isSelected: boolean, isDraft = false) => {
     const strokePx = Math.max(1.2, shape.widthRatio * pageWidthPx);
@@ -1180,11 +1268,8 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
       />
 
       <div
+        ref={overlayRef}
         onPointerDown={handleOverlayPointerDown}
-        onPointerMove={handleOverlayPointerMove}
-        onPointerUp={finishOverlayPointer}
-        onPointerCancel={finishOverlayPointer}
-        onLostPointerCapture={finishOverlayPointer}
         onContextMenu={(e) => {
           if (blockTouchScroll) e.preventDefault();
         }}
@@ -1200,6 +1285,7 @@ const PdfPageItemInner: React.FC<PdfPageItemProps> = ({
           height={pageHeightPx}
           viewBox={`0 0 ${pageWidthPx} ${pageHeightPx}`}
           className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+          style={{ touchAction: blockTouchScroll ? 'none' : 'auto' }}
         >
           {committedStrokesSvg}
 

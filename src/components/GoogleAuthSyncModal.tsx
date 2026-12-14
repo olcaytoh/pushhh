@@ -427,11 +427,11 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">
-                  Firebase Firestore günlük ücretsiz yazma kotası (Spark planı) geçici olarak doldu. 
+                  Firebase Firestore ücretsiz yazma kotası veya anlık yazma bant genişliği limiti geçici olarak doldu. 
                   <strong className="text-white block mt-0.5">Endişelenmeyin: Tüm öğrenci listeniz, puanlarınız ve ödevleriniz cihazınızın yerel hafızasında güvenle saklanmaya devam etmektedir.</strong>
                 </p>
                 <p className="text-[11px] text-amber-200/80 mt-1">
-                  Ücretsiz kota gece yarısı (UTC) otomatik sıfırlanacaktır. Dilerseniz kotanızı Firebase Konsolundan yükseltebilirsiniz:
+                  Ücretsiz günlük kota ertesi gün (Pasifik saatiyle gece yarısı) otomatik sıfırlanacaktır. Dilerseniz kotanızı Firebase Konsolundan yükseltebilirsiniz:
                 </p>
                 <div className="flex flex-wrap gap-2 mt-2">
                   <button

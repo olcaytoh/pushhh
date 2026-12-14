@@ -56,11 +56,16 @@ export async function testConnection(): Promise<void> {
   } catch (error: any) {
     const code = String(error?.code || '').toLowerCase();
     const msg = String(error?.message || '').toLowerCase();
-    if (code === 'resource-exhausted' || msg.includes('quota')) {
+    if (
+      code.includes('resource-exhausted') ||
+      msg.includes('quota') ||
+      msg.includes('bandwidth') ||
+      msg.includes('resource-exhausted')
+    ) {
       try {
         localStorage.setItem(
           'olcico_firestore_quota_exceeded_until',
-          String(Date.now() + 3600000 * 6)
+          String(Date.now() + 3600000 * 2)
         );
       } catch {}
       await disableNetwork(db).catch(() => {});
