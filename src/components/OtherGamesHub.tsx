@@ -5,40 +5,11 @@ import { ActivityBackground } from './ActivityBackground';
 import { useAppLanguage } from '../utils/appLanguage';
 import { YerliGameId } from '../data/yerliSavunmaData';
 import {
+  altayImg,
   kaanImg,
   kizilelmaImg,
-  gokbeyImg,
   tcgAnadoluImg,
-  toggImg,
 } from './YerliSavunmaVehicleArt';
-
-const EN_COMPATIBLE_GAME_IDS = new Set([
-  'dortlu_sira',
-  'trafikten_cikis',
-  'hafiza_melodisi',
-  'hanoi_kulesi',
-  'farkli_olani_bul',
-  'kure',
-  'kodlama_mutfagi',
-  'ritmik_balon',
-  'carpim_balon',
-  'aynisini_bul',
-  'onu_bul',
-  'yirmiyi_bul',
-  'xox',
-  'lab3d',
-  'geoboard',
-  'cisimler_acilimi',
-  'geometrik_sekilleri_bul',
-  'abluka',
-  'gorselli_sudoku',
-  'sudoku',
-  'sivi_tahmin_akvaryum',
-  'saat_zaman',
-  'market_kasasi',
-  'kesir_duvari_pizza',
-  'denge_terazisi',
-]);
 
 interface OtherGamesHubProps {
   onClose: () => void;
@@ -135,8 +106,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
   onOpenYerliGame,
   playMp3
 }) => {
-  const { lang, setLang, effectiveLang } = useAppLanguage();
-  const isEn = effectiveLang === 'en';
+  const { lang, setLang } = useAppLanguage();
 
   const triggerSound = (src: string) => {
     if (playMp3) {
@@ -215,27 +185,15 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
       },
     },
     {
-      id: 'yerli_savunma_matematik',
-      title: 'Savunma Sanayii Matematik',
-      subtitle: '1–3 Kişilik • 1–4. Sınıf Görevi',
-      icon: gokbeyImg,
+      id: 'yerli_savunma_puzzle',
+      title: 'Yerli Araçlar 3×3 Puzzle',
+      subtitle: '1–3 Kişilik • 3×3 Görsel Puzzle',
+      icon: altayImg,
       isRoundedIcon: true,
       sound: '/op.mp3',
       isNew: true,
       action: () => {
-        if (onOpenYerliGame) onOpenYerliGame('yerli_savunma_matematik');
-      },
-    },
-    {
-      id: 'yerli_uretim_dedektifi',
-      title: 'Yerli Üretim Dedektifi',
-      subtitle: '1–3 Kişilik • Yerli Ürün & D/Y',
-      icon: toggImg,
-      isRoundedIcon: true,
-      sound: '/op.mp3',
-      isNew: true,
-      action: () => {
-        if (onOpenYerliGame) onOpenYerliGame('yerli_uretim_dedektifi');
+        if (onOpenYerliGame) onOpenYerliGame('yerli_savunma_puzzle');
       },
     },
     {
@@ -506,7 +464,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
     }
   ];
 
-  const visibleGames = isEn ? games.filter((g) => EN_COMPATIBLE_GAME_IDS.has(g.id)) : games;
+  const visibleGames = games;
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-900 text-white">
@@ -637,7 +595,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
                               className="px-1.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-950 font-black text-[10px] shadow cursor-pointer transition-all border border-emerald-200"
                               title={`Tek Kişilik ${step}'${suffix} Ritmik Balon`}
                             >
-                              {step}'{suffix}
+                              {`${step}'${suffix}`}
                             </button>
                           );
                         })}
@@ -657,7 +615,7 @@ export const OtherGamesHub: React.FC<OtherGamesHubProps> = ({
                             className="px-1.5 py-0.5 rounded bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-[10px] shadow cursor-pointer transition-all border border-amber-200"
                             title={`${step}'${step === 6 ? 'şar' : 'er'} Ritmik Balon`}
                           >
-                            {step}'{step === 6 ? 'şar' : 'er'}
+                            {`${step}'${step === 6 ? 'şar' : 'er'}`}
                           </button>
                         ))}
                       </div>

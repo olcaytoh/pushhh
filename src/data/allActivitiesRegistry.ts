@@ -6,7 +6,7 @@ import { halatCekmeTopics, sureliExtraTopics } from './halatCekmeTopics';
 
 export interface ActivityRegistryItem {
   id: string;
-  type: 'lesson_video' | 'grade_topic' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_matematik' | 'yerli_uretim_dedektifi';
+  type: 'lesson_video' | 'grade_topic' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_puzzle';
   grade?: 1 | 2 | 3 | 4;
   topicKey?: string;
   wordGameType?: 'zit_anlam' | 'es_anlam' | 'ingilizce';
@@ -1193,12 +1193,6 @@ export const OTHER_GAMES_HUB_LIST: ActivityRegistryItem[] = [
     categoryLabel: 'Diğer Oyunlar'
   },
   {
-    id: 'other_kodlama_mutfagi',
-    type: 'kodlama_mutfagi',
-    title: 'Kodlama & Algoritma Mutfağı',
-    categoryLabel: 'Akıl ve Zeka Oyunları'
-  },
-  {
     id: 'other_yerli_teknoloji_filosu',
     type: 'yerli_teknoloji_filosu',
     title: 'Yerli Teknoloji Filosu (Kara - Hava - Deniz)',
@@ -1217,15 +1211,9 @@ export const OTHER_GAMES_HUB_LIST: ActivityRegistryItem[] = [
     categoryLabel: 'Diğer Oyunlar'
   },
   {
-    id: 'other_yerli_savunma_matematik',
-    type: 'yerli_savunma_matematik',
-    title: 'Savunma Sanayii Matematik Görevi',
-    categoryLabel: 'Diğer Oyunlar'
-  },
-  {
-    id: 'other_yerli_uretim_dedektifi',
-    type: 'yerli_uretim_dedektifi',
-    title: 'Yerli Üretim Dedektifi & D/Y Kartları',
+    id: 'other_yerli_savunma_puzzle',
+    type: 'yerli_savunma_puzzle',
+    title: 'Yerli Araçlar 3×3 Puzzle',
     categoryLabel: 'Diğer Oyunlar'
   }
 ];

@@ -202,14 +202,9 @@ const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; ico
     desc: 'Üç aşamalı ipuçlarıyla yerli üretim araçlarımızı tahmin etme',
     icon: '/MENUIKON/grid_icon_26.webp',
   },
-  yerli_savunma_matematik: {
-    title: 'Savunma Sanayii Matematik Görevi',
-    desc: '1–4. sınıf seviyesinde yerli teknoloji temalı matematik problemleri',
-    icon: '/MENUIKON/grid_icon_15.webp',
-  },
-  yerli_uretim_dedektifi: {
-    title: 'Yerli Üretim Dedektifi',
-    desc: 'Yerli ürünleri ayırt etme ve Yerli Malı Haftası doğru/yanlış bilgi kartları',
+  yerli_savunma_puzzle: {
+    title: 'Yerli Araçlar 3×3 Puzzle',
+    desc: 'Yerli ve milli savunma sanayii araçlarını 3×3 karışık parçalardan tamamlama oyunu',
     icon: '/MENUIKON/grid_icon_20.webp',
   },
   istek_ihtiyac: {
@@ -617,8 +612,7 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
       key === 'yerli_teknoloji_filosu' ||
       key === 'yerli_muhendislik_atolyesi' ||
       key === 'yerli_kimim_ben' ||
-      key === 'yerli_savunma_matematik' ||
-      key === 'yerli_uretim_dedektifi'
+      key === 'yerli_savunma_puzzle'
     ) return 'hayat_bilgisi';
 
     if (

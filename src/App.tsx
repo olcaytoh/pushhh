@@ -3485,8 +3485,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showGuvenliInternet ||
     showSaglikliBuyume ||
     showTrafikLevhalari ||
-    activeNewActivity !== null ||
-    activeYerliGame !== null ||
+    (activeNewActivity === 'es_zit_eslestir' || activeNewActivity === 'hizli_okuma') ||
     showIstekIhtiyac ||
     showMevsimGardirobu ||
     showAdresimiBiliyorum ||
@@ -3502,6 +3501,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     Boolean(
       showOtherGamesModal ||
       showAkilZekaHub ||
+      activeYerliGame !== null ||
+      (activeNewActivity !== null && activeNewActivity !== 'es_zit_eslestir' && activeNewActivity !== 'hizli_okuma') ||
       showFarkliOlaniBul ||
       showKureGame ||
       showPentago ||
@@ -5296,7 +5297,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     const effectiveGrade = gradeOverride !== undefined ? gradeOverride : (selectedGrade || 1);
     if (!skipIndexUpdate) {
       const foundActivityIdx = findActivityIndex(
-        topicKey.startsWith('ritmik_balon_') ? 'ritmik_balon' : topicKey === 'geometri_tahtasi' ? 'geoboard' : topicKey === 'cisimler_acilimi' ? 'geometric_nets' : topicKey === 'onluk_birlik' ? 'onluk_birlik' : topicKey === 'sayi_basketi' ? 'sayi_basketi' : isRoundingGameKey(topicKey) ? 'onluk_yuvarlama_oyunu' : 'grade_topic',
+        isNewActivityId(topicKey) ? topicKey : topicKey.startsWith('ritmik_balon_') ? 'ritmik_balon' : topicKey === 'geometri_tahtasi' ? 'geoboard' : topicKey === 'cisimler_acilimi' ? 'geometric_nets' : topicKey === 'onluk_birlik' ? 'onluk_birlik' : topicKey === 'sayi_basketi' ? 'sayi_basketi' : isRoundingGameKey(topicKey) ? 'onluk_yuvarlama_oyunu' : 'grade_topic',
         topicKey,
         effectiveGrade
       );
@@ -5365,7 +5366,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       setCurrentTopic(topicKey);
       setActiveNewActivity(topicKey);
       setGameState('welcome');
-      const idx = findActivityIndex(topicKey, topicKey, selectedGrade, null, false);
+      let idx = findActivityIndex(topicKey, topicKey, effectiveGrade, null, false);
+      if (idx === -1) idx = findActivityIndex(topicKey, topicKey, null, null, false);
       if (idx !== -1) setCurrentActivityIndex(idx);
       return;
     }
@@ -5794,6 +5796,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       } else {
         setSelectedGrade(2);
       }
+      setRitmikBalonPlayerMode(entry.id === 'other_ritmik_balon_solo' ? 1 : 2);
       {
         const ps = Number(String(entry.topicKey || '').replace('ritmik_balon_', ''));
         setRitmikBalonStep((ps >= 2 && ps <= 10 ? ps : 3) as RitmikStep);
@@ -5979,8 +5982,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       entry.type === 'yerli_teknoloji_filosu' ||
       entry.type === 'yerli_muhendislik_atolyesi' ||
       entry.type === 'yerli_kimim_ben' ||
-      entry.type === 'yerli_savunma_matematik' ||
-      entry.type === 'yerli_uretim_dedektifi'
+      entry.type === 'yerli_savunma_puzzle'
     ) {
       setSelectedGrade(null);
       setGameState('welcome');
@@ -6258,7 +6260,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (showAynisiniBul && cur.type === 'aynisini_bul' && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showOnuBul && cur.type === 'onu_bul' && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showYirmiyiBul && cur.type === 'yirmiyi_bul' && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
-        if (showRitmikBalon && cur.type === 'ritmik_balon' && (cur.topicKey === `ritmik_balon_${ritmikBalonStep}` || cur.id.includes(`ritmik_balon_${ritmikBalonStep}`))) return currentActivityIndex;
+        if (showRitmikBalon && cur.type === 'ritmik_balon' && (ritmikBalonPlayerMode === 1 ? cur.id === 'other_ritmik_balon_solo' : cur.id !== 'other_ritmik_balon_solo') && (cur.topicKey === `ritmik_balon_${ritmikBalonStep}` || cur.id.includes(`ritmik_balon_${ritmikBalonStep}`))) return currentActivityIndex;
         if (showCarpimBalon && cur.type === 'carpim_balon' && (cur.topicKey === `carpim_balon_${carpimBalonStep}` || cur.id.includes(`carpim_balon_${carpimBalonStep}`))) return currentActivityIndex;
         if (showGeometrikSekilleriBul && cur.type === 'geometrik_sekilleri_bul' && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showGeoboard && (cur.type === 'geoboard' || cur.topicKey === 'geometri_tahtasi' || cur.id.includes('geometri_tahtasi')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
@@ -6348,6 +6350,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       if (idx !== -1) return idx;
     }
     if (showRitmikBalon) {
+      if (isOther) {
+        const targetId = ritmikBalonPlayerMode === 1 ? 'other_ritmik_balon_solo' : 'other_ritmik_balon';
+        const soloIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === targetId);
+        if (soloIdx !== -1) return soloIdx;
+      }
       const idx = findActivityIndex('ritmik_balon', `ritmik_balon_${ritmikBalonStep}`, selectedGrade || 2, null, isOther);
       if (idx !== -1) return idx;
     }
@@ -6436,7 +6443,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       if (idx !== -1) return idx;
     }
     if (activeNewActivity) {
-      const idx = findActivityIndex(activeNewActivity, activeNewActivity, selectedGrade, null, false);
+      let idx = findActivityIndex(activeNewActivity, activeNewActivity, selectedGrade, null, false);
+      if (idx === -1) idx = findActivityIndex(activeNewActivity, activeNewActivity, null, null, false);
       if (idx !== -1) return idx;
     }
     if (activeYerliGame) {
@@ -6513,6 +6521,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
   const getCurrentOtherGameIndex = (): number => {
     return OTHER_GAMES_HUB_LIST.findIndex(item => {
+      if (item.id === 'other_ritmik_balon_solo' && showRitmikBalon && ritmikBalonPlayerMode === 1) return true;
+      if (item.id === 'other_ritmik_balon' && showRitmikBalon && ritmikBalonPlayerMode === 2) return true;
+      if (item.id === 'other_carpim_balon' && showCarpimBalon) return true;
       if (item.id === 'other_sozluk_sirala' && showSozlukSirala) return true;
       if (item.id === 'other_kelime_sirala' && showKelimeSirala) return true;
       if (item.id === 'other_hece_makasi' && showHeceMakasi) return true;
@@ -6685,8 +6696,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       entry.type === 'yerli_teknoloji_filosu' ||
       entry.type === 'yerli_muhendislik_atolyesi' ||
       entry.type === 'yerli_kimim_ben' ||
-      entry.type === 'yerli_savunma_matematik' ||
-      entry.type === 'yerli_uretim_dedektifi'
+      entry.type === 'yerli_savunma_puzzle'
     ) {
       setActiveYerliGame(entry.type);
     }
@@ -6931,8 +6941,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       entry.type === 'yerli_teknoloji_filosu' ||
       entry.type === 'yerli_muhendislik_atolyesi' ||
       entry.type === 'yerli_kimim_ben' ||
-      entry.type === 'yerli_savunma_matematik' ||
-      entry.type === 'yerli_uretim_dedektifi'
+      entry.type === 'yerli_savunma_puzzle'
     ) {
       setGameState('welcome');
       setActiveYerliGame(entry.type);
@@ -7255,6 +7264,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       return;
     }
 
+    if (showOtherGamesModal && !isInsideAnyGame) {
+      switchToOtherGameByIndex(OTHER_GAMES_HUB_LIST.length - 1);
+      return;
+    }
+
     // 2. Sınıf Hayat Bilgisi İçindeyken Sıralı Geçiş
     const isInsideHayatBilgisi =
       showTrafikLevhalari ||
@@ -7344,6 +7358,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
     if (showAkilZekaHub && !isInsideAnyGame) {
       switchToAkilZekaGameByIndex(0);
+      return;
+    }
+
+    if (showOtherGamesModal && !isInsideAnyGame) {
+      switchToOtherGameByIndex(0);
       return;
     }
 
@@ -8036,8 +8055,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (activeYerliGame === 'yerli_teknoloji_filosu') return 'Yerli Teknoloji Filosu (Kara - Hava - Deniz)';
     if (activeYerliGame === 'yerli_muhendislik_atolyesi') return 'Yerli Mühendislik Atölyesi';
     if (activeYerliGame === 'yerli_kimim_ben') return 'Kimim Ben? Yerli Araç Tahmini';
-    if (activeYerliGame === 'yerli_savunma_matematik') return 'Savunma Sanayii Matematik Görevi';
-    if (activeYerliGame === 'yerli_uretim_dedektifi') return 'Yerli Üretim Dedektifi';
+    if (activeYerliGame === 'yerli_savunma_puzzle') return 'Yerli Araçlar 3×3 Puzzle';
     if (showSaglikliTabak) return 'Sağlıklı Tabak Şefi';
     if (showIstekIhtiyac) return 'İstek mi, İhtiyaç mı?';
     if (showMevsimGardirobu) return 'Mevsim Gardırobu';
@@ -9477,8 +9495,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'yerli_teknoloji_filosu':
                         case 'yerli_muhendislik_atolyesi':
                         case 'yerli_kimim_ben':
-                        case 'yerli_savunma_matematik':
-                        case 'yerli_uretim_dedektifi': {
+                        case 'yerli_savunma_puzzle': {
                           setOpenedFromOtherGamesModal(true);
                           const idx = OTHER_GAMES_HUB_LIST.findIndex(g => g.type === actionId);
                           if (idx !== -1) {

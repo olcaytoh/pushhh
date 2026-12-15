@@ -38,8 +38,7 @@ export type RecentTopicActionId =
   | 'yerli_teknoloji_filosu'
   | 'yerli_muhendislik_atolyesi'
   | 'yerli_kimim_ben'
-  | 'yerli_savunma_matematik'
-  | 'yerli_uretim_dedektifi';
+  | 'yerli_savunma_puzzle';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -89,24 +88,14 @@ export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
     accentText: 'text-emerald-300',
   },
   {
-    id: 'yerli_savunma_matematik',
-    title: 'Savunma Sanayii Matematik Görevi',
-    categoryLabel: '1–4. Sınıf · 1–3 Kişilik',
-    addedAt: '2026-12-14',
-    icon: '',
-    emoji: '🚁',
-    whiteIconBg: true,
-    accentText: 'text-indigo-300',
-  },
-  {
-    id: 'yerli_uretim_dedektifi',
-    title: 'Yerli Üretim Dedektifi & D/Y Kartları',
+    id: 'yerli_savunma_puzzle',
+    title: 'Yerli Araçlar 3×3 Puzzle',
     categoryLabel: 'Yerli Malı Haftası · 1–3 Kişilik',
-    addedAt: '2026-12-14',
+    addedAt: '2026-12-15',
     icon: '',
-    emoji: '🇹🇷',
+    emoji: '🧩',
     whiteIconBg: true,
-    accentText: 'text-rose-300',
+    accentText: 'text-violet-300',
   },
   {
     id: 'ritmik_balon_solo',

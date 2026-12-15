@@ -2,46 +2,55 @@ export type YerliGameId =
   | 'yerli_teknoloji_filosu'
   | 'yerli_muhendislik_atolyesi'
   | 'yerli_kimim_ben'
-  | 'yerli_savunma_matematik'
-  | 'yerli_uretim_dedektifi';
+  | 'yerli_savunma_puzzle';
 
 export type VehicleDomain = 'kara' | 'hava' | 'deniz';
 
 export type VehicleArtKey =
+  | 'altay'
+  | 'som'
+  | 'heybeliada'
+  | 'oruc_reis'
+  | 'nene_hatun'
+  | 'tcg_ufuk'
   | 'kaan'
+  | 'hurjet'
   | 'kizilelma'
+  | 'tcg_anadolu'
+  | 'atak'
+  | 'gokbey'
+  | 'piri_reis'
   | 'tb2'
   | 'akinci'
-  | 'hurjet'
-  | 'gokbey'
-  | 'atak'
-  | 'anka3'
-  | 'tcg_anadolu'
-  | 'ulaq'
-  | 'milgem'
-  | 'altay'
-  | 'togg'
-  | 'kirpi'
-  | 'hisar';
+  | 'siper'
+  | 'togg';
 
 export interface YerliVehicle {
   id: string;
+  posterNumber: number;
   name: string;
   shortTitle: string;
+  shortTitleEn: string;
   category: VehicleDomain;
   categoryLabel: string;
+  categoryLabelEn: string;
   producer: string;
   artKey: VehicleArtKey;
   tagline: string;
+  taglineEn: string;
   missionClue: string;
+  missionClueEn: string;
   clues3: [string, string, string];
+  clues3En: [string, string, string];
   funFact: string;
+  funFactEn: string;
 }
 
 export const DOMAIN_META: Record<
   VehicleDomain,
   {
     label: string;
+    labelEn: string;
     emoji: string;
     badgeBg: string;
     border: string;
@@ -51,6 +60,7 @@ export const DOMAIN_META: Record<
 > = {
   kara: {
     label: 'KARA',
+    labelEn: 'LAND',
     emoji: '🚙',
     badgeBg: 'bg-amber-500/20 border-amber-400/60 text-amber-200',
     border: 'border-amber-400',
@@ -59,6 +69,7 @@ export const DOMAIN_META: Record<
   },
   hava: {
     label: 'HAVA',
+    labelEn: 'AIR',
     emoji: '✈️',
     badgeBg: 'bg-sky-500/20 border-sky-400/60 text-sky-200',
     border: 'border-sky-400',
@@ -67,6 +78,7 @@ export const DOMAIN_META: Record<
   },
   deniz: {
     label: 'DENİZ',
+    labelEn: 'SEA',
     emoji: '🚢',
     badgeBg: 'bg-teal-500/20 border-teal-400/60 text-teal-200',
     border: 'border-teal-400',
@@ -77,757 +89,484 @@ export const DOMAIN_META: Record<
 
 export const YERLI_VEHICLES: YerliVehicle[] = [
   {
+    id: 'v-altay',
+    posterNumber: 1,
+    name: 'ALTAY',
+    shortTitle: 'İlk Yerli Tank',
+    shortTitleEn: 'First Domestic Tank',
+    category: 'kara',
+    categoryLabel: 'Kara Aracı',
+    categoryLabelEn: 'Land Vehicle',
+    producer: 'BMC & Savunma Sanayii',
+    artKey: 'altay',
+    tagline: 'Türkiye’nin ilk yerli ve milli yeni nesil ana muharebe tankı!',
+    taglineEn: "Türkiye's first domestic next-generation main battle tank!",
+    missionClue:
+      'Paletli ağır gövdesiyle engebeli arazileri ve dik tepeleri aşar, güçlü zırhıyla kara birliklerine destek verir.',
+    missionClueEn:
+      'Crosses rough terrain and steep hills with heavy steel tracks while protecting ground teams with strong armor.',
+    clues3: [
+      'Tekerleklerim yerine çelik paletlerim var; çamurda ve taşlık arazide rahatça ilerlerim.',
+      'Üzerimde 360 derece dönebilen uzun namlulu bir kule ve aktif koruma kalkanı bulunur.',
+      'Türkiye’nin ilk yerli tankıyım; adım beş harflidir ve AL... ile başlar!',
+    ],
+    clues3En: [
+      'I have steel tracks instead of tires, so I move easily across mud and rocky ground.',
+      'I carry a 360-degree rotating turret and an active protection shield.',
+      "I am Türkiye's first domestic tank; my five-letter name starts with AL...!",
+    ],
+    funFact: 'ALTAY tankının elektronik nişan ve komuta sistemleri tamamen yerli yazılımla çalışır.',
+    funFactEn: "The ALTAY tank's targeting and command electronics run on domestically developed software.",
+  },
+  {
+    id: 'v-som',
+    posterNumber: 2,
+    name: 'SOM',
+    shortTitle: 'İlk Yerli Seyir Füzesi',
+    shortTitleEn: 'First Domestic Cruise Missile',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı (Füze)',
+    categoryLabelEn: 'Air System (Missile)',
+    producer: 'TÜBİTAK SAGE & ROKETSAN',
+    artKey: 'som',
+    tagline: 'Uzun menzilli Türkiye’nin ilk yerli seyir füzesi!',
+    taglineEn: "Türkiye's first long-range domestic cruise missile!",
+    missionClue:
+      'Savaş uçaklarından bırakıldıktan sonra kendi akıllı yönlendirme sistemiyle uzun mesafeleri yüksek doğrulukla aşar.',
+    missionClueEn:
+      'Launched from aircraft, it flies long distances with high precision using its own smart guidance system.',
+    clues3: [
+      'İnsansız veya pilotlu uçakların kanat altından havaya bırakılan akıllı bir sistemim.',
+      'Kanatçıklarım açılarak yüzlerce kilometre uzağa alçaktan uçabilirim.',
+      'İlk yerli seyir füzemizin adı üç harflidir: S-O-M!',
+    ],
+    clues3En: [
+      'I am a smart system launched from under the wings of manned or unmanned jets.',
+      'My wings unfold so I can fly low for hundreds of kilometers.',
+      'Our first domestic cruise missile has a 3-letter name: S-O-M!',
+    ],
+    funFact: 'SOM seyir füzesi, yerli mühendislerin geliştirdiği hassas navigasyon teknolojisiyle yolunu bulur.',
+    funFactEn: 'The SOM cruise missile navigates with precision guidance designed by Turkish engineers.',
+  },
+  {
+    id: 'v-heybeliada',
+    posterNumber: 3,
+    name: 'HEYBELİADA (MİLGEM)',
+    shortTitle: 'İlk Yerli Savaş Gemisi',
+    shortTitleEn: 'First Domestic Warship',
+    category: 'deniz',
+    categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
+    producer: 'STM & İstanbul Tersanesi',
+    artKey: 'heybeliada',
+    tagline: 'MİLGEM projesinin ilk yerli milli savaş gemisi!',
+    taglineEn: 'The first domestic warship of the MİLGEM project!',
+    missionClue:
+      'Türk mühendislerince tasarlanan ilk milli korvet olarak açık denizlerde devriye ve deniz savunması görevi yapar.',
+    missionClueEn:
+      'Designed by Turkish engineers as our first national corvette, it patrols open seas and defends maritime waters.',
+    clues3: [
+      'Açık denizlerde görev yapan modern, çelik gövdeli bir savaş gemisiyim.',
+      'MİLGEM (Milli Gemi) projesinin ilk gemisi olarak 2011’de donanmamıza katıldım.',
+      'Adımı İstanbul’daki güzel bir adadan alırım: TCG HEYBELİ...!',
+    ],
+    clues3En: [
+      'I am a modern steel-hulled warship serving on the open seas.',
+      'I joined the fleet in 2011 as the lead ship of the MİLGEM national ship program.',
+      'I am named after an island near Istanbul: TCG HEYBELİ...!',
+    ],
+    funFact: 'TCG Heybeliada ile Türkiye, kendi savaş gemisini tasarlayıp inşa eden ülkeler arasına girdi.',
+    funFactEn: 'With TCG Heybeliada, Türkiye joined the nations able to design and build their own warships.',
+  },
+  {
+    id: 'v-oruc-reis',
+    posterNumber: 4,
+    name: 'ORUÇ REİS',
+    shortTitle: 'İlk Yerli Sismik Araştırma Gemisi',
+    shortTitleEn: 'First Domestic Research Vessel',
+    category: 'deniz',
+    categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
+    producer: 'MTA & Türk Tersaneleri',
+    artKey: 'oruc_reis',
+    tagline: 'Denizlerin derinliklerini inceleyen kırmızı-beyaz araştırma gemimiz!',
+    taglineEn: 'Our red-and-white research vessel exploring the deep seabed!',
+    missionClue:
+      'Mavi Vatan sularında deniz tabanının haritasını çıkarır, yer altındaki enerji kaynaklarını araştırır.',
+    missionClueEn:
+      'Maps the ocean floor and searches for underwater energy resources across our seas.',
+    clues3: [
+      'Kırmızı-beyaz gövdemde büyük bir Ay-Yıldız taşırım; savaş değil bilim ve keşif gemisiyim.',
+      'Deniz tabanını ses dalgalarıyla tarayarak üç boyutlu haritalar oluştururum.',
+      'Adımı tarihteki ünlü Türk denizcisinden alırım: ORUÇ ...!',
+    ],
+    clues3En: [
+      'Painted red and white with a crescent and star, I am a science and discovery ship.',
+      'I scan the seafloor with sound waves to create 3D underwater maps.',
+      'I carry the name of a famous Turkish mariner: ORUÇ ...!',
+    ],
+    funFact: 'MTA Oruç Reis gemisi, yerli mühendislerle geliştirilen yüksek teknoloji sismik araştırma cihazlarına sahiptir.',
+    funFactEn: 'MTA Oruç Reis carries high-tech seismic survey instruments built with local engineering.',
+  },
+  {
+    id: 'v-nene-hatun',
+    posterNumber: 5,
+    name: 'NENE HATUN',
+    shortTitle: 'İlk Yerli Acil Müdahale Gemisi',
+    shortTitleEn: 'First Emergency Response Ship',
+    category: 'deniz',
+    categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
+    producer: 'Kıyı Emnieti / Yalova Tersanesi',
+    artKey: 'nene_hatun',
+    tagline: 'Denizde yardım, kurtarma ve yangın söndürme kahramanı!',
+    taglineEn: 'Sea rescue, emergency response, and firefighting hero!',
+    missionClue:
+      'Deniz kazalarında zor durumda kalan gemileri çeker, yangınlara güçlü su toplarıyla müdahale eder ve hastane desteği sunar.',
+    missionClueEn:
+      'Tows ships in distress, fights marine fires with powerful water cannons, and provides onboard medical aid.',
+    clues3: [
+      'Mavi-beyaz gövdeli, üzerinde helikopter pisti de bulunan güçlü bir yardım gemisiyim.',
+      'Denizlerde yangın söndürme, kurtarma ve çevre kirliliğiyle mücadele görevleri yaparım.',
+      'Adımı Erzurum’un kahraman Türk kadını NENE ...’dan alırım!',
+    ],
+    clues3En: [
+      'I am a blue-and-white rescue ship equipped with a helipad.',
+      'I perform sea rescue, firefighting, and marine environmental protection.',
+      'I am named after the Turkish heroine NENE ...!',
+    ],
+    funFact: 'Nene Hatun gemisi, dünyanın en donanımlı acil müdahale ve deniz kurtarma gemilerinden biridir.',
+    funFactEn: 'Nene Hatun is one of the best-equipped emergency response and sea rescue vessels in the world.',
+  },
+  {
+    id: 'v-tcg-ufuk',
+    posterNumber: 6,
+    name: 'TCG UFUK',
+    shortTitle: 'İlk Yerli İstihbarat Gemisi',
+    shortTitleEn: 'First Domestic Intelligence Ship',
+    category: 'deniz',
+    categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
+    producer: 'STM & ASELSAN',
+    artKey: 'tcg_ufuk',
+    tagline: 'Yerli radar ve sensörlerle donatılan ilk test ve eğitim gemisi!',
+    taglineEn: 'Test and intelligence ship outfitted with domestic radars!',
+    missionClue:
+      'Üzerindeki gelişmiş yerli radar ve haberleşme antenleriyle denizden gökyüzüne geniş alanı izler ve test görevleri yürütür.',
+    missionClueEn:
+      'Monitors wide sea and air zones with advanced domestic radars and communications domes.',
+    clues3: [
+      'Üst güvertemde radar küreleri ve çok sayıda yüksek teknoloji anten taşırım.',
+      'ASELSAN ve Türk mühendislerin geliştirdiği yerli elektronik sistemlerle donatıldım.',
+      'İlk yerli istihbarat ile test gemisiyim; adım gökyüzüyle denizin birleştiği çizgi: UF...!',
+    ],
+    clues3En: [
+      'My upper deck carries radar domes and many high-tech communication antennas.',
+      'I am equipped with domestic electronic systems developed by ASELSAN.',
+      'My name means "Horizon" in Turkish: TCG UF...!',
+    ],
+    funFact: 'TCG Ufuk’taki görev sistemlerinin tamamına yakını yerli ve milli savunma firmalarımızca üretilmiştir.',
+    funFactEn: 'Nearly all mission systems aboard TCG Ufuk were produced by Turkish defense firms.',
+  },
+  {
     id: 'v-kaan',
+    posterNumber: 7,
     name: 'KAAN',
-    shortTitle: 'Milli Muharip Uçak',
+    shortTitle: 'İlk Yerli Milli Muharip Savaş Uçağı',
+    shortTitleEn: 'First National Combat Aircraft',
     category: 'hava',
     categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
     producer: 'TUSAŞ',
     artKey: 'kaan',
     tagline: 'Türkiye’nin 5. nesil süpersonik milli savaş uçağı!',
+    taglineEn: "Türkiye's 5th-generation supersonic combat aircraft!",
     missionClue:
       'Çift motorlu, radara görünmeyen gövdesiyle gökyüzünde ses hızının çok üstünde görev yapan yeni nesil yerli savaş uçağımızdır.',
+    missionClueEn:
+      'A twin-engine stealth fighter designed to fly faster than sound with low radar visibility.',
     clues3: [
       'Çift jet motorum var ve radarda gizlenebilen özel bir gövdeye sahibim.',
       'TUSAŞ mühendisleri tarafından geliştirildim ve ilk uçuşumu 2024 yılında yaptım.',
       'Adım eski Türk hakanlarından geliyor; 5. nesil Milli Muharip Uçağım!',
     ],
+    clues3En: [
+      'I have twin jet engines and a stealth body designed to evade radar.',
+      'Built by TUSAŞ engineers, I completed my maiden flight in 2024.',
+      'I am the 5th-generation National Combat Aircraft: KA...!',
+    ],
     funFact: 'KAAN, Türkiye’yi dünyada 5. nesil savaş uçağı üretebilen sayılı ülkeler arasına taşıdı.',
+    funFactEn: 'KAAN placed Türkiye among the few countries capable of developing a 5th-gen fighter.',
+  },
+  {
+    id: 'v-hurjet',
+    posterNumber: 8,
+    name: 'HÜRJET',
+    shortTitle: 'İlk Yerli Jet Eğitim ve Hafif Taarruz Uçağı',
+    shortTitleEn: 'First Domestic Jet Trainer',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
+    producer: 'TUSAŞ',
+    artKey: 'hurjet',
+    tagline: 'Genç Türk pilotlarının kırmızı-beyaz jet eğitim uçağı!',
+    taglineEn: 'Sleek red-and-white supersonic jet trainer for young pilots!',
+    missionClue:
+      'Yeni pilotların süpersonik uçuş eğitimi alması ve gökyüzünde akrobasi gösterileri yapması için geliştirilen jet uçağıdır.',
+    missionClueEn:
+      'Built for advanced pilot supersonic training and aerial aerobatic demonstrations.',
+    clues3: [
+      'Tek jet motorlu, kırmızı-beyaz renkli çok hızlı ve çevik bir uçağım.',
+      'Genç savaş pilotları büyük jetlere geçmeden önce benim kokpitimde eğitim alır.',
+      'Adım "özgür" anlamına gelen "HÜR" kelimesi ile "JET" sözcüğünün birleşimidir!',
+    ],
+    clues3En: [
+      'I am a fast, agile red-and-white single-engine supersonic jet.',
+      'Young pilots train in my cockpit before moving to front-line fighters.',
+      'My name combines "HÜR" (free) and "JET"!',
+    ],
+    funFact: 'HÜRJET, Türk Yıldızları akrobasi timinin gelecekteki gösteri uçağı olmaya adaydır.',
+    funFactEn: 'HÜRJET is set to become the future aircraft of the Turkish Stars aerobatics team.',
   },
   {
     id: 'v-kizilelma',
+    posterNumber: 9,
     name: 'Bayraktar KIZILELMA',
-    shortTitle: 'İnsansız Savaş Uçağı',
+    shortTitle: 'İlk Yerli İnsansız Savaş Uçağı',
+    shortTitleEn: 'First Unmanned Fighter Jet',
     category: 'hava',
     categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
     producer: 'BAYKAR',
     artKey: 'kizilelma',
     tagline: 'Jet motorlu Türkiye’nin ilk insansız savaş uçağı!',
+    taglineEn: "Türkiye's first jet-powered unmanned combat aircraft!",
     missionClue:
       'İçinde pilot olmadan jet hızıyla uçabilen ve TCG Anadolu gibi kısa pistli gemilerden havalanabilecek şekilde tasarlanan araçtır.',
+    missionClueEn:
+      'Flies at jet speeds without an onboard pilot and is designed to take off from short-runway ships.',
     clues3: [
       'Kokpitimde pilot yok ama jet motorum sayesinde savaş uçakları gibi çok hızlı uçarım.',
       'Kısa pistli gemilere iniş ve kalkış yapabilecek akıllı bir yapıya sahibim.',
       'Adım Türk kültüründeki büyük bir ülküyü simgeleyen kırmızı bir meyveden gelir!',
     ],
+    clues3En: [
+      'I have no human pilot inside, yet my jet engine lets me fly at fighter speeds.',
+      'I am built to take off from and land on short-deck naval ships.',
+      'My name translates to "Red Apple" — Bayraktar KIZIL...!',
+    ],
     funFact: 'Bayraktar KIZILELMA, yapay zekâ destekli uçuş bilgisayarı ile otonom manevralar yapabilir.',
-  },
-  {
-    id: 'v-tb2',
-    name: 'Bayraktar TB2',
-    shortTitle: 'Silahlı İnsansız Hava Aracı',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'BAYKAR',
-    artKey: 'tb2',
-    tagline: 'Dünyanın tanıdığı yerli gözlem ve görev İHA’sı!',
-    missionClue:
-      'Pervaneli arka motoruyla saatlerce havada kalıp orman yangınlarını erken tespit etmeye ve keşif görevlerine yardımcı olur.',
-    clues3: [
-      'Uzun kanatlarım ve arka tarafta dönen bir pervanem var; 27 saate kadar havada kalabilirim.',
-      'Sadece savunmada değil, orman yangınlarını ve afet bölgelerini havadan izlemede de görev alırım.',
-      'Adımda bir kısaltma ile 2 sayısı bulunur; dünyanın onlarca ülkesinde tanınırım!',
-    ],
-    funFact: 'Bayraktar TB2, afet ve orman yangını gözetlemelerinde de aktif olarak kullanılmaktadır.',
-  },
-  {
-    id: 'v-akinci',
-    name: 'Bayraktar AKINCI',
-    shortTitle: 'Yüksek İrtifa TİHA',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'BAYKAR',
-    artKey: 'akinci',
-    tagline: 'Çift pervaneli, yüksek irtifada uçabilen dev İHA!',
-    missionClue:
-      'Martı kanatlı iki güçlü motoruyla çok yüksek irtifalara çıkıp uydu üzerinden iletişim kurarak uzun menzilli görev yapar.',
-    clues3: [
-      'Diğer İHA’lardan daha büyüğüm ve kanatlarımda iki güçlü pervaneli motor taşırım.',
-      'Deprem ve afet durumlarında yükseklerden kesintisiz haberleşme ve görüntü desteği sağlarım.',
-      'Adım tarihteki hızlı süvari birliklerinden gelir: AKIN...!',
-    ],
-    funFact: 'Bayraktar AKINCI, 40.000 fitin üzerindeki yüksek irtifa rekorlarıyla gökyüzünde görev yapar.',
-  },
-  {
-    id: 'v-hurjet',
-    name: 'HÜRJET',
-    shortTitle: 'Jet Eğitim Uçağı',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'TUSAŞ',
-    artKey: 'hurjet',
-    tagline: 'Genç Türk pilotlarının jet eğitim uçağı!',
-    missionClue:
-      'Yeni pilotların süpersonik uçuş eğitimi alması ve gökyüzünde akrobasi gösterileri yapması için geliştirilen jet uçağıdır.',
-    clues3: [
-      'Tek jet motorlu, hızlı ve çevik bir uçağım.',
-      'Genç savaş pilotları büyük jetlere geçmeden önce benim kokpitimde eğitim alır.',
-      'Adım "özgür" anlamına gelen "HÜR" kelimesi ile "JET" sözcüğünün birleşimidir!',
-    ],
-    funFact: 'HÜRJET, Türk Yıldızları akrobasi timinin gelecekteki gösteri uçağı olmaya adaydır.',
-  },
-  {
-    id: 'v-gokbey',
-    name: 'T625 GÖKBEY',
-    shortTitle: 'Yerli Genel Maksat Helikopteri',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'TUSAŞ',
-    artKey: 'gokbey',
-    tagline: 'Her mevsim uçabilen milli helikopterimiz!',
-    missionClue:
-      'Dağlık bölgelere kurtarma ekipleri ulaştırır, hasta taşır ve her türlü hava koşulunda güvenli yolcu taşımacılığı yapar.',
-    clues3: [
-      'Pist olmadan dikey olarak havalanabilir, tepemdeki pervanemle havada asılı kalabilirim.',
-      'Hava ambulansı, arama-kurtarma ve yolcu taşıma gibi pek çok sivil görevde yer alırım.',
-      'Yerli TS1400 motoruyla uçan kırmızı-beyaz milli helikopterim; adım GÖK ile başlar!',
-    ],
-    funFact: 'GÖKBEY helikopteri, yerli motorumuz TEI-TS1400 ile uçuş yaparak tarihi bir başarıya imza attı.',
-  },
-  {
-    id: 'v-atak',
-    name: 'T129 ATAK',
-    shortTitle: 'Taarruz ve Keşif Helikopteri',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'TUSAŞ',
-    artKey: 'atak',
-    tagline: 'Çevik, iki kişilik yerli keşif ve koruma helikopteri!',
-    missionClue:
-      'İnce gövdesi, yüksek manevra gücü ve ASELSAN yapımı gece görüş kamerasıyla zorlu dağlık arazilerde keşif görevi yapar.',
-    clues3: [
-      'Pilotlarım arkamda ve önümde oturur; dar ve çevik bir helikopter gövdem vardır.',
-      'Gece bile karanlıkta net görebilen yerli kameralar taşırım.',
-      'Adım hızlı ve kararlı hamle anlamına gelen "ATAK"tır!',
-    ],
-    funFact: 'ATAK helikopterindeki görev bilgisayarı ve kask sistemi Türk mühendislerince geliştirilmiştir.',
-  },
-  {
-    id: 'v-anka3',
-    name: 'ANKA-3',
-    shortTitle: 'Uçan Kanat İnsansız Uçak',
-    category: 'hava',
-    categoryLabel: 'Hava Aracı',
-    producer: 'TUSAŞ',
-    artKey: 'anka3',
-    tagline: 'Kuyruksuz "uçan kanat" tasarımlı gizli jet İHA!',
-    missionClue:
-      'Üçgen şeklindeki kuyruksuz özel gövdesiyle radarlara yakalanmadan derin keşif ve görev uçuşları yapar.',
-    clues3: [
-      'Gövdem büyük bir üçgene benzer ve arka dikey kuyruğum hiç yoktur.',
-      'Jet motorumla yüksekten uçar, özel şeklim sayesinde radarlara yakalanmam.',
-      'Efsanevi kuştan adını alan serinin 3 numaralı üyesiyim!',
-    ],
-    funFact: 'ANKA-3’ün uçan kanat tasarımı, hava direncini azaltarak çok sessiz ve gizli uçuş sağlar.',
+    funFactEn: 'Bayraktar KIZILELMA can perform autonomous maneuvers with its AI flight computer.',
   },
   {
     id: 'v-tcg-anadolu',
+    posterNumber: 10,
     name: 'TCG ANADOLU',
-    shortTitle: 'Çok Maksatlı Amfibi Gemisi',
+    shortTitle: 'İlk Yerli SİHA / Amfibi Hücum Gemisi',
+    shortTitleEn: 'First Domestic Drone Carrier',
     category: 'deniz',
     categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
     producer: 'Sedef Tersanesi / Savunma Sanayii',
     artKey: 'tcg_anadolu',
-    tagline: 'Türkiye’nin en büyük savaş ve SİHA gemisi!',
+    tagline: 'Dünyanın ilk SİHA gemisi ve donanmamızın en büyük gemisi!',
+    taglineEn: "The world's first UCAV carrier and our fleet's largest ship!",
     missionClue:
       'Dev uçuş pistinden helikopter ve İHA’ları havalandırır, içinde tam donanımlı hastane ve kurtarma araçları taşır.',
+    missionClueEn:
+      'Launches helicopters and drones from its long flight deck and houses a full onboard hospital.',
     clues3: [
       '231 metre uzunluğumla Türk Donanmasının en büyük gemisiyim.',
       'Üst güvertem bir uçuş pistidir; afetlerde yüzen bir hastane olarak da görev yapabilirim.',
       'İçinde güzel yurdumuzun adı geçer: TCG ANA...!',
     ],
+    clues3En: [
+      'At 231 meters long, I am the largest ship in the Turkish Navy.',
+      'My top deck is a runway, and I can also serve as a floating hospital during disasters.',
+      'I carry the name of Anatolia: TCG ANA...!',
+    ],
     funFact: 'TCG Anadolu, dünyadaki ilk SİHA (Silahlı İnsansız Hava Aracı) gemisi olarak tarihe geçti.',
+    funFactEn: "TCG Anadolu made history as the world's first dedicated armed drone carrier.",
   },
   {
-    id: 'v-ulaq',
-    name: 'ULAQ SİDA',
-    shortTitle: 'İnsansız Deniz Aracı',
-    category: 'deniz',
-    categoryLabel: 'Deniz Aracı',
-    producer: 'ARES & Meteksan',
-    artKey: 'ulaq',
-    tagline: 'Dalgaları yaran uzaktan kumandalı akıllı deniz botu!',
+    id: 'v-atak',
+    posterNumber: 11,
+    name: 'T129 ATAK',
+    shortTitle: 'İlk Yerli Taarruz Helikopteri',
+    shortTitleEn: 'First Domestic Attack Helicopter',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
+    producer: 'TUSAŞ',
+    artKey: 'atak',
+    tagline: 'Çevik, iki kişilik yerli keşif ve taarruz helikopteri!',
+    taglineEn: 'Agile twin-seat domestic reconnaissance and attack helicopter!',
     missionClue:
-      'İçinde mürettebat olmadan Mavi Vatan sularında devriye gezer, liman ve boğaz güvenliğini uzaktan kontrolle sağlar.',
+      'İnce gövdesi, yüksek manevra gücü ve ASELSAN yapımı gece görüş kamerasıyla zorlu dağlık arazilerde görev yapar.',
+    missionClueEn:
+      'Operates in rugged mountain terrain with high agility and a domestic night-vision camera.',
     clues3: [
-      'Çok hızlı bir deniz botuyum ama içimde hiç kaptan veya tayfa bulunmaz.',
-      'Kıyıdan ya da büyük gemilerden uzaktan kumanda ile kontrol edilirim.',
-      'Eski Türkçede "haberci" anlamına gelen dört harfli bir adım var: ULA...!',
+      'Pilotlarım arkamda ve önümde oturur; dar ve çevik bir helikopter gövdem vardır.',
+      'Gece bile karanlıkta net görebilen yerli kameralar taşırım.',
+      'Adım hızlı ve kararlı hamle anlamına gelen "ATAK"tır!',
     ],
-    funFact: 'ULAQ, Türkiye’nin ilk silahlı insansız deniz aracı olarak Mavi Vatan’ı koruyor.',
-  },
-  {
-    id: 'v-milgem',
-    name: 'TCG İSTANBUL (MİLGEM)',
-    shortTitle: 'Milli Fırkateyn',
-    category: 'deniz',
-    categoryLabel: 'Deniz Aracı',
-    producer: 'STM & İstanbul Tersanesi',
-    artKey: 'milgem',
-    tagline: 'Yerli radar ve yazılımla donatılan milli savaş gemisi!',
-    missionClue:
-      'Yüzlerce yerli sensör ve radarla donatılmış olup açık denizlerde uzun süre güvenli seyir ve deniz savunması yapar.',
-    clues3: [
-      'Açık denizlerde görev yapan modern, çelik gövdeli bir savaş gemisiyim.',
-      '"Milli Gemi" projesinin ilk yerli fırkateyniyim; radarım ve yazılımım Türk mühendislerin eseri.',
-      'Adımı iki kıtayı birleştiren güzel şehrimizden alırım!',
+    clues3En: [
+      'My two pilots sit tandem in a narrow, agile helicopter fuselage.',
+      'I carry domestic electro-optical cameras that can see clearly even at night.',
+      'My name is T129 AT...!',
     ],
-    funFact: 'MİLGEM projesinde yerlilik oranı yüzde 80’in üzerine çıkarak büyük gurur yaşattı.',
+    funFact: 'T129 ATAK helikopterindeki görev bilgisayarı ve kask sistemi Türk mühendislerince geliştirilmiştir.',
+    funFactEn: "The T129 ATAK's mission computer and helmet display were engineered in Türkiye.",
   },
   {
-    id: 'v-altay',
-    name: 'ALTAY Tankı',
-    shortTitle: 'Yeni Nesil Ana Muharebe Tankı',
-    category: 'kara',
-    categoryLabel: 'Kara Aracı',
-    producer: 'BMC & Savunma Sanayii',
-    artKey: 'altay',
-    tagline: 'Zırhlı, güçlü ve yüksek teknolojili milli tankımız!',
-    missionClue:
-      'Paletli ağır gövdesiyle engebeli arazileri ve dik tepeleri aşar, gelişmiş koruma kalkanlarıyla kara birliklerine destek verir.',
-    clues3: [
-      'Tekerleklerim yerine çelik paletlerim var; çamurda ve taşlık arazide rahatça ilerlerim.',
-      'Üzerimde 360 derece dönebilen uzun namlulu bir kule ve aktif koruma kalkanı bulunur.',
-      'Milli tankımızın adı beş harflidir ve AL... ile başlar!',
-    ],
-    funFact: 'ALTAY tankının elektronik nişan ve komuta sistemleri tamamen yerli yazılımla çalışır.',
-  },
-  {
-    id: 'v-togg',
-    name: 'TOGG T10X',
-    shortTitle: 'Yerli Elektrikli Akıllı Cihaz',
-    category: 'kara',
-    categoryLabel: 'Kara Aracı',
-    producer: 'TOGG (Gemlik / Bursa)',
-    artKey: 'togg',
-    tagline: 'Temiz enerjili, sıfır emisyonlu yerli akıllı otomobil!',
-    missionClue:
-      'Benzin yerine elektrik enerjisiyle sessizce yol alır, doğayı kirletmez ve dijital ekranlarıyla sürücüye rehberlik eder.',
-    clues3: [
-      'Dört tekerlekliyim, Bursa Gemlik’teki akıllı fabrikada üretiliyorum.',
-      'Benzin kullanmam; bataryamı şarj ederek doğaya sıfır egzoz dumanı bırakırım.',
-      'Anadolu kırmızısı, Gemlik mavisi, Kapadokya beji gibi ülkemizin renklerini taşırım!',
-    ],
-    funFact: 'TOGG’un renkleri Türkiye’nin doğal güzelliklerinden: Oltu, Kula, Pamukkale, Gemlik ve Anadolu’dan esinlenmiştir.',
-  },
-  {
-    id: 'v-kirpi',
-    name: 'KİRPİ II',
-    shortTitle: 'Zırhlı Personel Taşıyıcı',
-    category: 'kara',
-    categoryLabel: 'Kara Aracı',
-    producer: 'BMC',
-    artKey: 'kirpi',
-    tagline: 'İçindeki yolcuları zırhla koruyan güçlü kara aracı!',
-    missionClue:
-      'Özel V şekilli alt zırhı sayesinde taşlık, engebeli ve zorlu yollarda görevli ekibi güvenle hedefine ulaştırır.',
-    clues3: [
-      'Kocaman arazi tekerleklerim ve kalın koruyucu zırhım vardır.',
-      'İçindeki görevlileri dış tehlikelere karşı kalkan gibi korumak için tasarlandım.',
-      'Adım kendini dikenleriyle koruyan sevimli bir hayvanla aynıdır!',
-    ],
-    funFact: 'KİRPİ araçları, özel süspansiyonu sayesinde bataklık, kar ve dağ yollarında yüksek hareket kabiliyetine sahiptir.',
-  },
-  {
-    id: 'v-hisar',
-    name: 'HİSAR / SİPER',
-    shortTitle: 'Milli Hava Savunma Sistemi',
-    category: 'kara',
-    categoryLabel: 'Kara Aracı (Platform)',
-    producer: 'ASELSAN & ROKETSAN',
-    artKey: 'hisar',
-    tagline: 'Karadan gökyüzünü koruyan akıllı radar ve savunma kalkanı!',
-    missionClue:
-      'Karadaki dev kamyonların üzerine yerleştirilen dikey fırlatma sistemiyle şehirleri ve tesisleri gökyüzünden korur.',
-    clues3: [
-      'Ağır kara taşıyıcı araçlar üzerinde taşınır ve kurulunca gökyüzüne bakarım.',
-      'ASELSAN radarları ile gökyüzünü tarar, tehlikeleri uzaktan durdururum.',
-      'Eski kaleler ve surlar gibi koruma anlamına gelen "HİSAR" ve "SİPER" adlarını taşırım!',
-    ],
-    funFact: 'Çelik Kubbe sisteminin önemli parçaları olan HİSAR ve SİPER, çok katmanlı milli hava kalkanımızı oluşturur.',
-  },
-];
-
-/* ============================================================================
- * ACTIVITY 4: SAVUNMA SANAYİİ MATEMATİK GÖREVİ (1-4. SINIF)
- * ========================================================================== */
-
-export interface SavunmaMathQuestion {
-  id: string;
-  grade: 1 | 2 | 3 | 4;
-  vehicle: YerliVehicle;
-  badge: string;
-  questionText: string;
-  options: number[];
-  correctAnswer: number;
-  explanation: string;
-}
-
-const randInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
-
-const pickVehicle = (preferredIds?: string[]): YerliVehicle => {
-  const pool = preferredIds
-    ? YERLI_VEHICLES.filter((v) => preferredIds.includes(v.id))
-    : YERLI_VEHICLES;
-  const source = pool.length > 0 ? pool : YERLI_VEHICLES;
-  return source[Math.floor(Math.random() * source.length)];
-};
-
-const buildNumericOptions = (correct: number, stepScale: number = 1): number[] => {
-  const set = new Set<number>([correct]);
-  const deltas = [
-    -2 * stepScale,
-    -1 * stepScale,
-    1 * stepScale,
-    2 * stepScale,
-    3 * stepScale,
-    -3 * stepScale,
-    5 * stepScale,
-    10 * stepScale,
-  ];
-  let guard = 0;
-  while (set.size < 4 && guard < 40) {
-    guard++;
-    const delta = deltas[Math.floor(Math.random() * deltas.length)];
-    const candidate = correct + delta;
-    if (candidate >= 1 && candidate !== correct) {
-      set.add(candidate);
-    } else {
-      set.add(correct + guard * stepScale);
-    }
-  }
-  return Array.from(set).sort((a, b) => a - b);
-};
-
-export function generateSavunmaMathProblem(grade: 1 | 2 | 3 | 4): SavunmaMathQuestion {
-  const uid = `${grade}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-  if (grade === 1) {
-    const type = randInt(1, 3);
-    if (type === 1) {
-      const a = randInt(3, 11);
-      const b = randInt(2, 8);
-      const ans = a + b;
-      const v = pickVehicle(['v-kaan', 'v-tb2', 'v-hurjet']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '1. Sınıf • Toplama',
-        questionText: `Pistte ${a} tane ${v.name} bekliyordu. Yanlarına ${b} tane daha geldi. Pistte toplam kaç ${v.name} oldu?`,
-        options: buildNumericOptions(ans, 1),
-        correctAnswer: ans,
-        explanation: `${a} + ${b} = ${ans} tane ${v.name} oldu.`,
-      };
-    }
-    if (type === 2) {
-      const total = randInt(10, 19);
-      const flew = randInt(3, 8);
-      const ans = total - flew;
-      const v = pickVehicle(['v-gokbey', 'v-kizilelma', 'v-atak']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '1. Sınıf • Çıkarma',
-        questionText: `Hangarda ${total} tane ${v.name} vardı. Bunlardan ${flew} tanesi gökyüzüne havalandı. Hangarda kaç tane kaldı?`,
-        options: buildNumericOptions(ans, 1),
-        correctAnswer: ans,
-        explanation: `${total} - ${flew} = ${ans} tane kaldı.`,
-      };
-    }
-    const a = randInt(4, 9);
-    const b = randInt(3, 9);
-    const ans = a + b;
-    const v = pickVehicle(['v-togg', 'v-kirpi']);
-    return {
-      id: uid,
-      grade,
-      vehicle: v,
-      badge: '1. Sınıf • Toplama',
-      questionText: `Fabrikadan sabah ${a} tane, öğleden sonra ${b} tane ${v.name} çıktı. Bir günde toplam kaç araç üretildi?`,
-      options: buildNumericOptions(ans, 1),
-      correctAnswer: ans,
-      explanation: `${a} + ${b} = ${ans} araç üretildi.`,
-    };
-  }
-
-  if (grade === 2) {
-    const type = randInt(1, 4);
-    if (type === 1) {
-      const a = randInt(18, 46);
-      const b = randInt(14, 38);
-      const ans = a + b;
-      const v = pickVehicle(['v-togg']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '2. Sınıf • Eldeli Toplama',
-        questionText: `Bir ${v.name} aracı sabah ${a} kilometre, öğleden sonra ${b} kilometre yol gitti. Toplam kaç kilometre yol gitmiştir?`,
-        options: buildNumericOptions(ans, 2),
-        correctAnswer: ans,
-        explanation: `${a} + ${b} = ${ans} km yol gitti.`,
-      };
-    }
-    if (type === 2) {
-      const a = randInt(52, 89);
-      const b = randInt(16, 39);
-      const ans = a - b;
-      const v = pickVehicle(['v-tcg-anadolu', 'v-milgem']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '2. Sınıf • Çıkarma',
-        questionText: `${v.name} gemisinin deposunda ${a} ton temiz su vardı. Yolculukta ${b} tonu kullanıldı. Kaç ton su kaldı?`,
-        options: buildNumericOptions(ans, 2),
-        correctAnswer: ans,
-        explanation: `${a} - ${b} = ${ans} ton su kaldı.`,
-      };
-    }
-    if (type === 3) {
-      const count = randInt(3, 8);
-      const wheels = 4;
-      const ans = count * wheels;
-      const v = pickVehicle(['v-togg', 'v-kirpi']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '2. Sınıf • Ritmik Çarpma',
-        questionText: `Her birinde 4 tekerlek bulunan ${count} tane ${v.name} aracında toplam kaç tekerlek vardır?`,
-        options: buildNumericOptions(ans, 2),
-        correctAnswer: ans,
-        explanation: `${count} × 4 = ${ans} tekerlek vardır.`,
-      };
-    }
-    const groups = randInt(3, 9);
-    const perGroup = 5;
-    const ans = groups * perGroup;
-    const v = pickVehicle(['v-tb2', 'v-hurjet']);
-    return {
-      id: uid,
-      grade,
-      vehicle: v,
-      badge: '2. Sınıf • 5’er Çarpma',
-      questionText: `Her grupta 5’er ${v.name} olmak üzere ${groups} ayrı filo hazırlandı. Toplam kaç ${v.name} vardır?`,
-      options: buildNumericOptions(ans, 5),
-      correctAnswer: ans,
-      explanation: `${groups} × 5 = ${ans} adet hazırlandı.`,
-    };
-  }
-
-  if (grade === 3) {
-    const type = randInt(1, 4);
-    if (type === 1) {
-      const a = randInt(6, 9);
-      const b = randInt(4, 9);
-      const ans = a * b;
-      const v = pickVehicle(['v-gokbey', 'v-atak']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '3. Sınıf • Çarpma',
-        questionText: `${a} ayrı eğitim üssünün her birine ${b} tane ${v.name} helikopteri gönderildi. Toplam kaç helikopter gönderildi?`,
-        options: buildNumericOptions(ans, 3),
-        correctAnswer: ans,
-        explanation: `${a} × ${b} = ${ans} helikopter gönderildi.`,
-      };
-    }
-    if (type === 2) {
-      const perShip = randInt(6, 12);
-      const ships = randInt(3, 6);
-      const total = perShip * ships;
-      const v = pickVehicle(['v-ulaq', 'v-kizilelma']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '3. Sınıf • Bölme',
-        questionText: `${total} adet yerli ${v.name} aracı, ${ships} farklı limana eşit sayıda paylaştırılıyor. Her limana kaç araç düşer?`,
-        options: buildNumericOptions(perShip, 1),
-        correctAnswer: perShip,
-        explanation: `${total} ÷ ${ships} = ${perShip} araç düşer.`,
-      };
-    }
-    if (type === 3) {
-      const perHour = randInt(24, 48);
-      const hours = randInt(3, 5);
-      const ans = perHour * hours;
-      const v = pickVehicle(['v-tb2', 'v-akinci']);
-      return {
-        id: uid,
-        grade,
-        vehicle: v,
-        badge: '3. Sınıf • Zihin Çarpma',
-        questionText: `Bir ${v.name} her saatte ${perHour} kilometre alanı tarıyor. ${hours} saat boyunca toplam kaç kilometre alan tarar?`,
-        options: buildNumericOptions(ans, 4),
-        correctAnswer: ans,
-        explanation: `${perHour} × ${hours} = ${ans} kilometre tarar.`,
-      };
-    }
-    const base = randInt(240, 560);
-    const extra = randInt(135, 290);
-    const ans = base + extra;
-    const v = pickVehicle(['v-altay', 'v-hisar']);
-    return {
-      id: uid,
-      grade,
-      vehicle: v,
-      badge: '3. Sınıf • 3 Basamaklı Toplama',
-      questionText: `${v.name} mühendisleri yazılım için ilk hafta ${base}, ikinci hafta ${extra} satır test kodu yazdı. Toplam kaç satır test kodu yazıldı?`,
-      options: buildNumericOptions(ans, 10),
-      correctAnswer: ans,
-      explanation: `${base} + ${extra} = ${ans} satır test kodu yazıldı.`,
-    };
-  }
-
-  // Grade 4
-  const type = randInt(1, 4);
-  if (type === 1) {
-    const speed = randInt(4, 8) * 100; // 400 - 800 km/sa
-    const hours = randInt(2, 5);
-    const ans = speed * hours;
-    const v = pickVehicle(['v-kaan', 'v-hurjet']);
-    return {
-      id: uid,
-      grade: 4,
-      vehicle: v,
-      badge: '4. Sınıf • Hız & Yol',
-      questionText: `Saatte ortalama ${speed} km hızla uçan bir ${v.name}, ${hours} saat boyunca hiç durmadan uçarsa kaç kilometre yol alır?`,
-      options: buildNumericOptions(ans, 100),
-      correctAnswer: ans,
-      explanation: `${speed} × ${hours} = ${ans} kilometre yol alır.`,
-    };
-  }
-  if (type === 2) {
-    const groupSize = randInt(12, 24);
-    const teams = randInt(4, 9);
-    const total = groupSize * teams;
-    const v = pickVehicle(['v-togg', 'v-tcg-anadolu']);
-    return {
-      id: uid,
-      grade: 4,
-      vehicle: v,
-      badge: '4. Sınıf • Bölme Problemi',
-      questionText: `${v.name} projesindeki ${total} mühendis, her birinde ${teams} kişi olacak şekilde çalışma gruplarına ayrılıyor. Toplam kaç çalışma grubu kurulur?`,
-      options: buildNumericOptions(groupSize, 2),
-      correctAnswer: groupSize,
-      explanation: `${total} ÷ ${teams} = ${groupSize} çalışma grubu kurulur.`,
-    };
-  }
-  if (type === 3) {
-    const totalBattery = randInt(4, 9) * 120;
-    const quarter = totalBattery / 4;
-    const used = quarter;
-    const ans = totalBattery - used;
-    const v = pickVehicle(['v-togg', 'v-akinci']);
-    return {
-      id: uid,
-      grade: 4,
-      vehicle: v,
-      badge: '4. Sınıf • Kesir & Çıkarma',
-      questionText: `Tam dolu bataryası ${totalBattery} km menzile denk gelen test sisteminin 1/4’ü (çeyreği) kullanıldı. Geriye kaç kilometrelik enerji kaldı?`,
-      options: buildNumericOptions(ans, 20),
-      correctAnswer: ans,
-      explanation: `${totalBattery} ÷ 4 = ${used} km kullanıldı; ${totalBattery} - ${used} = ${ans} km kaldı.`,
-    };
-  }
-  const range1 = randInt(1250, 2850);
-  const range2 = randInt(450, 1150);
-  const ans = range1 + range2;
-  const v = pickVehicle(['v-milgem', 'v-anka3']);
-  return {
-    id: uid,
-    grade: 4,
-    vehicle: v,
-    badge: '4. Sınıf • Büyük Sayılar',
-    questionText: `${v.name} önce ${range1} metrelik test parkurunu, ardından ${range2} metrelik ikinci parkuru tamamladı. Toplam kaç metre test mesafesi katetti?`,
-    options: buildNumericOptions(ans, 50),
-    correctAnswer: ans,
-    explanation: `${range1} + ${range2} = ${ans} metre test mesafesi katetti.`,
-  };
-}
-
-/* ============================================================================
- * ACTIVITY 5: YERLİ ÜRETİM DEDEKTİFİ & DOĞRU / YANLIŞ KARTLARI
- * ========================================================================== */
-
-export interface DetectiveChoiceItem {
-  id: string;
-  label: string;
-  subtitle: string;
-  emoji: string;
-  artKey?: VehicleArtKey;
-  isDomestic: boolean;
-}
-
-export interface DetectiveRound {
-  id: string;
-  kind: 'spot_domestic';
-  prompt: string;
-  items: DetectiveChoiceItem[];
-  explanation: string;
-}
-
-export interface TrueFalseRound {
-  id: string;
-  kind: 'true_false';
-  badge: string;
-  statement: string;
-  isTrue: boolean;
-  explanation: string;
-  artKey?: VehicleArtKey;
-}
-
-export type Activity5Round = DetectiveRound | TrueFalseRound;
-
-export const ACTIVITY5_DETECTIVE_ROUNDS: DetectiveRound[] = [
-  {
-    id: 'det-1',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi Türkiye’nin yerli elektrikli akıllı otomobilidir?',
-    items: [
-      { id: 'd1-a', label: 'TOGG T10X', subtitle: 'Gemlik / Bursa', emoji: '🚙', artKey: 'togg', isDomestic: true },
-      { id: 'd1-b', label: 'Shinkansen Treni', subtitle: 'Japonya Hızlı Treni', emoji: '🚅', isDomestic: false },
-      { id: 'd1-c', label: 'Londra Çift Katlı Otobüs', subtitle: 'İngiltere', emoji: '🚌', isDomestic: false },
-      { id: 'd1-d', label: 'Venedik Gondolu', subtitle: 'İtalya', emoji: '🛶', isDomestic: false },
-    ],
-    explanation: 'TOGG T10X, Bursa Gemlik’te üretilen Türkiye’nin yerli ve elektrikli akıllı otomobilidir.',
-  },
-  {
-    id: 'det-2',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi Türk mühendislerin geliştirdiği milli muharip savaş uçağımızdır?',
-    items: [
-      { id: 'd2-a', label: 'Eyfel Kulesi', subtitle: 'Fransa / Paris', emoji: '🗼', isDomestic: false },
-      { id: 'd2-b', label: 'KAAN', subtitle: 'Milli Savaş Uçağı (TUSAŞ)', emoji: '✈️', artKey: 'kaan', isDomestic: true },
-      { id: 'd2-c', label: 'Mısır Piramitleri', subtitle: 'Mısır', emoji: '🔺', isDomestic: false },
-      { id: 'd2-d', label: 'Özgürlük Heykeli', subtitle: 'ABD / New York', emoji: '🗽', isDomestic: false },
-    ],
-    explanation: 'KAAN, TUSAŞ tarafından geliştirilen Türkiye’nin 5. nesil yerli savaş uçağıdır.',
-  },
-  {
-    id: 'det-3',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi Mavi Vatan’ı koruyan yerli dev amfibi gemimizdir?',
-    items: [
-      { id: 'd3-a', label: 'Pisa Kulesi', subtitle: 'İtalya', emoji: '🏛️', isDomestic: false },
-      { id: 'd3-b', label: 'Kanguru', subtitle: 'Avustralya', emoji: '🦘', isDomestic: false },
-      { id: 'd3-c', label: 'TCG ANADOLU', subtitle: 'Türk Donanması', emoji: '🚢', artKey: 'tcg_anadolu', isDomestic: true },
-      { id: 'd3-d', label: 'Suşi Tabağı', subtitle: 'Japon Mutfağı', emoji: '🍣', isDomestic: false },
-    ],
-    explanation: 'TCG Anadolu, Türkiye’de inşa edilen en büyük askeri gemi ve dünyanın ilk SİHA gemisidir.',
-  },
-  {
-    id: 'det-4',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi yurdumuzun meşhur yerli meyve ve tarım ürünlerinden biridir?',
-    items: [
-      { id: 'd4-a', label: 'Amasya Elması', subtitle: 'Türkiye / Amasya', emoji: '🍎', isDomestic: true },
-      { id: 'd4-b', label: 'Meksika Sombrero Şapka', subtitle: 'Meksika', emoji: '👒', isDomestic: false },
-      { id: 'd4-c', label: 'Panda Ayısı', subtitle: 'Çin', emoji: '🐼', isDomestic: false },
-      { id: 'd4-d', label: 'Tac Mahal', subtitle: 'Hindistan', emoji: '🕌', isDomestic: false },
-    ],
-    explanation: 'Amasya elması, Malatya kayısısı, Giresun fındığı ve Rize çayı ülkemizin değerli yerli tarım ürünleridir.',
-  },
-  {
-    id: 'det-5',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi yerli motorla uçan milli helikopterimizdir?',
-    items: [
-      { id: 'd5-a', label: 'T625 GÖKBEY', subtitle: 'TUSAŞ Yerli Helikopter', emoji: '🚁', artKey: 'gokbey', isDomestic: true },
-      { id: 'd5-b', label: 'Eskimo İglosu', subtitle: 'Kutup Bölgesi', emoji: '🧊', isDomestic: false },
-      { id: 'd5-c', label: 'Big Ben Saat Kulesi', subtitle: 'İngiltere', emoji: '🕰️', isDomestic: false },
-      { id: 'd5-d', label: 'Kolezyum', subtitle: 'İtalya / Roma', emoji: '🏟️', isDomestic: false },
-    ],
-    explanation: 'T625 GÖKBEY, tasarımı ve yerli motoru Türk mühendislerince üretilen genel maksat helikopterimizdir.',
-  },
-  {
-    id: 'det-6',
-    kind: 'spot_domestic',
-    prompt: 'Hangisi dünyaca tanınan yerli insansız hava aracımızdır?',
-    items: [
-      { id: 'd6-a', label: 'Bumerang', subtitle: 'Avustralya', emoji: '🪃', isDomestic: false },
-      { id: 'd6-b', label: 'Akçaağaç Şurubu', subtitle: 'Kanada', emoji: '🍁', isDomestic: false },
-      { id: 'd6-c', label: 'Bayraktar KIZILELMA', subtitle: 'BAYKAR İnsansız Jet', emoji: '🛸', artKey: 'kizilelma', isDomestic: true },
-      { id: 'd6-d', label: 'Sarı New York Taksisi', subtitle: 'ABD', emoji: '🚕', isDomestic: false },
-    ],
-    explanation: 'Bayraktar KIZILELMA ve Bayraktar TB2, Türk mühendislerinin geliştirdiği milli insansız hava araçlarıdır.',
-  },
-];
-
-export const ACTIVITY5_TRUE_FALSE_ROUNDS: TrueFalseRound[] = [
-  {
-    id: 'tf-1',
-    kind: 'true_false',
-    badge: 'Yerli Malı Haftası',
-    statement: 'Tutum, Yatırım ve Türk Malları Haftası her yıl 12 - 18 Aralık tarihleri arasında kutlanır.',
-    isTrue: true,
-    explanation: 'Doğru! Her yıl 12-18 Aralık haftasında tutumlu olmayı ve yerli üretimi desteklemeyi hatırlarız.',
-  },
-  {
-    id: 'tf-2',
-    kind: 'true_false',
-    badge: 'Milli Teknoloji',
-    statement: 'Bayraktar KIZILELMA uçağının kokpitinde iki adet insan pilot oturur.',
-    isTrue: false,
-    artKey: 'kizilelma',
-    explanation: 'Yanlış! KIZILELMA bir "insansız" savaş uçağıdır, içinde pilot olmadan yerden ve yapay zekâyla yönetilir.',
-  },
-  {
-    id: 'tf-3',
-    kind: 'true_false',
-    badge: 'Çevre ve Tasarruf',
-    statement: 'TOGG T10X elektrikle çalıştığı için egzozundan duman çıkararak havayı kirletmez.',
-    isTrue: true,
-    artKey: 'togg',
-    explanation: 'Doğru! Yerli elektrikli otomobilimiz TOGG sıfır egzoz emisyonuyla doğamızı korur.',
-  },
-  {
-    id: 'tf-4',
-    kind: 'true_false',
-    badge: 'Mavi Vatan',
-    statement: 'TCG ANADOLU gemimiz üzerinde sadece otomobil taşır, üzerinden hava aracı kalkamaz.',
-    isTrue: false,
-    artKey: 'tcg_anadolu',
-    explanation: 'Yanlış! TCG ANADOLU’nun dev pistinden helikopterler ve insansız hava araçları havalanabilir.',
-  },
-  {
-    id: 'tf-5',
-    kind: 'true_false',
-    badge: 'Yerli Üretim Bilinci',
-    statement: 'Yerli ürünleri tercih etmek ülkemizdeki çiftçilerin, işçilerin ve mühendislerin emeğine destek olur.',
-    isTrue: true,
-    explanation: 'Doğru! Yerli ürünleri kullandığımızda ülkemizin üretimi ve ekonomisi güçlenir.',
-  },
-  {
-    id: 'tf-6',
-    kind: 'true_false',
-    badge: 'Gökyüzü Kahramanı',
-    statement: 'T625 GÖKBEY helikopteri arama-kurtarma ve hava ambulansı gibi sivil görevlerde de kullanılabilir.',
-    isTrue: true,
+    id: 'v-gokbey',
+    posterNumber: 12,
+    name: 'T625 GÖKBEY',
+    shortTitle: 'İlk Yerli Genel Maksat Helikopteri',
+    shortTitleEn: 'First Utility Helicopter',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
+    producer: 'TUSAŞ',
     artKey: 'gokbey',
-    explanation: 'Doğru! GÖKBEY genel maksat helikopteridir; zor durumda kalan insanlara yardım ulaştırabilir.',
+    tagline: 'Her mevsim uçabilen yerli genel maksat helikopterimiz!',
+    taglineEn: 'All-weather domestic multi-purpose utility helicopter!',
+    missionClue:
+      'Dağlık bölgelere kurtarma ekipleri ulaştırır, hasta taşır ve her türlü hava koşulunda güvenli yolcu taşımacılığı yapar.',
+    missionClueEn:
+      'Delivers rescue teams to mountain areas, flies air-ambulance missions, and carries passengers safely.',
+    clues3: [
+      'Pist olmadan dikey olarak havalanabilir, tepemdeki pervanemle havada asılı kalabilirim.',
+      'Hava ambulansı, arama-kurtarma ve yolcu taşıma gibi pek çok sivil görevde yer alırım.',
+      'Yerli TS1400 motoruyla uçan mavi-beyaz milli helikopterim; adım GÖK ile başlar!',
+    ],
+    clues3En: [
+      'I take off vertically without a runway and hover with my top rotor.',
+      'I serve in civil missions like air ambulance, search-and-rescue, and transport.',
+      'Powered by the domestic TS1400 engine, my name starts with GÖK...!',
+    ],
+    funFact: 'T625 GÖKBEY helikopteri, yerli motorumuz TEI-TS1400 ile uçuş yaparak tarihi bir başarıya imza attı.',
+    funFactEn: 'T625 GÖKBEY achieved a milestone by flying on the domestic TEI-TS1400 turboshaft engine.',
   },
   {
-    id: 'tf-7',
-    kind: 'true_false',
-    badge: 'Savunma Teknolojisi',
-    statement: 'ULAQ SİDA, karada tekerleklerle giden bir ağır nakliye kamyonudur.',
-    isTrue: false,
-    artKey: 'ulaq',
-    explanation: 'Yanlış! ULAQ SİDA (Silahlı İnsansız Deniz Aracı) denizlerimizde görev yapan akıllı bir bottur.',
+    id: 'v-piri-reis',
+    posterNumber: 13,
+    name: 'TCG PİRİ REİS',
+    shortTitle: 'Milli Denizaltı Projesi İlk Denizaltı',
+    shortTitleEn: 'First Reis-Class Submarine',
+    category: 'deniz',
+    categoryLabel: 'Deniz Aracı',
+    categoryLabelEn: 'Naval Vessel',
+    producer: 'Gölcük Tersanesi / STM',
+    artKey: 'piri_reis',
+    tagline: 'Reis sınıfının ilk modern denizaltısı!',
+    taglineEn: 'First modern Reis-class submarine built at Gölcük!',
+    missionClue:
+      'Su altında çok sessiz şekilde uzun süre kalabilen ve Mavi Vatan’ın derinliklerinde görev yapan yeni nesil denizaltımızdır.',
+    missionClueEn:
+      'Runs silently underwater for long periods patrolling deep beneath the sea surface.',
+    clues3: [
+      'Su üstünde değil, denizin metrelerce altında sessizce ilerlerim.',
+      'Özel havadan bağımsız motorum sayesinde haftalarca su yüzüne çıkmadan görev yapabilirim.',
+      'Adımı 500 yıl önce dünya haritası çizen ünlü Türk denizcisinden alırım: PİRİ ...!',
+    ],
+    clues3En: [
+      'I glide silently meters below the ocean waves rather than on top.',
+      'My air-independent propulsion lets me stay submerged for weeks.',
+      'I am named after the famous 16th-century Turkish mapmaker: PİRİ ...!',
+    ],
+    funFact: 'TCG Piri Reis, Gölcük Tersanesi’nde inşa edilen Reis sınıfı denizaltıların ilkidir.',
+    funFactEn: 'TCG Piri Reis is the lead vessel of the Reis-class submarines built in Gölcük.',
   },
   {
-    id: 'tf-8',
-    kind: 'true_false',
-    badge: 'Tutumlu Olmak',
-    statement: 'Tasarruf yapmak sadece parayı biriktirmek değil; suyu, elektriği ve ekmeği israf etmemektir.',
-    isTrue: true,
-    explanation: 'Doğru! Enerjiyi, suyu, zamanı ve yiyecekleri özenle kullanmak en güzel tasarruftur.',
+    id: 'v-tb2',
+    posterNumber: 14,
+    name: 'Bayraktar TB2',
+    shortTitle: 'İlk Yerli İnsansız Hava Aracı',
+    shortTitleEn: 'First Domestic Tactical UAV',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
+    producer: 'BAYKAR',
+    artKey: 'tb2',
+    tagline: 'Dünyanın tanıdığı yerli gözlem ve görev İHA’sı!',
+    taglineEn: 'World-renowned domestic observation and mission drone!',
+    missionClue:
+      'Pervaneli arka motoruyla saatlerce havada kalıp orman yangınlarını erken tespit etmeye ve keşif görevlerine yardımcı olur.',
+    missionClueEn:
+      'Stays airborne for hours with its pusher propeller, helping spot forest fires early and fly reconnaissance.',
+    clues3: [
+      'Uzun kanatlarım ve arka tarafta dönen bir pervanem var; 27 saate kadar havada kalabilirim.',
+      'Sadece savunmada değil, orman yangınlarını ve afet bölgelerini havadan izlemede de görev alırım.',
+      'Adımda bir kısaltma ile 2 sayısı bulunur; dünyanın onlarca ülkesinde tanınırım!',
+    ],
+    clues3En: [
+      'I have long wings and a rear propeller, staying aloft for up to 27 hours.',
+      'I also monitor forest fires and disaster zones from the sky.',
+      'My name has two letters and the number 2: Bayraktar T...!',
+    ],
+    funFact: 'Bayraktar TB2, afet ve orman yangını gözetlemelerinde de aktif olarak kullanılmaktadır.',
+    funFactEn: 'Bayraktar TB2 is actively used for disaster monitoring and early forest fire detection.',
+  },
+  {
+    id: 'v-akinci',
+    posterNumber: 15,
+    name: 'AKINCI',
+    shortTitle: 'İlk Yerli Taarruz İHA',
+    shortTitleEn: 'First Domestic Heavy Combat UAV',
+    category: 'hava',
+    categoryLabel: 'Hava Aracı',
+    categoryLabelEn: 'Aircraft',
+    producer: 'BAYKAR',
+    artKey: 'akinci',
+    tagline: 'Çift pervaneli, yüksek irtifada uçabilen dev taarruz İHA!',
+    taglineEn: 'Twin-propeller high-altitude heavy unmanned aircraft!',
+    missionClue:
+      'Martı kanatlı iki güçlü motoruyla çok yüksek irtifalara çıkıp uydu üzerinden iletişim kurarak uzun menzilli görev yapar.',
+    missionClueEn:
+      'Climbs to high altitudes with twin turboprop wings and communicates via satellite on long-range missions.',
+    clues3: [
+      'Diğer İHA’lardan daha büyüğüm ve kanatlarımda iki güçlü pervaneli motor taşırım.',
+      'Deprem ve afet durumlarında yükseklerden kesintisiz haberleşme ve görüntü desteği sağlarım.',
+      'Adım tarihteki hızlı süvari birliklerinden gelir: AKIN...!',
+    ],
+    clues3En: [
+      'Larger than other drones, I carry two powerful propeller engines on curved wings.',
+      'During earthquakes and disasters, I provide high-altitude relay and imaging support.',
+      'My name means "Raider" in Turkish: AKIN...!',
+    ],
+    funFact: 'AKINCI, 40.000 fitin üzerindeki yüksek irtifa rekorlarıyla gökyüzünde görev yapar.',
+    funFactEn: 'AKINCI flies above 40,000 feet, setting national altitude records.',
+  },
+  {
+    id: 'v-siper',
+    posterNumber: 16,
+    name: 'SİPER',
+    shortTitle: 'İlk Yerli Hava Savunma Sistemi',
+    shortTitleEn: 'First Long-Range Air Defense',
+    category: 'kara',
+    categoryLabel: 'Kara Aracı (Sistem)',
+    categoryLabelEn: 'Land System',
+    producer: 'ASELSAN, ROKETSAN & TÜBİTAK SAGE',
+    artKey: 'siper',
+    tagline: 'Karadan gökyüzünü koruyan uzun menzilli milli hava savunma kalkanı!',
+    taglineEn: 'Long-range ground-to-air national defense shield!',
+    missionClue:
+      'Karadaki dev 8 tekerlekli araçlar üzerindeki fırlatma rampasıyla şehirleri ve tesisleri yüksek irtifadan gelebilecek tehlikelerden korur.',
+    missionClueEn:
+      'Mounted on giant 8-wheeled trucks, its vertical launcher shields cities and facilities from high-altitude threats.',
+    clues3: [
+      'Ağır kara taşıyıcı kamyonların üzerinde taşınır ve rampamı gökyüzüne doğru kaldırırım.',
+      'Uzun menzilli yerli radarlarla gökyüzünü tarayıp ülkemizin hava sahasını korurum.',
+      'Koruma duvarı anlamına gelen beş harfli bir adım var: Sİ...!',
+    ],
+    clues3En: [
+      'Carried on a heavy 8-wheeled truck, I raise my launcher toward the sky.',
+      'Paired with long-range domestic radars, I guard the national airspace.',
+      'My five-letter name means "Shield/Trench": Sİ...!',
+    ],
+    funFact: 'SİPER, Türkiye’nin katmanlı Çelik Kubbe hava savunma şemsiyesinin en uzun menzilli sistemidir.',
+    funFactEn: "SİPER is the longest-range layer of Türkiye's Steel Dome air-defense umbrella.",
   },
 ];
 
@@ -838,16 +577,4 @@ export function shuffleArray<T>(list: readonly T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
-}
-
-export function buildActivity5Deck(totalRounds: number = 8): Activity5Round[] {
-  const dets = shuffleArray(ACTIVITY5_DETECTIVE_ROUNDS).slice(0, 4);
-  const tfs = shuffleArray(ACTIVITY5_TRUE_FALSE_ROUNDS).slice(0, 4);
-  const mixed: Activity5Round[] = [];
-  const maxLen = Math.max(dets.length, tfs.length);
-  for (let i = 0; i < maxLen; i++) {
-    if (dets[i]) mixed.push({ ...dets[i], items: shuffleArray(dets[i].items) });
-    if (tfs[i]) mixed.push(tfs[i]);
-  }
-  return mixed.slice(0, totalRounds);
 }

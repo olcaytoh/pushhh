@@ -46,6 +46,7 @@ export const NewActivityShell: React.FC<NewActivityShellProps> = ({
 }) => {
   return (
     <div
+      style={{ top: 'var(--app-header-height, 68px)' }}
       className={`fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] md:top-[68px] z-30 flex flex-col overflow-hidden select-none ${backgroundClassName}`}
     >
       {/* Üst araç çubuğu */}
@@ -99,7 +100,7 @@ export const NewActivityShell: React.FC<NewActivityShellProps> = ({
                 {title}
               </h1>
               <p className="text-[11px] font-semibold text-slate-500 leading-tight">
-                {grade}. Sınıf · {subject}
+                {`${grade}. Sınıf · ${subject}`}
               </p>
             </div>
           </div>
