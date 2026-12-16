@@ -991,11 +991,11 @@ export const YerliSavunmaGames: React.FC<YerliSavunmaGamesProps> = ({
         ) : (
           /* 2 veya 3 Kişilik: Üstte kompakt hedef önizleme, ortada tam kare 3x3 Puzzle */
           <div className="flex-1 min-h-0 flex flex-col items-center justify-between gap-1.5">
-            <div className="w-full rounded-xl bg-[#071126]/95 border border-violet-400/35 px-2 py-1.5 flex items-center justify-between gap-2 shrink-0">
+            <div className="w-full rounded-xl bg-[#071126]/95 border border-violet-400/35 px-2 py-1 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <div
                   className={`rounded-lg overflow-hidden border border-white/25 shrink-0 ${
-                    isTriple ? 'w-10 h-10' : 'w-12 h-12'
+                    isTriple ? 'w-9 h-9' : 'w-11 h-11'
                   }`}
                 >
                   <YerliSavunmaVehicleArt artKey={vehicle.artKey} alt={vehicle.name} />
@@ -1024,12 +1024,17 @@ export const YerliSavunmaGames: React.FC<YerliSavunmaGamesProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+            <div
+              className="flex-1 min-h-0 w-full flex items-center justify-center"
+              style={{ containerType: 'size' }}
+            >
               <div
-                className={`grid grid-cols-3 gap-1 p-1.5 rounded-2xl bg-slate-950/90 border-2 border-violet-400/60 shadow-xl aspect-square max-w-full max-h-full ${
-                  isTriple ? 'w-[min(39vh,235px)]' : 'w-[min(45vh,305px)]'
-                }`}
-                style={{ touchAction: 'manipulation' }}
+                className="grid grid-cols-3 gap-1 p-1 sm:p-1.5 rounded-2xl bg-slate-950/90 border-2 border-violet-400/60 shadow-xl aspect-square"
+                style={{
+                  touchAction: 'manipulation',
+                  width: isTriple ? 'min(100cqw, 100cqh, 360px)' : 'min(100cqw, 100cqh, 460px)',
+                  height: isTriple ? 'min(100cqw, 100cqh, 360px)' : 'min(100cqw, 100cqh, 460px)',
+                }}
               >
                 {player.puzzleTiles.map((pieceIdx, slotIdx) => {
                   const isPlaced = isTileCorrectlyPlaced(vehicle.artKey, pieceIdx, slotIdx);
@@ -1207,7 +1212,7 @@ export const YerliSavunmaGames: React.FC<YerliSavunmaGamesProps> = ({
 
         {/* GAME PANELS */}
         <div
-          className={`flex-1 min-h-0 w-full grid gap-2 sm:gap-2.5 items-stretch ${
+          className={`flex-1 min-h-0 w-full grid grid-rows-1 gap-2 sm:gap-2.5 items-stretch ${
             playerMode === 1
               ? 'grid-cols-1 max-w-3xl mx-auto'
               : playerMode === 2
