@@ -370,7 +370,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
       {/* Arka plan (diğer etkinliklerle aynı) */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <img
-          src="/dere3.webp"
+          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png"
           alt="Arka Plan Görseli"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center pointer-events-none select-none"

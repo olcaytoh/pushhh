@@ -674,15 +674,15 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
       style={{ top: 'var(--app-header-height, 74px)' }}
       className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] isolate bg-slate-950 flex flex-col items-center justify-between p-2 sm:p-3 text-white select-none overflow-hidden"
     >
-      {/* Background Image /dere3.webp */}
+      {/* Background Image */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <img 
-          src="/dere3.webp" 
+          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
           alt="Arka Plan Görseli"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center scale-105 blur-[0.5px]"
+          className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-slate-950/65 pointer-events-none" />
+        <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
       </div>
 
       {/* ÜST BAŞLIK VE SKOR ÇUBUĞU */}

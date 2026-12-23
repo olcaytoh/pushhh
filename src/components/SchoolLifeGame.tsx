@@ -983,15 +983,15 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
       style={{ top: 'var(--app-header-height, 74px)' }}
       className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
     >
-      {/* 1. CINEMATIC BACKGROUND IMAGE (/dere3.webp) */}
+      {/* 1. CINEMATIC BACKGROUND IMAGE */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <img 
-          src="/dere3.webp" 
+          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
           alt="Arka Plan Görseli"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center pointer-events-none select-none filter brightness-95" 
         />
-        <div className="absolute inset-0 bg-slate-950/40 pointer-events-none" />
+        <div className="absolute inset-0 bg-slate-950/35 pointer-events-none" />
       </div>
 
       {/* 2. TOP UNIFIED NAVIGATION & ACTION BAR */}

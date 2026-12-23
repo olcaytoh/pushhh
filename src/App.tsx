@@ -8176,13 +8176,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       ) : (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <img 
-            src="/dere3.webp" 
+            src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
             alt="Arka Plan Görseli"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center scale-105 blur-[0.5px] transition-all duration-300 filter brightness-105 contrast-105"
+            className="w-full h-full object-cover object-center transition-all duration-300"
           />
           {/* Güneşli Sıcak Gökyüzü */}
-          <div className="absolute inset-0 bg-gradient-to-b from-sky-400/15 via-transparent to-slate-950/40 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-400/10 via-transparent to-slate-950/30 pointer-events-none" />
         </div>
       )}
 
@@ -13435,7 +13435,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       {gameState === 'gameover' && gameResult && (
         <div 
           className="fixed inset-0 h-[100dvh] w-full z-50 flex flex-col items-center justify-center text-white text-center overflow-hidden select-none px-2 sm:px-4 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('/dere3.webp')` }}
+          style={{ backgroundImage: `url('/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png')` }}
         >
           {/* INNER CONTAINER - PERFECTLY POSITIONED INSIDE THE CREAM PARCHMENT AREA */}
           <div className="relative z-10 w-full max-w-3xl flex flex-col items-center justify-center my-auto">

@@ -113,17 +113,17 @@ export const ActivityBackground: React.FC<ActivityBackgroundProps> = ({
   return (
     <div className={`absolute inset-0 pointer-events-none z-0 overflow-hidden select-none ${className}`}>
       
-      {/* 1. TÜM ETKİNLİKLERDE 1. SINIFTAKİ GİBİ DAİMA GÖRÜNEN ARKA PLAN GÖRSELİMİZ (/dere3.webp) */}
+      {/* 1. TÜM ETKİNLİKLERDE DAİMA GÖRÜNEN ARKA PLAN GÖRSELİMİZ */}
       {currentTheme !== 'akvaryum' && currentTheme !== 'defter' && (
         <div className="absolute inset-0">
           {/* Manzara Görselimiz */}
           <img 
-            src="/dere3.webp" 
-            alt="Doğa Manzarası"
+            src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
+            alt="Eğitim Adaları Arka Planı"
             className="w-full h-full object-cover object-center"
           />
           {/* Güneşli Sıcak Gökyüzü ve Yumuşak Işık (Asla mor veya düz koyu renk yok!) */}
-          <div className="absolute inset-0 bg-gradient-to-b from-sky-400/15 via-transparent to-slate-950/35 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-400/10 via-transparent to-slate-950/30 pointer-events-none" />
         </div>
       )}
 
