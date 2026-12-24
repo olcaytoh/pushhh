@@ -212,7 +212,8 @@ function generateIndividualStudentReport(
   gradeTab: number | 'ALL',
   fontLoaded: boolean,
   fontName: string,
-  schoolLogoDataUrl: string | null
+  schoolLogoDataUrl: string | null,
+  skipFooter: boolean = false
 ) {
   const schoolSettings = loadSchoolSettings();
   const dateStr = new Date().toLocaleDateString('tr-TR', {
@@ -463,8 +464,14 @@ function generateIndividualStudentReport(
   const tableEndY = lastAutoTable ? lastAutoTable.finalY : 200;
 
   // 5. OFFICIAL SIGNATURES BLOCK (Placed below table, before footer)
-  // Ensure signature Y is placed gracefully on the single page
-  const signY = Math.min(Math.max(tableEndY + 7, 244), 260);
+  // If the activity table ended too close to the footer, move signatures cleanly to a new page
+  let signY: number;
+  if (tableEndY > 256) {
+    doc.addPage();
+    signY = 30;
+  } else {
+    signY = Math.min(Math.max(tableEndY + 7, 244), 260);
+  }
 
   doc.setFont(fontName, 'bold');
   doc.setFontSize(8);
@@ -489,21 +496,40 @@ function generateIndividualStudentReport(
   doc.setTextColor(148, 163, 184);
   doc.text(fontLoaded ? 'İmza / Mühür: ________________' : 'Imza / Muhur: ________________', 130, signY + 6);
 
-  // 6. BOTTOM FOOTER (strictly on Page 1 at y = 286-290mm)
-  doc.setDrawColor(226, 232, 240);
-  doc.setLineWidth(0.2);
-  doc.line(14, 284, 196, 284);
+  if (!skipFooter) {
+    drawIndividualFooters(doc, fontLoaded, fontName);
+  }
+}
 
-  doc.setFont(fontName, 'normal');
-  doc.setFontSize(7);
-  doc.setTextColor(148, 163, 184);
+/**
+ * Draws consistent footers with accurate page numbering across all pages of
+ * an individual or combined all-class individual student PDF report.
+ */
+function drawIndividualFooters(
+  doc: jsPDF,
+  fontLoaded: boolean,
+  fontName: string,
+  pageStudentLabels?: Record<number, string>
+) {
+  const totalPages = doc.getNumberOfPages();
+  const baseLeft = 'İlkokul Matematik ve Bilişsel Etkinlik Takip Sistemi • Bireysel Değerlendirme Raporu';
 
-  const footerLeft = fontLoaded
-    ? 'İlkokul Matematik ve Bilişsel Etkinlik Takip Sistemi • Bireysel Değerlendirme Raporu'
-    : cleanTurkishForStandardFont('İlkokul Matematik ve Bilişsel Etkinlik Takip Sistemi • Bireysel Değerlendirme Raporu');
-  doc.text(footerLeft, 14, 288.5);
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.2);
+    doc.line(14, 284, 196, 284);
 
-  doc.text('Sayfa 1 / 1', 196, 288.5, { align: 'right' });
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+
+    const extraLabel = pageStudentLabels?.[p];
+    const rawLeft = extraLabel ? `Bireysel Değerlendirme Raporu • ${extraLabel}` : baseLeft;
+    const footerLeft = fontLoaded ? rawLeft : cleanTurkishForStandardFont(rawLeft);
+    doc.text(footerLeft, 14, 288.5);
+    doc.text(`Sayfa ${p} / ${totalPages}`, 196, 288.5, { align: 'right' });
+  }
 }
 
 /**
@@ -791,8 +817,54 @@ export async function exportStudentsToPDF(
 }
 
 /**
- * Direct shortcut to export an individual student's 1-page report
+ * Direct shortcut to export an individual student's report
  */
 export async function exportIndividualStudentPDF(student: Student): Promise<void> {
   await exportStudentsToPDF([student], student.grade);
+}
+
+/**
+ * Generates a single combined PDF containing a separate, full Individual Student Report
+ * for every student in the class (each student starting on a fresh A4 page).
+ */
+export async function exportAllIndividualReportsPDF(
+  students: Student[],
+  gradeTab: number | 'ALL'
+): Promise<void> {
+  const sortedStudents = [...students].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  if (sortedStudents.length === 0) return;
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
+
+  const fontLoaded = await loadFonts(doc);
+  const fontName = fontLoaded ? 'LiberationSans' : 'helvetica';
+  const schoolSettings = loadSchoolSettings();
+  const schoolLogoDataUrl = await loadSchoolLogo(schoolSettings.logoPath);
+
+  const pageStudentLabels: Record<number, string> = {};
+
+  sortedStudents.forEach((student, idx) => {
+    if (idx > 0) {
+      doc.addPage();
+    }
+    const startPage = doc.getNumberOfPages();
+    generateIndividualStudentReport(doc, student, gradeTab, fontLoaded, fontName, schoolLogoDataUrl, true);
+    const endPage = doc.getNumberOfPages();
+
+    for (let p = startPage; p <= endPage; p++) {
+      pageStudentLabels[p] = `${student.name} (${idx + 1}/${sortedStudents.length})`;
+    }
+  });
+
+  drawIndividualFooters(doc, fontLoaded, fontName, pageStudentLabels);
+
+  const gradeSuffix = gradeTab === 'ALL' ? 'tum_siniflar' : `${gradeTab}_sinif`;
+  const dateFileFormat = new Date().toLocaleDateString('tr-TR').replace(/\./g, '_');
+  const fileName = `tum_sinif_bireysel_raporlar_${gradeSuffix}_${dateFileFormat}.pdf`;
+
+  doc.save(fileName);
 }

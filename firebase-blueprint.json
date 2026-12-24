@@ -27,6 +27,17 @@
       },
       "required": ["userId", "studentsJson", "countersJson", "lastSyncedAt"]
     },
+    "TeacherClassBehaviorData": {
+      "title": "TeacherClassBehaviorData",
+      "description": "Classroom behavior skills, student points, groups, custom monster avatars, and archived reset snapshots per teacher",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "payloadJson": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "payloadJson", "updatedAt"]
+    },
     "GlobalSiteStats": {
       "title": "GlobalSiteStats",
       "description": "Worldwide website visit counts and activity statistics",
@@ -50,6 +61,10 @@
     "/users/{userId}/data/classroom": {
       "schema": "TeacherClassData",
       "description": "Teacher classroom statistics and student list data"
+    },
+    "/users/{userId}/data/class_behavior": {
+      "schema": "TeacherClassBehaviorData",
+      "description": "Teacher classroom behavior points, skills, groups, and archived reset periods"
     },
     "/global_stats/{statId}": {
       "schema": "GlobalSiteStats",

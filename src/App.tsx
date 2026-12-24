@@ -213,6 +213,9 @@ import {
 import { evaluateGameResultBadges } from './utils/achievementBadges';
 const ModernStatsView = lazyComponent(() => import('./components/ModernStatsView'), 'ModernStatsView');
 const ClassCountersModal = lazyComponent(() => import('./components/ClassCountersModal'), 'ClassCountersModal');
+const ClassBehaviorModal = lazyComponent(() => import('./components/ClassBehaviorModal'), 'ClassBehaviorModal');
+import { ClassButtonBadgeIcon } from './data/classAvatarIcons';
+import { loadLastSelectedClass } from './utils/classBehaviorStore';
 import { Student } from './types/student';
 import { 
   loadStudents, 
@@ -2682,8 +2685,8 @@ const TopicButtonReferenceStyle: React.FC<{
           : 'px-2.5 sm:px-3.5 py-2 sm:py-2.5 pr-3 sm:pr-3.5 min-h-[72px] sm:min-h-[82px] md:min-h-[90px]'
       } flex items-center gap-2.5 sm:gap-3.5 hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer overflow-hidden`}
     >
-      {/* Top-Right "YENİ" Badge if isNew */}
-      {isNew && (
+      {/* Top-Right "YENİ" Badge if isNew and no activeTheme */}
+      {isNew && !activeTheme && (
         <div className="absolute top-1 right-1.5 sm:top-1.5 sm:right-2 z-20 pointer-events-none">
           <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] sm:text-[10px] md:text-[11px] tracking-wider shadow-[0_0_14px_rgba(244,63,94,0.7)] animate-pulse border-2 border-yellow-200 uppercase">
             ✨ YENİ
@@ -2723,18 +2726,25 @@ const TopicButtonReferenceStyle: React.FC<{
         </div>
       </div>
 
-      {/* Right Action: Clean BAŞLA Action badge if activeTheme, otherwise fallback ply.png */}
+      {/* Right Action: Clean BAŞLA Action badge (+ right-side YENİ badge when isNew) if activeTheme, otherwise fallback ply.png */}
       {activeTheme ? (
-        <div className={`z-10 shrink-0 flex items-center gap-1.5 ${
-          compact ? 'px-2 py-1' : 'px-2.5 sm:px-3 py-1.5'
-        } rounded-xl bg-black/25 group-hover:bg-black/40 border border-white/15 shadow-inner group-hover:scale-105 group-hover:translate-x-0.5 transition-all`}>
-          <span className={`font-black ${compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-xs'} ${activeTheme.btnText} tracking-wider uppercase drop-shadow`}>
-            BAŞLA
-          </span>
-          <div className={`${
-            compact ? 'w-4 h-4 sm:w-5 sm:h-5 text-[9px]' : 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-xs'
-          } rounded-md sm:rounded-lg ${activeTheme.btnBg} text-slate-950 flex items-center justify-center font-black shadow group-hover:rotate-6 transition-transform`}>
-            ▶
+        <div className="z-10 shrink-0 flex flex-col items-end justify-center gap-1">
+          {isNew && (
+            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] sm:text-[10px] tracking-wider shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-pulse border border-yellow-200 uppercase">
+              ✨ YENİ
+            </span>
+          )}
+          <div className={`flex items-center gap-1.5 ${
+            compact ? 'px-2 py-1' : 'px-2.5 sm:px-3 py-1.5'
+          } rounded-xl bg-black/25 group-hover:bg-black/40 border border-white/15 shadow-inner group-hover:scale-105 group-hover:translate-x-0.5 transition-all`}>
+            <span className={`font-black ${compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-xs'} ${activeTheme.btnText} tracking-wider uppercase drop-shadow`}>
+              BAŞLA
+            </span>
+            <div className={`${
+              compact ? 'w-4 h-4 sm:w-5 sm:h-5 text-[9px]' : 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-xs'
+            } rounded-md sm:rounded-lg ${activeTheme.btnBg} text-slate-950 flex items-center justify-center font-black shadow group-hover:rotate-6 transition-transform`}>
+              ▶
+            </div>
           </div>
         </div>
       ) : (
@@ -3324,6 +3334,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     }
   });
   const [showStatsModal, setShowStatsModal] = useState(false);
+  const [statsInitialViewMode, setStatsInitialViewMode] = useState<'ogrenciler' | 'sinif_puanlari' | undefined>(undefined);
+  const [showClassBehaviorModal, setShowClassBehaviorModal] = useState(false);
+  const [classBehaviorModalGrade, setClassBehaviorModalGrade] = useState<number | null>(null);
   const [showSchoolSettingsModal, setShowSchoolSettingsModal] = useState(false);
   const [showOdevAkvaryumu, setShowOdevAkvaryumu] = useState(false);
   const [showAndroidAppsModal, setShowAndroidAppsModal] = useState(false);
@@ -7436,6 +7449,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setLastSelectedCategoryId(null);
     setShowTopicModal(false);
     setShowStatsModal(false);
+    setShowClassBehaviorModal(false);
+    setClassBehaviorModalGrade(null);
     setShowOdevAkvaryumu(false);
     setShowAndroidAppsModal(false);
     setShow3DLab(false);
@@ -8195,13 +8210,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           {/* SINIF VE OYUN KATEGORİSİ BUTONLARI (1, 2, 3, 4, 5, 6, 7) */}
           <div className="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 bg-[#0f182c] rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md shrink-0">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((g) => {
-              const isSelected = 
+              const isSelected = !showClassBehaviorModal && (
                 (g === 1 && (showOkumaYazmaHub || activeOkumaYazmaActivityId !== null)) ||
                 (g <= 4 && selectedGrade === g && !showOtherGamesModal && !showAkilZekaHub && !openedFromAkilZekaHub && !showEnglishGamesModal && !showBilsemHub && activeBilsemActivityId === null && !showOkumaYazmaHub && activeOkumaYazmaActivityId === null && !openedFromOtherGamesModal && !showXOXGame && !showAynisiniBul && !showOnuBul && !showYirmiyiBul && !showRitmikBalon && !showCarpimBalon && !showOnlukYuvarlamaOyunu && !showKuralliCumle && !showSozlukSirala && !showKelimeSirala && !showHeceMakasi && !showYazimDedektifi && !showHeceSayisi && !showGeometrikSekilleriBul && !showDedektif5N1K && !showNoktalamaAvcisi && !showNoktalamaSurukle && !showHarfCorbasi && !showGeriDonusum && !activeYerliGame && !showSaglikliTabak && !showIstekIhtiyac && !showMevsimGardirobu && !showSchoolLifeGame && !showSiviTahminAkvaryum && !showSaatZaman && !showMarketKasasi && !showKesirDuvariPizza && !showEsSesli && !showDengeTerazisi && !showKodlamaMutfagi && !showKureGame && !showPentago && !showQBitz && !showDortluSira && !showTrafiktenCikis && !showHafizaMelodisi && !showHanoiKulesi && !showFarkliOlaniBul && wordGameType === null) ||
                 (g === 5 && !openedFromAkilZekaHub && !showAkilZekaHub && (showOtherGamesModal || openedFromOtherGamesModal || showOnuBul || showYirmiyiBul || (showRitmikBalon && openedFromOtherGamesModal) || (showCarpimBalon && openedFromOtherGamesModal) || (showOnlukYuvarlamaOyunu && openedFromOtherGamesModal) || showKuralliCumle || showSozlukSirala || showKelimeSirala || showHeceMakasi || showYazimDedektifi || showHeceSayisi || showGeometrikSekilleriBul || showDedektif5N1K || showNoktalamaAvcisi || showHarfCorbasi || showGeriDonusum || activeYerliGame !== null || showSaglikliTabak || showIstekIhtiyac || showMevsimGardirobu || showSiviTahminAkvaryum || showSaatZaman || showMarketKasasi || showKesirDuvariPizza || showEsSesli || showDengeTerazisi || (wordGameType !== null && wordGameType !== 'ingilizce'))) ||
                 (g === 6 && (showEnglishGamesModal || wordGameType === 'ingilizce' || showSchoolLifeGame)) ||
                 (g === 7 && (showBilsemHub || activeBilsemActivityId !== null)) ||
-                (g === 8 && (showAkilZekaHub || openedFromAkilZekaHub || showQBitz || showPentago || showDortluSira || showTrafiktenCikis || showHafizaMelodisi || showHanoiKulesi || showKureGame || showAblukaGame || showFarkliOlaniBul || showSudokuGame || showGorselliSudoku || showKodlamaMutfagi || showAynisiniBul || showXOXGame));
+                (g === 8 && (showAkilZekaHub || openedFromAkilZekaHub || showQBitz || showPentago || showDortluSira || showTrafiktenCikis || showHafizaMelodisi || showHanoiKulesi || showKureGame || showAblukaGame || showFarkliOlaniBul || showSudokuGame || showGorselliSudoku || showKodlamaMutfagi || showAynisiniBul || showXOXGame))
+              );
               const iconSrc = g === 7 ? '/MENUIKON/grid_icon_27.webp' : g === 8 ? '/assets/aistudio/Ekran_Resmi_2026-11-25_22.43.00_9e54085f.png' : `/icon_${g}.webp`;
               const title = g <= 4 ? `${g}. Sınıf` : g === 5 ? '5. Diğer Oyunlar' : g === 6 ? '6. İngilizce Oyunlar' : g === 7 ? '7. BİLSEM Etkinlikleri' : '8. Akıl ve Zeka Oyunları';
               return (
@@ -8209,6 +8225,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                   key={g}
                   onClick={() => {
                     playMp3('/op.mp3');
+                    setShowClassBehaviorModal(false);
+                    setClassBehaviorModalGrade(null);
                     if (g <= 4) {
                       setSelectedGrade(g as 1 | 2 | 3 | 4);
                       setLastSelectedGrade(g as 1 | 2 | 3 | 4);
@@ -8577,6 +8595,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
               setShowAndroidAppsModal(false);
               return;
             }
+            if (showClassBehaviorModal) {
+              setShowClassBehaviorModal(false);
+              setClassBehaviorModalGrade(null);
+              return;
+            }
+            if (showStatsModal) {
+              setShowStatsModal(false);
+              return;
+            }
             if (isInsideAnyGame) {
               handlePrevActivity();
               return;
@@ -8813,7 +8840,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
               return;
             }
 
-            // 6. If stats modal is open
+            // 6. If class behavior or stats modal is open
+            if (showClassBehaviorModal) {
+              setShowClassBehaviorModal(false);
+              return;
+            }
+
             if (showStatsModal) {
               setShowStatsModal(false);
               return;
@@ -8853,6 +8885,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         <button
           onClick={() => {
             playMp3('/op.mp3');
+            if (showClassBehaviorModal) {
+              setShowClassBehaviorModal(false);
+              setClassBehaviorModalGrade(null);
+            }
             handleNextActivity();
           }}
           title="Sonraki Etkinliğe Geç"
@@ -8868,33 +8904,32 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           />
         </button>
 
-        {/* 4. SES */}
+        {/* 4. SINIF (İSTATİSTİK BUTONUNUN SOLUNDA) */}
         <button
           onClick={() => {
             playMp3('/op.mp3');
-            toggleSound();
+            setShowStatsModal(false);
+            setClassBehaviorModalGrade(null);
+            setShowClassBehaviorModal(true);
           }}
-          className={`relative group w-11 h-11 xs:w-13 xs:h-13 sm:w-16 sm:h-16 aspect-square transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.35)] shrink-0 ${!soundEnabled ? 'opacity-40 grayscale' : ''}`}
-          title={soundEnabled ? "Sesi Kapat" : "Sesi Aç"}
+          className={`relative group h-9 xs:h-10 sm:h-12 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-b from-violet-500 via-violet-600 to-indigo-700 hover:from-violet-400 hover:via-violet-500 hover:to-indigo-600 active:scale-95 border border-violet-300/80 shadow-[0_3px_10px_rgba(124,58,237,0.45)] transition-all transform hover:scale-105 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 ${
+            showClassBehaviorModal ? 'ring-2 ring-amber-300 scale-105' : ''
+          }`}
+          title="Sınıf Yönetimi — 1., 2., 3. ve 4. Sınıf Öğrenci Puanları"
+          aria-label="Sınıf"
         >
-          <img 
-            src="/ses.webp" 
-            alt="Ses" 
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-contain pointer-events-none" 
-          />
-          {!soundEnabled && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-              <div className="w-6 sm:w-7 h-1 bg-red-600/90 rotate-45 rounded-full shadow-xs" />
-            </div>
-          )}
+          <ClassButtonBadgeIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow" />
+          <span className="font-black text-xs sm:text-sm text-white tracking-wide whitespace-nowrap">
+            Sınıf
+          </span>
         </button>
 
         {/* 5. İSTATİSTİK */}
         <button
           onClick={() => {
             playMp3('/op.mp3');
+            setShowClassBehaviorModal(false);
+            setClassBehaviorModalGrade(null);
             try {
               setStatsData(JSON.parse(localStorage.getItem('mathGameStats_v1') || '{}'));
               const rawSingle = localStorage.getItem('mathGameSingleStats_v1');
@@ -8902,7 +8937,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
               const rawGroup = localStorage.getItem('mathGameGroupStats_v1');
               if (rawGroup) setGroupStatsData(JSON.parse(rawGroup));
             } catch {}
-            setStatsModalGrade(selectedGrade || 2);
+            setStatsInitialViewMode(undefined);
+            const lastSavedClass = loadLastSelectedClass(currentUser?.uid);
+            setStatsModalGrade(selectedGrade || lastSavedClass?.grade || 2);
             setShowStatsModal(true);
           }}
           className="relative group w-11 h-11 xs:w-13 xs:h-13 sm:w-16 sm:h-16 aspect-square transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.35)] shrink-0"
@@ -9083,8 +9120,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         {/* AYIRICI ÇİZGİ */}
         <div className="h-7 sm:h-10 w-0.5 bg-slate-700/80 rounded-full mx-0.5 shrink-0" />
 
-        {/* TAM EKRAN KONTROLÜ (FH.png GÖRSEL BUTON) */}
-        <div className="flex items-center bg-[#0f182c] p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md shrink-0">
+        {/* TAM EKRAN VE SES KONTROLÜ (SES BUTONU TAM EKRANIN SAĞINDA) */}
+        <div className="flex items-center gap-1 bg-[#0f182c] p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md shrink-0">
           <button
             onClick={() => {
               playMp3('/op.mp3');
@@ -9105,6 +9142,34 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             />
             {isFullscreen && (
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-slate-300 shadow-[0_0_6px_#cbd5e1]" />
+            )}
+          </button>
+
+          {/* SES AÇMA / KAPAMA (TAM EKRANIN SAĞINDA) */}
+          <button
+            onClick={() => {
+              playMp3('/op.mp3');
+              toggleSound();
+            }}
+            className={`relative group w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 aspect-square rounded-lg sm:rounded-xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.4)] shrink-0 border ${
+              !soundEnabled
+                ? 'bg-[#121c2e] border-red-500/60 opacity-55 grayscale'
+                : 'bg-[#121c2e] hover:bg-[#1a2842] border-slate-700/80'
+            }`}
+            title={soundEnabled ? "Sesi Kapat" : "Sesi Aç"}
+            aria-label={soundEnabled ? "Sesi Kapat" : "Sesi Aç"}
+          >
+            <img 
+              src="/ses.webp" 
+              alt="Ses" 
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-contain p-0.5 pointer-events-none" 
+            />
+            {!soundEnabled && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                <div className="w-6 sm:w-7 h-1 bg-red-600/90 rotate-45 rounded-full shadow-xs" />
+              </div>
             )}
           </button>
         </div>
@@ -9401,6 +9466,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'deprem_cantasi':
                         case 'ailenin_onemi':
                         case 'nezaket_gorgu_kurallari':
+                        case 'eldeli_toplama_gorsel':
+                        case 'onluk_bozmali_cikarma_gorsel':
                         case 'turkiye_yonler': {
                           const meta = NEW_ACTIVITIES_META[actionId];
                           const targetGrade = meta.grades[0] || 2;
@@ -11109,11 +11176,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         🎒
                       </div>
                       <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
-                        <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] uppercase border border-yellow-200">
-                            ✨ YENİ
-                          </span>
-                        </div>
                         <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-white group-hover:text-orange-300 leading-tight uppercase tracking-wide break-words transition-colors">
                           Deprem Çantası ve Afet Güvenliği
                         </h3>
@@ -11121,9 +11183,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           Acil Durum Çantasını Hazırla & Çök–Kapan–Tutun Senaryolarını Çöz
                         </p>
                       </div>
-                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-orange-400/50">
-                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-orange-300 tracking-wider uppercase">OYNA</span>
-                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-orange-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      <div className="z-10 shrink-0 flex flex-col items-end justify-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-yellow-200 shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-pulse">
+                          ✨ YENİ
+                        </span>
+                        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-orange-400/50">
+                          <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-orange-300 tracking-wider uppercase">OYNA</span>
+                          <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-orange-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                        </div>
                       </div>
                     </button>
 
@@ -11144,9 +11211,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       </div>
                       <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
                         <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] uppercase border border-yellow-200">
-                            ✨ YENİ
-                          </span>
                           <span className="bg-rose-500/35 text-rose-100 border border-rose-300/60 text-[9px] px-1.5 py-0.2 rounded font-bold uppercase">
                             BOŞLUK DOLDUR & EŞLEŞTİR
                           </span>
@@ -11158,9 +11222,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           Sürükle-Bırak Boşluk Doldurma & Aile Değerleri Eşleştirme (Her Seferinde Yeni Sorular)
                         </p>
                       </div>
-                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-rose-300/50">
-                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-rose-200 tracking-wider uppercase">OYNA</span>
-                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-rose-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      <div className="z-10 shrink-0 flex flex-col items-end justify-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-yellow-200 shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-pulse">
+                          ✨ YENİ
+                        </span>
+                        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-rose-300/50">
+                          <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-rose-200 tracking-wider uppercase">OYNA</span>
+                          <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-rose-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                        </div>
                       </div>
                     </button>
 
@@ -11181,9 +11250,6 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       </div>
                       <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
                         <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-sky-500 to-emerald-500 text-white font-black text-[9px] uppercase border border-yellow-200">
-                            ✨ YENİ
-                          </span>
                           <span className="bg-sky-500/35 text-sky-100 border border-sky-300/60 text-[9px] px-1.5 py-0.2 rounded font-bold uppercase">
                             3 FARKLI ETKİNLİK
                           </span>
@@ -11195,9 +11261,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           Boşluk Doldurma, Eşleştirme & Nezaket mi Görgü mü Gruplama (Her Seferinde Yeni Sorular)
                         </p>
                       </div>
-                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-sky-300/50">
-                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-sky-200 tracking-wider uppercase">OYNA</span>
-                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      <div className="z-10 shrink-0 flex flex-col items-end justify-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-yellow-200 shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-pulse">
+                          ✨ YENİ
+                        </span>
+                        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/30 border border-sky-300/50">
+                          <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-sky-200 tracking-wider uppercase">OYNA</span>
+                          <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                        </div>
                       </div>
                     </button>
 
@@ -12022,6 +12093,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             key={key}
                             topicKey={key}
                             title={t.title}
+                            badgeText={key === 'eldeli_toplama_gorsel' ? '1-2 KİŞİLİK • DOKUNARAK' : undefined}
+                            isNew={key === 'eldeli_toplama_gorsel'}
                             onClick={() => selectTopicAndStart(key)}
                             compact
                             categoryTheme="islemler"
@@ -12043,6 +12116,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             key={key}
                             topicKey={key}
                             title={t.title}
+                            badgeText={key === 'onluk_bozmali_cikarma_gorsel' ? '1-2 KİŞİLİK • DOKUNARAK' : undefined}
+                            isNew={key === 'onluk_bozmali_cikarma_gorsel'}
                             onClick={() => selectTopicAndStart(key)}
                             compact
                             categoryTheme="islemler"
@@ -13880,6 +13955,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             onClose={() => {
               setShowStatsModal(false);
               setStatsModalGrade(null);
+              setStatsInitialViewMode(undefined);
             }}
             currentUser={currentUser}
             onOpenCloudSync={() => setShowGoogleAuthModal(true)}
@@ -13890,9 +13966,43 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
             onManualSyncDown={handleManualSyncDown}
             lastCloudSyncedAt={lastCloudSyncedAt}
             isCloudSyncing={isCloudSyncing}
+            initialViewMode={statsInitialViewMode}
+            onOpenClassBehavior={(grade) => {
+              setShowStatsModal(false);
+              setClassBehaviorModalGrade(grade);
+              setShowClassBehaviorModal(true);
+            }}
           />
         );
       })()}
+
+      {/* SINIF YÖNETİMİ VE DAVRANIŞ PUANLAMA EKRANI (1., 2., 3., 4. SINIF) */}
+      {showClassBehaviorModal && (
+        <ClassBehaviorModal
+          isOpen={showClassBehaviorModal}
+          onClose={() => {
+            setShowClassBehaviorModal(false);
+            setClassBehaviorModalGrade(null);
+          }}
+          initialGrade={classBehaviorModalGrade}
+          students={students}
+          onStudentsUpdated={(updated) => {
+            setStudents(updated);
+            saveStudents(updated, currentUser?.uid);
+            if (currentUser?.uid) {
+              triggerImmediateCloudSync(updated, countersData, selectedStudentIds, false);
+            }
+          }}
+          currentUser={currentUser}
+          playMp3={playMp3}
+          onOpenStatsWithClassPoints={(grade) => {
+            setShowClassBehaviorModal(false);
+            setStatsModalGrade(grade);
+            setStatsInitialViewMode('sinif_puanlari');
+            setShowStatsModal(true);
+          }}
+        />
+      )}
 
       {/* ÖĞRENCİ LİSTESİ VE İSTATİSTİKLERİ MODAL (DIŞARIDAN LİSTE EKLEME & AVATAR DEĞİŞTİRME) */}
       <StudentRosterModal

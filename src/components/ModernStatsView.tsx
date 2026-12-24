@@ -21,12 +21,13 @@ import {
   UserPlus,
   GraduationCap,
   Cloud,
-  RotateCcw
+  RotateCcw,
+  Download
 } from 'lucide-react';
 import { User, auth } from '../firebase';
 import { StatRecord, GroupStatsRecord, SinglePlayerStatsRecord } from '../types';
 import { Student } from '../types/student';
-import { exportStudentsToPDF } from '../utils/studentPdfExport';
+import { exportStudentsToPDF, exportAllIndividualReportsPDF } from '../utils/studentPdfExport';
 import { StudentTopicStatsDetail } from './StudentTopicStatsDetail';
 import { StudentPerformanceChart } from './StudentPerformanceChart';
 import { resetSingleStudentStat, resetSingleStudentTopicStat, deduplicateStudents } from '../utils/studentStore';
@@ -38,6 +39,8 @@ import { topics4thGrade } from '../data/topics4thGrade';
 import { halatCekmeTopics } from '../data/halatCekmeTopics';
 import { evaluateGradeStatsBadges } from '../utils/achievementBadges';
 import { StatsBadgeShelf, StatsModalMotionShell } from './AchievementMotionBadges';
+import { ClassBehaviorStatsPanel } from './ClassBehaviorStatsPanel';
+import { saveLastSelectedClass } from '../utils/classBehaviorStore';
 
 export const Cute3DRobotMascotSVG: React.FC<{ sizePx?: number; className?: string }> = ({ sizePx = 90, className = '' }) => (
   <div className={`relative flex items-center justify-center shrink-0 ${className}`} style={{ width: sizePx, height: sizePx }}>
@@ -109,6 +112,8 @@ interface ModernStatsViewProps {
   onManualSyncDown?: () => Promise<void> | void;
   lastCloudSyncedAt?: string | null;
   isCloudSyncing?: boolean;
+  initialViewMode?: 'tek_kisilik' | 'dogru_yanlis' | 'gruplar' | 'ogrenciler' | 'gelisim_grafigi' | 'sinif_puanlari';
+  onOpenClassBehavior?: (grade: number) => void;
 }
 
 const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; icon?: string }> = {
@@ -348,24 +353,28 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
   onOpenOdevAkvaryumu,
   onManualSyncDown,
   lastCloudSyncedAt,
-  isCloudSyncing = false
+  isCloudSyncing = false,
+  initialViewMode,
+  onOpenClassBehavior
 }) => {
   // Active grade tab: defaults to currently chosen grade in the app, or 2nd grade
   const initialGrade = (activeGrade && [1, 2, 3, 4].includes(activeGrade)) ? activeGrade : 2;
   const [currentGrade, setCurrentGrade] = useState<number>(initialGrade);
 
+  // View mode: 'tek_kisilik' | 'dogru_yanlis' | 'gruplar' | 'ogrenciler' | 'gelisim_grafigi' | 'sinif_puanlari'
+  const [viewMode, setViewMode] = useState<'tek_kisilik' | 'dogru_yanlis' | 'gruplar' | 'ogrenciler' | 'gelisim_grafigi' | 'sinif_puanlari'>(
+    initialViewMode || 'ogrenciler'
+  );
+
   // Sync currentGrade when activeGrade prop changes
   useEffect(() => {
     if (activeGrade && [1, 2, 3, 4].includes(activeGrade)) {
       setCurrentGrade(activeGrade);
-      setViewMode('ogrenciler');
+      setViewMode(initialViewMode || 'ogrenciler');
       setCategoryFilter('hepsi');
       setConfirmReset(false);
     }
-  }, [activeGrade]);
-
-  // View mode: 'tek_kisilik' | 'dogru_yanlis' | 'gruplar' | 'ogrenciler' | 'gelisim_grafigi'
-  const [viewMode, setViewMode] = useState<'tek_kisilik' | 'dogru_yanlis' | 'gruplar' | 'ogrenciler' | 'gelisim_grafigi'>('ogrenciler');
+  }, [activeGrade, initialViewMode]);
 
   const [localStudents, setLocalStudents] = useState<Student[]>(() => deduplicateStudents(students || []));
   useEffect(() => {
@@ -505,6 +514,19 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
   const [localConfirmReset, setLocalConfirmReset] = useState<boolean>(false);
   const [resetScope, setResetScope] = useState<'grade' | 'all'>('grade');
   const [isPdfExporting, setIsPdfExporting] = useState<boolean>(false);
+  const [isAllIndividualPdfExporting, setIsAllIndividualPdfExporting] = useState<boolean>(false);
+
+  const handleExportAllIndividualPDF = async () => {
+    if (isAllIndividualPdfExporting || gradeStudents.length === 0) return;
+    try {
+      setIsAllIndividualPdfExporting(true);
+      await exportAllIndividualReportsPDF(gradeStudents, currentGrade);
+    } catch (e) {
+      console.error('All individual PDF export error', e);
+    } finally {
+      setIsAllIndividualPdfExporting(false);
+    }
+  };
 
   const confirmReset = propConfirmReset !== undefined ? propConfirmReset : localConfirmReset;
   const setConfirmReset = (val: boolean) => {
@@ -515,8 +537,9 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
   // Switch grade tab helper
   const handleGradeChange = (grade: number) => {
     setCurrentGrade(grade);
+    saveLastSelectedClass({ grade, className: null }, currentUser?.uid);
     setChartFocusedStudentIds(undefined);
-    if (viewMode !== 'gelisim_grafigi' && viewMode !== 'ogrenciler') {
+    if (viewMode !== 'gelisim_grafigi' && viewMode !== 'ogrenciler' && viewMode !== 'sinif_puanlari') {
       setViewMode(grade === 2 ? 'dogru_yanlis' : 'gruplar');
     }
     setCategoryFilter('hepsi');
@@ -1004,25 +1027,59 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
               <span>Başarı İvmesi Grafiği</span>
             </button>
 
+            <button
+              onClick={() => {
+                setViewMode('sinif_puanlari');
+                setExpandedStudentId(null);
+              }}
+              className={`px-2.5 py-1 rounded-md font-black text-[10px] sm:text-[11px] flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === 'sinif_puanlari'
+                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow ring-2 ring-violet-300 scale-105'
+                  : 'text-violet-200/90 hover:text-white bg-violet-950/50 border border-violet-400/35 hover:bg-violet-900/50'
+              }`}
+              title={`${currentGrade}. Sınıf davranış puanları ve sıfırlanan eski dönem arşivleri`}
+            >
+              <Sparkles size={13} className="text-amber-300 shrink-0" />
+              <span>⭐ Sınıf Puanları</span>
+            </button>
+
             {localStudents.length > 0 && (
-              <button
-                disabled={isPdfExporting}
-                onClick={async () => {
-                  try {
-                    setIsPdfExporting(true);
-                    await exportStudentsToPDF(gradeStudents, currentGrade);
-                  } catch (e) {
-                    console.error('PDF export error', e);
-                  } finally {
-                    setIsPdfExporting(false);
-                  }
-                }}
-                className="px-2 py-1 rounded-md font-black text-[10px] sm:text-[11px] flex items-center gap-1 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white shadow ring-1 ring-rose-400/40 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
-                title={`${currentGrade}. Sınıf Öğrenci Başarı ve İstatistik PDF Raporunu İndir`}
-              >
-                <FileText size={12} className="text-rose-200 shrink-0" />
-                <span>{isPdfExporting ? 'Hazırlanıyor...' : 'PDF İndir'}</span>
-              </button>
+              <>
+                <button
+                  disabled={isPdfExporting}
+                  onClick={async () => {
+                    try {
+                      setIsPdfExporting(true);
+                      await exportStudentsToPDF(gradeStudents, currentGrade);
+                    } catch (e) {
+                      console.error('PDF export error', e);
+                    } finally {
+                      setIsPdfExporting(false);
+                    }
+                  }}
+                  className="px-2 py-1 rounded-md font-black text-[10px] sm:text-[11px] flex items-center gap-1 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white shadow ring-1 ring-rose-400/40 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                  title={`${currentGrade}. Sınıf Özet Liste PDF Raporunu İndir`}
+                >
+                  <FileText size={12} className="text-rose-200 shrink-0" />
+                  <span>{isPdfExporting ? 'Hazırlanıyor...' : 'PDF İndir'}</span>
+                </button>
+
+                {gradeStudents.length > 0 && (
+                  <button
+                    disabled={isAllIndividualPdfExporting}
+                    onClick={handleExportAllIndividualPDF}
+                    className="px-2 py-1 rounded-md font-black text-[10px] sm:text-[11px] flex items-center gap-1 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white shadow ring-1 ring-emerald-300/50 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    title={`${currentGrade}. Sınıftaki tüm öğrencilerin (${gradeStudents.length} kişi) bireysel gelişim raporlarını tek PDF dosyasında indir`}
+                  >
+                    <Download size={12} className="text-emerald-200 shrink-0" />
+                    <span>
+                      {isAllIndividualPdfExporting
+                        ? 'Hazırlanıyor...'
+                        : 'Tüm Sınıf Bireysel PDF'}
+                    </span>
+                  </button>
+                )}
+              </>
             )}
 
             {onOpenOdevAkvaryumu && (
@@ -1085,8 +1142,8 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
           </div>
         </div>
 
-        {/* 3. ROW: COMPACT SUMMARY CARDS (HIDDEN IN CHART MODE SO LINE CHART HAS FULL HEIGHT) */}
-        {viewMode !== 'gelisim_grafigi' && (
+        {/* 3. ROW: COMPACT SUMMARY CARDS (HIDDEN IN CHART & CLASS POINTS MODE) */}
+        {viewMode !== 'gelisim_grafigi' && viewMode !== 'sinif_puanlari' && (
         <div className="px-3 sm:px-4 py-1 shrink-0">
           {viewMode === 'tek_kisilik' ? (
             <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
@@ -1252,7 +1309,14 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
         {/* 4. MAIN SCROLLABLE CONTENT: EXPANDED TOPIC LIST WITH MIN-H-0 */}
         <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-4 py-2 space-y-2">
           
-          {viewMode === 'gelisim_grafigi' ? (
+          {viewMode === 'sinif_puanlari' ? (
+            <ClassBehaviorStatsPanel
+              currentGrade={currentGrade}
+              gradeStudents={gradeStudents}
+              currentUser={currentUser}
+              onOpenClassBehavior={onOpenClassBehavior}
+            />
+          ) : viewMode === 'gelisim_grafigi' ? (
             <div className="py-1">
               <StudentPerformanceChart
                 students={localStudents}
@@ -1280,9 +1344,27 @@ export const ModernStatsView: React.FC<ModernStatsViewProps> = ({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[11px] text-purple-200/80">
-                  <Sparkles size={12} className="text-amber-300 shrink-0" />
-                  <span>Öğrenciye tıklayarak konu konu istatistiklerini açabilirsiniz</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {gradeStudents.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={isAllIndividualPdfExporting}
+                      onClick={handleExportAllIndividualPDF}
+                      className="px-2.5 py-1 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-black text-[11px] flex items-center gap-1.5 border border-emerald-300/50 shadow cursor-pointer transition active:scale-95 disabled:opacity-50"
+                      title={`${currentGrade}. sınıftaki her öğrencinin bireysel raporunu ayrı sayfalarda tek PDF olarak indir`}
+                    >
+                      <Download size={13} className="shrink-0" />
+                      <span>
+                        {isAllIndividualPdfExporting
+                          ? 'Tüm Sınıf Bireysel PDF Hazırlanıyor...'
+                          : `Tüm Sınıfı Bireysel Tek PDF İndir (${gradeStudents.length} Öğrenci)`}
+                      </span>
+                    </button>
+                  )}
+                  <div className="flex items-center gap-1.5 text-[11px] text-purple-200/80">
+                    <Sparkles size={12} className="text-amber-300 shrink-0" />
+                    <span>Öğrenciye tıklayarak konu konu istatistiklerini açabilirsiniz</span>
+                  </div>
                 </div>
               </div>
 

@@ -40,7 +40,9 @@ export type RecentTopicActionId =
   | 'yerli_kimim_ben'
   | 'yerli_savunma_puzzle'
   | 'ailenin_onemi'
-  | 'nezaket_gorgu_kurallari';
+  | 'nezaket_gorgu_kurallari'
+  | 'eldeli_toplama_gorsel'
+  | 'onluk_bozmali_cikarma_gorsel';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -59,6 +61,46 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'eldeli_toplama_gorsel',
+    title: 'Eldeli Toplama (Dokunarak)',
+    categoryLabel: '2. Sınıf Matematik · 1–2 Kişilik',
+    addedAt: '2026-12-24',
+    icon: '',
+    emoji: '✋',
+    whiteIconBg: true,
+    accentText: 'text-cyan-300',
+  },
+  {
+    id: 'onluk_bozmali_cikarma_gorsel',
+    title: 'Onluk Bozarak Çıkarma (Dokunarak)',
+    categoryLabel: '2. Sınıf Matematik · 1–2 Kişilik',
+    addedAt: '2026-12-24',
+    icon: '',
+    emoji: '🧮',
+    whiteIconBg: true,
+    accentText: 'text-teal-300',
+  },
+  {
+    id: 'ailenin_onemi',
+    title: 'Ailenin Önemi',
+    categoryLabel: '2. Sınıf Hayat Bilgisi',
+    addedAt: '2026-12-24',
+    icon: '',
+    emoji: '❤️',
+    whiteIconBg: true,
+    accentText: 'text-rose-300',
+  },
+  {
+    id: 'nezaket_gorgu_kurallari',
+    title: 'Nezaket ve Görgü Kuralları',
+    categoryLabel: '2. Sınıf Hayat Bilgisi',
+    addedAt: '2026-12-24',
+    icon: '',
+    emoji: '🤝',
+    whiteIconBg: true,
+    accentText: 'text-sky-300',
+  },
   {
     id: 'yerli_teknoloji_filosu',
     title: 'Yerli Teknoloji Filosu (Kara-Hava-Deniz)',
