@@ -44,14 +44,14 @@ export const ClassBehaviorStatsPanel: React.FC<ClassBehaviorStatsPanelProps> = (
   useEffect(() => {
     setBehaviorState(loadClassBehaviorLocal(currentUser?.uid));
     if (currentUser?.uid) {
-      void loadClassBehaviorFromCloud(currentUser.uid).then((merged) => {
-        if (merged) setBehaviorState(merged);
+      void loadClassBehaviorFromCloud(currentUser.uid, currentUser.email).then((remote) => {
+        if (remote) setBehaviorState(remote);
       });
     }
     return subscribeClassBehaviorLocalUpdates((updated) => {
       setBehaviorState(updated);
     });
-  }, [currentUser?.uid]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   const liveSummary = useMemo(
     () => computeGradeBehaviorSummaries(behaviorState.events, gradeStudents, currentGrade),

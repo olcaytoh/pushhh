@@ -1216,8 +1216,8 @@ export const NezaketGorguGame: React.FC<NewActivityCommonProps> = ({
       </main>
 
       {/* Sınıf Öğrenci Seçici */}
-      {students.length > 0 && onSelectStudentForPlayer && (
-        <div className="relative z-20 shrink-0 px-2 pb-1 hidden xl:flex justify-center">
+      {onSelectStudentForPlayer && (
+        <div className="relative z-20 w-full shrink-0 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
             students={students}
             currentGrade={grade}

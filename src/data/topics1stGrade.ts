@@ -1,5 +1,12 @@
 import { QuestionData } from '../types';
 import { createRitimLabirentTopic } from './ritimLabirentGenerator';
+import {
+  generateGrade1TekIslemToplama,
+  generateGrade1IkiIslemToplama,
+  generateGrade1TekIslemCikarma,
+  generateGrade1IkiIslemCikarma,
+  generateGrade1ToplamaCikarma,
+} from './mathWordProblems';
 
 // Öğrenci İsimleri
 const OGRENCILER = [
@@ -1502,47 +1509,13 @@ export const topics1stGrade: Record<string, { title: string; desc: string; gener
   tek_islem_toplama_problemleri: {
     title: "Tek İşlemli Toplama Problemleri",
     desc: "1. Sınıf düzeyinde hikayeli tek adımlı toplama problemleri.",
-    generate: () => {
-      const isim = getRastgeleOgrenci();
-      const s1 = Math.floor(Math.random() * 8) + 3;
-      const s2 = Math.floor(Math.random() * 8) + 2;
-      const sonuc = s1 + s2;
-
-      const nesneler = ["balon", "kalem", "ceviz", "elma", "bilye", "çıkartma"];
-      const n = nesneler[Math.floor(Math.random() * nesneler.length)];
-      const iyelik = getNesneIyelik(n);
-
-      const soru = `${getIsimTamlayan(isim)} ${s1} tane ${iyelik} vardı. Öğretmeni ona ${s2} tane daha ${n} verdi. ${getIsimTamlayan(isim)} toplam kaç ${iyelik} oldu?`;
-
-      return {
-        question: soru,
-        correct: sonuc,
-        wrong: benzersizYanlislar(sonuc, [sonuc + 1, sonuc - 1, sonuc + 2, s1], 1),
-        isLong: true
-      };
-    }
+    generate: generateGrade1TekIslemToplama
   },
 
   iki_islem_toplama_problemleri: {
     title: "İki İşlemli Toplama Problemleri",
     desc: "Üç arkadaşın topladıkları veya iki aşamalı toplama problemleri.",
-    generate: () => {
-      const i1 = getRastgeleOgrenci();
-      const i2 = getRastgeleOgrenci();
-      const s1 = Math.floor(Math.random() * 5) + 2;
-      const s2 = Math.floor(Math.random() * 4) + 2;
-      const s3 = Math.floor(Math.random() * 4) + 1;
-      const sonuc = s1 + s2 + s3;
-
-      const soru = `${getIsimTamlayan(i1)} ${s1} cevizi, ${getIsimTamlayan(i2)} ${s2} cevizi, Harun'un ise ${s3} cevizi vardır. Üçünün toplam kaç cevizi vardır?`;
-
-      return {
-        question: soru,
-        correct: sonuc,
-        wrong: benzersizYanlislar(sonuc, [sonuc + 1, sonuc - 1, sonuc + 2, s1 + s2], 1),
-        isLong: true
-      };
-    }
+    generate: generateGrade1IkiIslemToplama
   },
 
   cikarma_20_ici: {
@@ -1635,66 +1608,19 @@ export const topics1stGrade: Record<string, { title: string; desc: string; gener
   tek_islem_cikarma_problemleri: {
     title: "Tek İşlemli Çıkarma Problemleri",
     desc: "Azalma, eksilme ve harcama durumlarını içeren 1. sınıf çıkarma problemleri.",
-    generate: () => {
-      const isim = getRastgeleOgrenci();
-      const s1 = Math.floor(Math.random() * 8) + 10; // 10..17
-      const s2 = Math.floor(Math.random() * (s1 - 4)) + 2;
-      const sonuc = s1 - s2;
-
-      const nesneler = ["balon", "fındık", "bilye", "çilek", "kalem"];
-      const n = nesneler[Math.floor(Math.random() * nesneler.length)];
-
-      const soru = `Tabaktaki ${s1} tane ${n}den ${s2} tanesini ${isim} yedi. Tabakta kaç tane ${n} kaldı?`;
-
-      return {
-        question: soru,
-        correct: sonuc,
-        wrong: benzersizYanlislar(sonuc, [sonuc + 1, sonuc - 1, sonuc + 2, s1], 0),
-        isLong: true
-      };
-    }
+    generate: generateGrade1TekIslemCikarma
   },
 
   iki_islem_cikarma_problemleri: {
     title: "İki İşlemli Çıkarma Problemleri",
     desc: "Art arda eksilme veya dağıtma içeren iki adımlı çıkarma problemleri.",
-    generate: () => {
-      const isim = getRastgeleOgrenci();
-      const baslangic = Math.floor(Math.random() * 6) + 14; // 14..19
-      const v1 = Math.floor(Math.random() * 3) + 2; // 2..4
-      const v2 = Math.floor(Math.random() * 3) + 2; // 2..4
-      const sonuc = baslangic - v1 - v2;
-
-      const soru = `${getIsimTamlayan(isim)} ${baslangic} tane boya kalemi vardı. 1. arkadaşına ${v1} tane, 2. arkadaşına ${v2} tane verdi. Geriye kaç kalemi kaldı?`;
-
-      return {
-        question: soru,
-        correct: sonuc,
-        wrong: benzersizYanlislar(sonuc, [sonuc + 1, sonuc - 1, sonuc + 2, baslangic - v1], 0),
-        isLong: true
-      };
-    }
+    generate: generateGrade1IkiIslemCikarma
   },
 
   toplama_cikarma_problemleri: {
     title: "Karışık Toplama ve Çıkarma Problemleri",
     desc: "Önce artma sonra azalma veya önce harcama sonra kazanma durumları.",
-    generate: () => {
-      const isim = getRastgeleOgrenci();
-      const s1 = Math.floor(Math.random() * 6) + 8; // 8..13
-      const s2 = Math.floor(Math.random() * 5) + 3; // 3..7
-      const s3 = Math.floor(Math.random() * 4) + 2; // 2..5
-      const sonuc = s1 + s2 - s3;
-
-      const soru = `Ağaçta ${s1} kuş vardı. Ağaca ${s2} kuş daha kondu. Daha sonra ${s3} kuş uçup gitti. Ağaçta son durumda kaç kuş kaldı?`;
-
-      return {
-        question: soru,
-        correct: sonuc,
-        wrong: benzersizYanlislar(sonuc, [sonuc + 1, sonuc - 1, sonuc + 2, s1 + s2], 0),
-        isLong: true
-      };
-    }
+    generate: generateGrade1ToplamaCikarma
   },
 
   // 4. VERİ İŞLEME

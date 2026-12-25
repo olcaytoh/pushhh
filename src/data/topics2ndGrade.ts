@@ -1,6 +1,13 @@
 import { QuestionData } from "../types";
 import { getAppLanguage } from "../utils/appLanguage";
 import { createRitimLabirentTopic } from "./ritimLabirentGenerator";
+import {
+  generateGrade2TekIslemToplama,
+  generateGrade2IkiIslemToplama,
+  generateGrade2TekIslemCikarma,
+  generateGrade2IkiIslemCikarma,
+  generateGrade2ToplamaCikarma,
+} from "./mathWordProblems";
 
 const isEn = (): boolean => getAppLanguage() === 'en';
 
@@ -1878,45 +1885,12 @@ export const topics2ndGrade: Record<string, { title: string; desc: string; gener
     tek_islem_toplama_problemleri: {
       title: "Tek İşlemli Toplama Problemleri",
       desc: "Tek adımlı toplama problemleri çözme alıştırması.",
-      generate: () => {
-        const en = isEn();
-        const nesneler = ["bilye", "fındık", "kalem", "çıkartma", "balon", "elma", "çilek", "muz", "portakal", "karpuz", "şeftali", "üzüm", "kiraz", "ceviz"];
-        const isim = getRastgeleOgrenci();
-        const nesne = nesneler[Math.floor(Math.random() * nesneler.length)];
-        const baslangic = Math.floor(Math.random() * 25) + 15;
-        const degisim = Math.floor(Math.random() * 15) + 5;
-        const correct = baslangic + degisim;
-        const tamlayanIsim = getIsimTamlayan(isim);
-        const iyelikNesne = getNesneIyelik(nesne);
-        const pluralEn = ITEM_EN[nesne]?.plural || `${nesne}s`;
-        return {
-          question: en
-            ? `${isim} had ${baslangic} ${pluralEn}. A friend gave ${isim} ${degisim} more. How many ${pluralEn} does ${isim} have in total?`
-            : `${tamlayanIsim} ${baslangic} tane ${iyelikNesne} vardı. Arkadaşı ona ${degisim} tane daha verdi. ${tamlayanIsim} toplam kaç ${iyelikNesne} oldu?`,
-          correct,
-          wrong: benzersizYanlislar(correct, [correct - degisim, correct + 5, correct - 5, baslangic], 1),
-          isLong: true
-        };
-      }
+      generate: generateGrade2TekIslemToplama
     },
     iki_islem_toplama_problemleri: {
       title: "İki İşlemli Toplama Problemleri",
       desc: "İki adımlı toplama problemleri çözme alıştırması.",
-      generate: () => {
-        const en = isEn();
-        const s1 = Math.floor(Math.random() * 15) + 5;
-        const s2 = Math.floor(Math.random() * 15) + 5;
-        const s3 = Math.floor(Math.random() * 15) + 5;
-        const correct = s1 + s2 + s3;
-        return {
-          question: en
-            ? `In a library, there are ${s1} books on the 1st shelf, ${s2} on the 2nd shelf, and ${s3} on the 3rd shelf. How many books are there in total?`
-            : `Bir kütüphanede 1. rafta ${s1}, 2. rafta ${s2} ve 3. rafta ${s3} kitap vardır. Kütüphanede toplam kaç kitap vardır?`,
-          correct,
-          wrong: benzersizYanlislar(correct, [correct + 5, correct - 5, s1 + s2, correct + 10], 1),
-          isLong: true
-        };
-      }
+      generate: generateGrade2IkiIslemToplama
     },
     toplama_eldesiz_50: {
       title: "Eldesiz Toplama",
@@ -2058,64 +2032,17 @@ export const topics2ndGrade: Record<string, { title: string; desc: string; gener
     tek_islem_cikarma_problemleri: {
       title: "Tek İşlemli Çıkarma Problemleri",
       desc: "Tek adımlı çıkarma problemleri çözme alıştırması.",
-      generate: () => {
-        const en = isEn();
-        const nesneler = ["bilye", "fındık", "kalem", "çıkartma", "balon", "elma", "çilek", "muz", "portakal", "karpuz", "şeftali", "üzüm", "kiraz", "ceviz"];
-        const isim = getRastgeleOgrenci();
-        const nesne = nesneler[Math.floor(Math.random() * nesneler.length)];
-        const baslangic = Math.floor(Math.random() * 25) + 15;
-        const degisim = Math.floor(Math.random() * 10) + 5;
-        const correct = baslangic - degisim;
-        const tamlayanIsim = getIsimTamlayan(isim);
-        const iyelikNesne = getNesneIyelik(nesne);
-        const pluralEn = ITEM_EN[nesne]?.plural || `${nesne}s`;
-        return {
-          question: en
-            ? `${isim} had ${baslangic} ${pluralEn} and shared ${degisim} of them with friends. How many ${pluralEn} does ${isim} have left?`
-            : `${tamlayanIsim} ${baslangic} tane ${iyelikNesne} vardı. ${degisim} tanesini arkadaşlarına dağıttı. ${tamlayanIsim} kaç ${iyelikNesne} kaldı?`,
-          correct,
-          wrong: benzersizYanlislar(correct, [baslangic + degisim, correct + 5, correct - 5, degisim], 1),
-          isLong: true
-        };
-      }
+      generate: generateGrade2TekIslemCikarma
     },
     iki_islem_cikarma_problemleri: {
       title: "İki İşlemli Çıkarma Problemleri",
       desc: "İki adımlı çıkarma problemleri çözme alıştırması.",
-      generate: () => {
-        const en = isEn();
-        const baslangic = Math.floor(Math.random() * 20) + 30;
-        const cikan1 = Math.floor(Math.random() * 8) + 5;
-        const cikan2 = Math.floor(Math.random() * 8) + 5;
-        const correct = baslangic - cikan1 - cikan2;
-        return {
-          question: en
-            ? `There were ${baslangic} chickens in a coop. First ${cikan1} chickens were sold, then ${cikan2} more were sold. How many chickens are left?`
-            : `Bir kümeste ${baslangic} tavuk vardı. Önce ${cikan1} tavuk, sonra ${cikan2} tavuk satıldı. Kümeste kaç tavuk kaldı?`,
-          correct,
-          wrong: benzersizYanlislar(correct, [baslangic - cikan1, correct + 5, correct - 5, baslangic - cikan2], 1),
-          isLong: true
-        };
-      }
+      generate: generateGrade2IkiIslemCikarma
     },
     toplama_cikarma_problemleri: {
       title: "Toplama ve Çıkarma Problemleri",
       desc: "Toplama ve çıkarma işlemlerini içeren karma problemler.",
-      generate: () => {
-        const en = isEn();
-        const baslangic = Math.floor(Math.random() * 20) + 15;
-        const eklenen = Math.floor(Math.random() * 15) + 5;
-        const cikarilan = Math.floor(Math.random() * 10) + 5;
-        const correct = baslangic + eklenen - cikarilan;
-        return {
-          question: en
-            ? `A bus had ${baslangic} passengers. At the first stop ${eklenen} passengers got on, and at the second stop ${cikarilan} passengers got off. How many passengers are left on the bus?`
-            : `Bir otobüste ${baslangic} yolcu vardı. İlk durakta ${eklenen} yolcu bindi, 2. durakta ${cikarilan} yolcu indi. Otobüste kaç yolcu kaldı?`,
-          correct,
-          wrong: benzersizYanlislar(correct, [baslangic + eklenen, baslangic - cikarilan, correct + 5, correct - 5], 1),
-          isLong: true
-        };
-      }
+      generate: generateGrade2ToplamaCikarma
     },
     cikarma_onluksuz_50: {
       title: "Onluk Bozmadan",

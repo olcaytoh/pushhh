@@ -437,7 +437,7 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
                   <button
                     type="button"
                     onClick={async () => {
-                      clearFirestoreQuotaExceeded();
+                      await clearFirestoreQuotaExceeded();
                       playMp3?.('/coin.mp3');
                       setActionMessage({
                         text: 'Bulut kota kilidi sıfırlandı! Firestore bağlantısı yeniden deneniyor...',
@@ -649,6 +649,17 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Salt Okunur Buluttan Çek Butonu (Bulutu asla değiştirmez) */}
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={isLoading || isSyncing}
+              className="w-full py-2.5 px-4 rounded-2xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <CloudDownload className={`w-4 h-4 text-sky-400 ${isLoading || isSyncing ? 'animate-bounce' : ''}`} />
+              <span>{isLoading || isSyncing ? 'Buluttan Çekiliyor...' : 'Buluttaki Son Verileri Bu Cihaza Çek'}</span>
+            </button>
 
             <div className="pt-1">
               {confirmSignOut ? (

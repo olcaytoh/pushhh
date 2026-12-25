@@ -1,5 +1,6 @@
 import { QuestionData } from '../types';
 import { createRitimLabirentTopic } from './ritimLabirentGenerator';
+import { generateGrade3ToplamaCikarma } from './mathWordProblems';
 
 // Öğrenci İsimleri
 const SINIF_OGRENCILERI = [
@@ -2074,63 +2075,7 @@ export const topics3rdGrade: Record<string, { title: string; desc: string; gener
   g3_toplama_cikarma_problemleri: {
     title: "Toplama ve Çıkarma Problemleri",
     desc: "Üç basamaklı sayılarla günlük yaşam 1 ve 2 adımlı matematik problemleri",
-    generate: () => {
-      const ogrenci1 = getRastgeleOgrenci();
-      const ogrenci2 = getRastgeleOgrenci();
-      const mode = Math.random();
-
-      if (mode < 0.5) {
-        const sayfa1 = Math.floor(Math.random() * 150) + 120;
-        const sayfa2 = Math.floor(Math.random() * 120) + 100;
-        const toplamKitap = sayfa1 + sayfa2 + Math.floor(Math.random() * 80 + 40);
-        const kalan = toplamKitap - (sayfa1 + sayfa2);
-
-        const dogru = kalan;
-        const adaylar = [kalan + 10, kalan - 10, kalan + 20, kalan + 5];
-        const yanlis = benzersizYanlislar(dogru, adaylar, 0);
-
-        return {
-          question: `${toplamKitap} sayfalık kitabın 1. gün ${sayfa1}, 2. gün ${sayfa2} sayfasını okuyan ${getIsimTamlayan(ogrenci1)} okuması gereken kaç sayfası kalmıştır?`,
-          questionHTML: `
-            <div class="flex flex-col items-center justify-center w-full h-full my-auto gap-2 sm:gap-3 py-1 text-center">
-              <div class="px-4 py-2 bg-slate-900/90 rounded-2xl border border-amber-400 text-amber-200 font-bold text-xs sm:text-sm md:text-base max-w-md shadow-md">
-                📖 Toplam: ${toplamKitap} sayfa | 1. Gün: ${sayfa1} | 2. Gün: ${sayfa2}
-              </div>
-              <div class="text-base sm:text-lg md:text-xl font-black text-white text-center leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] max-w-lg px-2">
-                ${getIsimTamlayan(ogrenci1)} geriye okuması gereken <span class="text-amber-300 underline decoration-amber-400 font-black">kaç sayfası kalmıştır?</span>
-              </div>
-            </div>
-          `,
-          correct: dogru,
-          wrong: yanlis
-        };
-      } else {
-        const s1 = Math.floor(Math.random() * 200) + 150;
-        const fazlalik = Math.floor(Math.random() * 60) + 30;
-        const s2 = s1 + fazlalik;
-        const toplam = s1 + s2;
-
-        const dogru = toplam;
-        const adaylar = [s2, toplam + 10, toplam - 20, toplam + 100];
-        const yanlis = benzersizYanlislar(dogru, adaylar, 0);
-
-        return {
-          question: `${getIsimTamlayan(ogrenci1)} ${s1} bilyesi vardır. ${getIsimTamlayan(ogrenci2)} bilyeleri ${getIsimAyrilma(ogrenci1)} ${fazlalik} fazladır. İkisinin toplam kaç bilyesi vardır?`,
-          questionHTML: `
-            <div class="flex flex-col items-center justify-center w-full h-full my-auto gap-2 sm:gap-3 py-1 text-center">
-              <div class="px-4 py-2 bg-slate-900 rounded-2xl border border-blue-400 text-blue-200 font-bold text-xs sm:text-sm md:text-base max-w-md shadow-md">
-                ${ogrenci1}: ${s1} bilye | ${ogrenci2}: ${getIsimAyrilma(ogrenci1)} ${fazlalik} fazla
-              </div>
-              <div class="text-base sm:text-lg md:text-xl font-black text-white text-center leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] max-w-lg px-2">
-                İki arkadaşın <span class="text-amber-300 underline decoration-amber-400 font-black">toplam</span> kaç bilyesi vardır?
-              </div>
-            </div>
-          `,
-          correct: dogru,
-          wrong: yanlis
-        };
-      }
-    }
+    generate: generateGrade3ToplamaCikarma
   },
 
   // 3.3 Çarpma ve Bölme İşlemleri

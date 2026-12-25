@@ -2950,8 +2950,8 @@ export const OkumaYazmaGameModal: React.FC<OkumaYazmaGameModalProps> = ({
         </section>
 
         {/* ÖĞRENCİ SEÇİM DOCK (MEVCUT SINIF LİSTESİYLE UYUMLU) */}
-        {students.length > 0 && onSelectStudentForPlayer && onOpenRosterModal && (
-          <div className="shrink-0 pb-2">
+        {onSelectStudentForPlayer && onOpenRosterModal && (
+          <div className="w-full shrink-0 pb-1">
             <StudentAvatarDock
               students={students}
               currentGrade={1}

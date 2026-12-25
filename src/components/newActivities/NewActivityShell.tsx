@@ -140,13 +140,13 @@ export const NewActivityShell: React.FC<NewActivityShellProps> = ({
       </header>
 
       {/* Ana içerik */}
-      <main className="relative z-10 flex-1 overflow-y-auto px-2 sm:px-4 pb-4 pt-1">
+      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-2 sm:px-4 pb-2 pt-1">
         <div className={`${maxWidthClassName} mx-auto h-full`}>{children}</div>
       </main>
 
-      {/* Sınıf öğrenci avatar seçici (varsa) */}
-      {students.length > 0 && onSelectStudentForPlayer && (
-        <div className="fixed bottom-3 left-3 z-30 hidden lg:block">
+      {/* Sınıf öğrenci avatar seçici */}
+      {onSelectStudentForPlayer && (
+        <div className="relative z-20 w-full shrink-0 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
             students={students}
             currentGrade={grade}

@@ -309,11 +309,11 @@ export function setFirestoreQuotaExceeded(durationMs: number = 3600000 * 2): voi
   });
 }
 
-export function clearFirestoreQuotaExceeded(): void {
+export async function clearFirestoreQuotaExceeded(): Promise<void> {
   try {
     localStorage.removeItem(QUOTA_EXCEEDED_STORAGE_KEY);
   } catch {}
-  enableNetwork(db).catch(() => {});
+  await enableNetwork(db).catch(() => {});
 }
 
 // Serialize all Firestore writes sequentially so concurrent mutations never saturate WriteStream bandwidth
@@ -328,7 +328,7 @@ export async function safeSetDocWithQuotaGuard(
   ref: DocumentReference,
   data: Record<string, any>,
   options: SetOptions = { merge: true },
-  timeoutMs: number = 4500
+  timeoutMs: number = 12000
 ): Promise<boolean> {
   if (isFirestoreQuotaExceeded()) return false;
 
@@ -356,8 +356,7 @@ export async function safeSetDocWithQuotaGuard(
 
       const outcome = await Promise.race([writePromise, timeoutPromise]);
       if (outcome === 'timeout') {
-        setFirestoreQuotaExceeded();
-        console.warn('Firestore yazma isteği zaman aşımına uğradı (yazma bant genişliği veya günlük kota dolu olabilir). Yerel moda geçildi.');
+        console.warn('Firestore yazma isteği yavaş bağlantı nedeniyle zaman aşımına uğradı; sonraki işlemde tekrar denenecek.');
         return false;
       }
       return true;
@@ -421,6 +420,7 @@ export async function checkRedirectResult(): Promise<User | null> {
   try {
     const result = await getRedirectResult(auth);
     if (result && result.user) {
+      await clearFirestoreQuotaExceeded();
       await recordUserProfile(result.user);
       return result.user;
     }
@@ -455,6 +455,7 @@ export async function signInWithGoogle(): Promise<User> {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
+    await clearFirestoreQuotaExceeded();
     await recordUserProfile(user);
     return user;
   } catch (error: any) {

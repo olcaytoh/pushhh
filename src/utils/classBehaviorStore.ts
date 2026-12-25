@@ -1,6 +1,10 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, onSnapshot, setDoc, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '../firebase';
-import { isFirestoreQuotaExceeded } from '../services/cloudSyncService';
+import {
+  clearFirestoreQuotaExceeded,
+  isFirestoreQuotaExceeded,
+  setFirestoreQuotaExceeded,
+} from '../services/cloudSyncService';
 import { Student } from '../types/student';
 
 export type BehaviorSkillType = 'positive' | 'negative';
@@ -195,7 +199,8 @@ export function createDefaultClassBehaviorState(): ClassBehaviorState {
     archives: [],
     groups: [],
     studentAvatarMap: {},
-    updatedAt: new Date().toISOString(),
+    // Boş varsayılan durum asla buluttaki gerçek kayıtların önüne geçmesin
+    updatedAt: '',
   };
 }
 
@@ -256,16 +261,6 @@ export function loadClassBehaviorLocal(userId?: string | null): ClassBehaviorSta
     if (raw) {
       return normalizeState(JSON.parse(raw));
     }
-    // Misafir modundan giriş yapan öğretmen için önceki yerel kayıt varsa koru
-    if (userId && userId !== 'guest') {
-      const guestRaw = localStorage.getItem(`${STORAGE_PREFIX}_guest`);
-      if (guestRaw) {
-        const parsed = normalizeState(JSON.parse(guestRaw));
-        if (parsed.events.length > 0 || parsed.archives.length > 0 || parsed.groups.length > 0) {
-          return parsed;
-        }
-      }
-    }
   } catch (err) {
     console.warn('Class behavior local load error:', err);
   }
@@ -273,8 +268,76 @@ export function loadClassBehaviorLocal(userId?: string | null): ClassBehaviorSta
 }
 
 let cloudSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingCloudWrite: { userId: string; state: ClassBehaviorState } | null = null;
+let unloadListenerRegistered = false;
 
-export function saveClassBehaviorLocal(state: ClassBehaviorState, userId?: string | null): void {
+function isQuotaOrResourceExhausted(error: unknown): boolean {
+  const code = String((error as any)?.code || '').toLowerCase();
+  const msg = String((error as any)?.message || '').toLowerCase();
+  return (
+    code.includes('resource-exhausted') ||
+    msg.includes('resource-exhausted') ||
+    msg.includes('quota exceeded')
+  );
+}
+
+async function writeBehaviorStateToCloud(
+  userId: string,
+  state: ClassBehaviorState
+): Promise<boolean> {
+  if (!userId || userId === 'guest' || isFirestoreQuotaExceeded()) return false;
+  try {
+    const ref = doc(db, 'users', userId, 'data', 'class_behavior');
+    await setDoc(
+      ref,
+      {
+        userId,
+        payloadJson: JSON.stringify(state),
+        updatedAt: state.updatedAt || new Date().toISOString(),
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (error) {
+    if (isQuotaOrResourceExhausted(error)) {
+      setFirestoreQuotaExceeded();
+    }
+    console.warn('Firestore class_behavior sync error:', {
+      operationType: 'write',
+      path: `users/${userId}/data/class_behavior`,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+}
+
+export function flushPendingClassBehaviorCloudSync(): void {
+  if (cloudSaveTimer) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = null;
+  }
+  if (!pendingCloudWrite) return;
+  const { userId, state } = pendingCloudWrite;
+  pendingCloudWrite = null;
+  void writeBehaviorStateToCloud(userId, state);
+}
+
+function ensureUnloadFlushRegistered(): void {
+  if (unloadListenerRegistered || typeof window === 'undefined') return;
+  unloadListenerRegistered = true;
+  window.addEventListener('pagehide', flushPendingClassBehaviorCloudSync);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingClassBehaviorCloudSync();
+    }
+  });
+}
+
+export function saveClassBehaviorLocal(
+  state: ClassBehaviorState,
+  userId?: string | null,
+  immediateCloud = false
+): void {
   const stamped: ClassBehaviorState = {
     ...state,
     updatedAt: new Date().toISOString(),
@@ -289,7 +352,7 @@ export function saveClassBehaviorLocal(state: ClassBehaviorState, userId?: strin
 
   const effectiveUid = userId || auth?.currentUser?.uid;
   if (effectiveUid && effectiveUid !== 'guest') {
-    scheduleClassBehaviorCloudSync(effectiveUid, stamped);
+    scheduleClassBehaviorCloudSync(effectiveUid, stamped, immediateCloud);
   }
 }
 
@@ -310,97 +373,246 @@ export function scheduleClassBehaviorCloudSync(
   immediate = false
 ): void {
   if (!userId || userId === 'guest' || isFirestoreQuotaExceeded()) return;
+  ensureUnloadFlushRegistered();
 
   if (cloudSaveTimer) {
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer = null;
   }
 
-  const performWrite = async () => {
+  if (immediate) {
+    pendingCloudWrite = null;
+    void writeBehaviorStateToCloud(userId, state);
+  } else {
+    pendingCloudWrite = { userId, state };
+    cloudSaveTimer = setTimeout(() => {
+      cloudSaveTimer = null;
+      const toWrite = pendingCloudWrite;
+      pendingCloudWrite = null;
+      if (toWrite) {
+        void writeBehaviorStateToCloud(toWrite.userId, toWrite.state);
+      }
+    }, 1000);
+  }
+}
+
+function applyRemoteBehaviorStateLocally(
+  userId: string,
+  remote: ClassBehaviorState
+): ClassBehaviorState {
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(remote));
+    window.dispatchEvent(new CustomEvent(UPDATE_EVENT_NAME, { detail: remote }));
+  } catch {}
+  return remote;
+}
+
+export interface LoadClassBehaviorCloudOptions {
+  forceServer?: boolean;
+  forceReplaceLocal?: boolean;
+  clearQuotaLock?: boolean;
+}
+
+export interface ClassBehaviorCloudFetchResult {
+  state: ClassBehaviorState | null;
+  status: 'loaded' | 'empty' | 'quota_locked' | 'error';
+  updatedAt: string | null;
+  eventCount: number;
+  keptNewerLocal?: boolean;
+  errorMessage?: string;
+}
+
+function shouldApplyRemoteOverLocal(
+  local: ClassBehaviorState,
+  remote: ClassBehaviorState,
+  forceReplaceLocal: boolean
+): boolean {
+  if (forceReplaceLocal) return true;
+  if (local.events.length === 0 && local.archives.length === 0) return true;
+  if (!local.updatedAt) return true;
+  if (!remote.updatedAt) return false;
+  return remote.updatedAt >= local.updatedAt;
+}
+
+function isBetterRemoteCandidate(
+  candidate: ClassBehaviorState,
+  currentBest: ClassBehaviorState | null
+): boolean {
+  if (!currentBest) return true;
+  const candTs = candidate.updatedAt || '';
+  const bestTs = currentBest.updatedAt || '';
+  if (candTs !== bestTs) return candTs > bestTs;
+  return candidate.events.length > currentBest.events.length;
+}
+
+/**
+ * Buluttaki sınıf davranış verisini SADECE OKUR (asla bulutu ezmez).
+ * Sunucudan güncel kopyayı çeker, hem UID hem e-posta yolunu kontrol ederek en yeni kaydı seçer.
+ */
+export async function fetchClassBehaviorFromCloudDetailed(
+  userId: string,
+  userEmail?: string | null,
+  options: LoadClassBehaviorCloudOptions = {}
+): Promise<ClassBehaviorCloudFetchResult> {
+  if (!userId || userId === 'guest') {
+    return { state: null, status: 'empty', updatedAt: null, eventCount: 0 };
+  }
+
+  if (options.clearQuotaLock) {
+    await clearFirestoreQuotaExceeded();
+  } else if (isFirestoreQuotaExceeded()) {
+    return {
+      state: null,
+      status: 'quota_locked',
+      updatedAt: null,
+      eventCount: 0,
+      errorMessage: 'Bulut bağlantı kilidi aktif.',
+    };
+  }
+
+  const candidatePaths: string[] = [userId];
+  const cleanEmail = (userEmail || '').trim().toLowerCase();
+  if (cleanEmail && cleanEmail !== userId.toLowerCase()) {
+    candidatePaths.push(cleanEmail);
+  }
+
+  let bestRemote: ClassBehaviorState | null = null;
+  let lastErrorMessage: string | undefined;
+
+  for (const ownerKey of candidatePaths) {
     try {
-      if (isFirestoreQuotaExceeded()) return;
-      const ref = doc(db, 'users', userId, 'data', 'class_behavior');
-      await setDoc(
-        ref,
-        {
-          userId,
-          payloadJson: JSON.stringify(state),
-          updatedAt: state.updatedAt || new Date().toISOString(),
-        },
-        { merge: true }
-      );
+      const ref = doc(db, 'users', ownerKey, 'data', 'class_behavior');
+      let snap;
+      if (options.forceServer !== false) {
+        try {
+          snap = await getDocFromServer(ref);
+        } catch (serverErr) {
+          if (isQuotaOrResourceExhausted(serverErr)) {
+            throw serverErr;
+          }
+          // Çevrimdışıysa yerel SDK önbelleğine düş
+          snap = await getDoc(ref);
+        }
+      } else {
+        snap = await getDoc(ref);
+      }
+
+      if (!snap.exists()) continue;
+      const data = snap.data();
+      if (data && typeof data.payloadJson === 'string') {
+        const parsed = normalizeState(JSON.parse(data.payloadJson));
+        if (isBetterRemoteCandidate(parsed, bestRemote)) {
+          bestRemote = parsed;
+        }
+      }
     } catch (error) {
-      console.warn('Firestore class_behavior sync error:', {
-        operationType: 'write',
+      if (isQuotaOrResourceExhausted(error)) {
+        setFirestoreQuotaExceeded();
+        return {
+          state: null,
+          status: 'quota_locked',
+          updatedAt: null,
+          eventCount: 0,
+          errorMessage: 'Firebase günlük okuma/yazma kotası geçici olarak doldu.',
+        };
+      }
+      lastErrorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Firestore class_behavior load error:', {
+        operationType: 'get',
+        path: `users/${ownerKey}/data/class_behavior`,
+        error: lastErrorMessage,
+      });
+    }
+  }
+
+  if (!bestRemote) {
+    if (lastErrorMessage) {
+      return {
+        state: null,
+        status: 'error',
+        updatedAt: null,
+        eventCount: 0,
+        errorMessage: lastErrorMessage,
+      };
+    }
+    return { state: null, status: 'empty', updatedAt: null, eventCount: 0 };
+  }
+
+  const local = loadClassBehaviorLocal(userId);
+  if (shouldApplyRemoteOverLocal(local, bestRemote, Boolean(options.forceReplaceLocal))) {
+    const applied = applyRemoteBehaviorStateLocally(userId, bestRemote);
+    return {
+      state: applied,
+      status: 'loaded',
+      updatedAt: applied.updatedAt || null,
+      eventCount: applied.events.length,
+    };
+  }
+
+  return {
+    state: local,
+    status: 'loaded',
+    updatedAt: bestRemote.updatedAt || null,
+    eventCount: bestRemote.events.length,
+    keptNewerLocal: true,
+  };
+}
+
+/**
+ * Buluttaki sınıf davranış verisini SADECE OKUR (asla bulutu ezmez).
+ * Bulutta kayıt varsa cihazdaki eski/boş yerel önbelleği buluttaki gerçek kayıtla günceller.
+ */
+export async function loadClassBehaviorFromCloud(
+  userId: string,
+  userEmail?: string | null,
+  options: LoadClassBehaviorCloudOptions = {}
+): Promise<ClassBehaviorState | null> {
+  const result = await fetchClassBehaviorFromCloudDetailed(userId, userEmail, options);
+  return result.state;
+}
+
+/**
+ * Sınıf ekranı açıkken buluttaki (ör. okul akıllı tahtasındaki) güncellemeleri canlı dinler.
+ * Asla onSnapshot içinde geri yazma yapmaz.
+ */
+export function subscribeClassBehaviorFromCloud(
+  userId: string,
+  onUpdate: (state: ClassBehaviorState) => void
+): Unsubscribe {
+  if (!userId || userId === 'guest' || isFirestoreQuotaExceeded()) {
+    return () => {};
+  }
+  const ref = doc(db, 'users', userId, 'data', 'class_behavior');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (!snap.exists()) return;
+      const data = snap.data();
+      if (data && typeof data.payloadJson === 'string') {
+        try {
+          const remote = normalizeState(JSON.parse(data.payloadJson));
+          const local = loadClassBehaviorLocal(userId);
+          if (shouldApplyRemoteOverLocal(local, remote, false)) {
+            applyRemoteBehaviorStateLocally(userId, remote);
+            onUpdate(remote);
+          }
+        } catch (parseErr) {
+          console.warn('Firestore class_behavior snapshot parse error:', parseErr);
+        }
+      }
+    },
+    (error) => {
+      if (isQuotaOrResourceExhausted(error)) {
+        setFirestoreQuotaExceeded();
+      }
+      console.warn('Firestore class_behavior snapshot error:', {
+        operationType: 'get',
         path: `users/${userId}/data/class_behavior`,
         error: error instanceof Error ? error.message : String(error),
       });
     }
-  };
-
-  if (immediate) {
-    void performWrite();
-  } else {
-    cloudSaveTimer = setTimeout(() => {
-      cloudSaveTimer = null;
-      void performWrite();
-    }, 1500);
-  }
-}
-
-function mergeBehaviorStates(local: ClassBehaviorState, remote: ClassBehaviorState): ClassBehaviorState {
-  const localTs = new Date(local.updatedAt || 0).getTime();
-  const remoteTs = new Date(remote.updatedAt || 0).getTime();
-
-  // Arşivleri ID'ye göre birleştir (hiçbir geçmiş dönem kaybolmasın)
-  const archiveMap = new Map<string, ClassBehaviorArchive>();
-  for (const a of remote.archives) archiveMap.set(a.id, a);
-  for (const a of local.archives) archiveMap.set(a.id, a);
-  const mergedArchives = Array.from(archiveMap.values()).sort(
-    (a, b) => new Date(b.archivedAt).getTime() - new Date(a.archivedAt).getTime()
   );
-
-  // En güncel aktif durumu temel al
-  const newer = remoteTs >= localTs ? remote : local;
-  const older = remoteTs >= localTs ? local : remote;
-
-  return {
-    skills: newer.skills.length > 0 ? newer.skills : older.skills,
-    events: newer.events,
-    archives: mergedArchives,
-    groups: newer.groups.length > 0 ? newer.groups : older.groups,
-    studentAvatarMap: {
-      ...older.studentAvatarMap,
-      ...newer.studentAvatarMap,
-    },
-    updatedAt: newer.updatedAt || new Date().toISOString(),
-  };
-}
-
-export async function loadClassBehaviorFromCloud(userId: string): Promise<ClassBehaviorState | null> {
-  if (!userId || userId === 'guest' || isFirestoreQuotaExceeded()) return null;
-  try {
-    const ref = doc(db, 'users', userId, 'data', 'class_behavior');
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
-    const data = snap.data();
-    if (data && typeof data.payloadJson === 'string') {
-      const remote = normalizeState(JSON.parse(data.payloadJson));
-      const local = loadClassBehaviorLocal(userId);
-      const merged = mergeBehaviorStates(local, remote);
-      try {
-        localStorage.setItem(getStorageKey(userId), JSON.stringify(merged));
-      } catch {}
-      return merged;
-    }
-  } catch (error) {
-    console.warn('Firestore class_behavior load error:', {
-      operationType: 'get',
-      path: `users/${userId}/data/class_behavior`,
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-  return null;
 }
 
 export function computeStudentBehaviorSummary(
@@ -470,8 +682,30 @@ export function computeGradeBehaviorSummaries(
   let totalNegativePoints = 0;
   let totalEvents = 0;
 
+  const knownIds = new Set(gradeStudents.map((s) => s.id));
+  const normalizeName = (n: string) => n.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr');
+
+  // Cihazlar arası öğrenci ID'si farklılaşmışsa benzersiz isim eşleşmesiyle puanları doğru öğrenciye bağla
+  const uniqueNameToStudentId = new Map<string, string>();
+  const duplicateNames = new Set<string>();
   for (const stu of gradeStudents) {
-    const summary = computeStudentBehaviorSummary(events, stu.id, stu.name, grade);
+    const norm = normalizeName(stu.name);
+    if (uniqueNameToStudentId.has(norm)) {
+      duplicateNames.add(norm);
+    } else {
+      uniqueNameToStudentId.set(norm, stu.id);
+    }
+  }
+  duplicateNames.forEach((n) => uniqueNameToStudentId.delete(n));
+
+  const resolvedEvents = events.map((ev) => {
+    if (ev.grade !== grade || knownIds.has(ev.studentId)) return ev;
+    const matchedId = uniqueNameToStudentId.get(normalizeName(ev.studentName || ''));
+    return matchedId ? { ...ev, studentId: matchedId } : ev;
+  });
+
+  for (const stu of gradeStudents) {
+    const summary = computeStudentBehaviorSummary(resolvedEvents, stu.id, stu.name, grade);
     byStudentId[stu.id] = summary;
     list.push(summary);
     totalPositivePoints += summary.positivePoints;
@@ -480,15 +714,14 @@ export function computeGradeBehaviorSummaries(
   }
 
   // Öğrenci listesinde olmayıp geçmiş etkinlikte puanı kalmış öğrenci varsa ekle
-  const knownIds = new Set(gradeStudents.map((s) => s.id));
   const extraIds = new Map<string, string>();
-  for (const ev of events) {
+  for (const ev of resolvedEvents) {
     if (ev.grade === grade && !knownIds.has(ev.studentId) && !extraIds.has(ev.studentId)) {
       extraIds.set(ev.studentId, ev.studentName);
     }
   }
   extraIds.forEach((stuName, stuId) => {
-    const summary = computeStudentBehaviorSummary(events, stuId, stuName, grade);
+    const summary = computeStudentBehaviorSummary(resolvedEvents, stuId, stuName, grade);
     byStudentId[stuId] = summary;
     list.push(summary);
     totalPositivePoints += summary.positivePoints;

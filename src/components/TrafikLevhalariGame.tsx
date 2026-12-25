@@ -546,19 +546,17 @@ export const TrafikLevhalariGame: React.FC<TrafikLevhalariGameProps> = ({
       </div>
 
       {/* ─── ÖĞRENCİ AVATAR DOCK ─── */}
-      {students.length > 0 && (
-        <div className="relative z-20 shrink-0">
-          <StudentAvatarDock
-            students={students}
-            selectedStudentIds={selectedStudentIds}
-            onSelectStudentForPlayer={onSelectStudentForPlayer || ((_, id) => onSelectStudent?.(id))}
-            onOpenRosterModal={() => onOpenRoster?.()}
-            playMp3={playMp3}
-            currentGrade={2}
-            playerCount={1}
-          />
-        </div>
-      )}
+      <div className="relative z-20 w-full shrink-0 px-1 sm:px-2 pb-0.5">
+        <StudentAvatarDock
+          students={students}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={onSelectStudentForPlayer || ((_, id) => onSelectStudent?.(id))}
+          onOpenRosterModal={() => onOpenRoster?.()}
+          playMp3={playMp3}
+          currentGrade={2}
+          playerCount={1}
+        />
+      </div>
 
       {/* ─── SORU HARİTASI ─── */}
       {showQuestionMap && (

@@ -130,6 +130,7 @@ import {
   mergeGroupStats,
   getLocalLastSyncedAt,
   isFirestoreQuotaExceeded,
+  clearFirestoreQuotaExceeded,
   onFirestoreQuotaExceeded,
   getCloudSyncMode,
   setCloudSyncMode,
@@ -243,6 +244,7 @@ import {
   deduplicateStudents
 } from './utils/studentStore';
 import { getCurriculumTopicsForGrade } from './utils/topicHelper';
+import { loadClassBehaviorFromCloud } from './utils/classBehaviorStore';
 import { StudentAvatarDock } from './components/StudentAvatarDock';
 const StudentRosterModal = lazyComponent(() => import('./components/StudentRosterModal'), 'StudentRosterModal');
 const OdevAkvaryumuModal = lazyComponent(() => import('./components/OdevAkvaryumuModal'), 'OdevAkvaryumuModal');
@@ -3633,8 +3635,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
         setIsCloudSyncing(true);
         try {
-          // 3. Load from Firestore Cloud
-          const cloudData = await loadUserDataFromCloud(user.uid, user.email);
+          // Eski zaman aşımı kilitlerinin buluttan okumayı engellemesini önle (salt okunur)
+          await clearFirestoreQuotaExceeded();
+          // 3. Load from Firestore Cloud (including class_behavior points, read-only)
+          const [cloudData] = await Promise.all([
+            loadUserDataFromCloud(user.uid, user.email),
+            loadClassBehaviorFromCloud(user.uid, user.email, { forceServer: true }),
+          ]);
           let finalStudents = userLocalStudents;
 
           if (cloudData && Array.isArray(cloudData.students) && cloudData.students.length > 0) {
@@ -3857,6 +3864,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (now - lastTabCloudRefreshRef.current < 300000) return;
         lastTabCloudRefreshRef.current = now;
         const u = auth.currentUser;
+        void loadClassBehaviorFromCloud(u.uid, u.email, { forceServer: true });
         loadUserDataFromCloud(u.uid, u.email).then(cData => {
           if (!cData) return;
           isApplyingCloudUpdateRef.current = true;
@@ -4069,7 +4077,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     }
     setIsCloudSyncing(true);
     try {
-      const cloudData = await loadUserDataFromCloud(currentUser.uid, currentUser.email);
+      await clearFirestoreQuotaExceeded();
+      const [cloudData] = await Promise.all([
+        loadUserDataFromCloud(currentUser.uid, currentUser.email),
+        loadClassBehaviorFromCloud(currentUser.uid, currentUser.email, {
+          forceServer: true,
+          forceReplaceLocal: true,
+          clearQuotaLock: true,
+        }),
+      ]);
       if (cloudData) {
         if (cloudData.students && Array.isArray(cloudData.students) && cloudData.students.length > 0) {
           const mergedStudents = mergeStudentLists(students, cloudData.students, currentUser.email);
@@ -12668,8 +12684,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           const cleanTheme = getCleanArithmeticTheme(0);
           const qNum1P = Math.min((score || 0) + 1, 10);
           return (
-            <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-1.5 sm:py-2.5 px-2 sm:px-4 max-w-[1850px] mx-auto">
-              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10">
+            <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
+              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink pb-1">
                 <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative h-full`}>
                   {/* Üst Temiz Başlık Çubuğu */}
                   <div className={`shrink-0 bg-white border-b-2 ${cleanTheme.headerBorder} px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2`}>
@@ -12739,6 +12755,31 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                   </div>
                 </div>
               </div>
+
+              {/* EN ALTTA TEK SIRA ÖĞRENCİ LİSTESİ (1 KİŞİLİK ALT ALTA İŞLEM MODU) */}
+              {students && (currentUser || students.length > 0) && (
+                <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-0.5 mt-auto">
+                  <StudentAvatarDock
+                    students={students}
+                    currentGrade={activeGradeNumber}
+                    playerCount={1}
+                    selectedStudentIds={[selectedStudentIds[0] || null]}
+                    onSelectStudentForPlayer={(_pIdx, studentId) => {
+                      playMp3?.('/op.mp3');
+                      setSelectedStudentIds(prev => [
+                        prev[0] === studentId ? null : studentId,
+                        prev[1] || null,
+                        prev[2] || null
+                      ]);
+                    }}
+                    onOpenRosterModal={(gradeToOpen) => {
+                      setRosterModalGrade(gradeToOpen || activeGradeNumber);
+                      setShowStudentRosterModal(true);
+                    }}
+                    playMp3={playMp3}
+                  />
+                </div>
+              )}
             </div>
           );
         }
@@ -15526,6 +15567,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          students={students}
+          currentGrade={selectedGrade || 2}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);
           }}
@@ -15582,6 +15638,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          students={students}
+          currentGrade={selectedGrade || 2}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);
           }}
@@ -15603,6 +15674,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          students={students}
+          currentGrade={selectedGrade || 2}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);
           }}
@@ -15624,6 +15710,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          students={students}
+          currentGrade={selectedGrade || 2}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);
           }}
@@ -15645,6 +15746,21 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          students={students}
+          currentGrade={selectedGrade || 2}
+          selectedStudentIds={selectedStudentIds}
+          onSelectStudentForPlayer={(pIdx, id) => {
+            setSelectedStudentIds(prev => {
+              const updated = [...prev];
+              updated[pIdx] = id;
+              return updated;
+            });
+            if (id) playMp3?.('/ding.mp3');
+          }}
+          onOpenRosterModal={(grade) => {
+            setRosterModalGrade(grade || selectedGrade || 2);
+            setShowStudentRosterModal(true);
+          }}
           onGameCompleted={(winnerIdx, pCount) => {
             handleUniversalGameCompleted(winnerIdx, pCount);
           }}

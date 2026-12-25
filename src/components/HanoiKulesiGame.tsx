@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { ActivityBackground } from './ActivityBackground';
 import { useAppLanguage } from '../utils/appLanguage';
+import { Student } from '../types/student';
+import { StudentAvatarDock } from './StudentAvatarDock';
 
 interface HanoiKulesiGameProps {
   onClose: () => void;
@@ -24,6 +26,11 @@ interface HanoiKulesiGameProps {
   onNextActivity?: () => void;
   playMp3?: (src: string, onEnded?: () => void) => void;
   onGameCompleted?: (winnerPlayerIndex: number | null, playerCount: number) => void;
+  students?: Student[];
+  currentGrade?: number | null;
+  selectedStudentIds?: (string | null)[];
+  onSelectStudentForPlayer?: (pIdx: number, id: string | null) => void;
+  onOpenRosterModal?: (grade?: number) => void;
 }
 
 type DiskCount = 3 | 4 | 5 | 6;
@@ -85,7 +92,13 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
   onGoHome,
   onPrevActivity,
   onNextActivity,
+  playMp3,
   onGameCompleted,
+  students = [],
+  currentGrade = 2,
+  selectedStudentIds = [null, null, null],
+  onSelectStudentForPlayer,
+  onOpenRosterModal,
 }) => {
   const { lang } = useAppLanguage();
   const isEn = lang === 'en';
@@ -646,6 +659,20 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           </div>
         </section>
       </main>
+
+      {onSelectStudentForPlayer && onOpenRosterModal && (
+        <div className="relative z-20 w-full shrink-0 px-1 sm:px-2 pb-0.5">
+          <StudentAvatarDock
+            students={students}
+            currentGrade={currentGrade || 2}
+            playerCount={1}
+            selectedStudentIds={selectedStudentIds}
+            onSelectStudentForPlayer={onSelectStudentForPlayer}
+            onOpenRosterModal={onOpenRosterModal}
+            playMp3={playMp3}
+          />
+        </div>
+      )}
     </div>
   );
 };

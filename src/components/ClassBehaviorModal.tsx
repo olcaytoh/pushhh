@@ -20,6 +20,7 @@ import {
   Undo2,
   Sparkles,
   GripVertical,
+  RefreshCw,
 } from 'lucide-react';
 import classMeadowBg from '../assets/images/class_meadow_bg_1798143643617.jpg';
 import { Student } from '../types/student';
@@ -42,6 +43,8 @@ import {
   archiveAndResetGradeBehavior,
   computeGradeBehaviorSummaries,
   extractRegisteredClasses,
+  fetchClassBehaviorFromCloudDetailed,
+  flushPendingClassBehaviorCloudSync,
   formatStudentGivenName,
   loadClassBehaviorFromCloud,
   loadClassBehaviorLocal,
@@ -49,6 +52,7 @@ import {
   saveClassBehaviorLocal,
   saveLastSelectedClass,
   scheduleClassBehaviorCloudSync,
+  subscribeClassBehaviorFromCloud,
 } from '../utils/classBehaviorStore';
 import { AVATAR_OPTIONS } from '../utils/studentStore';
 
@@ -199,6 +203,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     eventIds: string[];
   } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isRefreshingCloud, setIsRefreshingCloud] = useState(false);
 
   // Rastgele seçilen öğrenci vurgusu
   const [highlightedStudentId, setHighlightedStudentId] = useState<string | null>(null);
@@ -235,11 +240,20 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    let active = true;
     const loaded = loadClassBehaviorLocal(currentUser?.uid);
     setBehaviorState(loaded);
+
+    let unsubscribeCloud: (() => void) | null = null;
     if (currentUser?.uid) {
-      void loadClassBehaviorFromCloud(currentUser.uid).then((merged) => {
-        if (merged) setBehaviorState(merged);
+      void loadClassBehaviorFromCloud(currentUser.uid, currentUser.email, {
+        forceServer: true,
+        clearQuotaLock: true,
+      }).then((remote) => {
+        if (active && remote) setBehaviorState(remote);
+      });
+      unsubscribeCloud = subscribeClassBehaviorFromCloud(currentUser.uid, (remote) => {
+        if (active) setBehaviorState(remote);
       });
     }
     // Artı ve eksi seslerini anında çalması için önceden yükle
@@ -249,7 +263,13 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       const a2 = new Audio(EKSI_SOUND_URL);
       a2.preload = 'auto';
     } catch {}
-  }, [isOpen, currentUser?.uid]);
+
+    return () => {
+      active = false;
+      if (unsubscribeCloud) unsubscribeCloud();
+      flushPendingClassBehaviorCloudSync();
+    };
+  }, [isOpen, currentUser?.uid, currentUser?.email]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -318,10 +338,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
   const persistState = (next: ClassBehaviorState, immediateCloud = false) => {
     setBehaviorState(next);
-    saveClassBehaviorLocal(next, currentUser?.uid);
-    if (immediateCloud && currentUser?.uid) {
-      scheduleClassBehaviorCloudSync(currentUser.uid, next, true);
-    }
+    saveClassBehaviorLocal(next, currentUser?.uid, immediateCloud);
   };
 
   const registeredClasses = useMemo(() => extractRegisteredClasses(students), [students]);
@@ -530,6 +547,53 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     }, 4500);
   };
 
+  const handleRefreshFromCloud = async () => {
+    if (!currentUser?.uid || isRefreshingCloud) return;
+    setIsRefreshingCloud(true);
+    playMp3?.('/op.mp3');
+    try {
+      const res = await fetchClassBehaviorFromCloudDetailed(
+        currentUser.uid,
+        currentUser.email,
+        {
+          forceServer: true,
+          forceReplaceLocal: true,
+          clearQuotaLock: true,
+        }
+      );
+      if (res.status === 'loaded' && res.state) {
+        setBehaviorState(res.state);
+        const dateStr = res.updatedAt
+          ? new Date(res.updatedAt).toLocaleString('tr-TR', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : 'bilinmiyor';
+        showFeedbackToast(
+          `Buluttan yenilendi: ${res.eventCount} puan kaydı (Son kayıt: ${dateStr})`,
+          1,
+          []
+        );
+      } else if (res.status === 'empty') {
+        showFeedbackToast(
+          'Bulutta bu hesap için kayıtlı sınıf puanı bulunamadı.',
+          -1,
+          []
+        );
+      } else {
+        showFeedbackToast(
+          res.errorMessage || 'Buluttan puanlar okunamadı. İnternet bağlantısını kontrol edin.',
+          -1,
+          []
+        );
+      }
+    } finally {
+      setIsRefreshingCloud(false);
+    }
+  };
+
   const handleAwardSkill = (skill: BehaviorSkill) => {
     if (!awardTarget) return;
 
@@ -573,7 +637,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       events: [...behaviorState.events, ...newEvents],
       updatedAt: nowIso,
     };
-    persistState(nextState);
+    persistState(nextState, true);
 
     const soundUrl = skill.points > 0 ? ARTI_SOUND_URL : EKSI_SOUND_URL;
     if (playMp3) {
@@ -610,7 +674,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       events: behaviorState.events.filter((e) => !removeSet.has(e.id)),
       updatedAt: new Date().toISOString(),
     };
-    persistState(nextState);
+    persistState(nextState, true);
     if (toast && toast.eventIds.some((id) => removeSet.has(id))) {
       setToast(null);
     }
@@ -1327,8 +1391,26 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
               </button>
             </div>
 
-            {/* SAĞ: Puan Geçmişi + Kapat */}
+            {/* SAĞ: Buluttan Yenile + Puan Geçmişi + Kapat */}
             <div className="flex items-center justify-end gap-2 shrink-0">
+              {currentUser?.uid && (
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshFromCloud()}
+                  disabled={isRefreshingCloud}
+                  className="h-10 px-3 rounded-full border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 text-slate-700 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 disabled:opacity-60"
+                  title="Buluttaki son puanları indir (buluttaki veriyi değiştirmez)"
+                >
+                  <RefreshCw
+                    size={15}
+                    className={`shrink-0 text-sky-600 ${isRefreshingCloud ? 'animate-spin' : ''}`}
+                  />
+                  <span className="hidden md:inline">
+                    {isRefreshingCloud ? 'Çekiliyor...' : 'Buluttan Yenile'}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
