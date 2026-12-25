@@ -292,23 +292,27 @@ export function buildClassAvatarAssignments(
 }
 
 /**
- * public/sinif2 klasöründeki şeffaf PNG karakteri keskin ve gölgeli şekilde çizer.
+ * public/sinif2 klasöründeki şeffaf PNG karakteri tüm karakterler aynı
+ * size×size kare kutu içinde ve aynı taban çizgisinde duracak şekilde çizer.
  */
 export const MonsterAvatarSVG: React.FC<{
   avatar: ClassMonsterAvatar;
   size?: number;
   className?: string;
 }> = ({ avatar, size = 76, className = '' }) => (
-  <img
-    src={avatar.imageUrl}
-    alt={avatar.label}
-    width={size}
-    height={size}
-    loading="lazy"
-    decoding="async"
-    referrerPolicy="no-referrer"
-    className={`object-contain select-none pointer-events-none drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)] ${className}`}
-  />
+  <span
+    style={{ width: `${size}px`, height: `${size}px` }}
+    className={`inline-flex items-end justify-center shrink-0 overflow-visible select-none pointer-events-none ${className}`}
+  >
+    <img
+      src={avatar.imageUrl}
+      alt={avatar.label}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className="w-full h-full object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)]"
+    />
+  </span>
 );
 
 /** Tüm Sınıf ("Sınıf") kartı için referans karakterlerden oluşan 3'lü sevimli grup ikonu */
@@ -324,14 +328,15 @@ export const ClassGroupAvatarSVG: React.FC<{ size?: number; className?: string }
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center select-none pointer-events-none ${className}`}
+      style={{ width: `${size}px`, height: `${size}px` }}
+      className={`relative inline-flex items-center justify-center shrink-0 select-none pointer-events-none ${className}`}
       aria-hidden="true"
     >
       <svg
         width={size}
         height={size}
         viewBox="0 0 100 100"
-        className="overflow-visible"
+        className="w-full h-full overflow-visible"
       >
         <circle cx="50" cy="54" r="42" fill="#F3E8FF" />
         <circle cx="50" cy="54" r="36" fill="#FFFFFF" />
