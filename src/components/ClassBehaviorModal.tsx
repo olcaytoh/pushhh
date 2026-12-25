@@ -443,6 +443,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
   }, [behaviorState.events, gradeStudents, selectedGrade, selectedClassName]);
 
   const filteredHistoryGroups = useMemo(() => {
+    if (!historyOpen) return [];
     const list = classHistoryEvents.filter((ev) => {
       if (historyFilter === 'positive') return ev.delta > 0;
       if (historyFilter === 'negative') return ev.delta < 0;
@@ -485,7 +486,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       bucket.items.push(ev);
     }
     return groups;
-  }, [classHistoryEvents, historyFilter]);
+  }, [historyOpen, classHistoryEvents, historyFilter]);
 
   const gradeArchivesCount = useMemo(
     () => behaviorState.archives.filter((a) => a.grade === selectedGrade).length,
@@ -900,20 +901,201 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     );
   };
 
+  // Tekil öğrenci modalında son işlemler (memoize)
+  const targetStudentId = awardTarget?.kind === 'student' ? awardTarget.student.id : null;
+  const targetStudentRecentEvents = useMemo(() => {
+    if (!targetStudentId) return [];
+    const res: BehaviorPointEvent[] = [];
+    for (let i = behaviorState.events.length - 1; i >= 0 && res.length < 5; i--) {
+      const e = behaviorState.events[i];
+      if (e.studentId === targetStudentId && e.grade === selectedGrade) {
+        res.push(e);
+      }
+    }
+    return res;
+  }, [behaviorState.events, targetStudentId, selectedGrade]);
+
+  // Öğrenci ızgarasını memoize et: puan modalı açılıp kapandığında veya sekme değiştiğinde
+  // arkadaki 25+ öğrenci kartı hiç yeniden render edilmez (akıllı tahtada sıfır kasma).
+  const studentGridSection = useMemo(() => {
+    if (gradeStudents.length === 0 && !searchQuery.trim()) {
+      return (
+        <div className="max-w-lg mx-auto my-12 text-center bg-white/95 border border-white shadow-lg rounded-3xl p-8">
+          <div className="flex justify-center mb-3">
+            <ClassGroupAvatarSVG size={88} />
+          </div>
+          <h2 className="text-xl font-extrabold text-slate-900">
+            {selectedClassName || `${selectedGrade}. Sınıf`} — Henüz Öğrenci Yok
+          </h2>
+          <p className="text-sm text-slate-600 mt-2">
+            Aşağıdaki butondan yeni öğrenci ekleyebilir veya sol taraftan kayıtlı
+            sınıfınızı seçebilirsiniz.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              playMp3?.('/op.mp3');
+              setNewStudentClassName(selectedClassName || `${selectedGrade}-A`);
+              setAddStudentOpen(true);
+            }}
+            className="mt-5 px-5 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
+          >
+            <Plus size={18} />
+            <span>{selectedGrade}. Sınıfa Öğrenci Ekle</span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`grid ${gridLayout.gridColsClass} ${gridLayout.gapClass} items-stretch`}>
+        {/* 1. KART: TÜM SINIF ("Sınıf") */}
+        {!searchQuery.trim() && (
+          <button
+            type="button"
+            onClick={() => {
+              playMp3?.('/op.mp3');
+              setSkillTab('positive');
+              setIsEditingSkills(false);
+              setSkillFormOpen(false);
+              setAwardTarget({ kind: 'whole_class' });
+            }}
+            className={`group relative flex flex-col items-center justify-start ${gridLayout.cardPaddingClass} rounded-2xl border border-transparent hover:border-white/90 hover:bg-white/70 transition-colors duration-75 cursor-pointer touch-manipulation`}
+            title="Tüm sınıfa toplu puan ver"
+          >
+            <div className="relative inline-flex items-center justify-center shrink-0">
+              <ClassGroupAvatarSVG size={gridLayout.avatarSize} />
+              <div className="absolute -top-1 -right-1">
+                {renderScoreBadge(gradeBehaviorStats.totalNetPoints, gridLayout.badgeSize)}
+              </div>
+            </div>
+            <span
+              className={`mt-1.5 inline-block px-2 py-0.5 rounded-full bg-white/92 shadow-2xs font-extrabold ${gridLayout.nameTextClass} text-slate-900 tracking-tight leading-tight text-center`}
+            >
+              Sınıf
+            </span>
+          </button>
+        )}
+
+        {/* ÖĞRENCİ KARTLARI */}
+        {filteredStudents.map((stu) => {
+          const summary = gradeBehaviorStats.byStudentId[stu.id];
+          const netPoints = summary?.netPoints ?? 0;
+          const monsterAvatar =
+            classAvatarMap[stu.id] ||
+            getStudentMonsterAvatar(stu.id, stu.name, behaviorState.studentAvatarMap);
+          const displayGivenName = formatStudentGivenName(stu.name);
+          const isChecked = selectedMultiIds.includes(stu.id);
+          const isHighlighted = highlightedStudentId === stu.id;
+
+          return (
+            <button
+              key={stu.id}
+              type="button"
+              onClick={() => {
+                playMp3?.('/op.mp3');
+                if (multiSelectMode) {
+                  setSelectedMultiIds((prev) =>
+                    prev.includes(stu.id)
+                      ? prev.filter((id) => id !== stu.id)
+                      : [...prev, stu.id]
+                  );
+                } else {
+                  setSkillTab('positive');
+                  setIsEditingSkills(false);
+                  setSkillFormOpen(false);
+                  setAvatarPickerOpen(false);
+                  setAwardTarget({ kind: 'student', student: stu });
+                }
+              }}
+              title={stu.name}
+              className={`group relative flex flex-col items-center justify-start ${gridLayout.cardPaddingClass} rounded-2xl border transition-colors duration-75 cursor-pointer touch-manipulation ${
+                isHighlighted
+                  ? 'border-violet-500 bg-violet-50/95 ring-4 ring-violet-300/70 shadow-md'
+                  : isChecked
+                  ? 'border-violet-400 bg-white/85 shadow-xs'
+                  : 'border-transparent hover:border-white/90 hover:bg-white/70'
+              }`}
+            >
+              {/* Çoklu seçim yuvarlak kutucuğu */}
+              {multiSelectMode && (
+                <span
+                  className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors z-10 ${
+                    isChecked
+                      ? 'bg-violet-600 border-violet-600 text-white'
+                      : 'bg-white border-slate-300'
+                  }`}
+                >
+                  {isChecked && <Check size={12} strokeWidth={3} />}
+                </span>
+              )}
+
+              <div className="relative inline-flex items-center justify-center shrink-0">
+                <MonsterAvatarSVG avatar={monsterAvatar} size={gridLayout.avatarSize} />
+                <div className="absolute -top-1 -right-1">
+                  {renderScoreBadge(netPoints, gridLayout.badgeSize)}
+                </div>
+              </div>
+
+              <div className="mt-1.5 text-center leading-tight max-w-full px-0.5">
+                <span
+                  className={`inline-block px-2 py-0.5 rounded-full bg-white/92 shadow-2xs font-extrabold ${gridLayout.nameTextClass} text-slate-900 tracking-tight line-clamp-2 break-words`}
+                >
+                  {displayGivenName}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+
+        {/* SON KART: + Öğrenci ekle */}
+        <button
+          type="button"
+          onClick={() => {
+            playMp3?.('/op.mp3');
+            setNewStudentName('');
+            setNewStudentClassName(selectedClassName || `${selectedGrade}-A`);
+            setNewStudentMonsterId(
+              CLASS_MONSTER_AVATARS[gradeStudents.length % CLASS_MONSTER_AVATARS.length].id
+            );
+            setAddStudentOpen(true);
+          }}
+          className={`group flex flex-col items-center justify-center ${gridLayout.cardPaddingClass} rounded-2xl bg-white/90 hover:bg-white border border-violet-200/80 shadow-2xs h-full transition-colors duration-75 cursor-pointer touch-manipulation`}
+        >
+          <div
+            className={`${
+              gridLayout.avatarSize < 74 ? 'w-8 h-8' : 'w-10 h-10'
+            } rounded-full bg-violet-600 group-hover:bg-violet-700 text-white flex items-center justify-center shadow-sm transition-colors`}
+          >
+            <Plus size={gridLayout.avatarSize < 74 ? 18 : 22} strokeWidth={2.75} />
+          </div>
+          <span
+            className={`mt-1.5 ${gridLayout.nameTextClass} font-bold text-violet-700 text-center leading-tight`}
+          >
+            Öğrenci ekle
+          </span>
+        </button>
+      </div>
+    );
+  }, [
+    gradeStudents.length,
+    searchQuery,
+    selectedClassName,
+    selectedGrade,
+    gridLayout,
+    gradeBehaviorStats,
+    filteredStudents,
+    classAvatarMap,
+    behaviorState.studentAvatarMap,
+    selectedMultiIds,
+    highlightedStudentId,
+    multiSelectMode,
+    playMp3,
+  ]);
+
   if (!isOpen) return null;
 
   const activeSkillsForTab = skillTab === 'positive' ? positiveSkills : negativeSkills;
-
-  // Tekil öğrenci modalında son işlemler
-  const targetStudentRecentEvents =
-    awardTarget?.kind === 'student'
-      ? behaviorState.events
-          .filter(
-            (e) => e.studentId === awardTarget.student.id && e.grade === selectedGrade
-          )
-          .slice(-5)
-          .reverse()
-      : [];
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[260] bg-white text-slate-900 flex flex-col md:flex-row overflow-hidden select-none">
@@ -1208,7 +1390,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
           <main
             ref={gridContainerRef}
-            className={`relative z-10 flex-1 min-w-0 min-h-0 ${
+            className={`relative z-10 flex-1 min-w-0 min-h-0 [contain:layout_style_paint] ${
               activeView === 'ogrenciler' && !gridLayout.isNarrowMobile
                 ? 'overflow-hidden px-3 sm:px-5 py-2.5 sm:py-3 flex flex-col justify-center'
                 : 'overflow-y-auto px-3 sm:px-6 py-4 sm:py-6'
@@ -1216,185 +1398,8 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
           >
             <div className="w-full max-w-[1600px] mx-auto">
               {activeView === 'ogrenciler' ? (
-                <>
-                  {gradeStudents.length === 0 && !searchQuery.trim() ? (
-                    <div className="max-w-lg mx-auto my-12 text-center bg-white/90 backdrop-blur-md border border-white/80 shadow-lg rounded-3xl p-8">
-                      <div className="flex justify-center mb-3">
-                        <ClassGroupAvatarSVG size={88} />
-                      </div>
-                      <h2 className="text-xl font-extrabold text-slate-900">
-                        {selectedClassName || `${selectedGrade}. Sınıf`} — Henüz Öğrenci Yok
-                      </h2>
-                      <p className="text-sm text-slate-600 mt-2">
-                        Aşağıdaki butondan yeni öğrenci ekleyebilir veya sol taraftan kayıtlı
-                        sınıfınızı seçebilirsiniz.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playMp3?.('/op.mp3');
-                          setNewStudentClassName(selectedClassName || `${selectedGrade}-A`);
-                          setAddStudentOpen(true);
-                        }}
-                        className="mt-5 px-5 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
-                      >
-                        <Plus size={18} />
-                        <span>{selectedGrade}. Sınıfa Öğrenci Ekle</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div
-                      className={`grid ${gridLayout.gridColsClass} ${gridLayout.gapClass} items-stretch`}
-                    >
-                      {/* 1. KART: TÜM SINIF ("Sınıf") */}
-                      {!searchQuery.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playMp3?.('/op.mp3');
-                            setSkillTab('positive');
-                            setIsEditingSkills(false);
-                            setSkillFormOpen(false);
-                            setAwardTarget({ kind: 'whole_class' });
-                          }}
-                          className={`group relative flex flex-col items-center justify-start ${gridLayout.cardPaddingClass} rounded-2xl border border-transparent hover:border-white/90 hover:bg-white/65 hover:shadow-sm transition-all cursor-pointer active:scale-95`}
-                          title="Tüm sınıfa toplu puan ver"
-                        >
-                          <div className="relative inline-flex items-center justify-center shrink-0">
-                            <ClassGroupAvatarSVG
-                              size={gridLayout.avatarSize}
-                              className="group-hover:scale-105 transition-transform"
-                            />
-                            <div className="absolute -top-1 -right-1">
-                              {renderScoreBadge(
-                                gradeBehaviorStats.totalNetPoints,
-                                gridLayout.badgeSize
-                              )}
-                            </div>
-                          </div>
-                          <span
-                            className={`mt-1.5 inline-block px-2 py-0.5 rounded-full bg-white/85 backdrop-blur-[2px] shadow-2xs font-extrabold ${gridLayout.nameTextClass} text-slate-900 tracking-tight leading-tight text-center`}
-                          >
-                            Sınıf
-                          </span>
-                        </button>
-                      )}
-
-                      {/* ÖĞRENCİ KARTLARI */}
-                      {filteredStudents.map((stu) => {
-                        const summary = gradeBehaviorStats.byStudentId[stu.id];
-                        const netPoints = summary?.netPoints ?? 0;
-                        const monsterAvatar =
-                          classAvatarMap[stu.id] ||
-                          getStudentMonsterAvatar(
-                            stu.id,
-                            stu.name,
-                            behaviorState.studentAvatarMap
-                          );
-                        const displayGivenName = formatStudentGivenName(stu.name);
-                        const isChecked = selectedMultiIds.includes(stu.id);
-                        const isHighlighted = highlightedStudentId === stu.id;
-
-                        return (
-                          <button
-                            key={stu.id}
-                            type="button"
-                            onClick={() => {
-                              playMp3?.('/op.mp3');
-                              if (multiSelectMode) {
-                                setSelectedMultiIds((prev) =>
-                                  prev.includes(stu.id)
-                                    ? prev.filter((id) => id !== stu.id)
-                                    : [...prev, stu.id]
-                                );
-                              } else {
-                                setSkillTab('positive');
-                                setIsEditingSkills(false);
-                                setSkillFormOpen(false);
-                                setAvatarPickerOpen(false);
-                                setAwardTarget({ kind: 'student', student: stu });
-                              }
-                            }}
-                            title={stu.name}
-                            className={`group relative flex flex-col items-center justify-start ${gridLayout.cardPaddingClass} rounded-2xl border transition-all cursor-pointer active:scale-95 ${
-                              isHighlighted
-                                ? 'border-violet-500 bg-violet-50/90 ring-4 ring-violet-300/70 scale-105 shadow-md'
-                                : isChecked
-                                ? 'border-violet-400 bg-white/80 shadow-xs'
-                                : 'border-transparent hover:border-white/90 hover:bg-white/65 hover:shadow-sm'
-                            }`}
-                          >
-                            {/* Çoklu seçim yuvarlak kutucuğu */}
-                            {multiSelectMode && (
-                              <span
-                                className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors z-10 ${
-                                  isChecked
-                                    ? 'bg-violet-600 border-violet-600 text-white'
-                                    : 'bg-white border-slate-300'
-                                }`}
-                              >
-                                {isChecked && <Check size={12} strokeWidth={3} />}
-                              </span>
-                            )}
-
-                            <div className="relative inline-flex items-center justify-center shrink-0">
-                              <MonsterAvatarSVG
-                                avatar={monsterAvatar}
-                                size={gridLayout.avatarSize}
-                                className="group-hover:scale-105 transition-transform"
-                              />
-                              <div className="absolute -top-1 -right-1">
-                                {renderScoreBadge(netPoints, gridLayout.badgeSize)}
-                              </div>
-                            </div>
-
-                            <div className="mt-1.5 text-center leading-tight max-w-full px-0.5">
-                              <span
-                                className={`inline-block px-2 py-0.5 rounded-full bg-white/85 backdrop-blur-[2px] shadow-2xs font-extrabold ${gridLayout.nameTextClass} text-slate-900 tracking-tight line-clamp-2 break-words`}
-                              >
-                                {displayGivenName}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-
-                      {/* SON KART: + Öğrenci ekle */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playMp3?.('/op.mp3');
-                          setNewStudentName('');
-                          setNewStudentClassName(selectedClassName || `${selectedGrade}-A`);
-                          setNewStudentMonsterId(
-                            CLASS_MONSTER_AVATARS[
-                              gradeStudents.length % CLASS_MONSTER_AVATARS.length
-                            ].id
-                          );
-                          setAddStudentOpen(true);
-                        }}
-                        className={`group flex flex-col items-center justify-center ${gridLayout.cardPaddingClass} rounded-2xl bg-white/80 hover:bg-white/95 backdrop-blur-xs border border-violet-200/80 shadow-2xs h-full transition-all cursor-pointer active:scale-95`}
-                      >
-                        <div
-                          className={`${
-                            gridLayout.avatarSize < 74 ? 'w-8 h-8' : 'w-10 h-10'
-                          } rounded-full bg-violet-600 group-hover:bg-violet-700 text-white flex items-center justify-center shadow-sm transition-colors`}
-                        >
-                          <Plus
-                            size={gridLayout.avatarSize < 74 ? 18 : 22}
-                            strokeWidth={2.75}
-                          />
-                        </div>
-                        <span
-                          className={`mt-1.5 ${gridLayout.nameTextClass} font-bold text-violet-700 text-center leading-tight`}
-                        >
-                          Öğrenci ekle
-                        </span>
-                      </button>
-                    </div>
-                  )}
-                </>
-          ) : (
+                studentGridSection
+              ) : (
             /* GRUPLAR SEKMESİ */
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
               {filteredGroups.map((grp) => {
@@ -1548,7 +1553,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
           {/* SAĞ TARAFTA AÇILAN PUAN GEÇMİŞİ PANELİ */}
           {historyOpen && (
-            <aside className="absolute right-0 top-0 bottom-0 w-full sm:w-80 lg:w-[360px] z-30 bg-white/96 backdrop-blur-md border-l border-slate-200/90 shadow-2xl flex flex-col">
+            <aside className="absolute right-0 top-0 bottom-0 w-full sm:w-80 lg:w-[360px] z-30 bg-white border-l border-slate-200/90 shadow-xl flex flex-col [contain:layout_style_paint]">
               {/* Panel Üst Başlık */}
               <div className="px-4 py-3 border-b border-slate-200/90 flex items-center justify-between gap-2 bg-white">
                 <div className="flex items-center gap-2 min-w-0">
@@ -1637,7 +1642,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                 ) : (
                   filteredHistoryGroups.map((group) => (
                     <div key={group.key} className="space-y-2">
-                      <div className="sticky top-0 z-10 py-1 bg-white/95 backdrop-blur-xs">
+                      <div className="sticky top-0 z-10 py-1 bg-white">
                         <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
                           {group.label}
                         </span>
@@ -1913,7 +1918,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       {/* ================================================================= */}
       {awardTarget && (
         <div
-          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[155] bg-slate-950/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[155] bg-slate-950/55 flex items-center justify-center p-3 sm:p-4"
           onClick={() => {
             setAwardTarget(null);
             setSkillFormOpen(false);
@@ -1921,7 +1926,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
           }}
         >
           <div
-            className="w-full max-w-[675px] max-h-[84vh] mx-auto my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+            className="w-full max-w-[675px] max-h-[84vh] mx-auto my-auto bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden [contain:layout_style_paint]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Üst Başlık: Hedef Öğrenci/Sınıf + Puan Özeti + Kapat */}
@@ -2292,11 +2297,11 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                             didDragSkillRef.current = false;
                           }, 80);
                         }}
-                        className={`relative group transition-transform ${
+                        className={`relative group ${
                           isDragging
-                            ? 'opacity-45 scale-95'
+                            ? 'opacity-45'
                             : isDragOver
-                            ? 'scale-[1.03]'
+                            ? 'ring-2 ring-violet-400 rounded-xl'
                             : ''
                         }`}
                       >
@@ -2310,14 +2315,14 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                               handleAwardSkill(skill);
                             }
                           }}
-                          className={`w-full min-h-[110px] sm:min-h-[116px] rounded-xl bg-white border transition-all p-2.5 flex flex-col items-center justify-between cursor-grab active:cursor-grabbing ${
+                          className={`w-full min-h-[110px] sm:min-h-[116px] rounded-xl bg-white border transition-colors duration-75 p-2.5 flex flex-col items-center justify-between cursor-grab active:cursor-grabbing touch-manipulation ${
                             isDragOver
-                              ? 'border-violet-500 bg-violet-50/70 ring-2 ring-violet-400 shadow-md'
+                              ? 'border-violet-500 bg-violet-50/70'
                               : isEditingSkills
                               ? 'border-violet-300 bg-violet-50/30 hover:border-violet-500'
                               : isPositive
-                              ? 'border-slate-200/90 hover:border-emerald-400 hover:shadow-md'
-                              : 'border-slate-200/90 hover:border-red-400 hover:shadow-md'
+                              ? 'border-slate-200/90 hover:border-emerald-400 hover:bg-emerald-50/40'
+                              : 'border-slate-200/90 hover:border-red-400 hover:bg-red-50/40'
                           }`}
                         >
                           {/* Üst satır: sol sürükleme tutamacı + sağ puan değeri */}
@@ -2377,7 +2382,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                           </div>
 
                           {/* Orta büyük ikon */}
-                          <div className="text-[34px] sm:text-[37px] leading-none my-0.5 group-hover:scale-110 transition-transform select-none pointer-events-none">
+                          <div className="text-[34px] sm:text-[37px] leading-none my-0.5 select-none pointer-events-none">
                             {skill.imageUrl ? (
                               <img
                                 src={skill.imageUrl}
@@ -2402,7 +2407,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                               e.stopPropagation();
                               handleDeleteSkill(skill.id);
                             }}
-                            className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md cursor-pointer z-10"
+                            className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-sm cursor-pointer z-10"
                             title="Beceriyi Sil"
                           >
                             <Trash2 size={11} />
@@ -2416,7 +2421,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                   <button
                     type="button"
                     onClick={() => openAddSkillForm(skillTab)}
-                    className="w-full min-h-[110px] sm:min-h-[116px] rounded-xl bg-white hover:bg-violet-50/60 border border-slate-200/90 hover:border-violet-400 transition-all p-2.5 flex flex-col items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    className="w-full min-h-[110px] sm:min-h-[116px] rounded-xl bg-white hover:bg-violet-50/60 border border-slate-200/90 hover:border-violet-400 transition-colors duration-75 p-2.5 flex flex-col items-center justify-center gap-2 cursor-pointer touch-manipulation"
                   >
                     <div className="w-9 h-9 rounded-full border-2 border-dashed border-[#7C3AED] text-[#7C3AED] flex items-center justify-center">
                       <Plus size={17} strokeWidth={2.5} />
@@ -2468,7 +2473,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       {/* ================================================================= */}
       {addStudentOpen && (
         <div
-          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/55 flex items-center justify-center p-4"
           onClick={() => setAddStudentOpen(false)}
         >
           <form
@@ -2566,7 +2571,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       {/* ================================================================= */}
       {groupFormOpen && (
         <div
-          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/55 flex items-center justify-center p-4"
           onClick={() => setGroupFormOpen(false)}
         >
           <form
@@ -2685,7 +2690,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       {/* ================================================================= */}
       {resetModalOpen && (
         <div
-          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[160] bg-slate-950/55 flex items-center justify-center p-4"
           onClick={() => setResetModalOpen(false)}
         >
           <div

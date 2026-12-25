@@ -299,7 +299,7 @@ export const MonsterAvatarSVG: React.FC<{
   avatar: ClassMonsterAvatar;
   size?: number;
   className?: string;
-}> = ({ avatar, size = 76, className = '' }) => (
+}> = React.memo(({ avatar, size = 76, className = '' }) => (
   <span
     style={{ width: `${size}px`, height: `${size}px` }}
     className={`inline-flex items-end justify-center shrink-0 overflow-visible select-none pointer-events-none ${className}`}
@@ -307,16 +307,16 @@ export const MonsterAvatarSVG: React.FC<{
     <img
       src={avatar.imageUrl}
       alt={avatar.label}
-      loading="lazy"
+      loading="eager"
       decoding="async"
       referrerPolicy="no-referrer"
-      className="w-full h-full object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)]"
+      className="w-full h-full object-contain object-bottom select-none pointer-events-none"
     />
   </span>
-);
+));
 
 /** Tüm Sınıf ("Sınıf") kartı için referans karakterlerden oluşan 3'lü sevimli grup ikonu */
-export const ClassGroupAvatarSVG: React.FC<{ size?: number; className?: string }> = ({
+export const ClassGroupAvatarSVG: React.FC<{ size?: number; className?: string }> = React.memo(({
   size = 76,
   className = '',
 }) => {
@@ -352,7 +352,7 @@ export const ClassGroupAvatarSVG: React.FC<{ size?: number; className?: string }
       </div>
     </div>
   );
-};
+});
 
 /** Üst çubuktaki "Sınıf" butonu için canlı, yuvarlak çoklu karakter ikonu */
 export const ClassButtonBadgeIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
