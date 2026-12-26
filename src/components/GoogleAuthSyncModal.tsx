@@ -25,7 +25,15 @@ import {
   FileCheck,
   FolderDown,
   Layers,
-  Clock
+  Clock,
+  Lock,
+  Mail,
+  MonitorSmartphone,
+  UserCheck,
+  UserX,
+  ShieldAlert,
+  Trash2,
+  Send
 } from 'lucide-react';
 import { User } from '../firebase';
 import { 
@@ -39,6 +47,19 @@ import {
   getCloudSyncMode,
   saveUserDataToCloud
 } from '../services/cloudSyncService';
+import {
+  ADMIN_NOTIFY_EMAIL,
+  DeviceAccessCheckResult,
+  DeviceAccessRequest,
+  SubmitAccessRequestResult,
+  buildAccessRequestMailtoUrl,
+  deleteAccessRequest,
+  getShortDeviceCode,
+  isApprovalAdmin,
+  listAllAccessRequests,
+  reviewAccessRequest,
+  submitDeviceAccessRequest
+} from '../services/accessApprovalService';
 import { getDailyBackupStatus } from '../services/autoDailyBackupService';
 import { Student } from '../types/student';
 import { ClassCountersData, loadCounters } from '../utils/counterStorage';
@@ -85,6 +106,10 @@ export interface GoogleAuthSyncModalProps {
   onStudentsUpdated?: (updated: Student[]) => void;
   onCountersUpdated?: (updated: ClassCountersData) => void;
   selectedStudentIds?: (string | null)[];
+  pendingApprovalUser?: User | null;
+  deviceAccessResult?: DeviceAccessCheckResult | null;
+  onRecheckDeviceApproval?: () => Promise<DeviceAccessCheckResult | null>;
+  onContinueAsBrowserGuest?: () => Promise<void>;
 }
 
 export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
@@ -106,13 +131,29 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
   onSyncModeChange,
   onStudentsUpdated,
   onCountersUpdated,
-  selectedStudentIds
+  selectedStudentIds,
+  pendingApprovalUser,
+  deviceAccessResult,
+  onRecheckDeviceApproval,
+  onContinueAsBrowserGuest
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
   const [copiedDomain, setCopiedDomain] = useState(false);
+
+  // Device Access Request & Admin Approval States
+  const [requestNote, setRequestNote] = useState('');
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+  const [isRecheckingAccess, setIsRecheckingAccess] = useState(false);
+  const [lastSubmitResult, setLastSubmitResult] = useState<SubmitAccessRequestResult | null>(null);
+
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
+  const [adminRequests, setAdminRequests] = useState<DeviceAccessRequest[]>([]);
+  const [hasLoadedAdminRequests, setHasLoadedAdminRequests] = useState(false);
+  const [isLoadingAdminRequests, setIsLoadingAdminRequests] = useState(false);
+  const [adminBusyRequestId, setAdminBusyRequestId] = useState<string | null>(null);
 
   // PC Backup & Restore States
   const [isDownloadingPC, setIsDownloadingPC] = useState(false);
@@ -125,11 +166,13 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
   if (!isOpen) return null;
 
   const currentCounters: ClassCountersData = countersData || counters || loadCounters();
+  const isAdminUser = isApprovalAdmin(currentUser?.email);
 
   const handleSignIn = async () => {
     setIsLoading(true);
     setActionMessage(null);
     setUnauthorizedDomain(null);
+    setLastSubmitResult(null);
     playMp3?.('/op.mp3');
     try {
       if (onSignIn) {
@@ -138,10 +181,6 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
         await signInWithGoogle();
       }
       playMp3?.('/coin.mp3');
-      setActionMessage({
-        text: 'Google ile başarıyla giriş yapıldı! Verileriniz buluta eşitlendi.',
-        type: 'success'
-      });
     } catch (err: any) {
       const code = err?.code || '';
       const msg = err?.message || '';
@@ -156,6 +195,195 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
       }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSubmitAccessRequest = async () => {
+    if (!pendingApprovalUser) return;
+    setIsSubmittingRequest(true);
+    setActionMessage(null);
+    playMp3?.('/op.mp3');
+    try {
+      const result = await submitDeviceAccessRequest(pendingApprovalUser, requestNote);
+      setLastSubmitResult(result);
+      playMp3?.('/coin.mp3');
+      if (result.emailReason === 'already_approved') {
+        await onRecheckDeviceApproval?.();
+        setActionMessage({
+          text: 'Bu cihaz zaten onaylanmış! Hesabınız açılıyor...',
+          type: 'success'
+        });
+      } else if (result.emailSent) {
+        setActionMessage({
+          text: `Giriş izni talebiniz kaydedildi ve ${ADMIN_NOTIFY_EMAIL} adresine otomatik bildirim maili gönderildi.`,
+          type: 'success'
+        });
+      } else {
+        setActionMessage({
+          text: `Talebiniz yönetici paneline kaydedildi. Hemen haber vermek için aşağıdaki "Mail Uygulaması ile Gönder" butonunu da kullanabilirsiniz.`,
+          type: 'info'
+        });
+      }
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'İzin talebi gönderilirken bir hata oluştu.',
+        type: 'error'
+      });
+    } finally {
+      setIsSubmittingRequest(false);
+    }
+  };
+
+  const handleRecheckApprovalClick = async () => {
+    if (!onRecheckDeviceApproval) return;
+    setIsRecheckingAccess(true);
+    setActionMessage(null);
+    playMp3?.('/op.mp3');
+    try {
+      const result = await onRecheckDeviceApproval();
+      if (result?.allowed) {
+        playMp3?.('/coin.mp3');
+        setLastSubmitResult(null);
+        setActionMessage({
+          text: 'Onayınız doğrulandı! Google hesabınız bu cihazda aktif edildi.',
+          type: 'success'
+        });
+      } else if (result?.status === 'pending') {
+        setActionMessage({
+          text: 'Talebiniz henüz yönetici onayı bekliyor. Onaylandığında bu cihazdan giriş yapabileceksiniz.',
+          type: 'info'
+        });
+      } else if (result?.status === 'rejected' || result?.status === 'revoked') {
+        setActionMessage({
+          text: 'Bu cihaz için giriş izni onaylanmamış veya iptal edilmiş. Tarayıcı modunda ücretsiz devam edebilirsiniz.',
+          type: 'error'
+        });
+      } else if (result?.status === 'error') {
+        setActionMessage({
+          text: result.errorMessage || 'Onay durumu şu anda kontrol edilemedi.',
+          type: 'error'
+        });
+      } else {
+        setActionMessage({
+          text: 'Bu cihaz için henüz kayıtlı bir izin talebi bulunmuyor. Aşağıdan izin talebi gönderebilirsiniz.',
+          type: 'info'
+        });
+      }
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'Onay durumu kontrol edilemedi.',
+        type: 'error'
+      });
+    } finally {
+      setIsRecheckingAccess(false);
+    }
+  };
+
+  const handleGuestContinueClick = async () => {
+    setIsLoading(true);
+    setActionMessage(null);
+    setLastSubmitResult(null);
+    playMp3?.('/op.mp3');
+    try {
+      if (onContinueAsBrowserGuest) {
+        await onContinueAsBrowserGuest();
+      } else {
+        await signOutUser();
+      }
+      onClose();
+    } catch {
+      onClose();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLoadAdminRequests = async () => {
+    if (!currentUser || !isAdminUser) return;
+    setIsLoadingAdminRequests(true);
+    setActionMessage(null);
+    try {
+      const items = await listAllAccessRequests(currentUser);
+      setAdminRequests(items);
+      setHasLoadedAdminRequests(true);
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'İzin talepleri yüklenemedi.',
+        type: 'error'
+      });
+    } finally {
+      setIsLoadingAdminRequests(false);
+    }
+  };
+
+  const handleToggleAdminPanel = async () => {
+    const nextOpen = !isAdminPanelOpen;
+    setIsAdminPanelOpen(nextOpen);
+    if (nextOpen && !hasLoadedAdminRequests) {
+      await handleLoadAdminRequests();
+    }
+  };
+
+  const handleAdminDecision = async (
+    req: DeviceAccessRequest,
+    decision: 'approved' | 'rejected' | 'revoked'
+  ) => {
+    if (!currentUser || !isAdminUser) return;
+    setAdminBusyRequestId(req.requestId);
+    setActionMessage(null);
+    playMp3?.('/op.mp3');
+    try {
+      await reviewAccessRequest(currentUser, req, decision, adminRequests);
+      const nowIso = new Date().toISOString();
+      setAdminRequests((prev) =>
+        prev.map((item) =>
+          item.requestId === req.requestId
+            ? {
+                ...item,
+                status: decision,
+                updatedAt: nowIso,
+                reviewedAt: nowIso,
+                reviewedBy: (currentUser.email || '').toLowerCase()
+              }
+            : item
+        )
+      );
+      playMp3?.('/coin.mp3');
+      const label =
+        decision === 'approved'
+          ? `${req.email} hesabı yalnızca ${getShortDeviceCode(req.deviceId)} cihazı için ONAYLANDI.`
+          : decision === 'rejected'
+          ? `${req.email} (${getShortDeviceCode(req.deviceId)}) talebi reddedildi.`
+          : `${req.email} (${getShortDeviceCode(req.deviceId)}) cihaz izni kaldırıldı.`;
+      setActionMessage({ text: label, type: decision === 'approved' ? 'success' : 'info' });
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'İşlem kaydedilemedi.',
+        type: 'error'
+      });
+    } finally {
+      setAdminBusyRequestId(null);
+    }
+  };
+
+  const handleAdminDeleteRequest = async (req: DeviceAccessRequest) => {
+    if (!currentUser || !isAdminUser) return;
+    setAdminBusyRequestId(req.requestId);
+    setActionMessage(null);
+    try {
+      await deleteAccessRequest(currentUser, req, adminRequests);
+      setAdminRequests((prev) => prev.filter((item) => item.requestId !== req.requestId));
+      setActionMessage({
+        text: `${req.email} (${getShortDeviceCode(req.deviceId)}) kaydı silindi.`,
+        type: 'info'
+      });
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'Kayıt silinemedi.',
+        type: 'error'
+      });
+    } finally {
+      setAdminBusyRequestId(null);
     }
   };
 
@@ -661,6 +889,163 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
               <span>{isLoading || isSyncing ? 'Buluttan Çekiliyor...' : 'Buluttaki Son Verileri Bu Cihaza Çek'}</span>
             </button>
 
+            {/* Yönetici Cihaz Giriş İzinleri Paneli */}
+            {isAdminUser && (
+              <div className="rounded-2xl bg-slate-900/90 border border-amber-500/40 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={handleToggleAdminPanel}
+                  className="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/60 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+                      <Lock className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-2 flex-wrap">
+                        <span>Giriş İzinleri Yönetimi</span>
+                        {hasLoadedAdminRequests && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                            {adminRequests.filter((r) => r.status === 'pending').length} Bekleyen
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 truncate">
+                        Cihaz bazlı Google giriş taleplerini onaylayın veya iptal edin
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-amber-300 shrink-0">
+                    {isAdminPanelOpen ? 'Gizle' : 'Aç'}
+                  </span>
+                </button>
+
+                {isAdminPanelOpen && (
+                  <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-800 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        Onaylanan hesap yalnızca izin verilen o cihazdan giriş yapabilir.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleLoadAdminRequests}
+                        disabled={isLoadingAdminRequests}
+                        className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${isLoadingAdminRequests ? 'animate-spin' : ''}`} />
+                        <span>{isLoadingAdminRequests ? 'Yükleniyor...' : 'Yenile'}</span>
+                      </button>
+                    </div>
+
+                    {isLoadingAdminRequests && !hasLoadedAdminRequests ? (
+                      <div className="py-5 text-center text-xs text-slate-400">
+                        İzin talepleri yükleniyor...
+                      </div>
+                    ) : adminRequests.length === 0 ? (
+                      <div className="py-4 px-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">
+                        Henüz cihaz giriş izni talebi bulunmuyor.
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        {adminRequests.map((req) => {
+                          const isBusy = adminBusyRequestId === req.requestId;
+                          const shortCode = getShortDeviceCode(req.deviceId);
+                          const statusMeta =
+                            req.status === 'approved'
+                              ? { label: 'Onaylı', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+                              : req.status === 'pending'
+                              ? { label: 'Bekliyor', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
+                              : req.status === 'rejected'
+                              ? { label: 'Reddedildi', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+                              : { label: 'İptal', cls: 'bg-slate-700/60 text-slate-300 border-slate-600' };
+
+                          return (
+                            <div
+                              key={req.requestId}
+                              className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-xs font-bold text-white truncate">
+                                      {req.displayName || 'Kullanıcı'}
+                                    </span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusMeta.cls}`}>
+                                      {statusMeta.label}
+                                    </span>
+                                  </div>
+                                  <div className="text-[11px] text-cyan-300 truncate">{req.email}</div>
+                                  <div className="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                    <MonitorSmartphone className="w-3 h-3 text-slate-500 shrink-0" />
+                                    <span>{req.deviceLabel}</span>
+                                    <span className="font-mono text-amber-300 font-bold">{shortCode}</span>
+                                    {req.updatedAt && (
+                                      <span className="text-slate-500">• {formatFriendlyDate(req.updatedAt)}</span>
+                                    )}
+                                  </div>
+                                  {req.note && (
+                                    <p className="mt-1.5 text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
+                                      Not: {req.note}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                                {req.status !== 'approved' && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleAdminDecision(req, 'approved')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  >
+                                    <UserCheck className="w-3.5 h-3.5" />
+                                    <span>Onayla (Bu Cihaz)</span>
+                                  </button>
+                                )}
+                                {req.status === 'pending' && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleAdminDecision(req, 'rejected')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  >
+                                    <UserX className="w-3.5 h-3.5" />
+                                    <span>Reddet</span>
+                                  </button>
+                                )}
+                                {req.status === 'approved' && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleAdminDecision(req, 'revoked')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  >
+                                    <ShieldAlert className="w-3.5 h-3.5" />
+                                    <span>İzni Kaldır</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleAdminDeleteRequest(req)}
+                                  title="Kaydı Sil"
+                                  className="ml-auto inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700/60 text-slate-400 hover:text-rose-300 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Sil</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="pt-1">
               {confirmSignOut ? (
                 <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-200">
@@ -693,6 +1078,169 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
               )}
             </div>
           </div>
+        ) : pendingApprovalUser ? (
+          /* DEVICE ACCESS APPROVAL GATE VIEW */
+          (() => {
+            const effectiveStatus = lastSubmitResult?.request?.status || deviceAccessResult?.status || 'none';
+            const deviceId = lastSubmitResult?.request?.deviceId || deviceAccessResult?.deviceId || '';
+            const deviceLabel = lastSubmitResult?.request?.deviceLabel || deviceAccessResult?.deviceLabel || 'Bu Tarayıcı';
+            const shortCode = getShortDeviceCode(deviceId);
+            const mailtoUrl =
+              lastSubmitResult?.mailtoUrl ||
+              buildAccessRequestMailtoUrl({
+                requesterEmail: pendingApprovalUser.email || '',
+                requesterName: pendingApprovalUser.displayName || 'Öğretmen',
+                deviceId,
+                deviceLabel,
+                note: requestNote || deviceAccessResult?.request?.note || ''
+              });
+            const isBlockedByAdmin = effectiveStatus === 'rejected' || effectiveStatus === 'revoked';
+
+            return (
+              <div className="space-y-4">
+                {/* Pending User & Device Card */}
+                <div className="p-4 rounded-2xl bg-slate-900/95 border border-amber-500/40 space-y-3">
+                  <div className="flex items-center gap-3">
+                    {pendingApprovalUser.photoURL ? (
+                      <img
+                        src={pendingApprovalUser.photoURL}
+                        alt={pendingApprovalUser.displayName || 'Kullanıcı'}
+                        className="w-12 h-12 rounded-full border-2 border-amber-400/70 object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-amber-500/20 border-2 border-amber-400/70 flex items-center justify-center text-base font-black text-amber-200">
+                        {(pendingApprovalUser.displayName || pendingApprovalUser.email || 'K')[0].toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                          {pendingApprovalUser.displayName || 'Google Hesabı'}
+                        </h3>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            effectiveStatus === 'pending'
+                              ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                              : isBlockedByAdmin
+                              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                              : 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                          }`}
+                        >
+                          {effectiveStatus === 'pending'
+                            ? 'Onay Bekliyor'
+                            : effectiveStatus === 'rejected'
+                            ? 'Reddedildi'
+                            : effectiveStatus === 'revoked'
+                            ? 'İzin Kaldırıldı'
+                            : 'Onay Gerekli'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 truncate">{pendingApprovalUser.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0 text-slate-300">
+                      <MonitorSmartphone className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span className="truncate">{deviceLabel}</span>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 shrink-0">
+                      {shortCode}
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-slate-300 leading-relaxed space-y-1">
+                    <p className="font-bold text-amber-200 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Google ile Giriş İçin Yönetici Onayı Gerekiyor</span>
+                    </p>
+                    <p>
+                      İzin talebiniz <strong className="text-white">{ADMIN_NOTIFY_EMAIL}</strong> adresine iletilir. Onay verildiğinde bu Google hesabıyla <strong className="text-amber-200">yalnızca bu cihazdan</strong> giriş yapabilirsiniz.
+                    </p>
+                    <p className="text-slate-400">
+                      Onay beklemeden tüm oyunları ve etkinlikleri tarayıcı üzerinden serbestçe kullanabilirsiniz.
+                    </p>
+                  </div>
+                </div>
+
+                {deviceAccessResult?.status === 'error' && deviceAccessResult.errorMessage && (
+                  <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">
+                    {deviceAccessResult.errorMessage}
+                  </div>
+                )}
+
+                {!isBlockedByAdmin && (
+                  <div className="space-y-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                        Yöneticiye Kısa Not (İsteğe Bağlı)
+                      </label>
+                      <input
+                        type="text"
+                        value={requestNote}
+                        onChange={(e) => setRequestNote(e.target.value)}
+                        maxLength={280}
+                        placeholder="Örn: Adınız, okulunuz veya kullanacağınız sınıf..."
+                        className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSubmitAccessRequest}
+                      disabled={isSubmittingRequest || isLoading}
+                      className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                    >
+                      {isSubmittingRequest ? (
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
+                      <span>
+                        {isSubmittingRequest
+                          ? 'Talep Gönderiliyor...'
+                          : effectiveStatus === 'pending'
+                          ? `Talebi Güncelle ve ${ADMIN_NOTIFY_EMAIL}'a Mail Gönder`
+                          : `İzin İste ve ${ADMIN_NOTIFY_EMAIL}'a Mail Gönder`}
+                      </span>
+                    </button>
+
+                    {(effectiveStatus === 'pending' || lastSubmitResult) && (
+                      <a
+                        href={mailtoUrl}
+                        className="w-full py-2.5 px-4 rounded-2xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-400/40 text-blue-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
+                      >
+                        <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+                        <span>Mail Uygulaması ile {ADMIN_NOTIFY_EMAIL} Adresine Gönder</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleRecheckApprovalClick}
+                    disabled={isRecheckingAccess || isLoading}
+                    className="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isRecheckingAccess ? 'animate-spin' : ''}`} />
+                    <span>{isRecheckingAccess ? 'Kontrol Ediliyor...' : 'Onay Durumunu Kontrol Et'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleGuestContinueClick}
+                    disabled={isLoading}
+                    className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <span>Giriş Yapmadan Tarayıcıda Devam Et</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()
         ) : (
           /* LOGGED OUT VIEW */
           <div className="space-y-4">
@@ -715,8 +1263,8 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
                   <span><strong>Ödev Takibi:</strong> Balıkların büyüme geçmişi ve günlük ödev kayıtları Google hesabınıza anlık eşitlenir.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <span><strong>İsteğe Bağlı:</strong> Giriş yapmadan da tüm oyunları ve özellikleri tarayıcınızda kullanabilirsiniz.</span>
+                  <span className="text-amber-400 font-bold">★</span>
+                  <span><strong>Cihaz Onaylı Yeni Giriş:</strong> Daha önce kayıtlı hesaplar aynı şekilde giriş yapmaya devam eder. Yeni Google girişleri için <strong>{ADMIN_NOTIFY_EMAIL}</strong> onayı gerekir ve onay verilen hesap yalnızca o cihazdan giriş yapabilir. Giriş yapmadan tüm etkinlikleri tarayıcıda serbestçe kullanabilirsiniz.</span>
                 </li>
               </ul>
             </div>

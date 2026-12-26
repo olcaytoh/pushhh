@@ -1,7 +1,8 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Home, RotateCcw, Trophy } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Home, RotateCcw } from 'lucide-react';
 import type { Student } from '../../types/student';
 import { StudentAvatarDock } from '../StudentAvatarDock';
+import { ActivityBackground } from '../ActivityBackground';
 
 interface NewActivityShellProps {
   title: string;
@@ -42,107 +43,113 @@ export const NewActivityShell: React.FC<NewActivityShellProps> = ({
   selectedStudentIds = [null, null, null],
   onSelectStudentForPlayer,
   onOpenRoster,
-  backgroundClassName = 'bg-slate-50',
   maxWidthClassName = 'max-w-6xl',
   children,
 }) => {
   return (
     <div
       style={{ top: 'var(--app-header-height, 68px)' }}
-      className={`fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] md:top-[68px] z-30 flex flex-col overflow-hidden select-none ${backgroundClassName}`}
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] md:top-[68px] z-30 flex flex-col overflow-hidden select-none"
     >
-      {/* Üst araç çubuğu */}
-      <header className="relative z-20 shrink-0 px-2 sm:px-4 pt-2 pb-1.5">
-        <div className={`${maxWidthClassName} mx-auto bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-sm flex flex-wrap items-center justify-between gap-2`}>
-          {/* Sol gezinme + başlık */}
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            {onPrevActivity && (
-              <button
-                type="button"
-                onClick={onPrevActivity}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
-                title="Önceki Etkinlik"
-                aria-label="Önceki Etkinlik"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1 transition cursor-pointer"
-              title="Menüye Dön"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Geri</span>
-            </button>
-            <button
-              type="button"
-              onClick={onGoHome}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-amber-600 border border-slate-200 hover:border-amber-300 transition cursor-pointer"
-              title="Ana Sayfa"
-              aria-label="Ana Sayfa"
-            >
-              <Home className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-            {onNextActivity && (
-              <button
-                type="button"
-                onClick={onNextActivity}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
-                title="Sonraki Etkinlik"
-                aria-label="Sonraki Etkinlik"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-            )}
+      <ActivityBackground theme="doga" />
 
-            <div className="pl-2 border-l border-slate-200 min-w-0 hidden md:block">
-              <h1 className="text-sm lg:text-base font-black text-slate-900 leading-tight truncate">
-                {title}
-              </h1>
-              <p className="text-[11px] font-semibold text-slate-500 leading-tight">
-                {`${grade}. Sınıf · ${subject}`}
-              </p>
+      {/* Ana Zihinden Toplama çerçeveli etkinlik kartı */}
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col px-2 sm:px-4 pt-2 pb-1.5 overflow-hidden">
+        <div
+          className={`${maxWidthClassName} w-full mx-auto flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden`}
+        >
+          {/* Beyaz Üst Şerit */}
+          <header className="relative z-20 shrink-0 bg-white border-b-2 border-[#93C5FD] px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2">
+            {/* Sol gezinme + başlık */}
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              {onPrevActivity && (
+                <button
+                  type="button"
+                  onClick={onPrevActivity}
+                  className="p-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] transition cursor-pointer"
+                  title="Önceki Etkinlik"
+                  aria-label="Önceki Etkinlik"
+                >
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-2.5 py-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition cursor-pointer"
+                title="Menüye Dön"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">Geri</span>
+              </button>
+              <button
+                type="button"
+                onClick={onGoHome}
+                className="p-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] transition cursor-pointer"
+                title="Ana Sayfa"
+                aria-label="Ana Sayfa"
+              >
+                <Home className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+              {onNextActivity && (
+                <button
+                  type="button"
+                  onClick={onNextActivity}
+                  className="p-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] transition cursor-pointer"
+                  title="Sonraki Etkinlik"
+                  aria-label="Sonraki Etkinlik"
+                >
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+              )}
+
+              <div className="pl-2 border-l-2 border-[#DBEAFE] min-w-0 hidden md:block">
+                <h1 className="text-sm lg:text-base font-black text-[#1D4ED8] leading-tight truncate">
+                  {title}
+                </h1>
+                <p className="text-[11px] font-bold text-slate-500 leading-tight">
+                  {`${grade}. Sınıf · ${subject}`}
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* Orta özel sekmeler / kontroller */}
-          {headerCenter && <div className="flex items-center gap-1.5 flex-wrap">{headerCenter}</div>}
+            {/* Orta özel sekmeler / kontroller */}
+            {headerCenter && <div className="flex items-center gap-1.5 flex-wrap">{headerCenter}</div>}
 
-          {/* Sağ skor, ilerleme, sıfırla */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {headerRight}
-            {progressLabel && (
-              <span className="text-xs sm:text-sm font-black text-slate-700 tabular-nums">
-                {progressLabel}
-              </span>
-            )}
-            {typeof score === 'number' && (
-              <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-amber-600 tabular-nums">
-                <Trophy className="w-4 h-4" />
-                {score}
-              </span>
-            )}
-            {onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
-                title="Yeniden Başlat"
-                aria-label="Yeniden Başlat"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+            {/* Sağ skor, ilerleme, sıfırla */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {headerRight}
+              {progressLabel && (
+                <span className="px-2.5 py-1 rounded-full bg-[#1E293B] text-white text-xs sm:text-sm font-black tabular-nums">
+                  {progressLabel}
+                </span>
+              )}
+              {typeof score === 'number' && (
+                <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2.5 py-0.5 flex flex-col items-center justify-center min-w-[46px] shadow-xs">
+                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                  <span className="text-sm sm:text-base font-black leading-tight text-[#1D4ED8] tabular-nums">{score}</span>
+                </div>
+              )}
+              {onReset && (
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className="p-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] transition cursor-pointer"
+                  title="Yeniden Başlat"
+                  aria-label="Yeniden Başlat"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* Ana içerik — ferah açık zemin */}
+          <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 py-2.5 sm:py-3 text-[#14213D]">
+            <div className="h-full">{children}</div>
+          </main>
         </div>
-      </header>
-
-      {/* Ana içerik */}
-      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-2 sm:px-4 pb-2 pt-1">
-        <div className={`${maxWidthClassName} mx-auto h-full`}>{children}</div>
-      </main>
+      </div>
 
       {/* Sınıf öğrenci avatar seçici */}
       {onSelectStudentForPlayer && (

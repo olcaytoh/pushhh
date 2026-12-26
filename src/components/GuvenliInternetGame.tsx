@@ -504,44 +504,42 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
   };
 
   const playerColors = [
-    { name: '1. Oyuncu', badge: 'bg-rose-500', border: 'border-rose-400', text: 'text-rose-300' },
-    { name: '2. Oyuncu', badge: 'bg-blue-500', border: 'border-blue-400', text: 'text-blue-300' },
-    { name: '3. Oyuncu', badge: 'bg-emerald-500', border: 'border-emerald-400', text: 'text-emerald-300' }
+    { name: '1. Oyuncu', badge: 'bg-[#1A73F8]', border: 'border-[#3B82F6]', text: 'text-[#1D4ED8]' },
+    { name: '2. Oyuncu', badge: 'bg-[#FF6B00]', border: 'border-[#F97316]', text: 'text-[#C2410C]' },
+    { name: '3. Oyuncu', badge: 'bg-[#00B84B]', border: 'border-[#16A34A]', text: 'text-[#15803D]' }
   ];
 
   return (
     <div 
       onContextMenu={(e) => e.preventDefault()}
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col bg-slate-950 text-white select-none overflow-hidden"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col bg-sky-100 text-[#14213D] select-none overflow-hidden"
     >
-      <ActivityBackground theme="uzay" opacity={0.65} dimCenter={true} />
+      <ActivityBackground theme="doga" />
 
       {/* TOP HEADER NAVIGATION BAR */}
-      <header className="relative z-20 flex items-center justify-between px-3 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-[#09111e]/95 via-[#132238]/95 to-[#09111e]/95 border-b-2 border-cyan-500/40 shadow-xl backdrop-blur-md shrink-0">
+      <header className="relative z-20 flex items-center justify-between px-3 py-2 sm:px-5 sm:py-2.5 bg-white/95 border-b-2 border-[#93C5FD] shadow-sm shrink-0">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Ana Sayfa */}
           <button
             onClick={() => {
               triggerSound('/op.mp3');
               if (onGoHome) onGoHome();
               else onClose();
             }}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600/80 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#F3F8FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] font-bold text-xs sm:text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
             title="Ana Sayfaya Dön"
           >
-            <Home className="w-4 h-4 text-cyan-400" />
+            <Home className="w-4 h-4 text-[#1A73F8]" />
             <span className="hidden sm:inline">Ana Sayfa</span>
           </button>
 
-          {/* Önceki Etkinlik */}
           {onPrevActivity && (
             <button
               onClick={() => {
                 triggerSound('/op.mp3');
                 onPrevActivity();
               }}
-              className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 border border-cyan-500/50 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3F8FF] text-[#14213D] border border-[#BFDBFE] font-bold text-xs sm:text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
               title="Önceki Hayat Bilgisi Etkinliği"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -554,22 +552,21 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
         <div className="flex flex-col items-center text-center px-1">
           <div className="flex items-center gap-1.5">
             <span className="text-base sm:text-xl">🛡️</span>
-            <h1 className="font-black text-xs sm:text-sm md:text-base tracking-wide bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent uppercase drop-shadow">
+            <h1 className="font-black text-xs sm:text-sm md:text-base tracking-wide text-[#1D4ED8] uppercase">
               GÜVENLİ İNTERNET DÜNYASI
             </h1>
             <span className="text-base sm:text-xl">💻</span>
           </div>
-          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-cyan-300/80 font-bold">
+          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-500 font-bold">
             <span>2. Sınıf Hayat Bilgisi</span>
             <span>•</span>
-            <span className="text-amber-300">9. Hafta Ders Notları</span>
+            <span className="text-[#1A73F8]">Güvenli İnternet</span>
           </div>
         </div>
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Oyuncu Sayısı Seçimi */}
-          <div className="flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-inner">
+          <div className="flex items-center p-0.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]">
             {([1, 2, 3] as const).map(mode => (
               <button
                 key={mode}
@@ -580,8 +577,8 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
                 }}
                 className={`px-2 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                   playerMode === mode 
-                    ? 'bg-gradient-to-r from-cyan-500 to-sky-600 text-white shadow-md' 
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#1A73F8] text-white shadow-xs' 
+                    : 'text-slate-600 hover:text-[#14213D]'
                 }`}
               >
                 {mode}P
@@ -589,25 +586,23 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
             ))}
           </div>
 
-          {/* Ses Aç / Kapa */}
           <button
             onClick={() => setSoundEnabled(prev => !prev)}
             className={`p-1.5 rounded-xl border transition-all cursor-pointer ${
-              soundEnabled ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' : 'bg-slate-800 text-slate-500 border-slate-700'
+              soundEnabled ? 'bg-[#F3F8FF] text-[#1D4ED8] border-[#93C5FD]' : 'bg-slate-100 text-slate-400 border-slate-300'
             }`}
             title={soundEnabled ? 'Sesi Kapat' : 'Sesi Aç'}
           >
             <Volume2 className="w-4 h-4" />
           </button>
 
-          {/* Sonraki Etkinlik */}
           {onNextActivity && (
             <button
               onClick={() => {
                 triggerSound('/op.mp3');
                 onNextActivity();
               }}
-              className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white border border-emerald-400/60 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-bold text-xs sm:text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
               title="Sonraki Hayat Bilgisi Etkinliği"
             >
               <span className="hidden md:inline">Sonraki</span>
@@ -619,7 +614,7 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
 
       {/* SCORE & TURN INDICATORS (MULTI-PLAYER) */}
       {playerMode > 1 && (
-        <div className="relative z-10 flex items-center justify-center gap-3 sm:gap-6 py-2 px-3 bg-black/40 border-b border-cyan-500/20 shrink-0">
+        <div className="relative z-10 flex items-center justify-center gap-3 sm:gap-6 py-2 px-3 bg-white/90 border-b border-[#BFDBFE] shrink-0">
           {Array.from({ length: playerMode }).map((_, pIdx) => {
             const isTurn = activePlayer === pIdx;
             const pInfo = playerColors[pIdx];
@@ -628,15 +623,15 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
                 key={pIdx}
                 className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-xl border-2 transition-all ${
                   isTurn 
-                    ? `${pInfo.border} bg-slate-900/90 shadow-[0_0_15px_rgba(6,182,212,0.4)] scale-105` 
-                    : 'border-slate-800 bg-slate-950/60 opacity-60'
+                    ? `${pInfo.border} bg-[#F3F8FF] shadow-md scale-105` 
+                    : 'border-slate-200 bg-white opacity-70'
                 }`}
               >
                 <span className={`w-2.5 h-2.5 rounded-full ${pInfo.badge} ${isTurn ? 'animate-ping' : ''}`} />
                 <span className={`font-black text-xs sm:text-sm ${pInfo.text}`}>
                   {pInfo.name}
                 </span>
-                <span className="font-extrabold text-xs sm:text-sm bg-black/50 px-2 py-0.5 rounded-lg border border-slate-700 text-amber-300">
+                <span className="font-black text-xs sm:text-sm bg-white px-2 py-0.5 rounded-lg border border-[#1E293B] text-[#14213D]">
                   {scores[pIdx]} P
                 </span>
               </div>
@@ -646,120 +641,118 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
       )}
 
       {/* MAIN GAMEPLAY CONTENT AREA */}
-      <main className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
         {!gameOver ? (
-          <div className="w-full max-w-3xl flex flex-col items-center gap-3 sm:gap-4">
-            {/* QUESTION PROGRESS & BADGE */}
-            <div className="flex items-center justify-between w-full px-2">
-              <span className="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-cyan-400" />
-                {currentQ.badge}
+          <div className="w-full max-w-3xl bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col">
+            {/* CARD TOP WHITE BAR */}
+            <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-white border-b-2 border-[#93C5FD]">
+              <span className="inline-flex items-center gap-1.5 font-black text-xs sm:text-sm text-[#1D4ED8]">
+                <ShieldCheck className="w-4 h-4 text-[#1A73F8]" />
+                {currentQ.badge} • {currentIndex + 1}/{Math.min(questions.length, 10)}
               </span>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs sm:text-sm font-black text-slate-300 bg-slate-900/80 px-2.5 py-1 rounded-xl border border-slate-700">
-                  Soru {currentIndex + 1} / {Math.min(questions.length, 10)}
+              <div className="bg-white border-2 border-[#1E293B] rounded-xl px-3 py-0.5 flex flex-col items-center leading-none shadow-xs">
+                <span className="text-[9px] font-black tracking-wider text-slate-500 uppercase">PUAN</span>
+                <span className="text-sm sm:text-base font-black text-[#1D4ED8] tabular-nums">
+                  {playerMode === 1 ? scores[0] : scores[activePlayer]}
                 </span>
-                {playerMode === 1 && (
-                  <span className="text-xs sm:text-sm font-black text-amber-300 bg-amber-500/20 px-3 py-1 rounded-xl border border-amber-400/40">
-                    Puan: {scores[0]}
-                  </span>
-                )}
               </div>
             </div>
 
-            {/* QUESTION DISPLAY CARD */}
-            <div className="w-full rounded-3xl bg-gradient-to-b from-[#101d33]/95 via-[#0e182b]/95 to-[#0b1322]/95 border-2 border-cyan-400/60 p-4 sm:p-6 shadow-[0_0_35px_rgba(6,182,212,0.25)] flex flex-col items-center text-center gap-3">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-cyan-950/80 border-2 border-cyan-400/50 flex items-center justify-center text-3xl sm:text-4xl shadow-inner">
+            {/* QUESTION DISPLAY CANVAS */}
+            <div className="p-4 sm:p-6 flex flex-col items-center text-center gap-3">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border-2 border-[#BFDBFE] flex items-center justify-center text-4xl sm:text-5xl shadow-xs">
                 {currentQ.emoji}
               </div>
 
-              <h2 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-cyan-300/90">
+              <h2 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-[#1D4ED8]">
                 {currentQ.title}
               </h2>
 
-              <p className="font-black text-lg sm:text-2xl md:text-3xl text-white leading-snug drop-shadow-md max-w-2xl px-2">
+              <p className="font-black text-xl sm:text-2xl md:text-3xl text-[#14213D] leading-snug max-w-2xl px-2">
                 "{currentQ.scenario}"
               </p>
 
               {currentQ.detail && (
-                <p className="text-xs sm:text-sm font-medium text-slate-300/80 italic">
+                <p className="text-xs sm:text-sm font-semibold text-slate-600 italic">
                   ({currentQ.detail})
                 </p>
               )}
-            </div>
 
-            {/* INTERACTIVE OPTION BUTTONS */}
-            <div className={`grid ${currentQ.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'} gap-2.5 sm:gap-3.5 w-full`}>
-              {currentQ.options.map((option) => {
-                const isSelected = selectedOptionId === option.id;
-                let btnStyle = "bg-slate-900/90 hover:bg-slate-850 border-slate-700 text-slate-100 hover:border-cyan-400/70";
-
-                if (isAnswered) {
-                  if (option.isCorrect) {
-                    btnStyle = "bg-gradient-to-r from-emerald-600 to-teal-600 border-emerald-300 text-white shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-[1.02]";
-                  } else if (isSelected) {
-                    btnStyle = "bg-gradient-to-r from-rose-700 to-red-800 border-rose-400 text-white opacity-90";
-                  } else {
-                    btnStyle = "bg-slate-900/50 border-slate-800 text-slate-500 opacity-50";
-                  }
-                }
-
-                return (
-                  <button
-                    key={option.id}
-                    disabled={isAnswered}
-                    onClick={() => handleSelectOption(option)}
-                    className={`group relative p-3 sm:p-4 rounded-2xl border-2 font-black text-sm sm:text-base md:text-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg cursor-pointer ${btnStyle}`}
-                  >
-                    {option.icon && <span className="text-xl sm:text-2xl">{option.icon}</span>}
-                    <span className="text-center">{option.text}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* FEEDBACK & NEXT BUTTON */}
-            {isAnswered && (
-              <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0d1c2f]/95 border-2 border-cyan-400/70 shadow-xl animate-fadeIn">
-                <div className="flex items-center gap-2.5 text-left">
-                  {isCorrectAnswer ? (
-                    <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-400 shrink-0" />
-                  ) : (
-                    <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 shrink-0" />
-                  )}
-                  <div>
-                    <span className={`font-black text-xs sm:text-sm uppercase tracking-wide ${isCorrectAnswer ? 'text-emerald-300' : 'text-amber-300'}`}>
-                      {isCorrectAnswer ? 'TEBRİKLER! HARİKA CEVAP' : 'DİKKAT! GÜVENLİ İNTERNET NOTU'}
-                    </span>
-                    <p className="text-xs sm:text-sm text-slate-200 mt-0.5 leading-snug">
-                      {currentQ.explanation}
-                    </p>
+              {/* FEEDBACK BANNER */}
+              {isAnswered && (
+                <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 mt-1 rounded-2xl bg-white border-2 border-[#3B82F6] shadow-sm animate-fadeIn">
+                  <div className="flex items-center gap-2.5 text-left">
+                    {isCorrectAnswer ? (
+                      <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600 shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500 shrink-0" />
+                    )}
+                    <div>
+                      <span className={`font-black text-xs sm:text-sm uppercase tracking-wide ${isCorrectAnswer ? 'text-emerald-700' : 'text-amber-700'}`}>
+                        {isCorrectAnswer ? 'TEBRİKLER! HARİKA CEVAP' : 'DİKKAT! GÜVENLİ İNTERNET NOTU'}
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-[#14213D] mt-0.5 leading-snug">
+                        {currentQ.explanation}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  onClick={handleNextQuestion}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white font-black text-sm sm:text-base shadow-lg shadow-cyan-500/30 border border-cyan-200 flex items-center justify-center gap-2 shrink-0 active:scale-95 transition-transform cursor-pointer"
-                >
-                  <span>{currentIndex + 1 >= Math.min(questions.length, 10) ? 'Sonuçları Gör' : 'Sıradaki Soru'}</span>
-                  <ChevronRight className="w-5 h-5" />
-                </button>
+                  <button
+                    onClick={handleNextQuestion}
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2 shrink-0 active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <span>{currentIndex + 1 >= Math.min(questions.length, 10) ? 'Sonuçları Gör' : 'Sıradaki Soru'}</span>
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* FLUSH WHITE BOTTOM OPTION DOCK */}
+            <div className="bg-white border-t border-[#BFDBFE] p-3 sm:p-4">
+              <div className={`grid ${currentQ.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'} gap-2.5 sm:gap-3.5 w-full`}>
+                {currentQ.options.map((option) => {
+                  const isSelected = selectedOptionId === option.id;
+                  let btnStyle = "bg-[#1A73F8] hover:bg-[#155FE0] border-[#155FE0] text-white";
+
+                  if (isAnswered) {
+                    if (option.isCorrect) {
+                      btnStyle = "bg-emerald-600 border-emerald-700 text-white shadow-md scale-[1.02]";
+                    } else if (isSelected) {
+                      btnStyle = "bg-rose-600 border-rose-700 text-white";
+                    } else {
+                      btnStyle = "bg-slate-200 border-slate-300 text-slate-400 opacity-60";
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={option.id}
+                      disabled={isAnswered}
+                      onClick={() => handleSelectOption(option)}
+                      className={`group relative p-3.5 sm:p-4 rounded-2xl border-2 font-black text-sm sm:text-base md:text-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-sm cursor-pointer ${btnStyle}`}
+                    >
+                      {option.icon && <span className="text-xl sm:text-2xl">{option.icon}</span>}
+                      <span className="text-center">{option.text}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
           </div>
         ) : (
           /* GAME OVER / RESULTS MODAL */
-          <div className="w-full max-w-md rounded-3xl bg-[#0e1b2f]/95 border-2 border-cyan-400/80 p-6 sm:p-8 shadow-[0_0_40px_rgba(6,182,212,0.4)] flex flex-col items-center text-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-cyan-500 to-teal-400 flex items-center justify-center text-4xl shadow-lg animate-bounce">
+          <div className="w-full max-w-md rounded-3xl bg-white border-[2.5px] border-[#3B82F6] p-6 sm:p-8 shadow-[0_14px_40px_rgba(15,23,42,0.24)] flex flex-col items-center text-center gap-4">
+            <div className="w-20 h-20 rounded-full bg-[#F3F8FF] border-2 border-[#3B82F6] flex items-center justify-center text-4xl shadow-sm animate-bounce">
               🏆
             </div>
 
-            <h2 className="font-black text-xl sm:text-2xl text-white uppercase tracking-wider">
+            <h2 className="font-black text-xl sm:text-2xl text-[#14213D] uppercase tracking-wider">
               GÜVENLİ İNTERNET ŞAMPİYONU!
             </h2>
 
-            <p className="text-xs sm:text-sm text-cyan-200">
+            <p className="text-xs sm:text-sm font-semibold text-slate-600">
               Harika! İnternette kişisel bilgilerini koruma ve güvenli davranış kurallarını başarıyla tamamladın!
             </p>
 
@@ -768,12 +761,12 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
               {Array.from({ length: playerMode }).map((_, pIdx) => (
                 <div 
                   key={pIdx}
-                  className="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-cyan-500/30"
+                  className="flex items-center justify-between p-3 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]"
                 >
                   <span className={`font-black text-sm ${playerColors[pIdx].text}`}>
                     {playerColors[pIdx].name}
                   </span>
-                  <span className="font-black text-base text-amber-300">
+                  <span className="font-black text-base text-[#14213D]">
                     {scores[pIdx]} Puan
                   </span>
                 </div>
@@ -784,7 +777,7 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
             <div className="flex flex-col sm:flex-row items-center gap-2 w-full mt-2">
               <button
                 onClick={handleRestart}
-                className="w-full flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-slate-600 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Tekrar Oyna</span>
@@ -796,7 +789,7 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
                     triggerSound('/op.mp3');
                     onNextActivity();
                   }}
-                  className="w-full flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-md border border-emerald-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  className="w-full flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Sonraki Etkinliğe Geç</span>
                   <ChevronRight className="w-4 h-4" />
@@ -809,7 +802,7 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
 
       {/* STUDENT AVATAR DOCK (BOTTOM) */}
       {onOpenRosterModal && (
-        <div className="relative z-20 shrink-0 bg-slate-950/90 border-t border-cyan-500/20 px-1 py-1">
+        <div className="relative z-20 shrink-0 px-1 py-1">
           <StudentAvatarDock
             students={students}
             currentGrade={2}

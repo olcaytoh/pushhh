@@ -901,7 +901,7 @@ export const NoktalamaSurukleBirakGame: React.FC<NoktalamaSurukleBirakGameProps>
             emptyCount++;
             newResults[seg.slotId] = 'wrong';
             if (!firstErrorHint) {
-              firstErrorHint = 'Boş kalan kırmızı karelere de uygun noktalama işaretini sürükleyip bırakalım.';
+              firstErrorHint = 'Boş kalan sarı karelere de uygun noktalama işaretini sürükleyip bırakalım.';
             }
           } else if (userVal === seg.correctMark) {
             correctCount++;
@@ -955,268 +955,259 @@ export const NoktalamaSurukleBirakGame: React.FC<NoktalamaSurukleBirakGameProps>
     <div
       onContextMenu={(e) => e.preventDefault()}
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      <ActivityBackground theme="doga" opacity={0.45} dimCenter={true} />
+      <ActivityBackground theme="doga" />
 
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5 flex flex-col gap-1.5 sm:gap-2 overflow-hidden min-h-0">
-        {/* TOP STRIP: SET SWITCHER + INSTRUCTION + SCORE */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:py-2 rounded-2xl bg-[#0c162d]/95 border border-slate-700/80 shadow-lg shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            {activeStudent && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-400/60 shrink-0">
-                <div
-                  className={`w-7 h-7 rounded-full bg-gradient-to-br ${activeStudent.avatarBg || 'from-amber-400 to-orange-500'} border border-amber-300 text-slate-950 font-black text-xs flex items-center justify-center shrink-0`}
-                  title={activeStudent.name}
-                >
-                  {activeStudent.avatar}
-                </div>
-                <span className="text-xs font-black text-amber-200 max-w-[110px] truncate">
-                  {activeStudent.name}
-                </span>
-              </div>
-            )}
-            <div className="flex flex-col min-w-0">
-              <h2 className="text-xs sm:text-sm md:text-base font-black tracking-wide text-amber-300 uppercase truncate">
-                Noktalama İşaretleri (Sürükle Bırak)
-              </h2>
-              <p className="text-[11px] sm:text-xs font-semibold text-slate-300 truncate">
-                Aşağıdaki noktalama işaretlerini sürükleyip cümlelerdeki{' '}
-                <span className="inline-block w-3 h-3 align-middle rounded-[3px] bg-red-600 border border-red-300 mx-0.5" />{' '}
-                kırmızı karelere bırakın.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Set Buttons (1..12) + Random Mix */}
-            <div className="flex flex-wrap items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/80">
-              <span className="text-[10px] sm:text-xs font-black text-slate-400 px-1.5 uppercase">Set:</span>
-              {SENTENCE_SETS.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSwitchSet(idx)}
-                  className={`min-w-[26px] px-1.5 sm:px-2 py-1 rounded-lg text-xs font-black tabular-nums transition-all cursor-pointer ${
-                    !customMixSentences && setIndex === idx
-                      ? 'bg-amber-400 text-slate-950 shadow'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-              <button
-                onClick={handleRandomMixSet}
-                className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  customMixSentences
-                    ? 'bg-cyan-400 text-slate-950 shadow'
-                    : 'bg-slate-800 text-cyan-300 hover:bg-slate-700'
-                }`}
-                title="60 cümle içinden rastgele 5 cümle getir"
-              >
-                Karışık
-              </button>
-            </div>
-
-            <div className="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-black text-emerald-300 tabular-nums">
-              {score} Puan
-            </div>
-          </div>
-        </div>
-
-        {/* FEEDBACK / HINT BANNER */}
-        {(allCorrectBanner || activeHint) && (
-          <div
-            className={`shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border-2 flex items-center justify-between gap-3 shadow-lg ${
-              allCorrectBanner
-                ? 'bg-emerald-950/90 border-emerald-400 text-emerald-100'
-                : 'bg-rose-950/90 border-rose-400 text-rose-100'
-            }`}
-          >
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex flex-col overflow-hidden min-h-0">
+        <div className="flex-1 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0">
+          {/* FLUSH WHITE HEADER */}
+          <div className="bg-white border-b-2 border-[#93C5FD] flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              {allCorrectBanner ? (
-                <Sparkles className="w-5 h-5 text-amber-300 shrink-0" />
-              ) : (
-                <AlertCircle className="w-5 h-5 text-rose-300 shrink-0" />
+              {activeStudent && (
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#EFF6FF] border border-[#93C5FD] shrink-0">
+                  <div
+                    className={`w-7 h-7 rounded-full bg-gradient-to-br ${activeStudent.avatarBg || 'from-amber-400 to-orange-500'} border border-[#3B82F6] text-slate-950 font-black text-xs flex items-center justify-center shrink-0`}
+                    title={activeStudent.name}
+                  >
+                    {activeStudent.avatar}
+                  </div>
+                  <span className="text-xs font-black text-[#1D4ED8] max-w-[110px] truncate">
+                    {activeStudent.name}
+                  </span>
+                </div>
               )}
-              <span className="text-xs sm:text-sm md:text-base font-bold leading-snug">
-                {allCorrectBanner
-                  ? 'Tebrikler! 5 cümledeki tüm noktalama işaretlerini doğru yerleştirdin!'
-                  : activeHint}
-              </span>
+              <div className="flex flex-col min-w-0">
+                <h2 className="text-xs sm:text-sm md:text-base font-black tracking-wide text-[#1D4ED8] uppercase truncate">
+                  Noktalama İşaretleri (Sürükle Bırak)
+                </h2>
+                <p className="text-[11px] sm:text-xs font-bold text-slate-600 truncate">
+                  Aşağıdaki noktalama işaretlerini sürükleyip cümlelerdeki{' '}
+                  <span className="inline-block w-3.5 h-3.5 align-middle rounded-[3px] bg-[#FDE047] border-2 border-[#D97706] mx-0.5" />{' '}
+                  sarı karelere bırakın.
+                </p>
+              </div>
             </div>
 
-            {allCorrectBanner && (
-              <button
-                onClick={() => handleSwitchSet((setIndex + 1) % SENTENCE_SETS.length)}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow cursor-pointer active:scale-95 transition-transform"
-              >
-                <RefreshCw className="w-4 h-4" />
-                <span>Sonraki 5 Cümle</span>
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-1 bg-[#F3F8FF] p-1 rounded-xl border border-[#BFDBFE]">
+                <span className="text-[10px] sm:text-xs font-black text-slate-500 px-1.5 uppercase">Set:</span>
+                {SENTENCE_SETS.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleSwitchSet(idx)}
+                    className={`min-w-[26px] px-1.5 sm:px-2 py-1 rounded-lg text-xs font-black tabular-nums transition-all cursor-pointer ${
+                      !customMixSentences && setIndex === idx
+                        ? 'bg-[#1A73F8] text-white shadow-xs'
+                        : 'text-[#14213D] hover:bg-[#DBEAFE]'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+                <button
+                  onClick={handleRandomMixSet}
+                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    customMixSentences
+                      ? 'bg-[#FF6B00] text-white shadow-xs'
+                      : 'bg-white text-[#1D4ED8] border border-[#BFDBFE] hover:bg-[#DBEAFE]'
+                  }`}
+                  title="60 cümle içinden rastgele 5 cümle getir"
+                >
+                  Karışık
+                </button>
+              </div>
+
+              <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center leading-none min-w-[54px]">
+                <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                <span className="text-sm font-black text-[#1D4ED8] tabular-nums">{score}</span>
+              </div>
+            </div>
           </div>
-        )}
 
-        {/* CENTER: 5 SENTENCES STACKED VERTICALLY */}
-        <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-2 overflow-y-auto pr-0.5">
-          {currentSentences.map((sentence, sIdx) => {
-            const sentenceSlots = sentence.segments.filter((seg) => seg.type === 'slot' && seg.slotId);
-            const sentenceAllCorrect =
-              hasChecked &&
-              sentenceSlots.length > 0 &&
-              sentenceSlots.every((seg) => seg.slotId && checkedResults[seg.slotId] === 'correct');
-
-            return (
+          {/* CENTER AREA */}
+          <div className="flex-1 min-h-0 flex flex-col gap-1.5 sm:gap-2 p-2.5 sm:p-3.5 overflow-hidden">
+            {(allCorrectBanner || activeHint) && (
               <div
-                key={sentence.id}
-                className={`flex-1 min-h-[54px] flex items-center gap-2.5 sm:gap-3.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-2xl border-2 transition-colors shadow-md ${
-                  sentenceAllCorrect
-                    ? 'bg-emerald-950/75 border-emerald-400/80'
-                    : 'bg-[#0e1930]/92 border-slate-700/80'
+                className={`shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border-2 flex items-center justify-between gap-3 shadow-xs ${
+                  allCorrectBanner
+                    ? 'bg-[#F2FDF6] border-[#16A34A] text-[#14532D]'
+                    : 'bg-rose-50 border-rose-400 text-rose-900'
                 }`}
               >
-                {/* Sentence Number */}
-                <div
-                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-sm sm:text-lg tabular-nums shrink-0 border ${
-                    sentenceAllCorrect
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-200'
-                      : 'bg-slate-800 text-amber-300 border-slate-600'
-                  }`}
-                >
-                  {sIdx + 1}
+                <div className="flex items-center gap-2 min-w-0">
+                  {allCorrectBanner ? (
+                    <Sparkles className="w-5 h-5 text-[#16A34A] shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                  )}
+                  <span className="text-xs sm:text-sm md:text-base font-bold leading-snug">
+                    {allCorrectBanner
+                      ? 'Tebrikler! 5 cümledeki tüm noktalama işaretlerini doğru yerleştirdin!'
+                      : activeHint}
+                  </span>
                 </div>
 
-                {/* Sentence Text + Red Square Punctuation Slots (~10% larger typography) */}
-                <div className="flex-1 flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 text-[18px] sm:text-[22px] md:text-[27px] font-bold text-slate-100 leading-snug">
-                  {sentence.segments.map((seg, segIdx) => {
-                    if (seg.type === 'text') {
-                      return (
-                        <span key={segIdx} className="whitespace-normal">
-                          {seg.text}
-                        </span>
-                      );
-                    }
-
-                    const slotId = seg.slotId!;
-                    const placed = placedMarks[slotId];
-                    const status = checkedResults[slotId];
-                    const isHoverTarget = dragOverSlotId === slotId;
-
-                    let slotStyle =
-                      'bg-red-600 border-red-300 text-white shadow-[0_0_12px_rgba(220,38,38,0.55)]';
-
-                    if (isHoverTarget) {
-                      slotStyle =
-                        'bg-red-500 border-amber-300 text-white ring-4 ring-amber-300/80 scale-110 shadow-[0_0_20px_rgba(251,191,36,0.8)]';
-                    } else if (status === 'correct') {
-                      slotStyle =
-                        'bg-emerald-500 border-emerald-200 text-slate-950 shadow-[0_0_14px_rgba(16,185,129,0.65)]';
-                    } else if (status === 'wrong') {
-                      slotStyle =
-                        'bg-rose-700 border-amber-300 text-white ring-2 ring-rose-400 animate-pulse';
-                    } else if (placed) {
-                      slotStyle =
-                        'bg-red-700 border-amber-300 text-amber-200 shadow-[0_0_12px_rgba(220,38,38,0.45)]';
-                    }
-
-                    return (
-                      <button
-                        key={slotId}
-                        type="button"
-                        ref={(el) => {
-                          slotRefs.current[slotId] = el;
-                        }}
-                        onClick={() => handleSlotClick(slotId)}
-                        title={
-                          placed
-                            ? 'Kaldırmak için dokun veya üzerine yeni işaret sürükle'
-                            : 'Noktalama işaretini buraya sürükleyip bırak'
-                        }
-                        className={`inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 md:w-[52px] md:h-[52px] rounded-xl border-2 font-black text-2xl sm:text-3xl md:text-[32px] leading-none transition-all cursor-pointer align-middle select-none ${slotStyle}`}
-                      >
-                        {placed ? (
-                          <span className="drop-shadow-sm">{placed}</span>
-                        ) : (
-                          <span className="w-2.5 h-2.5 rounded-sm bg-red-300/45 pointer-events-none" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                {allCorrectBanner && (
+                  <button
+                    onClick={() => handleSwitchSet((setIndex + 1) % SENTENCE_SETS.length)}
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] text-white font-black text-xs sm:text-sm shadow-xs cursor-pointer active:scale-95 transition-transform"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Sonraki 5 Cümle</span>
+                  </button>
+                )}
               </div>
-            );
-          })}
-        </div>
+            )}
 
-        {/* BOTTOM DOCK: DRAGGABLE PUNCTUATION MARKS + ACTION BUTTONS */}
-        <div className="shrink-0 rounded-2xl bg-[#0b1326]/95 border-2 border-slate-700/90 px-2.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-2 sm:gap-3">
-          {/* Draggable Marks Row */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap w-full lg:w-auto">
-            {PUNCTUATION_MARKS.map((mark) => {
-              const isSelected = selectedDockMark === mark.symbol;
-              const isBeingDragged = draggingMark === mark.symbol;
-              return (
-                <button
-                  key={mark.symbol}
-                  type="button"
-                  onPointerDown={(e) => handleStartDragFromDock(e, mark.symbol)}
-                  className={`touch-none group flex flex-col items-center justify-center min-w-[60px] xs:min-w-[68px] sm:min-w-[88px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-gradient-to-b ${mark.bgClass} border-2 ${mark.borderClass} ${mark.textClass} shadow-lg transition-all cursor-grab active:cursor-grabbing active:scale-95 ${
-                    isSelected
-                      ? 'ring-4 ring-white scale-105 shadow-[0_0_22px_rgba(255,255,255,0.65)]'
-                      : 'hover:-translate-y-0.5 hover:brightness-110'
-                  } ${isBeingDragged ? 'opacity-65 scale-95' : ''}`}
-                >
-                  <span className="text-2xl sm:text-3xl md:text-4xl font-black leading-none drop-shadow">
-                    {mark.symbol}
-                  </span>
-                  <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-tight mt-0.5 opacity-95">
-                    {mark.name}
-                  </span>
-                </button>
-              );
-            })}
+            {/* 5 SENTENCES STACKED VERTICALLY */}
+            <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-2 overflow-y-auto pr-0.5">
+              {currentSentences.map((sentence, sIdx) => {
+                const sentenceSlots = sentence.segments.filter((seg) => seg.type === 'slot' && seg.slotId);
+                const sentenceAllCorrect =
+                  hasChecked &&
+                  sentenceSlots.length > 0 &&
+                  sentenceSlots.every((seg) => seg.slotId && checkedResults[seg.slotId] === 'correct');
+
+                return (
+                  <div
+                    key={sentence.id}
+                    className={`flex-1 min-h-[54px] flex items-center gap-2.5 sm:gap-3.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-2xl border-2 transition-colors shadow-xs ${
+                      sentenceAllCorrect
+                        ? 'bg-[#F2FDF6] border-[#16A34A]'
+                        : 'bg-white border-[#BFDBFE]'
+                    }`}
+                  >
+                    <div
+                      className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-sm sm:text-lg tabular-nums shrink-0 border-2 ${
+                        sentenceAllCorrect
+                          ? 'bg-[#00B84B] text-white border-emerald-400'
+                          : 'bg-[#EFF6FF] text-[#1D4ED8] border-[#93C5FD]'
+                      }`}
+                    >
+                      {sIdx + 1}
+                    </div>
+
+                    <div className="flex-1 flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 text-[18px] sm:text-[22px] md:text-[27px] font-extrabold text-[#14213D] leading-snug">
+                      {sentence.segments.map((seg, segIdx) => {
+                        if (seg.type === 'text') {
+                          return (
+                            <span key={segIdx} className="whitespace-normal">
+                              {seg.text}
+                            </span>
+                          );
+                        }
+
+                        const slotId = seg.slotId!;
+                        const placed = placedMarks[slotId];
+                        const status = checkedResults[slotId];
+                        const isHoverTarget = dragOverSlotId === slotId;
+
+                        let slotStyle = 'bg-[#FDE047] border-[#D97706] text-[#14213D] shadow-sm hover:bg-[#FEF08A]';
+
+                        if (isHoverTarget) {
+                          slotStyle = 'bg-[#FACC15] border-[#B45309] text-[#14213D] ring-4 ring-amber-400/80 scale-110';
+                        } else if (status === 'correct') {
+                          slotStyle = 'bg-[#00B84B] border-emerald-200 text-white shadow-sm';
+                        } else if (status === 'wrong') {
+                          slotStyle = 'bg-[#E11D48] border-rose-200 text-white ring-2 ring-rose-400 animate-pulse';
+                        } else if (placed) {
+                          slotStyle = 'bg-[#1A73F8] border-[#93C5FD] text-white shadow-sm';
+                        }
+
+                        return (
+                          <button
+                            key={slotId}
+                            type="button"
+                            ref={(el) => {
+                              slotRefs.current[slotId] = el;
+                            }}
+                            onClick={() => handleSlotClick(slotId)}
+                            title={
+                              placed
+                                ? 'Kaldırmak için dokun veya üzerine yeni işaret sürükle'
+                                : 'Noktalama işaretini buraya sürükleyip bırak'
+                            }
+                            className={`inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 md:w-[52px] md:h-[52px] rounded-xl border-2 font-black text-2xl sm:text-3xl md:text-[32px] leading-none transition-all cursor-pointer align-middle select-none ${slotStyle}`}
+                          >
+                            {placed ? <span>{placed}</span> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Action Controls */}
-          <div className="flex items-center justify-center gap-2 w-full lg:w-auto shrink-0">
-            <div className="hidden sm:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 tabular-nums">
-              {filledCount}/{allCurrentSlots.length} Yerleştirildi
+          {/* FLUSH WHITE BOTTOM DOCK */}
+          <div className="shrink-0 bg-white border-t border-[#BFDBFE] px-2.5 sm:px-4 py-2 sm:py-2.5 flex flex-col lg:flex-row items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap w-full lg:w-auto">
+              {PUNCTUATION_MARKS.map((mark) => {
+                const isSelected = selectedDockMark === mark.symbol;
+                const isBeingDragged = draggingMark === mark.symbol;
+                return (
+                  <button
+                    key={mark.symbol}
+                    type="button"
+                    onPointerDown={(e) => handleStartDragFromDock(e, mark.symbol)}
+                    className={`touch-none group flex flex-col items-center justify-center min-w-[60px] xs:min-w-[68px] sm:min-w-[88px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-gradient-to-b ${mark.bgClass} border-2 ${mark.borderClass} ${mark.textClass} shadow-sm transition-all cursor-grab active:cursor-grabbing active:scale-95 ${
+                      isSelected
+                        ? 'ring-4 ring-[#1A73F8] scale-105'
+                        : 'hover:-translate-y-0.5 hover:brightness-105'
+                    } ${isBeingDragged ? 'opacity-65 scale-95' : ''}`}
+                  >
+                    <span className="text-2xl sm:text-3xl md:text-4xl font-black leading-none">
+                      {mark.symbol}
+                    </span>
+                    <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-tight mt-0.5 opacity-95">
+                      {mark.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition-all"
-              title="Tüm kutuları temizle"
-            >
-              <Eraser className="w-4 h-4" />
-              <span>Temizle</span>
-            </button>
+            <div className="flex items-center justify-center gap-2 w-full lg:w-auto shrink-0">
+              <div className="hidden sm:flex items-center px-2.5 py-1.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-black text-[#1D4ED8] tabular-nums">
+                {filledCount}/{allCurrentSlots.length} Yerleştirildi
+              </div>
 
-            <button
-              type="button"
-              onClick={() => handleSwitchSet((setIndex + 1) % SENTENCE_SETS.length)}
-              className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-indigo-100 border border-indigo-500/60 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition-all"
-              title="Farklı 5 cümle getir"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span className="hidden xs:inline">Yeni Cümleler</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] border border-slate-300 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition-all"
+                title="Tüm kutuları temizle"
+              >
+                <Eraser className="w-4 h-4" />
+                <span>Temizle</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleCheckAnswers}
-              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 border-2 border-emerald-200 font-black text-xs sm:text-base shadow-[0_0_18px_rgba(16,185,129,0.45)] cursor-pointer active:scale-95 transition-all"
-            >
-              <CheckCircle2 className="w-5 h-5" />
-              <span>KONTROL ET</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchSet((setIndex + 1) % SENTENCE_SETS.length)}
+                className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition-all"
+                title="Farklı 5 cümle getir"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span className="hidden xs:inline">Yeni Cümleler</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCheckAnswers}
+                className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] text-white border-2 border-emerald-500 font-black text-xs sm:text-base shadow-sm cursor-pointer active:scale-95 transition-all"
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                <span>KONTROL ET</span>
+              </button>
+            </div>
           </div>
         </div>
       </main>
 
-      {/* EN ALT: 2. SINIF ÖĞRENCİ LİSTESİ DOCK (SEÇİLEN ÖĞRENCİNİN İSTATİSTİKLERİNE İŞLER) */}
+      {/* EN ALT: ÖĞRENCİ LİSTESİ DOCK */}
       <div className="relative z-20 shrink-0 pb-1 max-w-6xl w-full mx-auto">
         <StudentAvatarDock
           students={students}
@@ -1237,7 +1228,7 @@ export const NoktalamaSurukleBirakGame: React.FC<NoktalamaSurukleBirakGameProps>
             top: dragPos.y,
             transform: 'translate(-50%, -50%)',
           }}
-          className={`fixed z-[500] pointer-events-none w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b ${activeDragMeta.bgClass} border-2 ${activeDragMeta.borderClass} ${activeDragMeta.textClass} flex items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.65)] scale-110`}
+          className={`fixed z-[500] pointer-events-none w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b ${activeDragMeta.bgClass} border-2 ${activeDragMeta.borderClass} ${activeDragMeta.textClass} flex items-center justify-center shadow-xl scale-110`}
         >
           <span className="text-3xl sm:text-4xl font-black leading-none">{activeDragMeta.symbol}</span>
         </div>

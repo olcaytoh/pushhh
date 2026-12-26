@@ -714,11 +714,12 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
     const isP1 = playerIndex === 0;
     const errorCell = isP1 ? errorCell1 : errorCell2;
 
-    const accentBorder = isP1 ? 'border-cyan-400' : 'border-rose-400';
-    const accentShadow = isP1 ? 'shadow-[0_0_25px_rgba(6,182,212,0.35)]' : 'shadow-[0_0_25px_rgba(244,63,94,0.35)]';
+    const accentBorder = isP1 ? 'border-[#3B82F6]' : 'border-[#F97316]';
+    const boxLineRight = isP1 ? 'mr-1 sm:mr-1.5 border-r-2 border-r-[#3B82F6]' : 'mr-1 sm:mr-1.5 border-r-2 border-r-[#F97316]';
+    const boxLineBottom = isP1 ? 'mb-1 sm:mb-1.5 border-b-2 border-b-[#3B82F6]' : 'mb-1 sm:mb-1.5 border-b-2 border-b-[#F97316]';
 
     return (
-      <div className={`relative p-2 sm:p-2.5 rounded-3xl bg-[#081226]/95 border-2 ${accentBorder} ${accentShadow} max-w-full`}>
+      <div className={`relative p-2 sm:p-2.5 rounded-2xl bg-white border-2 ${accentBorder} shadow-sm max-w-full`}>
         <div 
           className="grid gap-1 sm:gap-1.5"
           style={{
@@ -735,10 +736,10 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               // Subgrid box borders
               const isRightBoxBorder = size === '4x4' 
                 ? c === 1 
-                : (c === 2); // 6x6 has 3 cols per box: col 2 divides left and right half
+                : (c === 2);
               const isBottomBoxBorder = size === '4x4'
                 ? r === 1
-                : (r === 1 || r === 3); // 6x6 has 2 rows per box: row 1 and row 3 divide bands
+                : (r === 1 || r === 3);
 
               // Cell sizes
               const cellSizeClasses = size === '4x4'
@@ -750,18 +751,18 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                   key={`${r}-${c}`}
                   type="button"
                   onClick={() => onSelectCell(r, c)}
-                  className={`relative ${cellSizeClasses} rounded-2xl flex items-center justify-center p-1 sm:p-1.5 transition-all cursor-pointer select-none ${
+                  className={`relative ${cellSizeClasses} rounded-xl flex items-center justify-center p-1 sm:p-1.5 transition-all cursor-pointer select-none ${
                     isLocked 
-                      ? 'bg-[#0f1d3a] border border-cyan-800/60 shadow-inner' 
+                      ? (isP1 ? 'bg-[#DBEAFE] border-2 border-[#93C5FD]' : 'bg-[#FFEDD5] border-2 border-[#FDBA74]')
                       : isSelected
-                      ? 'bg-[#162a55] ring-2 ring-cyan-300 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)] scale-102 z-10'
-                      : 'bg-[#0b162c] hover:bg-[#122244] border border-slate-700/60 active:scale-95'
+                      ? (isP1 ? 'bg-[#EFF6FF] ring-2 ring-[#1A73F8] border-2 border-[#1A73F8] shadow-sm scale-102 z-10' : 'bg-[#FFF8EE] ring-2 ring-[#FF6B00] border-2 border-[#FF6B00] shadow-sm scale-102 z-10')
+                      : 'bg-[#F8FAFC] hover:bg-white border-2 border-slate-200 active:scale-95'
                   } ${
-                    isError ? 'ring-4 ring-rose-500 bg-rose-950/80 animate-shake' : ''
+                    isError ? 'ring-4 ring-rose-500 bg-rose-100 border-rose-500 animate-shake' : ''
                   } ${
-                    isRightBoxBorder ? 'mr-1 sm:mr-1.5 border-r-2 border-r-cyan-400/80' : ''
+                    isRightBoxBorder ? boxLineRight : ''
                   } ${
-                    isBottomBoxBorder ? 'mb-1 sm:mb-1.5 border-b-2 border-b-cyan-400/80' : ''
+                    isBottomBoxBorder ? boxLineBottom : ''
                   }`}
                 >
                   {itemObj ? (
@@ -769,13 +770,13 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                       src={itemObj.image} 
                       alt={itemObj.name}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] transition-transform duration-200"
+                      className="w-full h-full object-contain filter drop-shadow-[0_2px_3px_rgba(15,23,42,0.2)] transition-transform duration-200"
                     />
                   ) : null}
 
                   {/* Locked clue indicator */}
                   {isLocked && (
-                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-cyan-400/50" />
+                    <span className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${isP1 ? 'bg-[#3B82F6]' : 'bg-[#F97316]'}`} />
                   )}
                 </button>
               );
@@ -787,7 +788,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
   };
 
   // ==========================================
-  // RENDER DOCK WITH ITEM BUTTONS & BADGES (REFERENCE STYLE)
+  // RENDER DOCK WITH ITEM BUTTONS & BADGES
   // ==========================================
   const renderItemSelectorDock = (playerIndex: 0 | 1) => {
     const isP1 = playerIndex === 0;
@@ -800,8 +801,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
             const remaining = getItemRemainingCount(playerIndex, item.id);
             const isCompleted = remaining === 0;
 
-            const btnBorder = isP1 ? 'border-cyan-500/60 hover:border-cyan-300' : 'border-rose-500/60 hover:border-rose-300';
-            const btnBg = isP1 ? 'bg-[#0e1d3d]' : 'bg-[#1f0e24]';
+            const btnBorder = isP1 ? 'border-[#93C5FD] hover:border-[#3B82F6]' : 'border-[#FDBA74] hover:border-[#F97316]';
 
             return (
               <button
@@ -809,8 +809,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                 type="button"
                 onClick={() => handleItemInput(playerIndex, item.id)}
                 disabled={gameOver}
-                className={`relative w-12 h-12 xs:w-14 xs:h-14 sm:w-16 sm:h-16 rounded-2xl ${btnBg} border-2 ${btnBorder} flex items-center justify-center p-1 sm:p-2 shadow-md active:scale-95 transition-all cursor-pointer ${
-                  isCompleted ? 'opacity-50 ring-1 ring-emerald-500/50' : 'hover:scale-105'
+                className={`relative w-12 h-12 xs:w-14 xs:h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 ${btnBorder} flex items-center justify-center p-1 sm:p-2 shadow-xs active:scale-95 transition-all cursor-pointer ${
+                  isCompleted ? 'opacity-50 ring-1 ring-[#00B84B]' : 'hover:scale-105'
                 }`}
                 title={`${item.name} (${remaining} adet kaldı)`}
               >
@@ -818,16 +818,16 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                   src={item.image} 
                   alt={item.name}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain drop-shadow"
+                  className="w-full h-full object-contain drop-shadow-xs"
                 />
 
-                {/* Badge showing remaining count needed (Reference Style!) */}
-                <span className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] px-1 rounded-full text-[10px] sm:text-[11px] font-black flex items-center justify-center shadow-md border ${
+                {/* Badge showing remaining count needed */}
+                <span className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] px-1 rounded-full text-[10px] sm:text-[11px] font-black flex items-center justify-center shadow-xs border border-white ${
                   isCompleted 
-                    ? 'bg-emerald-600 border-emerald-400 text-white' 
+                    ? 'bg-[#00B84B] text-white' 
                     : isP1
-                    ? 'bg-cyan-950 border-cyan-400 text-cyan-300'
-                    : 'bg-rose-950 border-rose-400 text-rose-300'
+                    ? 'bg-[#1A73F8] text-white'
+                    : 'bg-[#FF6B00] text-white'
                 }`}>
                   {isCompleted ? '✓' : remaining}
                 </span>
@@ -836,43 +836,40 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           })}
         </div>
 
-        {/* Action Buttons: Geri Al, Sil, İpucu (Reference Style!) */}
+        {/* Action Buttons: Geri Al, Sil, İpucu */}
         <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
-          {/* Geri Al (Purple Pill) */}
           <button
             type="button"
             onClick={() => handleUndo(playerIndex)}
             disabled={gameOver || (isP1 ? history1.length === 0 : history2.length === 0)}
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11px] sm:text-xs font-black shadow-md border border-purple-400/50 active:scale-95 transition-all cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white text-[11px] sm:text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-40"
             title="Son hamleyi geri al"
           >
             <Undo2 size={13} />
             <span>Geri Al</span>
           </button>
 
-          {/* Sil (Cyan/Blue Pill) */}
           <button
             type="button"
             onClick={() => handleErase(playerIndex)}
             disabled={gameOver}
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-[11px] sm:text-xs font-black shadow-md border border-cyan-400/50 active:scale-95 transition-all cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-40"
             title="Seçili kareyi sil"
           >
             <Eraser size={13} />
             <span>Sil</span>
           </button>
 
-          {/* İpucu (Amber Pill with Remaining Badge) */}
           <button
             type="button"
             onClick={() => handleHint(playerIndex)}
             disabled={gameOver || (isP1 ? hintsRemaining1 <= 0 : hintsRemaining2 <= 0)}
-            className="relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-[11px] sm:text-xs font-black shadow-md border border-amber-300 active:scale-95 transition-all cursor-pointer disabled:opacity-40"
+            className="relative flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white text-[11px] sm:text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-40"
             title="Bir boş kareyi doğru görsel ile doldur"
           >
-            <Lightbulb size={13} className="text-slate-950" />
+            <Lightbulb size={13} className="text-white" />
             <span>İpucu</span>
-            <span className="ml-1 w-4 h-4 rounded-full bg-slate-950 text-amber-300 text-[10px] font-black flex items-center justify-center">
+            <span className="ml-1 w-4 h-4 rounded-full bg-white text-[#C2410C] text-[10px] font-black flex items-center justify-center">
               {isP1 ? hintsRemaining1 : hintsRemaining2}
             </span>
           </button>
@@ -884,19 +881,19 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* TOP HEADER CONTROLS */}
-      <header className="relative z-30 px-2 sm:px-4 py-1.5 bg-slate-950/95 border-b border-cyan-500/40 flex items-center justify-between shrink-0 shadow-xl gap-2 flex-wrap sm:flex-nowrap">
+      <header className="relative z-30 px-2 sm:px-4 py-1.5 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between shrink-0 shadow-sm gap-2 flex-wrap sm:flex-nowrap">
         {/* LEFT: PREV, BACK, HOME, NEXT & TITLE */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -904,7 +901,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -912,7 +909,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center transition cursor-pointer shadow-xs shrink-0"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -921,7 +918,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -929,21 +926,21 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           )}
 
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 p-0.5 flex items-center justify-center shadow-lg border border-cyan-300 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] p-0.5 flex items-center justify-center border-2 border-[#3B82F6] shrink-0">
               <img 
                 src="/assets/sudoku/gorselli.png" 
                 alt="Görselli Sudoku" 
-                className="w-full h-full object-contain filter drop-shadow" 
+                className="w-full h-full object-contain" 
               />
             </div>
             <div className="flex flex-col min-w-0">
-              <h2 className="text-xs sm:text-sm font-black text-cyan-300 tracking-wide uppercase truncate flex items-center gap-1.5">
+              <h2 className="text-xs sm:text-sm font-black text-[#1D4ED8] tracking-wide uppercase truncate flex items-center gap-1.5">
                 <span>Görselli Sudoku</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#93C5FD]">
                   {playerMode === 2 ? '2 Kişilik Kapışma' : 'Tekli Mod'}
                 </span>
               </h2>
-              <span className="text-[10px] text-slate-400 font-semibold truncate hidden xs:inline-block">
+              <span className="text-[10px] text-slate-500 font-semibold truncate hidden xs:inline-block">
                 {size} • {currentTheme.name}
               </span>
             </div>
@@ -953,7 +950,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
         {/* CENTER: MODE, SIZE, DIFFICULTY & TIMER */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
           {/* Mode Switcher: 2P vs 1P */}
-          <div className="flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 shadow-inner shrink-0">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -962,8 +959,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               }}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer ${
                 playerMode === 2
-                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
               title="2 Kişilik Yan Yana Düello"
             >
@@ -978,8 +975,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               }}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer ${
                 playerMode === 1
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
               title="Tek Kişilik Antrenman"
             >
@@ -989,14 +986,14 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           </div>
 
           {/* Size Switcher: 4x4 vs 6x6 */}
-          <div className="flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 shadow-inner shrink-0">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] shrink-0">
             <button
               type="button"
               onClick={() => setSize('4x4')}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                 size === '4x4'
-                  ? 'bg-cyan-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               4x4
@@ -1006,8 +1003,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               onClick={() => setSize('6x6')}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                 size === '6x6'
-                  ? 'bg-cyan-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               6x6
@@ -1015,7 +1012,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           </div>
 
           {/* Difficulty Selector */}
-          <div className="hidden md:flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 text-xs shrink-0">
+          <div className="hidden md:flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] text-xs shrink-0">
             {(['easy', 'medium', 'hard'] as SudokuDifficulty[]).map(diff => (
               <button
                 key={diff}
@@ -1023,8 +1020,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                 onClick={() => setDifficulty(diff)}
                 className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                   difficulty === diff
-                    ? 'bg-amber-400 text-slate-950 font-black shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#00B84B] text-white font-black shadow-xs'
+                    : 'text-slate-600 hover:text-[#14213D]'
                 }`}
               >
                 {diff === 'easy' ? 'Kolay' : diff === 'medium' ? 'Orta' : 'Zor'}
@@ -1036,7 +1033,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           <button
             type="button"
             onClick={() => setShowThemeModal(true)}
-            className="px-2 py-1 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-400/40 text-[11px] font-bold flex items-center gap-1 transition shadow cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-xl bg-[#FFF8EE] hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FDBA74] text-[11px] font-black flex items-center gap-1 transition cursor-pointer shrink-0"
             title="Görsel Temasını Değiştir"
           >
             <span>{currentTheme.emoji}</span>
@@ -1044,12 +1041,12 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           </button>
 
           {/* Countdown Timer */}
-          <div className={`px-2.5 sm:px-3 py-1 rounded-xl border font-mono font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md shrink-0 transition-all ${
+          <div className={`px-2.5 sm:px-3 py-1 rounded-full font-mono font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-xs shrink-0 transition-all ${
             timeLeft <= 15
-              ? 'bg-rose-950/95 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse'
-              : 'bg-slate-900/90 border-cyan-400/60 text-cyan-300'
+              ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse'
+              : 'bg-[#1E293B] text-white'
           }`}>
-            <Clock size={13} className={timeLeft <= 15 ? 'text-rose-400 animate-spin' : 'text-cyan-400'} />
+            <Clock size={13} className={timeLeft <= 15 ? 'text-white animate-spin' : 'text-sky-300'} />
             <span>{Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}</span>
           </div>
         </div>
@@ -1059,8 +1056,8 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           <button
             type="button"
             onClick={() => setSoundEnabled(prev => !prev)}
-            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition cursor-pointer shadow-sm ${
-              soundEnabled ? 'bg-slate-800 text-cyan-300 border-slate-600' : 'bg-slate-900 text-slate-500 border-slate-700'
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+              soundEnabled ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#93C5FD]' : 'bg-slate-100 text-slate-400 border-slate-300'
             }`}
             title={soundEnabled ? 'Sesi Kapat' : 'Sesi Aç'}
           >
@@ -1069,7 +1066,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           <button
             type="button"
             onClick={() => startNewGame(size, difficulty)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/50 flex items-center justify-center transition cursor-pointer shadow-sm active:scale-95"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white flex items-center justify-center transition cursor-pointer shadow-xs active:scale-95"
             title="Yeniden Başlat"
           >
             <RotateCcw size={16} />
@@ -1077,7 +1074,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           <button
             type="button"
             onClick={() => setShowRulesModal(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 flex items-center justify-center transition cursor-pointer shadow-sm active:scale-95"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] flex items-center justify-center transition cursor-pointer active:scale-95"
             title="Nasıl Oynanır?"
           >
             <HelpCircle size={16} />
@@ -1085,9 +1082,9 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
         </div>
       </header>
 
-      {/* TUTORIAL HINT BANNER (REFERENCE STYLE!) */}
+      {/* TUTORIAL HINT BANNER */}
       {showHintBanner && (
-        <div className="relative z-20 px-3 py-1.5 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 border-b border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-between gap-2 shadow-sm animate-fadeIn">
+        <div className="relative z-20 px-3 py-1.5 bg-[#FFF8EE] border-b border-[#FDBA74] text-[#9A3412] text-xs font-bold flex items-center justify-between gap-2 shadow-xs animate-fadeIn">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-base">💡</span>
             <span className="truncate">
@@ -1097,7 +1094,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           <button
             type="button"
             onClick={() => setShowHintBanner(false)}
-            className="shrink-0 text-[10px] px-2 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 flex items-center gap-1 cursor-pointer"
+            className="shrink-0 text-[10px] px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FDBA74] flex items-center gap-1 cursor-pointer font-bold"
           >
             <X size={12} />
             <span>Kapat</span>
@@ -1105,44 +1102,44 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
         </div>
       )}
 
-      {/* MAIN GAME ARENA: SIDE BY SIDE IN 2-PLAYER MODE (REFERENCE DESIGN!) */}
+      {/* MAIN GAME ARENA: SIDE BY SIDE IN 2-PLAYER MODE */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center p-2 sm:p-3 overflow-y-auto no-scrollbar">
         {playerMode === 1 ? (
           /* ================================================= */
           /* 1 OYUNCU (TEKLİ MOD) ARENA                       */
           /* ================================================= */
-          <div className="flex flex-col items-center justify-center gap-2.5 max-w-lg w-full my-auto">
+          <div className="flex flex-col items-center justify-center gap-2.5 max-w-lg w-full my-auto p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)]">
             {/* Player Info Pill */}
-            <div className="flex items-center justify-between w-full max-w-md px-3.5 py-1.5 rounded-2xl bg-slate-900/90 border border-cyan-500/40 shadow-lg text-xs font-bold">
+            <div className="flex items-center justify-between w-full px-3.5 py-1.5 rounded-xl bg-white border-2 border-[#BFDBFE] text-xs font-bold">
               <div className="flex items-center gap-2 min-w-0">
                 {p1Student ? (
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-cyan-500 to-blue-600'} text-slate-950 font-black text-xs flex items-center justify-center border border-cyan-400 shrink-0 shadow`}>
+                    <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-cyan-500 to-blue-600'} text-slate-950 font-black text-xs flex items-center justify-center border border-[#3B82F6] shrink-0`}>
                       {p1Student.avatar}
                     </div>
-                    <span className="text-cyan-300 font-black truncate max-w-[140px]">
+                    <span className="text-[#1D4ED8] font-black truncate max-w-[140px]">
                       {p1Student.name}
                     </span>
                   </div>
                 ) : (
-                  <span className="text-slate-400 text-xs font-semibold flex items-center gap-1">
-                    <User size={14} className="text-cyan-400" />
+                  <span className="text-[#1D4ED8] text-xs font-black flex items-center gap-1">
+                    <User size={14} />
                     <span>1. Oyuncu</span>
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <span className="text-rose-400 font-mono text-xs flex items-center gap-1">
+                <span className="text-rose-600 font-mono text-xs flex items-center gap-1">
                   <span>Hata:</span>
-                  <b className="text-white">{errors1}/3</b>
+                  <b>{errors1}/3</b>
                 </span>
-                <span className="text-emerald-400 font-mono text-xs flex items-center gap-1">
+                <span className="text-[#00B84B] font-mono text-xs flex items-center gap-1">
                   <span>Kalan:</span>
-                  <b className="text-white">{getRemainingEmptyCells(0)}</b>
+                  <b>{getRemainingEmptyCells(0)}</b>
                 </span>
-                <span className="text-amber-300 font-mono text-xs flex items-center gap-1">
-                  <Star size={13} className="text-amber-400 fill-amber-400" />
-                  <b className="text-white">{score1}</b>
+                <span className="text-[#C2410C] font-mono text-xs flex items-center gap-1">
+                  <Star size={13} className="text-[#FF6B00] fill-[#FF6B00]" />
+                  <b>{score1}</b>
                 </span>
               </div>
             </div>
@@ -1155,34 +1152,34 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
           </div>
         ) : (
           /* ================================================= */
-          /* 2 OYUNCU (YAN YANA DÜELLO) ARENA - EXACT MATCH    */
+          /* 2 OYUNCU (YAN YANA DÜELLO) ARENA                  */
           /* ================================================= */
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-6 w-full max-w-6xl my-auto">
-            {/* PLAYER 1 (SOL TARAF - MAVİ GÖKYÜZÜ) */}
-            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-3xl bg-[#071126]/90 border-2 border-cyan-500/80 shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full max-w-lg">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-5 w-full max-w-6xl my-auto">
+            {/* PLAYER 1 (SOL TARAF - MAVİ) */}
+            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full max-w-lg">
               {/* Header & Status Pill */}
-              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-cyan-500/30">
+              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b-2 border-[#BFDBFE]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 font-black flex items-center justify-center text-xs shadow border border-cyan-300 shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-[#1A73F8] text-white font-black flex items-center justify-center text-xs shadow-xs shrink-0">
                     1
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-cyan-300 text-xs font-black truncate">
+                    <span className="text-[#1D4ED8] text-xs sm:text-sm font-black truncate">
                       {p1Student?.name || '1. Oyuncu (Mavi)'}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-[10px] text-slate-500 font-semibold">
                       {size} Sudoku
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-2.5 text-xs font-bold shrink-0">
-                  <span className="px-2 py-0.5 rounded-lg bg-rose-950/80 border border-rose-500/50 text-rose-300 text-[11px] font-mono">
-                    Hata: <b className="text-white">{errors1}/3</b>
+                <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-mono">
+                    Hata: <b>{errors1}/3</b>
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-mono flex items-center gap-0.5">
-                    <Star size={11} className="text-amber-400 fill-amber-400" />
-                    <b className="text-white">{score1}</b>
+                  <span className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] text-[#14213D] text-[11px] font-mono flex items-center gap-0.5">
+                    <Star size={11} className="text-[#FF6B00] fill-[#FF6B00]" />
+                    <b>{score1}</b>
                   </span>
                 </div>
               </div>
@@ -1196,40 +1193,38 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
 
             {/* VS DIVIDER PILL */}
             <div className="hidden lg:flex flex-col items-center justify-center gap-1 px-1 shrink-0">
-              <div className="w-0.5 h-12 bg-gradient-to-b from-transparent via-cyan-400 to-transparent" />
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 via-amber-400 to-rose-500 p-0.5 shadow-xl flex items-center justify-center">
-                <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-xs text-amber-300">
-                  VS
-                </div>
+              <div className="w-0.5 h-12 bg-gradient-to-b from-transparent via-[#3B82F6] to-transparent" />
+              <div className="w-10 h-10 rounded-full bg-white border-[2.5px] border-[#3B82F6] shadow-md flex items-center justify-center font-black text-xs text-[#1D4ED8]">
+                VS
               </div>
-              <div className="w-0.5 h-12 bg-gradient-to-b from-transparent via-rose-500 to-transparent" />
+              <div className="w-0.5 h-12 bg-gradient-to-b from-transparent via-[#F97316] to-transparent" />
             </div>
 
-            {/* PLAYER 2 (SAĞ TARAF - KIRMIZI ATEŞ) */}
-            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-3xl bg-[#1a081d]/90 border-2 border-rose-500/80 shadow-[0_0_30px_rgba(244,63,94,0.25)] w-full max-w-lg">
+            {/* PLAYER 2 (SAĞ TARAF - TURUNCU) */}
+            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full max-w-lg">
               {/* Header & Status Pill */}
-              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-rose-500/30">
+              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b-2 border-[#FDBA74]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-rose-500 text-white font-black flex items-center justify-center text-xs shadow border border-rose-300 shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-[#FF6B00] text-white font-black flex items-center justify-center text-xs shadow-xs shrink-0">
                     2
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-rose-300 text-xs font-black truncate">
-                      {p2Student?.name || '2. Oyuncu (Kırmızı)'}
+                    <span className="text-[#C2410C] text-xs sm:text-sm font-black truncate">
+                      {p2Student?.name || '2. Oyuncu (Turuncu)'}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-[10px] text-slate-500 font-semibold">
                       {size} Sudoku
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-2.5 text-xs font-bold shrink-0">
-                  <span className="px-2 py-0.5 rounded-lg bg-rose-950/80 border border-rose-500/50 text-rose-300 text-[11px] font-mono">
-                    Hata: <b className="text-white">{errors2}/3</b>
+                <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-mono">
+                    Hata: <b>{errors2}/3</b>
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-mono flex items-center gap-0.5">
-                    <Star size={11} className="text-amber-400 fill-amber-400" />
-                    <b className="text-white">{score2}</b>
+                  <span className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] text-[#14213D] text-[11px] font-mono flex items-center gap-0.5">
+                    <Star size={11} className="text-[#FF6B00] fill-[#FF6B00]" />
+                    <b>{score2}</b>
                   </span>
                 </div>
               </div>
@@ -1265,31 +1260,29 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
 
       {/* WINNER / GAME OVER CELEBRATION MODAL */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 animate-fadeIn">
-          <div className="max-w-md w-full bg-[#0a1428] border-2 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center text-white relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-cyan-400 to-rose-400" />
-
-            <div className="w-16 h-16 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-400 mb-3 shadow-lg">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn">
+          <div className="max-w-md w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col items-center text-center text-[#14213D] relative overflow-hidden">
+            <div className="w-16 h-16 rounded-2xl bg-[#FFF8EE] border-2 border-[#FDBA74] flex items-center justify-center text-[#FF6B00] mb-3 shadow-xs">
               <Trophy size={36} />
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-black text-amber-300 uppercase tracking-wide">
+            <h3 className="text-xl sm:text-2xl font-black text-[#1D4ED8] uppercase tracking-wide">
               {winner === 'draw' ? 'Berabere!' : winner === 0 ? (p1Student?.name ? `${p1Student.name} Kazandı!` : '1. Oyuncu Kazandı!') : winner === 1 ? (p2Student?.name ? `${p2Student.name} Kazandı!` : '2. Oyuncu Kazandı!') : 'Oyun Bitti!'}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-300 mt-1.5 mb-4 leading-relaxed font-semibold">
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5 mb-4 leading-relaxed font-semibold">
               {winnerReason || 'Tebrikler, harika bir Sudoku mücadelesiydi!'}
             </p>
 
             {/* Final Scores Comparison */}
             <div className="w-full grid grid-cols-2 gap-2 mb-4">
-              <div className="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-500/40">
-                <span className="text-[10px] text-cyan-300 font-bold block">1. Oyuncu</span>
-                <span className="text-lg font-black text-white">{score1} Puan</span>
+              <div className="p-3 rounded-2xl bg-[#F3F8FF] border-2 border-[#93C5FD]">
+                <span className="text-[10px] text-[#1D4ED8] font-black block uppercase">1. Oyuncu</span>
+                <span className="text-lg font-black text-[#14213D]">{score1} Puan</span>
               </div>
-              <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/40">
-                <span className="text-[10px] text-rose-300 font-bold block">2. Oyuncu</span>
-                <span className="text-lg font-black text-white">{score2} Puan</span>
+              <div className="p-3 rounded-2xl bg-[#FFF8EE] border-2 border-[#FDBA74]">
+                <span className="text-[10px] text-[#C2410C] font-black block uppercase">2. Oyuncu</span>
+                <span className="text-lg font-black text-[#14213D]">{score2} Puan</span>
               </div>
             </div>
 
@@ -1297,7 +1290,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               <button
                 type="button"
                 onClick={() => startNewGame(size, difficulty)}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={16} />
                 <span>Tekrar Oyna</span>
@@ -1305,7 +1298,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition active:scale-95 cursor-pointer border border-slate-600"
+                className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-[#14213D] font-bold text-sm transition active:scale-95 cursor-pointer border-2 border-slate-300"
               >
                 Kapat
               </button>
@@ -1316,17 +1309,17 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
 
       {/* THEME CHOOSER MODAL */}
       {showThemeModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn">
-          <div className="max-w-md w-full bg-[#0a1428] border-2 border-cyan-400 rounded-3xl p-5 shadow-2xl flex flex-col text-white">
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-cyan-300 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn">
+          <div className="max-w-md w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col text-[#14213D]">
+            <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#BFDBFE]">
+              <h3 className="text-base font-black text-[#1D4ED8] flex items-center gap-2">
                 <Palette size={18} />
                 <span>Görsel Temasını Seçin</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowThemeModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] flex items-center justify-center text-[#1D4ED8] cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -1346,16 +1339,16 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                       setShowThemeModal(false);
                       triggerSound('/coin.mp3');
                     }}
-                    className={`w-full p-2.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                    className={`w-full p-2.5 rounded-2xl border-2 text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
                       isSelected 
-                        ? 'bg-cyan-950/70 border-cyan-400 ring-2 ring-cyan-400/50 shadow-lg' 
-                        : 'bg-slate-900/60 hover:bg-slate-800/80 border-slate-700'
+                        ? 'bg-[#EFF6FF] border-[#3B82F6] ring-2 ring-[#93C5FD]' 
+                        : 'bg-[#F8FAFC] hover:bg-[#F3F8FF] border-slate-200'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="text-2xl">{t.emoji}</span>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-black text-white truncate">{t.name}</span>
+                        <span className="text-xs font-black text-[#14213D] truncate">{t.name}</span>
                         <div className="flex items-center gap-1 mt-1">
                           {sampleItems.slice(0, 4).map(it => (
                             <img 
@@ -1369,7 +1362,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                       </div>
                     </div>
                     {isSelected && (
-                      <CheckCircle2 size={18} className="text-cyan-400 shrink-0" />
+                      <CheckCircle2 size={18} className="text-[#1A73F8] shrink-0" />
                     )}
                   </button>
                 );
@@ -1381,25 +1374,25 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
 
       {/* RULES MODAL */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn">
-          <div className="max-w-md w-full bg-[#0a1428] border-2 border-amber-400 rounded-3xl p-5 shadow-2xl flex flex-col text-slate-200">
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-amber-300 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn">
+          <div className="max-w-md w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col text-[#14213D]">
+            <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#BFDBFE]">
+              <h3 className="text-base font-black text-[#1D4ED8] flex items-center gap-2">
                 <HelpCircle size={18} />
                 <span>Görselli Sudoku Nasıl Oynanır?</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] flex items-center justify-center text-[#1D4ED8] cursor-pointer"
               >
                 <X size={14} />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed">
-              <div className="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/30">
-                <h4 className="font-bold text-cyan-300 mb-1 flex items-center gap-1.5">
+            <div className="space-y-3 text-xs leading-relaxed text-slate-700">
+              <div className="p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE]">
+                <h4 className="font-black text-[#1D4ED8] mb-1 flex items-center gap-1.5">
                   <span>🎯</span>
                   <span>Oyunun Amacı</span>
                 </h4>
@@ -1408,12 +1401,12 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
                 </p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 space-y-1.5">
-                <h4 className="font-bold text-amber-300 flex items-center gap-1.5">
+              <div className="p-3 rounded-2xl bg-[#FFF8EE] border border-[#FDBA74] space-y-1.5">
+                <h4 className="font-black text-[#C2410C] flex items-center gap-1.5">
                   <span>⚡</span>
                   <span>2 Kişilik Kapışma & Kurallar</span>
                 </h4>
-                <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <ul className="list-disc list-inside space-y-1 text-slate-700">
                   <li>İki oyuncu da yan yana aynı Sudoku bulmacasıyla başlar.</li>
                   <li>Önce doldurmak istediğiniz boş kareye dokunun, ardından aşağıdaki görsel çubuğundan yerleştirmek istediğiniz görsele tıklayın.</li>
                   <li>Doğru yerleştirilen her görsel için <strong>+10 ⭐ puan</strong> kazanırsınız.</li>
@@ -1426,7 +1419,7 @@ export const GorselliSudokuGame: React.FC<GorselliSudokuGameProps> = ({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
-              className="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer"
+              className="mt-4 w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs transition cursor-pointer"
             >
               Anladım, Oyuna Dön
             </button>

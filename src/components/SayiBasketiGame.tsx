@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { RotateCcw, ArrowLeft, ArrowRight, Home, X, Users, User, Trophy, Search, Check, UserPlus } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 export interface SayiBasketiGameProps {
   onClose: () => void;
@@ -584,9 +585,10 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white">
+    <div className="fixed inset-x-0 bottom-0 top-[var(--app-header-height,60px)] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]">
+      <ActivityBackground theme="doga" />
       {/* ÜST SUB-BAR: Navigasyon, Süre, Mod Değiştirme, Yeniden Başlat, Ana Sayfa, Kapat */}
-      <div className="shrink-0 flex items-center justify-between gap-1.5 sm:gap-3 px-2 sm:px-4 py-1.5 sm:py-2 bg-black/60 border-b border-white/10 z-30 backdrop-blur-md">
+      <div className="relative shrink-0 flex items-center justify-between gap-1.5 sm:gap-3 px-2 sm:px-4 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] z-30 backdrop-blur-md shadow-xs">
         {/* Sol düğmeler: Önceki / Sonraki */}
         <div className="flex items-center gap-1 sm:gap-2">
           {onPrevActivity && (
@@ -597,7 +599,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                 onPrevActivity();
               }}
               title="Önceki etkinlik"
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-blue-50 border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
             >
               <ArrowLeft size={16} />
             </button>
@@ -610,21 +612,21 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                 onNextActivity();
               }}
               title="Sonraki etkinlik"
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-blue-50 border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
             >
               <ArrowRight size={16} />
             </button>
           )}
 
           {/* Mod Değiştirici: 1 Oyuncu (Solo) / 2 Oyuncu (Düello) / 3 Oyuncu (Devre Dışı) */}
-          <div className="flex items-center p-0.5 rounded-xl bg-black/50 border border-white/15">
+          <div className="flex items-center p-0.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE]">
             <button
               type="button"
               onClick={() => handleSwitchMode(1)}
               className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 numPlayers === 1
-                  ? 'bg-sky-500 text-slate-950 shadow-sm font-black ring-1 ring-sky-300'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-sm font-black'
+                  : 'text-[#14213D] hover:bg-white'
               }`}
               title="1 Oyuncu (Solo Pota Modu)"
             >
@@ -636,8 +638,8 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
               onClick={() => handleSwitchMode(2)}
               className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 numPlayers === 2
-                  ? 'bg-rose-500 text-white shadow-sm font-black ring-1 ring-rose-300'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-sm font-black'
+                  : 'text-[#14213D] hover:bg-white'
               }`}
               title="2 Oyuncu (Kapışma Düello Modu)"
             >
@@ -648,7 +650,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
               type="button"
               disabled
               title="Sayı Basketi oyununda 3 kişilik mod bulunmamaktadır (sadece 1 ve 2 kişiliktir)"
-              className="px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 opacity-30 cursor-not-allowed text-slate-400 grayscale"
+              className="px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 opacity-40 cursor-not-allowed text-slate-400 grayscale"
             >
               <img src="/3oy.webp" alt="3 Oyuncu" className="w-4 h-4 object-contain pointer-events-none opacity-40" />
               <span className="hidden xs:inline">3 Oyuncu (Yok)</span>
@@ -658,15 +660,15 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
 
         {/* Orta: Zamanlayıcı */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-600 border border-rose-400 text-white font-black text-xs sm:text-sm tracking-wide shadow-md">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E293B] text-white font-black text-xs sm:text-sm tracking-wide shadow-sm">
             <span>⏱️</span>
-            <span className={`tabular-nums ${seconds <= 15 ? 'animate-pulse text-amber-200' : ''}`}>
+            <span className={`tabular-nums ${seconds <= 15 ? 'animate-pulse text-amber-300' : ''}`}>
               {seconds} sn
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold text-xs">
+          <div className="hidden sm:flex items-center gap-1 px-3 py-1 rounded-xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-extrabold text-xs">
             <span>🎯 Hedef:</span>
-            <span className="font-black text-white">{CFG.WIN_SCORE} Basket</span>
+            <span className="font-black text-[#14213D]">{CFG.WIN_SCORE} Basket</span>
           </div>
         </div>
 
@@ -676,7 +678,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
             type="button"
             onClick={startGame}
             title="Yeniden Başlat"
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
           >
             <RotateCcw size={16} />
           </button>
@@ -685,7 +687,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
               type="button"
               onClick={onGoHome}
               title="Ana sayfa"
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#00B84B] hover:bg-[#059669] border border-emerald-500 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
             >
               <Home size={16} />
             </button>
@@ -694,7 +696,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
             type="button"
             onClick={onClose}
             title="Kapat"
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-600 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
           >
             <X size={18} />
           </button>
@@ -702,10 +704,10 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
       </div>
 
       {/* ANA OYUN ALANI (DÜELLO BASKETBOL STADYUMU) */}
-      <main className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden p-0 bg-slate-950">
+      <main className="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-hidden p-1.5 sm:p-3">
         <div
-          className={`w-full h-full max-w-[1920px] mx-auto grid ${
-            numPlayers === 1 ? 'grid-cols-1 max-w-4xl' : 'grid-cols-2 divide-x-4 divide-slate-900'
+          className={`w-full h-full max-w-[1920px] mx-auto grid gap-2 sm:gap-3 ${
+            numPlayers === 1 ? 'grid-cols-1 max-w-4xl' : 'grid-cols-2'
           }`}
         >
           {Array.from({ length: numPlayers }).map((_, pIdx) => {
@@ -719,19 +721,19 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                 ref={(el) => {
                   courtRefs.current[pIdx] = el;
                 }}
-                className="relative w-full h-full flex flex-col justify-between overflow-hidden p-2 sm:p-3 select-none"
+                className={`relative w-full h-full flex flex-col justify-between overflow-hidden p-2 sm:p-3 select-none rounded-2xl sm:rounded-3xl border-[2.5px] shadow-[0_10px_28px_rgba(15,23,42,0.16)] ${
+                  isLeft ? 'border-[#3B82F6]' : 'border-[#F97316]'
+                }`}
               >
-                {/* A. STADYUM TRİBÜN / DUVAR ÜST ALANI */}
-                <div className="absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-[#0b1120] via-[#162038] to-[#1e293b] overflow-hidden pointer-events-none">
-                  {/* Stadyum Spot Işıkları */}
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[90%] h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-100/20 via-transparent to-transparent" />
-                  <div className="absolute top-0 left-1/4 w-32 h-44 bg-white/10 blur-xl -rotate-12 pointer-events-none" />
-                  <div className="absolute top-0 right-1/4 w-32 h-44 bg-white/10 blur-xl rotate-12 pointer-events-none" />
-                  {/* Tribün / Akustik Izgara Deseni */}
-                  <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]" />
+                {/* A. STADYUM TRİBÜN / AYDINLIK GÜNDÜZ ÜST ALANI */}
+                <div className="absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-[#DBEAFE] via-[#EFF6FF] to-[#F8FAFC] overflow-hidden pointer-events-none">
+                  {/* Güneşli Arena Parlaması */}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[90%] h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/80 via-transparent to-transparent" />
+                  {/* Hafif Nokta Deseni */}
+                  <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:24px_24px]" />
                   {/* Pota Taşıyıcı Metal Direk (Arkada) */}
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-4 sm:w-5 h-[24%] bg-gradient-to-r from-slate-600 via-slate-400 to-slate-700 border-x border-slate-900/60 shadow-lg" />
-                  <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-16 sm:w-22 h-3 bg-slate-700 border border-slate-900 rounded-sm" />
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-4 sm:w-5 h-[24%] bg-gradient-to-r from-slate-400 via-slate-200 to-slate-400 border-x border-slate-500/40 shadow-md" />
+                  <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-16 sm:w-22 h-3 bg-slate-500 border border-slate-600 rounded-sm" />
                 </div>
 
                 {/* B. SÜPÜRGELİK / SAHA SINIRI */}
@@ -994,7 +996,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
 
       {/* ÖĞRENCİ SEÇİCİ DOCK (SINIF ROSTERI) */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-30 px-1 sm:px-2 pb-0.5 bg-black/40 border-t border-white/10">
+        <div className="relative w-full shrink-0 z-30 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
             students={students}
             currentGrade={grade || 2}
@@ -1009,13 +1011,13 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
 
       {/* OYUN SONU KAZANAN / SKOR PENCERESİ */}
       {gameOver && gameResult && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-gradient-to-b from-[#142342] via-[#1c305c] to-[#0f1b34] border-4 border-amber-400 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-[0_0_50px_rgba(251,191,36,0.4)] text-center flex flex-col items-center gap-3">
+        <div className="fixed inset-0 z-[300] flex items-center justify-center p-3 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3 text-[#14213D]">
             <div className="text-5xl sm:text-6xl animate-bounce">{gameResult.icon}</div>
-            <h2 className="text-2xl sm:text-3xl font-black text-amber-300 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] uppercase">
               {gameResult.title}
             </h2>
-            <p className="text-sm sm:text-base font-bold text-slate-200 leading-snug">{gameResult.message}</p>
+            <p className="text-sm sm:text-base font-bold text-slate-600 leading-snug">{gameResult.message}</p>
 
             {/* Skor Kartları */}
             <div className={`grid gap-2 w-full mt-2 ${numPlayers === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
@@ -1026,15 +1028,15 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                     key={idx}
                     className={`rounded-2xl p-3 border-2 transition-all ${
                       isWinner
-                        ? 'bg-amber-400/20 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
-                        : 'bg-white/5 border-white/10'
+                        ? 'bg-[#FFF8EE] border-[#F97316] shadow-sm'
+                        : 'bg-[#F3F8FF] border-[#BFDBFE]'
                     }`}
                   >
-                    <span className="text-xs font-bold text-slate-300 block truncate">
+                    <span className="text-xs font-bold text-slate-600 block truncate">
                       {getPlayerTitle(idx)}
                     </span>
-                    <span className="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums">
-                      {playerStates[idx].score} <small className="text-xs text-white">Basket</small>
+                    <span className="text-2xl sm:text-3xl font-black text-[#1D4ED8] tabular-nums">
+                      {playerStates[idx].score} <small className="text-xs text-slate-500">Basket</small>
                     </span>
                   </div>
                 );
@@ -1045,13 +1047,13 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
             <div className="flex items-center gap-2 w-full mt-2">
               <button
                 onClick={startGame}
-                className="flex-1 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-lg cursor-pointer flex items-center justify-center gap-2 transition-all"
+                className="flex-1 py-2.5 sm:py-3 rounded-2xl bg-[#1A73F8] hover:bg-[#155FE0] active:scale-95 text-white font-black text-sm sm:text-base shadow-md cursor-pointer flex items-center justify-center gap-2 transition-all"
               >
                 <RotateCcw size={18} /> Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-5 py-2.5 sm:py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm cursor-pointer border border-white/20 transition-all"
+                className="px-5 py-2.5 sm:py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold text-sm cursor-pointer border border-slate-300 transition-all"
               >
                 Kapat
               </button>
@@ -1061,10 +1063,10 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
       )}
       {/* ÖĞRENCİ SEÇİM MODALİ (1. VE 2. OYUNCU İÇİN ÖZEL SEÇİCİ) */}
       {selectingPlayerIdx !== null && (
-        <div className="fixed inset-0 z-[350] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-[#0b1329] border-2 border-slate-700 rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[90vh] flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.85)] text-white">
+        <div className="fixed inset-0 z-[350] flex items-center justify-center p-3 sm:p-4 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl text-[#14213D]">
             {/* Modal Başlığı */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between pb-3 border-b border-[#BFDBFE] shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-sm ${
@@ -1074,16 +1076,16 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                   {selectingPlayerIdx === 0 ? '🔴 1' : '🔵 2'}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black text-white truncate">
+                  <h3 className="text-base sm:text-lg font-black text-[#14213D] truncate">
                     {selectingPlayerIdx === 0 ? '1. Oyuncu (Kırmızı Sol Saha)' : '2. Oyuncu (Mavi Sağ Saha)'}
                   </h3>
-                  <p className="text-xs text-slate-400">Bu oyuncu için sınıftan bir öğrenci seçin</p>
+                  <p className="text-xs text-slate-500">Bu oyuncu için sınıftan bir öğrenci seçin</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectingPlayerIdx(null)}
-                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
+                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-[#14213D] flex items-center justify-center cursor-pointer transition"
               >
                 <X size={18} />
               </button>
@@ -1098,8 +1100,8 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                   onClick={() => setPickerGradeTab(tab)}
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     pickerGradeTab === tab
-                      ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                      : 'bg-white/5 hover:bg-white/10 text-slate-300'
+                      ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                      : 'bg-[#EFF6FF] hover:bg-blue-100 text-[#14213D]'
                   }`}
                 >
                   {tab === 'ALL' ? 'Tüm Sınıflar' : `${tab}. Sınıf`}
@@ -1115,13 +1117,13 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 placeholder="Öğrenci adı ile ara..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#F8FAFC] border border-[#BFDBFE] text-xs sm:text-sm text-[#14213D] placeholder-slate-400 focus:outline-none focus:border-[#3B82F6] transition"
               />
               {pickerSearch && (
                 <button
                   type="button"
                   onClick={() => setPickerSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-[#14213D]"
                 >
                   ✕
                 </button>
@@ -1140,7 +1142,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
 
                 if (availableStudents.length === 0) {
                   return (
-                    <div className="p-6 text-center text-slate-400 text-xs sm:text-sm bg-white/5 rounded-2xl border border-dashed border-white/10">
+                    <div className="p-6 text-center text-slate-500 text-xs sm:text-sm bg-[#F3F8FF] rounded-2xl border border-dashed border-[#93C5FD]">
                       Öğrenci bulunamadı. Yeni öğrenci eklemek için aşağıdaki butonu kullanabilirsiniz.
                     </div>
                   );
@@ -1161,26 +1163,26 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                       className={`w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2.5 transition-all cursor-pointer text-left ${
                         isSelectedForCurrent
                           ? selectingPlayerIdx === 0
-                            ? 'bg-rose-500/20 border-rose-400 ring-2 ring-rose-500/50'
-                            : 'bg-blue-500/20 border-blue-400 ring-2 ring-blue-500/50'
+                            ? 'bg-rose-50 border-rose-400 ring-2 ring-rose-300'
+                            : 'bg-blue-50 border-blue-400 ring-2 ring-blue-300'
                           : isSelectedForOther
-                          ? 'bg-white/5 border-white/10 opacity-70 hover:opacity-100 hover:border-amber-400'
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-slate-500'
+                          ? 'bg-slate-50 border-slate-200 opacity-75 hover:opacity-100 hover:border-amber-400'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#EFF6FF] hover:border-[#93C5FD]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-full bg-gradient-to-br ${
                             st.avatarBg || 'from-indigo-500 to-purple-600'
-                          } flex items-center justify-center text-base shadow-sm shrink-0 border border-white/20`}
+                          } flex items-center justify-center text-base shadow-sm shrink-0 border border-white`}
                         >
                           <span>{st.avatar}</span>
                         </div>
                         <div className="min-w-0">
-                          <span className="font-bold text-sm text-white block truncate">
+                          <span className="font-bold text-sm text-[#14213D] block truncate">
                             {st.name}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-medium">
+                          <span className="text-[11px] text-slate-500 font-medium">
                             {st.grade}. Sınıf {st.className ? `• ${st.className}` : ''}
                           </span>
                         </div>
@@ -1190,19 +1192,19 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                         {isSelectedForCurrent && (
                           <span
                             className={`px-2 py-0.5 rounded-lg text-xs font-black flex items-center gap-1 ${
-                              selectingPlayerIdx === 0 ? 'bg-rose-500 text-white' : 'bg-blue-500 text-white'
+                              selectingPlayerIdx === 0 ? 'bg-rose-500 text-white' : 'bg-[#1A73F8] text-white'
                             }`}
                           >
                             <Check size={12} /> Seçili
                           </span>
                         )}
                         {!isSelectedForCurrent && isSelectedForOther && (
-                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300">
+                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 border border-amber-300 text-amber-800">
                             Diğer Oyuncuda
                           </span>
                         )}
                         {!isSelectedForCurrent && !isSelectedForOther && (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200">
+                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8]">
                             Seç
                           </span>
                         )}
@@ -1214,14 +1216,14 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
             </div>
 
             {/* Alt İşlemler */}
-            <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-[#BFDBFE] shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   handleSelectStudentForPlayer(selectingPlayerIdx, null);
                   setSelectingPlayerIdx(null);
                 }}
-                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-[#14213D] transition cursor-pointer"
               >
                 İsimsiz Oyna
               </button>
@@ -1234,7 +1236,7 @@ export const SayiBasketiGame: React.FC<SayiBasketiGameProps> = ({
                     setSelectingPlayerIdx(null);
                     onOpenRosterModal(targetG);
                   }}
-                  className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-black text-amber-300 transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-2 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-xs font-black text-white transition cursor-pointer flex items-center gap-1.5 shadow-xs"
                 >
                   <UserPlus size={13} />
                   <span>Sınıf Listesini Yönet</span>

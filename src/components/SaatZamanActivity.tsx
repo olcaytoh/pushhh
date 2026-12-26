@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 interface SaatZamanActivityProps {
   onClose: () => void;
@@ -443,32 +444,18 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-gradient-to-br from-[#0284c7] via-[#2563eb] to-[#7c3aed] text-white flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-sky-100 text-[#14213D] flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
     >
-      {/* ÇOCUKLAR İÇİN SADE ARKA PLAN ZAMAN VE GÖKYÜZÜ İKONLARI */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-15 flex justify-between items-center text-3xl sm:text-4xl select-none px-4">
-        <div className="flex flex-col gap-12 sm:gap-16">
-          <span>☀️</span>
-          <span>⏰</span>
-          <span>☁️</span>
-          <span>⭐</span>
-        </div>
-        <div className="flex flex-col gap-14 sm:gap-20">
-          <span>🕒</span>
-          <span>🌈</span>
-          <span>✨</span>
-          <span>🎈</span>
-        </div>
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* MOD VE FİLTRE ÇUBUĞU */}
-      <div className="w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-[#0c2a4a]/95 border-b-2 border-cyan-300/40 gap-2 shrink-0 backdrop-blur-md z-20 shadow-md">
+      <div className="relative w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] gap-2 shrink-0 z-20 shadow-sm">
         {/* Sol: Gezinme Butonları */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-cyan-200 hover:text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -476,7 +463,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -484,7 +471,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400/60 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] active:scale-95 text-white flex items-center justify-center border border-[#155FE0] transition cursor-pointer shadow-xs"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -493,7 +480,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-cyan-200 hover:text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -502,13 +489,13 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
         </div>
 
         {/* Oyun Modu Sekmeleri */}
-        <div className="flex items-center gap-1 bg-[#06182c]/80 p-1 rounded-xl border border-cyan-400/40 shadow-inner">
+        <div className="flex items-center gap-1 bg-[#F3F8FF] p-1 rounded-xl border border-[#BFDBFE]">
           <button
             onClick={() => setGameTab('ayarla')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               gameTab === 'ayarla'
-                ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-md font-black scale-102'
-                : 'text-cyan-100 hover:text-white'
+                ? 'bg-[#1A73F8] text-white shadow-sm font-black'
+                : 'text-[#14213D] hover:bg-[#DBEAFE]'
             }`}
           >
             🎯 Saati Ayarla
@@ -517,8 +504,8 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
             onClick={() => setGameTab('oku')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               gameTab === 'oku'
-                ? 'bg-gradient-to-r from-cyan-400 to-teal-300 text-slate-950 shadow-md font-black scale-102'
-                : 'text-cyan-100 hover:text-white'
+                ? 'bg-[#1A73F8] text-white shadow-sm font-black'
+                : 'text-[#14213D] hover:bg-[#DBEAFE]'
             }`}
           >
             📖 Saat Kaç?
@@ -527,8 +514,8 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
             onClick={() => setGameTab('kesfet')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               gameTab === 'kesfet'
-                ? 'bg-gradient-to-r from-purple-400 to-pink-300 text-slate-950 shadow-md font-black scale-102'
-                : 'text-cyan-100 hover:text-white'
+                ? 'bg-[#1A73F8] text-white shadow-sm font-black'
+                : 'text-[#14213D] hover:bg-[#DBEAFE]'
             }`}
           >
             🔬 Serbest Keşfet
@@ -537,15 +524,15 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
         {/* Zaman Tipi Filtreleri (Tam, Yarım, Çeyrek, Hepsi) */}
         <div className="flex items-center gap-1.5 text-[11px] font-bold">
-          <span className="text-yellow-300 mr-1 hidden sm:inline font-black">Konu:</span>
+          <span className="text-[#1D4ED8] mr-1 hidden sm:inline font-black">Konu:</span>
           {(['tam', 'yarim', 'ceyrek', 'hepsi'] as ModeFilter[]).map(mode => (
             <button
               key={mode}
               onClick={() => setFilterMode(mode)}
               className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
                 filterMode === mode
-                  ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 border-white font-black shadow-md scale-105'
-                  : 'bg-[#08223c]/90 text-cyan-100 border-cyan-400/40 hover:border-yellow-300'
+                  ? 'bg-[#1A73F8] text-white border-[#155FE0] font-black shadow-xs'
+                  : 'bg-[#F3F8FF] text-[#14213D] border-[#BFDBFE] hover:bg-[#DBEAFE]'
               }`}
             >
               {mode === 'tam' && '🕒 Tam'}
@@ -559,28 +546,28 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
         {/* Soru Sayacı (10 Soru), Kalan Can (3 Hata) ve Puan */}
         <div className="flex items-center gap-2">
           {/* Soru Sayacı */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-400/20 border border-cyan-300 text-cyan-200 text-xs font-black shadow">
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F3F8FF] border border-[#93C5FD] text-[#1D4ED8] text-xs font-black">
             <span>Soru:</span>
-            <span className="font-mono text-sm text-white">{questionCount}/10</span>
+            <span className="font-mono text-sm text-[#14213D]">{questionCount}/10</span>
           </div>
 
           {/* Kalan Can (3 Hata Sınırı) */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400 text-xs font-black shadow" title="3 Hata Hakkı">
-            <span className="text-rose-200 text-[10px] hidden sm:inline">Can:</span>
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-black" title="3 Hata Hakkı">
+            <span className="text-rose-700 text-[10px] hidden sm:inline">Can:</span>
             <div className="flex items-center gap-0.5">
               {[0, 1, 2].map(idx => (
                 <Heart
                   key={idx}
                   size={14}
-                  className={idx < 3 - mistakes ? 'text-rose-400 fill-rose-500' : 'text-slate-600'}
+                  className={idx < 3 - mistakes ? 'text-rose-500 fill-rose-500' : 'text-slate-300'}
                 />
               ))}
             </div>
           </div>
 
           {/* Skor */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300 text-amber-300 text-xs font-black shadow">
-            <Trophy size={13} />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border-2 border-[#1E293B] text-[#1D4ED8] text-xs font-black">
+            <Trophy size={13} className="text-amber-500" />
             <span>{score} P</span>
           </div>
         </div>
@@ -588,40 +575,40 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
       {/* OYUN BİTTİ / 10 SORU VEYA 3 HATA ÖZET MODALI */}
       {isGameOver && (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#0f172a] via-[#1a2c4e] to-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
             {mistakes >= 3 ? (
-              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3">
+              <div className="w-16 h-16 rounded-full bg-rose-50 border-2 border-rose-400 flex items-center justify-center text-3xl mb-3">
                 💔
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3">
+              <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3">
                 🏆
               </div>
             )}
 
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1">
               {mistakes >= 3 ? '3 Hata Hakkı Doldu!' : 'Tebrikler! 10 Soru Tamamlandı!'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mb-5">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mb-5">
               {mistakes >= 3
                 ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.'
                 : 'Saat okuma ve ayarlama görevlerini başarıyla tamamladın!'}
             </p>
 
             {/* İstatistik Kutusu */}
-            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-900/90 border border-slate-700 mb-5">
+            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE] mb-5">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-emerald-400 font-bold uppercase">Doğru</span>
-                <span className="font-mono text-xl font-black text-emerald-300">{correctCount}</span>
+                <span className="text-[10px] text-emerald-700 font-bold uppercase">Doğru</span>
+                <span className="font-mono text-xl font-black text-emerald-600">{correctCount}</span>
               </div>
-              <div className="flex flex-col items-center border-x border-slate-700">
-                <span className="text-[10px] text-rose-400 font-bold uppercase">Hata</span>
-                <span className="font-mono text-xl font-black text-rose-400">{mistakes}</span>
+              <div className="flex flex-col items-center border-x border-[#BFDBFE]">
+                <span className="text-[10px] text-rose-700 font-bold uppercase">Hata</span>
+                <span className="font-mono text-xl font-black text-rose-600">{mistakes}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-amber-400 font-bold uppercase">Toplam Puan</span>
-                <span className="font-mono text-xl font-black text-amber-300">{score}</span>
+                <span className="text-[10px] text-[#1D4ED8] font-bold uppercase">Toplam Puan</span>
+                <span className="font-mono text-xl font-black text-[#1D4ED8]">{score}</span>
               </div>
             </div>
 
@@ -629,7 +616,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
             <div className="w-full flex items-center gap-3">
               <button
                 onClick={handleRestartGame}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <RotateCcw size={16} />
                 <span>Yeniden Başla</span>
@@ -637,7 +624,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               {onNextActivity && (
                 <button
                   onClick={onNextActivity}
-                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 rounded-xl bg-[#00B84B] hover:bg-[#009E40] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <ArrowRight size={16} />
                   <span>Sonraki Etkinlik</span>
@@ -649,21 +636,21 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
       )}
 
       {/* ANA OYUN ALANI */}
-      <div className="flex-1 flex flex-col lg:flex-row items-center justify-center p-3 sm:p-6 gap-6 min-h-0 overflow-y-auto">
+      <div className="relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-center p-3 sm:p-6 gap-6 min-h-0 overflow-y-auto">
         {/* SOL: BÜYÜK İNTERAKTİF ANALOG SAAT */}
-        <div className="relative flex flex-col items-center justify-center shrink-0 bg-[#0b3356]/95 border-3 border-amber-300 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md">
+        <div className="relative flex flex-col items-center justify-center shrink-0 bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-4 sm:p-6 shadow-[0_10px_28px_rgba(15,23,42,0.16)]">
           <div
             ref={clockRef}
             onPointerDown={(e) => startClockInteraction(e)}
             onPointerMove={handleClockPointerMove}
             onPointerUp={handleClockPointerEnd}
             onPointerCancel={handleClockPointerEnd}
-            className={`relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-slate-100 via-white to-slate-200 border-[10px] sm:border-[14px] border-[#08223c] shadow-[0_0_35px_rgba(6,182,212,0.4),inset_0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center select-none touch-none ${
+            className={`relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-white border-[10px] sm:border-[14px] border-[#1E293B] shadow-[0_10px_28px_rgba(15,23,42,0.18),inset_0_4px_12px_rgba(0,0,0,0.08)] flex items-center justify-center select-none touch-none ${
               isClockInteractive ? 'cursor-pointer' : 'cursor-default'
             }`}
           >
-            {/* Altın Çerçeve Halkası */}
-            <div className="absolute inset-0 rounded-full border-4 border-amber-400 pointer-events-none" />
+            {/* Mavi Çerçeve Halkası */}
+            <div className="absolute inset-0 rounded-full border-4 border-[#3B82F6] pointer-events-none" />
 
             {/* Dakika Çentikleri (60 adet) */}
             {Array.from({ length: 60 }).map((_, i) => (
@@ -691,7 +678,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               return (
                 <div
                   key={num}
-                  className="absolute text-slate-900 font-black text-lg sm:text-2xl md:text-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none drop-shadow-sm font-sans"
+                  className="absolute text-[#14213D] font-black text-lg sm:text-2xl md:text-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none font-sans"
                   style={{ left: `${left}%`, top: `${top}%` }}
                 >
                   {num}
@@ -746,12 +733,12 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           </div>
 
           {/* İbre İpuçları */}
-          <div className="flex items-center gap-4 mt-3 text-xs font-black">
-            <span className="flex items-center gap-1.5 text-cyan-200 bg-[#08223c] px-3 py-1 rounded-full border border-cyan-400/40">
-              <span className="w-3 h-3 rounded-full bg-blue-500 inline-block border border-white" />
+          <div className="flex items-center gap-3 mt-3 text-xs font-black">
+            <span className="flex items-center gap-1.5 text-[#1D4ED8] bg-white px-3 py-1 rounded-full border border-[#93C5FD] shadow-xs">
+              <span className="w-3 h-3 rounded-full bg-blue-600 inline-block border border-white" />
               Akrep (Kısa - Saat)
             </span>
-            <span className="flex items-center gap-1.5 text-amber-200 bg-[#08223c] px-3 py-1 rounded-full border border-amber-400/40">
+            <span className="flex items-center gap-1.5 text-orange-700 bg-white px-3 py-1 rounded-full border border-orange-300 shadow-xs">
               <span className="w-3 h-3 rounded-full bg-orange-500 inline-block border border-white" />
               Yelkovan (Uzun - Dakika)
             </span>
@@ -761,31 +748,31 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
         {/* SAĞ: PANEL, GÖREV KARTLARI VE KONTROLLER */}
         <div className="flex-1 w-full max-w-md flex flex-col items-center justify-center gap-4">
           {/* DİJİTAL SAAT EKRANI (Saat Kaç? modunda doğru cevap verilene kadar gizli) */}
-          <div className="w-full bg-[#08223c]/95 border-2 border-cyan-300 rounded-3xl p-4 shadow-2xl flex flex-col items-center backdrop-blur-md">
-            <span className="text-[10px] sm:text-xs font-black uppercase text-cyan-200 tracking-widest mb-1">
+          <div className="w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-4 shadow-[0_10px_28px_rgba(15,23,42,0.14)] flex flex-col items-center">
+            <span className="text-[10px] sm:text-xs font-black uppercase text-[#1D4ED8] tracking-widest mb-1">
               {hideDigitalAnswer ? 'SAAT KAÇ?' : 'DİJİTAL SAAT GÖSTERGESİ'}
             </span>
             {hideDigitalAnswer ? (
               <>
-                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.45)]">
+                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-[#14213D]">
                   <span>??</span>
                   <span>:</span>
                   <span>??</span>
                 </div>
-                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-cyan-100 bg-cyan-500/15 px-3 py-1 rounded-xl border border-cyan-300/40">
+                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-[#1D4ED8] bg-[#F3F8FF] px-3 py-1 rounded-xl border border-[#BFDBFE]">
                   Analog saate bakarak doğru şıkkı seç!
                 </div>
               </>
             ) : (
               <>
-                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-cyan-300 drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]">
+                <div className="flex items-center justify-center gap-2 font-mono text-4xl sm:text-5xl font-black text-[#14213D]">
                   <span>{String(isAfternoon ? (currentHour === 12 ? 12 : currentHour + 12) : currentHour).padStart(2, '0')}</span>
                   <span>:</span>
                   <span>{String(currentMinute).padStart(2, '0')}</span>
                 </div>
 
                 {/* Türkçe Okunuş Kartı */}
-                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-amber-200 bg-amber-400/20 px-3 py-1 rounded-xl border border-amber-300/60 shadow">
+                <div className="mt-2 text-center text-xs sm:text-sm font-bold text-[#1D4ED8] bg-[#F3F8FF] px-3 py-1 rounded-xl border border-[#BFDBFE]">
                   🗣️ {getTurkishTimeDescription(currentHour, currentMinute, isAfternoon)}
                 </div>
 
@@ -794,7 +781,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
                   <div className="mt-2 flex items-center gap-2 text-xs">
                     <button
                       onClick={() => setIsAfternoon(prev => !prev)}
-                      className="px-3 py-1 rounded-xl bg-[#0b3356] hover:bg-[#0e416d] text-cyan-200 font-bold border border-cyan-400/60 cursor-pointer shadow transition-all"
+                      className="px-3 py-1 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] font-bold border border-[#93C5FD] cursor-pointer shadow-xs transition-all"
                     >
                       {isAfternoon ? '🌙 Öğleden Sonra (PM)' : '☀️ Öğleden Önce (AM)'}
                     </button>
@@ -806,37 +793,37 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
           {/* OYUN TABINA GÖRE İÇERİK */}
           {gameTab === 'ayarla' && (
-            <div className="w-full bg-[#0b3356]/95 border-2 border-amber-300 rounded-3xl p-4 flex flex-col items-center gap-3 shadow-2xl backdrop-blur-md">
+            <div className="w-full bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-4 flex flex-col items-center gap-3 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
               <div className="text-center">
-                <span className="text-xs font-black text-amber-300 uppercase tracking-wider">GÖREV</span>
-                <h3 className="text-lg sm:text-xl font-black text-white mt-0.5">
-                  Saati <span className="text-yellow-300 underline font-mono text-2xl font-black">{String(targetHour).padStart(2, '0')}:{String(targetMinute).padStart(2, '0')}</span> konumuna ayarla!
+                <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-wider">GÖREV</span>
+                <h3 className="text-lg sm:text-xl font-black text-[#14213D] mt-0.5">
+                  Saati <span className="text-[#1D4ED8] underline font-mono text-2xl font-black">{String(targetHour).padStart(2, '0')}:{String(targetMinute).padStart(2, '0')}</span> konumuna ayarla!
                 </h3>
-                <p className="text-xs text-cyan-200 font-semibold mt-0.5">
+                <p className="text-xs text-slate-600 font-bold mt-0.5">
                   ({getTurkishTimeDescription(targetHour, targetMinute, false)})
                 </p>
               </div>
 
               {/* Hızlı İbre Ayar Butonları (Saat + Dakika) */}
-              <div className="w-full flex flex-col items-center justify-center gap-2 pt-1.5 border-t border-cyan-400/30 text-xs">
+              <div className="w-full flex flex-col items-center justify-center gap-2 pt-2 border-t border-[#BFDBFE] text-xs">
                 <div className="flex items-center gap-1.5 flex-wrap justify-center">
-                  <span className="text-sky-300 text-xs font-bold">Saat:</span>
-                  <button onClick={() => adjustHour(-1)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-sky-200 font-black border border-sky-400/50 cursor-pointer shadow active:scale-95">-1 Saat</button>
-                  <button onClick={() => adjustHour(1)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-sky-200 font-black border border-sky-400/50 cursor-pointer shadow active:scale-95">+1 Saat</button>
+                  <span className="text-[#1D4ED8] text-xs font-black">Saat:</span>
+                  <button onClick={() => adjustHour(-1)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">-1 Saat</button>
+                  <button onClick={() => adjustHour(1)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">+1 Saat</button>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap justify-center">
-                  <span className="text-amber-300 text-xs font-bold">Dakika:</span>
-                  <button onClick={() => adjustMinute(-15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">-15dk</button>
-                  <button onClick={() => adjustMinute(-5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">-5dk</button>
-                  <button onClick={() => adjustMinute(5)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">+5dk</button>
-                  <button onClick={() => adjustMinute(15)} className="px-2.5 py-1 rounded-lg bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 font-black border border-cyan-400/40 cursor-pointer shadow active:scale-95">+15dk</button>
+                  <span className="text-orange-700 text-xs font-black">Dakika:</span>
+                  <button onClick={() => adjustMinute(-15)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">-15dk</button>
+                  <button onClick={() => adjustMinute(-5)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">-5dk</button>
+                  <button onClick={() => adjustMinute(5)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">+5dk</button>
+                  <button onClick={() => adjustMinute(15)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14213D] font-black border border-[#93C5FD] cursor-pointer shadow-xs active:scale-95">+15dk</button>
                 </div>
               </div>
 
               {/* Kontrol Et Butonu */}
               <button
                 onClick={handleCheckSetTime}
-                className="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-300 border-2 border-white shadow-xl hover:brightness-110 active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl font-black text-base text-white bg-[#1A73F8] hover:bg-[#155FE0] border-2 border-[#155FE0] shadow-md active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2"
               >
                 <CheckCircle2 size={20} />
                 <span>SAATİ KONTROL ET</span>
@@ -844,12 +831,12 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
               {/* Geri Bildirim */}
               {feedback === 'correct' && (
-                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm shadow">
+                <div className="w-full py-2 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 text-center font-black text-sm shadow-xs">
                   🎉 HARİKA! Saati tam doğru ayarladın! (+10 Puan)
                 </div>
               )}
               {feedback === 'wrong' && (
-                <div className="w-full py-2 rounded-xl bg-rose-500/20 border-2 border-rose-400 text-rose-200 text-center font-bold text-xs shadow">
+                <div className="w-full py-2 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-700 text-center font-bold text-xs shadow-xs">
                   ❌ Henüz doğru değil. İbreleri çevirerek tekrar dene!
                 </div>
               )}
@@ -857,10 +844,10 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           )}
 
           {gameTab === 'oku' && (
-            <div className="w-full bg-[#0b3356]/95 border-2 border-cyan-300 rounded-3xl p-4 flex flex-col items-center gap-3 shadow-2xl backdrop-blur-md">
+            <div className="w-full bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-4 flex flex-col items-center gap-3 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
               <div className="text-center">
-                <span className="text-xs font-black text-yellow-300 uppercase tracking-wider">SORU</span>
-                <h3 className="text-lg font-black text-white mt-0.5">
+                <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-wider">SORU</span>
+                <h3 className="text-lg font-black text-[#14213D] mt-0.5">
                   Analog saatteki zaman hangisidir?
                 </h3>
               </div>
@@ -871,12 +858,12 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
                   <button
                     key={i}
                     onClick={() => handleSelectOption(opt)}
-                    className={`py-3 px-2 rounded-2xl font-mono text-xl sm:text-2xl font-black border-2 transition-all cursor-pointer shadow-md ${
+                    className={`py-3 px-2 rounded-2xl font-mono text-xl sm:text-2xl font-black border-2 transition-all cursor-pointer shadow-sm ${
                       selectedOption === opt
                         ? opt === `${String(targetHour).padStart(2, '0')}:${String(targetMinute).padStart(2, '0')}`
-                          ? 'bg-emerald-500 text-white border-white scale-102 shadow-emerald-500/50'
-                          : 'bg-rose-500 text-white border-white'
-                        : 'bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 border-cyan-400/50 hover:border-yellow-300 hover:scale-102'
+                          ? 'bg-emerald-500 text-white border-emerald-600 scale-102'
+                          : 'bg-rose-500 text-white border-rose-600'
+                        : 'bg-[#1A73F8] hover:bg-[#155FE0] text-white border-[#155FE0] hover:scale-102'
                     }`}
                   >
                     {opt}
@@ -885,7 +872,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
               </div>
 
               {feedback === 'correct' && (
-                <div className="w-full py-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-200 text-center font-black text-sm shadow">
+                <div className="w-full py-2 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 text-center font-black text-sm shadow-xs">
                   🎉 TEBRİKLER! Saati doğru okudun!
                 </div>
               )}
@@ -893,28 +880,28 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
           )}
 
           {gameTab === 'kesfet' && (
-            <div className="w-full bg-[#0b3356]/95 border-2 border-purple-300 rounded-3xl p-4 flex flex-col items-center text-center gap-2 shadow-2xl backdrop-blur-md">
-              <Sparkles className="w-6 h-6 text-yellow-300" />
-              <h4 className="text-base font-black text-white">Akıllı Tahta Serbest İnceleme</h4>
-              <p className="text-xs text-cyan-100 leading-relaxed">
+            <div className="w-full bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-4 flex flex-col items-center text-center gap-2 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
+              <Sparkles className="w-6 h-6 text-[#1A73F8]" />
+              <h4 className="text-base font-black text-[#14213D]">Akıllı Tahta Serbest İnceleme</h4>
+              <p className="text-xs text-slate-600 font-semibold leading-relaxed">
                 Soldaki saatin kadranına tıklayın veya akrep ve yelkovanı sürükleyin. Dijital saat ve Türkçe okunuş anlık olarak güncellenecektir.
               </p>
               <div className="w-full flex justify-center gap-2 mt-2">
                 <button
                   onClick={() => { setCurrentHour(12); setCurrentMinute(0); }}
-                  className="px-3 py-1.5 rounded-xl bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 text-xs font-bold border border-cyan-400/50 cursor-pointer shadow"
+                  className="px-3 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white text-xs font-black cursor-pointer shadow-xs"
                 >
                   12:00 Yap
                 </button>
                 <button
                   onClick={() => { setCurrentHour(6); setCurrentMinute(30); }}
-                  className="px-3 py-1.5 rounded-xl bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 text-xs font-bold border border-cyan-400/50 cursor-pointer shadow"
+                  className="px-3 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white text-xs font-black cursor-pointer shadow-xs"
                 >
                   06:30 Yap
                 </button>
                 <button
                   onClick={() => { setCurrentHour(9); setCurrentMinute(15); }}
-                  className="px-3 py-1.5 rounded-xl bg-[#08223c] hover:bg-[#0e416d] text-cyan-200 text-xs font-bold border border-cyan-400/50 cursor-pointer shadow"
+                  className="px-3 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white text-xs font-black cursor-pointer shadow-xs"
                 >
                   09:15 Yap
                 </button>
@@ -926,7 +913,7 @@ export const SaatZamanActivity: React.FC<SaatZamanActivityProps> = ({
 
       {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-20 px-2 sm:px-4 py-1 bg-slate-950/95 border-t border-slate-800">
+        <div className="relative z-20 w-full shrink-0 px-2 sm:px-4 py-1">
           <StudentAvatarDock
             students={students}
             currentGrade={grade || 2}

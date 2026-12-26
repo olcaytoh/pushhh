@@ -418,19 +418,19 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-slate-900 via-[#0e1b2d] to-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       <ActivityBackground theme="doga" />
 
-      {/* ÜST KONTROL ÇUBUĞU (Uygulamamızın standart buton ve tasarım dili) */}
-      <header className="relative z-20 px-2 sm:px-5 py-1.5 sm:py-2 bg-slate-950/95 border-b border-cyan-400/30 flex items-center justify-between gap-2 shrink-0 shadow-md">
+      {/* ÜST KONTROL ÇUBUĞU */}
+      <header className="relative z-20 px-2 sm:px-5 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm">
         {/* SOL: GEZİNTİ BUTONLARI & BAŞLIK */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               type="button"
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -439,7 +439,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
           <button
             type="button"
             onClick={view === 'play' ? handleBackToLobby : onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
             title={view === 'play' ? 'Oyun Seçimine Dön' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -448,7 +448,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             <button
               type="button"
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center transition cursor-pointer shrink-0"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -458,7 +458,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             <button
               type="button"
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -467,14 +467,14 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
           <div className="flex flex-col min-w-0 ml-0.5">
             <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-black tracking-wide text-cyan-300 uppercase whitespace-nowrap">
+              <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
                 {isEn ? 'Spot the Odd One' : 'Farklı Olanı Bul'}
               </h1>
-              <span className="hidden md:inline text-xs font-semibold text-slate-400 whitespace-nowrap">
+              <span className="hidden md:inline text-xs font-semibold text-slate-500 whitespace-nowrap">
                 {isEn ? '· Visual Attention Games' : '· Görsel Dikkat Oyunları'}
               </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden lg:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium hidden lg:inline truncate">
               {isEn ? '6 categories · 120 levels · Solo or 2-player duel' : '6 kategori · 120 seviye · Tek kişi veya 2 kişilik düello'}
             </span>
           </div>
@@ -483,7 +483,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
         {/* ORTA: MOD SEÇİMİ (Lobi) veya CANLI DURUM BİLGİSİ (Oyun içi) */}
         <div className="flex items-center gap-2 shrink-0">
           {view === 'lobby' ? (
-            <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+            <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
               <button
                 type="button"
                 onClick={() => {
@@ -492,8 +492,8 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                 }}
                 className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   mode === 'solo'
-                    ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#1A73F8] text-white font-black shadow-xs'
+                    : 'text-slate-600 hover:text-[#14213D]'
                 }`}
               >
                 <User size={14} />
@@ -507,8 +507,8 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                 }}
                 className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   mode === 'duel'
-                    ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#FF6B00] text-white font-black shadow-xs'
+                    : 'text-slate-600 hover:text-[#14213D]'
                 }`}
               >
                 <Zap size={14} />
@@ -516,36 +516,36 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               </button>
             </div>
           ) : mode === 'solo' ? (
-            <div className="hidden sm:flex items-center gap-3 text-xs font-mono tabular-nums text-slate-200 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
-              <span className={`font-sans font-black ${categoryMeta.accentText}`}>
+            <div className="hidden sm:flex items-center gap-3 text-xs font-mono tabular-nums text-[#14213D] px-3 py-1.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]">
+              <span className="font-sans font-black text-[#1D4ED8]">
                 {categoryTitle}
               </span>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-400">·</span>
               <span>
-                {isEn ? 'Level' : 'Seviye'} <strong className="text-white">{currentLevel}/20</strong>
+                {isEn ? 'Level' : 'Seviye'} <strong className="text-[#14213D]">{currentLevel}/20</strong>
               </span>
-              <span className="text-slate-600">·</span>
-              <span className={mistakes > 0 ? 'text-rose-300 font-bold' : 'text-slate-300'}>
-                {isEn ? 'Mistakes' : 'Hata'} <strong className="text-white">{mistakes}</strong>
+              <span className="text-slate-400">·</span>
+              <span className={mistakes > 0 ? 'text-rose-600 font-bold' : 'text-slate-600'}>
+                {isEn ? 'Mistakes' : 'Hata'} <strong>{mistakes}</strong>
               </span>
-              <span className="text-slate-600">·</span>
-              <span className={`inline-flex items-center gap-1 font-bold ${timeLeft <= 8 ? 'text-rose-400' : 'text-cyan-300'}`}>
-                <Clock size={13} />
+              <span className="text-slate-400">·</span>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-black ${timeLeft <= 8 ? 'bg-rose-600 text-white' : 'bg-[#1E293B] text-white'}`}>
+                <Clock size={12} />
                 {formatClock(timeLeft)}
-                {penaltyFlash && <span className="text-rose-400 font-black ml-0.5">{isEn ? '-2s' : '-2sn'}</span>}
+                {penaltyFlash && <span className="text-rose-300 font-black ml-0.5">{isEn ? '-2s' : '-2sn'}</span>}
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 sm:gap-4 text-xs font-mono tabular-nums px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
-              <span className="text-purple-300 font-black">
+            <div className="flex items-center gap-2.5 sm:gap-4 text-xs font-mono tabular-nums px-3 py-1.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]">
+              <span className="text-[#1D4ED8] font-black">
                 {p1Label}: {duelScores.p1}/{DUEL_WIN_TARGET}
               </span>
-              <span className="text-slate-500">·</span>
-              <span className="text-amber-300 font-bold font-sans">
+              <span className="text-slate-400">·</span>
+              <span className="text-[#14213D] font-bold font-sans">
                 {categoryTitle} · {isEn ? 'Round' : 'Tur'} {duelRound}
               </span>
-              <span className="text-slate-500">·</span>
-              <span className="text-orange-300 font-black">
+              <span className="text-slate-400">·</span>
+              <span className="text-[#EA580C] font-black">
                 {p2Label}: {duelScores.p2}/{DUEL_WIN_TARGET}
               </span>
             </div>
@@ -559,7 +559,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               type="button"
               onClick={handleUseHint}
               disabled={hintUsed || roundStatus !== 'playing'}
-              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-35 disabled:cursor-not-allowed text-amber-200 border border-amber-400/50 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#FFF8EE] hover:bg-[#FFEDD5] disabled:opacity-35 disabled:cursor-not-allowed text-[#C2410C] border border-[#FDBA74] flex items-center gap-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap"
               title={isEn ? 'Highlight the correct row (once per level)' : 'Doğru satırı göster (seviye başına 1 kez)'}
             >
               <Lightbulb size={15} />
@@ -570,7 +570,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
           <button
             type="button"
             onClick={() => setShowRulesModal(true)}
-            className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-400/40 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+            className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] flex items-center gap-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap"
             title={isEn ? 'Game Rules' : 'Oyun Kuralları'}
           >
             <HelpCircle size={16} />
@@ -581,7 +581,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             <button
               type="button"
               onClick={handleRestartCurrent}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black flex items-center justify-center transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white font-black flex items-center justify-center transition cursor-pointer shadow-xs"
               title={mode === 'duel' ? 'Düelloyu Yeniden Başlat' : 'Bu Seviyeyi Yeniden Başlat'}
             >
               <RotateCcw size={16} />
@@ -590,34 +590,31 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
         </div>
       </header>
 
-      {/* ARKA PLAN OKUNURLUK PERDESİ (Çerçevelerin ve metinlerin arka planla karışmasını engeller) */}
-      <div className="absolute inset-0 z-[1] bg-slate-950/72 backdrop-blur-[2px] pointer-events-none" />
-
       {/* ANA İÇERİK */}
       {view === 'lobby' ? (
         <main className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3 sm:px-6 py-4 sm:py-5 flex flex-col items-center justify-between max-w-6xl w-full mx-auto gap-4">
-          {/* ÜST BAŞLIK BLOĞU (Tam opak, net okunaklı çerçeve) */}
-          <div className="w-full flex flex-col gap-1 text-left bg-[#0b1324] border-2 border-cyan-400/50 rounded-2xl px-4 sm:px-6 py-3.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)]">
-            <div className="text-xs font-bold text-cyan-300 tracking-wide">
+          {/* ÜST BAŞLIK BLOĞU */}
+          <div className="w-full flex flex-col gap-1 text-left bg-white/95 border-[2.5px] border-[#3B82F6] rounded-2xl px-4 sm:px-6 py-3.5 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
+            <div className="text-xs font-black text-[#1D4ED8] tracking-wide">
               {isEn
                 ? `6 Categories · 120 Levels · ${mode === 'solo' ? 'Solo Progression' : '2-Player Speed Duel'}`
                 : `6 Kategori · 120 Seviye · ${mode === 'solo' ? 'Tek Kişilik İlerleme' : '2 Kişilik Hız Düellosu'}`}
             </div>
-            <h2 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight [text-wrap:balance]">
+            <h2 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight text-[#14213D] leading-tight [text-wrap:balance]">
               {isEn ? (
-                <>Pick a set, <span className="text-amber-300">spot the odd one.</span></>
+                <>Pick a set, <span className="text-[#1A73F8]">spot the odd one.</span></>
               ) : (
-                <>Bir oyun seç, <span className="text-amber-300">farkı yakala.</span></>
+                <>Bir oyun seç, <span className="text-[#1A73F8]">farkı yakala.</span></>
               )}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed font-medium">
               {isEn
                 ? 'One tile hides a subtle difference among colorful 3D icons: a different expression, angle, color, or symbol. Grids grow larger as levels rise!'
                 : 'Canlı 3D görsellerden yalnızca bir tanesi diğerlerinden farklı! Seviye yükseldikçe kartlar çoğalır, fark daha dikkat gerektirir.'}
             </p>
           </div>
 
-          {/* 6 KATEGORİ KARTI IZGARASI (Dengeli 3x2 yüksek kontrast kartlar) */}
+          {/* 6 KATEGORİ KARTI IZGARASI */}
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 my-auto">
             {FARKLI_CATEGORIES.map(cat => {
               const unlocked = progress[cat.id] || 1;
@@ -626,7 +623,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => handleSelectCategory(cat.id)}
-                  className={`group relative overflow-hidden flex flex-col justify-between text-left p-4 pt-5 rounded-2xl ${cat.cardBg} border-2 ${cat.borderColor} shadow-[0_12px_26px_rgba(0,0,0,0.65)] hover:-translate-y-1 active:translate-y-0 transition-all duration-150 cursor-pointer min-h-[168px] sm:min-h-[182px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300`}
+                  className="group relative overflow-hidden flex flex-col justify-between text-left p-4 pt-5 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_24px_rgba(15,23,42,0.14)] hover:-translate-y-1 hover:border-[#1A73F8] active:translate-y-0 transition-all duration-150 cursor-pointer min-h-[168px] sm:min-h-[182px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73F8]"
                 >
                   {/* Üst Canlı Renk Şeridi */}
                   <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${cat.topBarGradient}`} />
@@ -634,29 +631,27 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                   <div>
                     {/* 3D Canlı İkon Kutusu */}
                     <div
-                      className={`w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl ${cat.iconBg} border-2 border-white/95 shadow-[0_8px_18px_rgba(0,0,0,0.48)] flex items-center justify-center p-1.5 mb-3 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-150`}
+                      className={`w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl ${cat.iconBg} border-2 border-white shadow-md flex items-center justify-center p-1.5 mb-3 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-150`}
                     >
                       <CategoryEmblem category={cat.id} />
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-snug">
+                    <h3 className="text-base sm:text-lg font-black text-[#14213D] tracking-tight leading-snug">
                       {isEn ? cat.titleEn : cat.title}
                     </h3>
-                    <p className="text-xs text-slate-200 mt-1 leading-relaxed">
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed font-medium">
                       {isEn ? cat.descriptionEn : cat.description}
                     </p>
                   </div>
 
                   {/* Alt İlerleme & Başlat Oku */}
-                  <div className="mt-4 pt-2.5 border-t border-slate-700/80 flex items-center justify-between gap-2">
-                    <span className={`text-xs font-mono tabular-nums font-bold ${cat.accentText}`}>
+                  <div className="mt-4 pt-2.5 border-t border-[#BFDBFE] flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono tabular-nums font-black text-[#1D4ED8]">
                       {mode === 'duel'
                         ? (isEn ? '7-Round Duel' : '7 Turlu Yarış')
                         : (isEn ? `Level ${unlocked}/20` : `${unlocked}/20. seviye`)}
                     </span>
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5 shadow ${cat.accentBtn}`}
-                    >
+                    <span className="w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5 shadow-xs bg-[#1A73F8] text-white">
                       <ArrowRight size={14} strokeWidth={3} />
                     </span>
                   </div>
@@ -665,14 +660,14 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             })}
           </div>
 
-          {/* ALT İPUCU SATIRI (Tam opak koyu kutu) */}
-          <div className="w-full px-4 py-2.5 rounded-2xl bg-[#0b1324] border border-cyan-400/50 shadow-lg flex items-center gap-2.5 text-xs sm:text-sm text-slate-100 shrink-0">
-            <Lightbulb size={16} className="text-amber-300 shrink-0" />
+          {/* ALT İPUCU SATIRI */}
+          <div className="w-full px-4 py-2.5 rounded-2xl bg-white/95 border-2 border-[#93C5FD] shadow-sm flex items-center gap-2.5 text-xs sm:text-sm text-[#14213D] shrink-0">
+            <Lightbulb size={16} className="text-[#FF6B00] shrink-0" />
             <span>
               {isEn ? (
-                <><strong className="text-amber-300">Tip:</strong> Scan row by row and watch expressions, directions, shapes, and colors carefully.</>
+                <><strong className="text-[#C2410C]">Tip:</strong> Scan row by row and watch expressions, directions, shapes, and colors carefully.</>
               ) : (
-                <><strong className="text-amber-300">İpucu:</strong> Satır satır tara; yüz ifadelerine, yönlere, renklere ve küçük detaylara dikkat et.</>
+                <><strong className="text-[#C2410C]">İpucu:</strong> Satır satır tara; yüz ifadelerine, yönlere, renklere ve küçük detaylara dikkat et.</>
               )}
             </span>
           </div>
@@ -681,11 +676,11 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
         /* ==================== 1 KİŞİLİK AKTİF OYUN ALANI ==================== */
         <main className="relative z-10 flex-1 flex flex-col items-center justify-between px-2.5 sm:px-5 py-2 sm:py-2.5 overflow-hidden min-h-0 max-w-6xl w-full mx-auto gap-2">
           {/* OYUN ÜST ALT-ÇUBUĞU: ← Oyunlar | Başlık | Seviye Seçici */}
-          <div className="w-full flex items-center justify-between gap-2 shrink-0">
+          <div className="w-full flex items-center justify-between gap-2 shrink-0 px-3 py-1.5 rounded-2xl bg-white/95 border-2 border-[#3B82F6] shadow-xs">
             <button
               type="button"
               onClick={handleBackToLobby}
-              className="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-xs font-black text-[#1D4ED8] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft size={14} />
               <span>{isEn ? 'Games' : 'Oyunlar'}</span>
@@ -693,7 +688,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
             <div className="flex-1 flex flex-col items-center text-center min-w-0 px-1">
               {roundStatus === 'found' ? (
-                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-black text-emerald-300 truncate">
+                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-black text-[#00B84B] truncate">
                   <Check size={16} className="shrink-0" />
                   <span className="truncate">
                     {isEn ? `Awesome! ${activeSpec.diffLabelEn}` : `Harika! ${activeSpec.diffLabel}`}
@@ -701,10 +696,10 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                 </div>
               ) : (
                 <>
-                  <span className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider ${categoryMeta.accentText}`}>
+                  <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#1D4ED8]">
                     {isEn ? `${categoryTitle} · Level ${currentLevel}` : `${categoryTitle} · ${currentLevel}. Seviye`}
                   </span>
-                  <h2 className="text-sm sm:text-lg md:text-xl font-black text-white tracking-tight leading-tight truncate max-w-full">
+                  <h2 className="text-sm sm:text-lg md:text-xl font-black text-[#14213D] tracking-tight leading-tight truncate max-w-full">
                     {isEn ? 'Find the odd one out' : 'Diğerlerinden farklı olanı bul'}
                   </h2>
                 </>
@@ -713,27 +708,27 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
             {/* Seviye Geçiş Kontrolü + Mobil Süre */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="sm:hidden text-xs font-mono tabular-nums font-bold text-cyan-300 mr-1">
+              <span className="sm:hidden text-xs font-mono tabular-nums font-black text-[#1D4ED8] mr-1">
                 {formatClock(timeLeft)}
               </span>
-              <div className="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl p-0.5">
+              <div className="flex items-center bg-[#F3F8FF] border border-[#BFDBFE] rounded-xl p-0.5">
                 <button
                   type="button"
                   disabled={currentLevel <= 1}
                   onClick={() => setupSoloLevel(activeCategory, currentLevel - 1)}
-                  className="w-7 h-7 rounded-lg hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-slate-200 cursor-pointer"
+                  className="w-7 h-7 rounded-lg hover:bg-[#DBEAFE] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-[#1D4ED8] cursor-pointer"
                   title={isEn ? 'Previous Level' : 'Önceki Seviye'}
                 >
                   <ChevronLeft size={15} />
                 </button>
-                <span className="px-2 text-xs font-mono tabular-nums font-black text-amber-300 whitespace-nowrap">
+                <span className="px-2 text-xs font-mono tabular-nums font-black text-[#14213D] whitespace-nowrap">
                   {isEn ? `Level ${currentLevel}` : `Seviye ${currentLevel}`}
                 </span>
                 <button
                   type="button"
                   disabled={currentLevel >= maxUnlocked || currentLevel >= 20}
                   onClick={() => setupSoloLevel(activeCategory, currentLevel + 1)}
-                  className="w-7 h-7 rounded-lg hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-slate-200 cursor-pointer"
+                  className="w-7 h-7 rounded-lg hover:bg-[#DBEAFE] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-[#1D4ED8] cursor-pointer"
                   title={isEn ? 'Next Unlocked Level' : 'Sonraki Açık Seviye'}
                 >
                   <ChevronRight size={15} />
@@ -742,15 +737,10 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             </div>
           </div>
 
-          {/* ANA KART TAHTASI (Referans ekran 2'deki net beyaz kart & koyu mürekkep çizgili arena) */}
+          {/* ANA KART TAHTASI */}
           <div className="relative flex-1 w-full min-h-0 flex items-center justify-center">
             <div
-              className="relative w-full h-full max-w-[1120px] rounded-3xl bg-slate-100/98 border-[3px] border-slate-900 shadow-[0_18px_40px_rgba(0,0,0,0.55),_0_6px_0_#0f172a] p-2.5 sm:p-4 flex items-center justify-center overflow-hidden"
-              style={{
-                backgroundImage:
-                  'radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px)',
-                backgroundSize: '18px 18px',
-              }}
+              className="relative w-full h-full max-w-[1120px] rounded-2xl sm:rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-2.5 sm:p-4 flex items-center justify-center overflow-hidden"
             >
               <div
                 className="w-full h-full grid gap-1.5 sm:gap-2.5 md:gap-3"
@@ -774,14 +764,14 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                       style={{
                         transform: isRevealed ? 'scale(1.04)' : undefined,
                       }}
-                      className={`relative w-full h-full min-h-0 min-w-0 rounded-xl sm:rounded-2xl bg-white border-2 flex items-center justify-center p-1.5 sm:p-2.5 transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-cyan-500 ${
+                      className={`relative w-full h-full min-h-0 min-w-0 rounded-xl sm:rounded-2xl bg-white border-2 flex items-center justify-center p-1.5 sm:p-2.5 transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1A73F8] ${
                         isRevealed
-                          ? 'border-emerald-500 ring-4 ring-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.55)] z-20'
+                          ? 'border-[#00B84B] ring-4 ring-emerald-300 shadow-md z-20'
                           : isWrong
-                            ? 'border-rose-500 bg-rose-50 ring-3 ring-rose-400/70 scale-95'
+                            ? 'border-rose-500 bg-rose-50 ring-3 ring-rose-300 scale-95'
                             : isHintedRow
-                              ? 'border-amber-500 ring-2 ring-amber-300/80 bg-amber-50/40 hover:scale-[1.03]'
-                              : 'border-slate-900 shadow-[0_2px_0_rgba(15,23,42,0.18)] hover:scale-[1.03] hover:z-10 active:scale-95'
+                              ? 'border-[#FF6B00] ring-2 ring-orange-300 bg-[#FFF8EE] hover:scale-[1.03]'
+                              : 'border-[#93C5FD] shadow-xs hover:border-[#3B82F6] hover:scale-[1.03] hover:z-10 active:scale-95'
                       }`}
                     >
                       <div className="w-full h-full max-w-[144px] max-h-[144px] flex items-center justify-center">
@@ -789,7 +779,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                       </div>
 
                       {isRevealed && (
-                        <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-500 text-white border-2 border-white shadow flex items-center justify-center">
+                        <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#00B84B] text-white border-2 border-white shadow flex items-center justify-center">
                           <Check size={14} strokeWidth={3.5} />
                         </span>
                       )}
@@ -806,24 +796,24 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             </div>
           </div>
 
-          {/* ALT SÜRE ÇUBUĞU (Referans ekran 2'deki akıcı geri sayım çubuğu) */}
-          <div className="w-full max-w-[1120px] flex items-center gap-3 px-1 shrink-0">
-            <span className="text-[11px] sm:text-xs text-slate-300 font-medium whitespace-nowrap flex items-center gap-1.5 shrink-0">
-              <AlertCircle size={13} className="text-amber-300 shrink-0" />
+          {/* ALT SÜRE ÇUBUĞU */}
+          <div className="w-full max-w-[1120px] flex items-center gap-3 px-3 py-1.5 rounded-xl bg-white/95 border border-[#93C5FD] shadow-xs shrink-0">
+            <span className="text-[11px] sm:text-xs text-[#14213D] font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0">
+              <AlertCircle size={13} className="text-[#FF6B00] shrink-0" />
               <span className="hidden xs:inline">
                 {isEn ? 'Each wrong tap deducts 2 seconds.' : 'Yanlış dokunuş süreden 2 saniye götürür.'}
               </span>
               <span className="xs:hidden">{isEn ? 'Wrong: -2s' : 'Yanlış: -2 sn'}</span>
             </span>
-            <div className="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-900 border border-slate-700 overflow-hidden shadow-inner">
+            <div className="flex-1 h-2.5 sm:h-3 rounded-full bg-[#E2E8F0] border border-[#CBD5E1] overflow-hidden">
               <div
                 className={`h-full rounded-full bg-gradient-to-r ${timerBarColor} transition-all duration-100`}
                 style={{ width: `${timePct}%` }}
               />
             </div>
             <span
-              className={`text-xs font-mono tabular-nums font-black shrink-0 ${
-                timeLeft <= 8 ? 'text-rose-400' : 'text-cyan-300'
+              className={`text-xs font-mono tabular-nums font-black shrink-0 px-2 py-0.5 rounded-full ${
+                timeLeft <= 8 ? 'bg-rose-600 text-white' : 'bg-[#1E293B] text-white'
               }`}
             >
               {formatClock(timeLeft)}
@@ -834,11 +824,11 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
         /* ==================== 2 KİŞİLİK DÜELLO ARENASI ==================== */
         <main className="relative z-10 flex-1 flex flex-col items-center justify-between px-2 sm:px-4 py-2 overflow-hidden min-h-0 w-full max-w-7xl mx-auto gap-2">
           {/* DÜELLO ÜST BİLGİ SATIRI */}
-          <div className="w-full flex items-center justify-between gap-2 shrink-0">
+          <div className="w-full flex items-center justify-between gap-2 shrink-0 px-3 py-1.5 rounded-2xl bg-white/95 border-2 border-[#3B82F6] shadow-xs">
             <button
               type="button"
               onClick={handleBackToLobby}
-              className="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+              className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-xs font-black text-[#1D4ED8] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft size={14} />
               <span>Oyunlar</span>
@@ -846,11 +836,11 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
             <div className="text-center flex-1 min-w-0">
               {duelRoundWinner !== null ? (
-                <span className="text-xs sm:text-sm font-black text-emerald-300">
+                <span className="text-xs sm:text-sm font-black text-[#00B84B]">
                   {duelRoundWinner === 1 ? p1Label : p2Label} {isEn ? 'spotted it!' : 'farkı yakaladı!'} ({isEn ? activeSpec.diffLabelEn : activeSpec.diffLabel})
                 </span>
               ) : (
-                <span className="text-xs sm:text-sm font-bold text-slate-200">
+                <span className="text-xs sm:text-sm font-black text-[#14213D]">
                   {isEn
                     ? `First to spot the odd one scores · First to ${DUEL_WIN_TARGET} points wins`
                     : `Farklı olanı ilk bulan puanı kapar · İlk ${DUEL_WIN_TARGET} puana ulaşan kazanır`}
@@ -858,7 +848,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               )}
             </div>
 
-            <span className="text-xs font-mono tabular-nums font-bold text-amber-300 whitespace-nowrap">
+            <span className="px-2.5 py-1 rounded-xl bg-[#1E293B] text-white text-xs font-mono tabular-nums font-black whitespace-nowrap">
               {isEn ? `Round ${duelRound}` : `Tur ${duelRound}`}
             </span>
           </div>
@@ -876,23 +866,23 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               return (
                 <div
                   key={player}
-                  className={`relative flex flex-col min-h-0 rounded-2xl sm:rounded-3xl p-2 sm:p-3 border-2 shadow-xl ${
+                  className={`relative flex flex-col min-h-0 rounded-2xl sm:rounded-3xl p-2 sm:p-3 border-[2.5px] shadow-[0_10px_28px_rgba(15,23,42,0.16)] ${
                     isP1
-                      ? 'bg-purple-950/70 border-purple-400/70'
-                      : 'bg-orange-950/70 border-orange-400/70'
+                      ? 'bg-[#F3F8FF]/95 border-[#3B82F6]'
+                      : 'bg-[#FFF8EE]/95 border-[#F97316]'
                   }`}
                 >
                   {/* Oyuncu Başlığı */}
                   <div className="flex items-center justify-between gap-2 pb-2 px-1 shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs border border-white/40 shrink-0 ${
-                          isP1 ? 'bg-purple-600 text-white' : 'bg-orange-500 text-white'
+                        className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
+                          isP1 ? 'bg-[#1A73F8] text-white' : 'bg-[#FF6B00] text-white'
                         }`}
                       >
                         {studentAvatar || (isP1 ? '1' : '2')}
                       </span>
-                      <span className="font-black text-xs sm:text-sm text-white truncate">
+                      <span className={`font-black text-xs sm:text-sm truncate ${isP1 ? 'text-[#1D4ED8]' : 'text-[#C2410C]'}`}>
                         {name}
                       </span>
                     </div>
@@ -901,16 +891,16 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                       {[0, 1, 2, 3].map(dot => (
                         <span
                           key={dot}
-                          className={`w-3.5 h-3.5 rounded-full border transition-all ${
+                          className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${
                             dot < score
                               ? isP1
-                                ? 'bg-purple-400 border-white scale-110'
-                                : 'bg-amber-400 border-white scale-110'
-                              : 'bg-slate-900/80 border-slate-600'
+                                ? 'bg-[#1A73F8] border-[#1D4ED8] scale-110'
+                                : 'bg-[#FF6B00] border-[#C2410C] scale-110'
+                              : 'bg-white border-slate-300'
                           }`}
                         />
                       ))}
-                      <span className="text-xs font-mono tabular-nums font-black text-white ml-1">
+                      <span className="text-xs font-mono tabular-nums font-black text-[#14213D] ml-1">
                         {score}/{DUEL_WIN_TARGET}
                       </span>
                     </div>
@@ -918,12 +908,9 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
                   {/* Oyuncunun Kart Izgarası */}
                   <div
-                    className="relative flex-1 min-h-0 rounded-2xl bg-slate-100/98 border-2 border-slate-900 p-2 overflow-hidden"
-                    style={{
-                      backgroundImage:
-                        'radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px)',
-                      backgroundSize: '16px 16px',
-                    }}
+                    className={`relative flex-1 min-h-0 rounded-2xl bg-white border-2 p-2 overflow-hidden ${
+                      isP1 ? 'border-[#BFDBFE]' : 'border-[#FDBA74]'
+                    }`}
                   >
                     <div
                       className="w-full h-full grid gap-1.5 sm:gap-2"
@@ -948,17 +935,19 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
                             }}
                             className={`relative w-full h-full min-h-0 min-w-0 rounded-xl bg-white border-2 flex items-center justify-center p-1.5 transition-transform duration-150 cursor-pointer disabled:cursor-not-allowed ${
                               isRevealed
-                                ? 'border-emerald-500 ring-4 ring-emerald-400/80 z-20'
+                                ? 'border-[#00B84B] ring-4 ring-emerald-300 z-20'
                                 : isWrong
-                                  ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-400'
-                                  : 'border-slate-900 hover:scale-[1.03] active:scale-95'
+                                  ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300'
+                                  : isP1
+                                    ? 'border-[#93C5FD] hover:border-[#3B82F6] hover:scale-[1.03] active:scale-95'
+                                    : 'border-[#FDBA74] hover:border-[#F97316] hover:scale-[1.03] active:scale-95'
                             }`}
                           >
                             <div className="w-full h-full max-w-[110px] max-h-[110px] flex items-center justify-center">
                               <TileArtwork category={activeCategory} spec={activeSpec} isOdd={isOdd} />
                             </div>
                             {isRevealed && (
-                              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white border border-white flex items-center justify-center">
+                              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#00B84B] text-white border border-white flex items-center justify-center">
                                 <Check size={12} strokeWidth={3.5} />
                               </span>
                             )}
@@ -969,7 +958,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
                     {/* Yanlış Dokunuş Donma Perdesi */}
                     {isFrozen && roundStatus === 'playing' && (
-                      <div className="absolute inset-0 bg-rose-950/60 backdrop-blur-[1px] flex items-center justify-center z-30">
+                      <div className="absolute inset-0 bg-rose-100/80 backdrop-blur-[1px] flex items-center justify-center z-30">
                         <div className="px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-sm shadow-lg flex items-center gap-1.5">
                           <X size={16} strokeWidth={3} />
                           <span>{isEn ? 'Wrong! Short pause...' : 'Yanlış! Kısa mola...'}</span>
@@ -1003,45 +992,45 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
       {/* KURALLAR MODALI */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="max-w-lg w-full bg-slate-900 border-2 border-cyan-400/70 rounded-3xl p-5 shadow-2xl flex flex-col text-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-lg w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col text-[#14213D] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-3 border-b-2 border-[#BFDBFE] pb-3">
               <div>
-                <h2 className="text-base sm:text-lg font-black text-cyan-300">
+                <h2 className="text-base sm:text-lg font-black text-[#1D4ED8]">
                   {isEn ? 'Spot the Odd One · How to Play?' : 'Farklı Olanı Bul · Nasıl Oynanır?'}
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {isEn ? '6 Categories · 120 Levels · Solo & 2-Player Duel' : '6 Kategori · 120 Seviye · Tek Kişi & 2 Kişilik Düello'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center font-bold cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed">
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-cyan-300 block mb-0.5">
+            <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-700">
+              <div className="p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE]">
+                <strong className="text-[#1D4ED8] block mb-0.5">
                   {isEn ? '1. Spot the Subtle Detail' : '1. Küçük Ayrıntıyı Yakala'}
                 </strong>
                 {isEn
                   ? 'All tiles on the board match except ONE tile that shows a different icon, orientation, or subtle twist.'
                   : 'Tahtadaki tüm kartlar birbirinin aynısıdır — yalnızca 1 tanesinde farklı bir simge, yön veya küçük bir ayrıntı bulunur.'}
               </div>
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-amber-300 block mb-0.5">
+              <div className="p-3 rounded-2xl bg-[#FFF8EE] border border-[#FDBA74]">
+                <strong className="text-[#C2410C] block mb-0.5">
                   {isEn ? '2. Timer & Mistake Penalty (Solo)' : '2. Süre ve Hata Cezası (Tek Kişi)'}
                 </strong>
                 {isEn
                   ? 'As levels go up, the board grows from 6 up to 15 tiles. Each wrong tap deducts 2 seconds. You can use the Hint button once per level.'
                   : 'Seviye yükseldikçe kart sayısı 6\'dan 15\'e kadar artar. Her yanlış dokunuş sürenden 2 saniye götürür. Zorlandığında her seviyede 1 kez İpucu butonunu kullanabilirsin.'}
               </div>
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-purple-300 block mb-0.5">
+              <div className="p-3 rounded-2xl bg-[#F2FDF6] border border-[#86EFAC]">
+                <strong className="text-[#15803D] block mb-0.5">
                   {isEn ? '3. 2-Player Duel Mode' : '3. 2 Kişilik Düello Modu'}
                 </strong>
                 {isEn
@@ -1053,7 +1042,7 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
-              className="mt-4 w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm uppercase tracking-wide cursor-pointer transition-colors"
+              className="mt-4 w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm uppercase tracking-wide cursor-pointer transition-colors"
             >
               {isEn ? 'Got It, Let\'s Play' : 'Anladım, Oyuna Başla'}
             </button>
@@ -1063,28 +1052,28 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
       {/* SÜRE DOLDU MODALI (Tek Kişi) */}
       {view === 'play' && mode === 'solo' && roundStatus === 'timeout' && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-          <div className="max-w-sm w-full bg-slate-950 border-2 border-rose-400/80 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-full bg-rose-500/20 border-2 border-rose-400 flex items-center justify-center mb-3 text-rose-300">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-sm w-full bg-white border-[2.5px] border-rose-500 rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col items-center text-center text-[#14213D]">
+            <div className="w-14 h-14 rounded-full bg-rose-50 border-2 border-rose-400 flex items-center justify-center mb-3 text-rose-600">
               <Clock size={28} />
             </div>
-            <h3 className="text-xl font-black text-white mb-1">{isEn ? 'Time\'s Up!' : 'Süre Doldu!'}</h3>
-            <p className="text-xs sm:text-sm text-slate-300 mb-3">
+            <h3 className="text-xl font-black text-[#14213D] mb-1">{isEn ? 'Time\'s Up!' : 'Süre Doldu!'}</h3>
+            <p className="text-xs sm:text-sm text-slate-600 mb-3 font-medium">
               {isEn ? 'The difference was:' : 'Fark şuydu:'}{' '}
-              <strong className="text-amber-300">{isEn ? activeSpec.diffLabelEn : activeSpec.diffLabel}</strong>
+              <strong className="text-[#C2410C]">{isEn ? activeSpec.diffLabelEn : activeSpec.diffLabel}</strong>
             </p>
             <div className="w-full flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setupSoloLevel(activeCategory, currentLevel)}
-                className="flex-1 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm cursor-pointer transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm cursor-pointer transition-colors"
               >
                 {isEn ? 'Try Again' : 'Tekrar Dene'}
               </button>
               <button
                 type="button"
                 onClick={handleBackToLobby}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-[#14213D] font-bold text-sm border-2 border-slate-300 cursor-pointer transition-colors"
               >
                 {isEn ? 'Games' : 'Oyunlar'}
               </button>
@@ -1095,18 +1084,18 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
       {/* 20/20 KATEGORİ TAMAMLANDI MODALI */}
       {view === 'play' && mode === 'solo' && roundStatus === 'category_complete' && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="max-w-sm w-full bg-slate-950 border-2 border-amber-400 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-2 border-white shadow-lg flex items-center justify-center mb-3">
-              <Trophy size={32} className="text-slate-950" />
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-sm w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col items-center text-center text-[#14213D]">
+            <div className="w-16 h-16 rounded-2xl bg-[#FFF8EE] border-2 border-[#FDBA74] shadow-xs flex items-center justify-center mb-3">
+              <Trophy size={32} className="text-[#FF6B00]" />
             </div>
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-widest mb-1">
               {isEn ? '20 / 20 Levels Complete' : '20 / 20 Seviye Tamamlandı'}
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1.5">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1.5">
               {isEn ? `${categoryTitle} Master!` : `${categoryTitle} Ustası!`}
             </h3>
-            <p className="text-slate-300 text-xs sm:text-sm mb-4">
+            <p className="text-slate-600 text-xs sm:text-sm mb-4 font-medium">
               {isEn
                 ? 'You spotted every hidden difference across all levels!'
                 : 'Bütün seviyelerdeki gizli farkları başarıyla yakaladın!'}
@@ -1115,14 +1104,14 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               <button
                 type="button"
                 onClick={() => setupSoloLevel(activeCategory, 1)}
-                className="flex-1 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm cursor-pointer transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm cursor-pointer transition-colors"
               >
                 {isEn ? 'Play Again' : 'Baştan Oyna'}
               </button>
               <button
                 type="button"
                 onClick={handleBackToLobby}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-[#14213D] font-bold text-sm border-2 border-slate-300 cursor-pointer transition-colors"
               >
                 {isEn ? 'Other Games' : 'Diğer Oyunlar'}
               </button>
@@ -1133,29 +1122,29 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
 
       {/* 2 KİŞİLİK DÜELLO KAZANANI MODALI */}
       {view === 'play' && mode === 'duel' && roundStatus === 'duel_over' && duelMatchWinner !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="max-w-sm w-full bg-slate-950 border-2 border-cyan-400 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-sm w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-[0_16px_44px_rgba(15,23,42,0.25)] flex flex-col items-center text-center text-[#14213D]">
             <div
-              className={`w-16 h-16 rounded-full border-2 border-white shadow-lg flex items-center justify-center mb-3 ${
+              className={`w-16 h-16 rounded-2xl border-2 shadow-xs flex items-center justify-center mb-3 ${
                 duelMatchWinner === 1
-                  ? 'bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-900'
-                  : 'bg-gradient-to-br from-amber-300 via-orange-500 to-red-800'
+                  ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1A73F8]'
+                  : 'bg-[#FFF8EE] border-[#FDBA74] text-[#FF6B00]'
               }`}
             >
-              <Trophy size={32} className="text-white" />
+              <Trophy size={32} />
             </div>
-            <span className="text-xs font-bold text-cyan-300 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-widest mb-1">
               {isEn ? 'Duel Over' : 'Düello Bitti'}
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1.5">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1.5">
               {duelMatchWinner === 1 ? p1Label : p2Label} {isEn ? 'Won!' : 'Kazandı!'}
             </h3>
-            <div className="w-full flex items-center justify-center gap-4 text-xs font-mono tabular-nums text-slate-300 mb-4 py-2 px-3 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-purple-300 font-bold">
+            <div className="w-full flex items-center justify-center gap-4 text-xs font-mono tabular-nums mb-4 py-2 px-3 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]">
+              <span className="text-[#1D4ED8] font-black">
                 {p1Label}: {duelScores.p1}
               </span>
-              <span className="text-slate-600">|</span>
-              <span className="text-orange-300 font-bold">
+              <span className="text-slate-400">|</span>
+              <span className="text-[#EA580C] font-black">
                 {p2Label}: {duelScores.p2}
               </span>
             </div>
@@ -1163,14 +1152,14 @@ export const FarkliOlaniBulGame: React.FC<FarkliOlaniBulGameProps> = ({
               <button
                 type="button"
                 onClick={() => setupDuelRound(activeCategory, 1, true)}
-                className="flex-1 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm cursor-pointer transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm cursor-pointer transition-colors"
               >
                 {isEn ? 'Rematch' : 'Tekrar Düello'}
               </button>
               <button
                 type="button"
                 onClick={handleBackToLobby}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-[#14213D] font-bold text-sm border-2 border-slate-300 cursor-pointer transition-colors"
               >
                 {isEn ? 'Games' : 'Oyunlar'}
               </button>

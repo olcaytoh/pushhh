@@ -2,41 +2,204 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helpers
     function isSignedIn() {
       return request.auth != null;
     }
 
+    function isEmailVerified() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_@.-]+$');
+    }
+
+    function isStrictId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email.lower() == 'olcaytoh@gmail.com' ||
+        request.auth.token.email.lower() == 'olcaytohokul@gmail.com' ||
+        request.auth.token.email.lower() == 'merthayat8004@gmail.com'
+      );
+    }
+
+    function isExistingRegisteredUser() {
+      return isEmailVerified() && (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/data/classroom) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/data/class_behavior) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower())) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower())/data/classroom)
+      );
+    }
+
+    function isApprovedOrAdmin() {
+      return isAdmin() || (
+        isEmailVerified() && (
+          exists(/databases/$(database)/documents/approved_users/$(request.auth.uid))
+            ? get(/databases/$(database)/documents/approved_users/$(request.auth.uid)).data.status == 'approved'
+            : isExistingRegisteredUser()
+        )
+      );
+    }
+
     function isOwner(userId) {
-      return isSignedIn() && (
+      return isSignedIn() && isValidId(userId) && (
         request.auth.uid == userId ||
-        (request.auth.token.email != null && (
+        (isEmailVerified() && (
           request.auth.token.email == userId ||
           request.auth.token.email.lower() == userId.lower()
         ))
       );
     }
 
-    // Public / shared read if necessary, or global test collections
+    function isValidAccessRequest(data) {
+      return data.keys().hasAll([
+          'requestId', 'userId', 'email', 'displayName', 'photoURL',
+          'deviceId', 'deviceLabel', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requestId', 'userId', 'email', 'displayName', 'photoURL',
+          'deviceId', 'deviceLabel', 'note', 'status', 'createdAt', 'updatedAt',
+          'reviewedAt', 'reviewedBy'
+        ]) &&
+        isStrictId(data.requestId) &&
+        isStrictId(data.userId) &&
+        isStrictId(data.deviceId) &&
+        data.requestId == data.userId + '__' + data.deviceId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        data.deviceLabel is string && data.deviceLabel.size() <= 100 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.status in ['pending', 'approved', 'rejected', 'revoked'] &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        (!('reviewedAt' in data) || (data.reviewedAt is string && data.reviewedAt.size() <= 64)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 160));
+    }
+
+    function isValidApprovedUser(data) {
+      return data.keys().hasAll([
+          'userId', 'email', 'approvedDeviceId', 'status', 'reviewedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'email', 'approvedDeviceId', 'status', 'reviewedBy', 'updatedAt'
+        ]) &&
+        isStrictId(data.userId) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        isStrictId(data.approvedDeviceId) &&
+        data.status in ['approved', 'revoked'] &&
+        data.reviewedBy is string && data.reviewedBy.size() <= 160 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // Public global visit counter
     match /global_stats/{statId} {
-      allow read, write: if true;
+      allow read, write: if isValidId(statId);
     }
 
+    // Connection test collection
     match /test/{docId} {
-      allow read: if true;
-      allow write: if isSignedIn();
+      allow read: if isValidId(docId);
+      allow write: if isSignedIn() && isValidId(docId);
     }
 
-    // Isolated user spaces - strictly private per teacher/user
+    // Device-bound Google sign-in access requests
+    match /access_requests/{requestId} {
+      allow get: if isSignedIn() && isStrictId(requestId) && (
+        isAdmin() ||
+        (resource != null && resource.data.userId == request.auth.uid) ||
+        (resource == null &&
+          requestId.split('__').size() == 2 &&
+          requestId.split('__')[0] == request.auth.uid)
+      );
+
+      allow list: if isAdmin();
+
+      allow create: if isEmailVerified() &&
+        isStrictId(requestId) &&
+        isValidAccessRequest(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().requestId == requestId &&
+        incoming().requestId == request.auth.uid + '__' + incoming().deviceId &&
+        incoming().email == request.auth.token.email.lower() &&
+        incoming().status == 'pending' &&
+        !('reviewedAt' in incoming()) &&
+        !('reviewedBy' in incoming());
+
+      allow update: if isEmailVerified() &&
+        isStrictId(requestId) &&
+        isValidAccessRequest(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().deviceId == existing().deviceId &&
+        incoming().requestId == existing().requestId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy', 'updatedAt'])) ||
+          (existing().userId == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['note', 'deviceLabel', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isStrictId(requestId);
+    }
+
+    // Admin-managed approved/revoked user status records
+    match /approved_users/{userId} {
+      allow get: if isSignedIn() && isStrictId(userId) && (
+        isAdmin() || request.auth.uid == userId
+      );
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isStrictId(userId) &&
+        isValidApprovedUser(incoming()) &&
+        incoming().userId == userId;
+      allow delete: if isAdmin() && isStrictId(userId);
+    }
+
+    // Isolated user spaces - strictly private per existing registered member or approved user
     match /users/{userId} {
-      allow read, write: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow write: if isOwner(userId) && isApprovedOrAdmin();
 
       match /data/{dataDoc} {
-        allow read, write: if isOwner(userId);
+        allow get: if isOwner(userId) && (dataDoc == 'classroom' || isApprovedOrAdmin());
+        allow list: if isOwner(userId) && isApprovedOrAdmin();
+        allow write: if isOwner(userId) && isApprovedOrAdmin();
       }
 
       match /{allSubcollections=**} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if isOwner(userId) && isApprovedOrAdmin();
       }
     }
   }

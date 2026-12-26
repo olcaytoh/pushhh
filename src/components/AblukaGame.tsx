@@ -397,19 +397,19 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-amber-50/70 dark:from-[#0B132B] dark:via-blue-950 dark:to-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* TOP HEADER CONTROLS */}
-      <header className="relative z-20 px-2 sm:px-6 py-1.5 sm:py-2 bg-slate-950/95 border-b border-amber-400/30 flex items-center justify-between shrink-0 shadow-md">
+      <header className="relative z-20 px-2 sm:px-6 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between shrink-0 shadow-sm text-[#14213D]">
         {/* LEFT: PREV, BACK, HOME, NEXT & TITLE */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shadow-sm shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -417,7 +417,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition-all cursor-pointer shadow-sm shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition-all cursor-pointer shadow-sm shrink-0"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -425,7 +425,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shadow-sm shrink-0"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -434,7 +434,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shadow-sm shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -442,14 +442,14 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           )}
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm sm:text-base font-black tracking-wide text-amber-300 drop-shadow-sm uppercase">
+              <span className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase">
                 Abluka
               </span>
-              <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+              <span className="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-[#FFF8EE] text-[#C2410C] border border-[#FDBA74]">
                 ♟️ Turnuva Arenası
               </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold hidden xs:inline-block">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden xs:inline-block">
               Rakibini kıstır, tüm çıkış yollarını engelle!
             </span>
           </div>
@@ -458,7 +458,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
         {/* CENTER: MODE & DIFFICULTY SELECTORS */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Game Mode Tabs */}
-          <div className="flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => {
                 setGameMode('pve');
@@ -467,8 +467,8 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
               }}
               className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
                 gameMode === 'pve'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Bot size={14} />
@@ -483,8 +483,8 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
               }}
               className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
                 gameMode === 'pvp'
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Users size={14} />
@@ -495,7 +495,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
 
           {/* Difficulty (Only in PvE) */}
           {gameMode === 'pve' && (
-            <div className="hidden md:flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 text-xs">
+            <div className="hidden md:flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] text-xs">
               {(['easy', 'medium', 'hard'] as BotDifficulty[]).map(diff => (
                 <button
                   key={diff}
@@ -505,8 +505,8 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
                   }}
                   className={`px-2 py-0.5 rounded-lg font-bold capitalize transition-all cursor-pointer ${
                     difficulty === diff
-                      ? 'bg-amber-400 text-slate-950 font-black'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#1A73F8] text-white font-black shadow-xs'
+                      : 'text-[#475569] hover:text-[#1D4ED8]'
                   }`}
                 >
                   {diff === 'easy' ? 'Kolay' : diff === 'medium' ? 'Orta' : 'Usta'}
@@ -521,7 +521,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
 
           <button
             onClick={() => setShowRulesModal(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-400/40 flex items-center justify-center transition-all cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF8EE] hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FDBA74] flex items-center justify-center transition-all cursor-pointer shadow-sm"
             title="Nasıl Oynanır?"
           >
             <HelpCircle size={18} />
@@ -530,7 +530,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0 || isBotThinking || winner !== null}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-200 border border-slate-700 flex items-center justify-center transition-all cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-35 disabled:cursor-not-allowed text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center transition-all cursor-pointer shadow-sm"
             title="Geri Al"
           >
             <Undo2 size={16} />
@@ -538,7 +538,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
 
           <button
             onClick={restartGame}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:scale-105 active:scale-95 text-slate-950 font-black flex items-center justify-center transition-all cursor-pointer shadow-md"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] hover:scale-105 active:scale-95 text-white font-black flex items-center justify-center transition-all cursor-pointer shadow-sm"
             title="Yeniden Başlat"
           >
             <RotateCcw size={16} />
@@ -549,27 +549,27 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
       {/* MAIN GAMEPLAY CONTAINER */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-between p-1.5 sm:p-2.5 overflow-hidden min-h-0 w-full max-w-5xl mx-auto">
         {/* TURN & INSTRUCTION STATUS BAR */}
-        <div className="w-full flex items-center justify-between gap-1.5 sm:gap-3 px-2 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-slate-950/95 border border-slate-800 shadow-[0_8px_24px_rgba(0,0,0,0.6)] shrink-0">
+        <div className="w-full flex items-center justify-between gap-1.5 sm:gap-3 px-2 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.14)] shrink-0">
           {/* PLAYER 1 (RED) BADGE */}
           <div className={`flex items-center gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl transition-all ${
             turn === 1 && winner === null
-              ? 'bg-gradient-to-r from-rose-950/95 to-red-950/90 border-2 border-rose-500 text-rose-100 ring-2 ring-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.4)] scale-102'
-              : 'bg-slate-900/60 border border-slate-800/80 text-slate-400'
+              ? 'bg-rose-50 border-2 border-rose-500 text-[#14213D] ring-2 ring-rose-300/60 shadow-sm scale-102'
+              : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]'
           }`}>
-            <div className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-rose-500 via-red-600 to-rose-800 border-2 border-white/90 flex items-center justify-center text-xs sm:text-sm shadow-md shrink-0 ${
+            <div className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-rose-500 via-red-600 to-rose-800 border-2 border-white flex items-center justify-center text-xs sm:text-sm shadow-md shrink-0 text-white ${
               turn === 1 && winner === null ? 'animate-pulse' : ''
             }`}>
               {p1Student?.avatar || '😎'}
               {turn === 1 && winner === null && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950 animate-ping" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FF6B00] border border-white animate-ping" />
               )}
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs sm:text-sm uppercase tracking-wide truncate text-white">
+                <span className="font-black text-xs sm:text-sm uppercase tracking-wide truncate text-[#14213D]">
                   {p1Student ? p1Student.name : '1. Kırmızı'}
                 </span>
-                <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 border border-rose-300">
                   {scores.p1}
                 </span>
               </div>
@@ -579,8 +579,8 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
                     ⚠️ Kritik: {p1MovesCount} Çıkış!
                   </span>
                 ) : (
-                  <span className="text-[9px] sm:text-[10px] font-bold text-rose-300/80">
-                    Çıkış: <strong className="text-white">{p1MovesCount}</strong> yol
+                  <span className="text-[9px] sm:text-[10px] font-bold text-[#64748B]">
+                    Çıkış: <strong className="text-[#14213D]">{p1MovesCount}</strong> yol
                   </span>
                 )}
               </div>
@@ -590,26 +590,26 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           {/* INSTRUCTION PILL (CENTER) */}
           <div className="flex-1 text-center px-1">
             {winner !== null ? (
-              <div className="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider animate-bounce flex items-center justify-center gap-1.5 drop-shadow-[0_2px_8px_rgba(245,158,11,0.5)]">
+              <div className="text-xs sm:text-sm font-black text-[#D97706] uppercase tracking-wider animate-bounce flex items-center justify-center gap-1.5">
                 <span>🏆</span>
                 <span>{winner === 1 ? (p1Student ? p1Student.name : '1. Oyuncu (Kırmızı)') : (p2Student ? p2Student.name : gameMode === 'pve' ? 'Bilgisayar' : '2. Oyuncu (Mavi)')} KAZANDI!</span>
               </div>
             ) : isBotThinking ? (
-              <div className="text-xs sm:text-sm font-black text-sky-300 uppercase tracking-wider animate-pulse flex items-center justify-center gap-2">
+              <div className="text-xs sm:text-sm font-black text-[#1D4ED8] uppercase tracking-wider animate-pulse flex items-center justify-center gap-2">
                 <span className="animate-spin text-sm">⚙️</span>
                 <span>Bilgisayar en iyi hamleyi hesaplıyor...</span>
               </div>
             ) : turnPhase === 'move' ? (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.3)]">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping inline-block" />
-                <span className="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wide">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2FDF6] border-2 border-[#16A34A] shadow-xs">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] animate-ping inline-block" />
+                <span className="text-xs sm:text-sm font-black text-[#15803D] uppercase tracking-wide">
                   {turn === 1 ? '1. Aşama (Kırmızı)' : '1. Aşama (Mavi)'}: Taşını Yeşil Kareye Oynat!
                 </span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-400/60 shadow-[0_0_12px_rgba(245,158,11,0.3)]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF8EE] border-2 border-[#F97316] shadow-xs">
                 <span className="text-sm">🧱</span>
-                <span className="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide">
+                <span className="text-xs sm:text-sm font-black text-[#C2410C] uppercase tracking-wide">
                   2. Aşama: Boş Kareye Engel Taşı (Blok) Yerleştir!
                 </span>
               </div>
@@ -619,36 +619,36 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
           {/* PLAYER 2 (BLUE / BOT) BADGE */}
           <div className={`flex items-center gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl transition-all ${
             turn === 2 && winner === null
-              ? 'bg-gradient-to-r from-blue-950/95 to-indigo-950/90 border-2 border-blue-500 text-blue-100 ring-2 ring-blue-500/40 shadow-[0_0_15px_rgba(59,130,246,0.4)] scale-102'
-              : 'bg-slate-900/60 border border-slate-800/80 text-slate-400'
+              ? 'bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#14213D] ring-2 ring-blue-300/60 shadow-sm scale-102'
+              : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]'
           }`}>
             <div className="flex flex-col min-w-0 text-right">
               <div className="flex items-center justify-end gap-1.5">
-                <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD]">
                   {scores.p2}
                 </span>
-                <span className="font-black text-xs sm:text-sm uppercase tracking-wide truncate text-white">
+                <span className="font-black text-xs sm:text-sm uppercase tracking-wide truncate text-[#14213D]">
                   {gameMode === 'pve' ? 'Bilgisayar' : p2Student ? p2Student.name : '2. Mavi'}
                 </span>
               </div>
               <div className="flex items-center justify-end gap-1 mt-0.5">
                 {p2MovesCount <= 2 ? (
-                  <span className="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 animate-pulse">
+                  <span className="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-[#FF6B00] text-white animate-pulse">
                     ⚠️ Kritik: {p2MovesCount} Çıkış!
                   </span>
                 ) : (
-                  <span className="text-[9px] sm:text-[10px] font-bold text-blue-300/80">
-                    Çıkış: <strong className="text-white">{p2MovesCount}</strong> yol
+                  <span className="text-[9px] sm:text-[10px] font-bold text-[#64748B]">
+                    Çıkış: <strong className="text-[#14213D]">{p2MovesCount}</strong> yol
                   </span>
                 )}
               </div>
             </div>
-            <div className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-blue-500 via-indigo-600 to-blue-800 border-2 border-white/90 flex items-center justify-center text-xs sm:text-sm shadow-md shrink-0 ${
+            <div className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-blue-500 via-indigo-600 to-blue-800 border-2 border-white flex items-center justify-center text-xs sm:text-sm shadow-md shrink-0 text-white ${
               turn === 2 && winner === null ? 'animate-pulse' : ''
             }`}>
               {gameMode === 'pve' ? '🤖' : p2Student?.avatar || '😎'}
               {turn === 2 && winner === null && (
-                <span className="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-slate-950 animate-ping" />
+                <span className="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-[#1A73F8] border border-white animate-ping" />
               )}
             </div>
           </div>
@@ -657,7 +657,7 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
         {/* 7x7 TOURNAMENT BOARD CONTAINER */}
         <div className="flex-1 flex items-center justify-center w-full min-h-0 py-1">
           {/* Physical Tournament Board Casing (Rich Walnut / Ebony Wood Bezel) */}
-          <div className="relative aspect-square w-full max-w-[min(67vh,490px)] sm:max-w-[min(70vh,530px)] p-2 sm:p-3.5 rounded-3xl sm:rounded-[2.25rem] bg-gradient-to-b from-[#2d1b11] via-[#1d1109] to-[#0e0704] border-[4px] sm:border-[6px] border-[#663e20] shadow-[0_20px_50px_rgba(0,0,0,0.85),_0_0_35px_rgba(245,158,11,0.18),_inset_0_2px_4px_rgba(255,255,255,0.2)] flex flex-col justify-between">
+          <div className="relative aspect-square w-full max-w-[min(67vh,490px)] sm:max-w-[min(70vh,530px)] p-2 sm:p-3.5 rounded-3xl sm:rounded-[2.25rem] bg-gradient-to-b from-[#2d1b11] via-[#1d1109] to-[#0e0704] border-[4px] sm:border-[6px] border-[#663e20] shadow-[0_14px_34px_rgba(15,23,42,0.28),_inset_0_2px_4px_rgba(255,255,255,0.2)] flex flex-col justify-between">
             
             {/* Four Corner Brass Screws / Decorative Metal Rivets */}
             <div className="absolute top-2 left-2 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-sm border border-amber-900/60 flex items-center justify-center pointer-events-none">
@@ -810,15 +810,15 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
         </div>
 
         {/* BOTTOM GAME INFO BANNER */}
-        <div className="w-full flex items-center justify-between text-xs text-slate-300 font-semibold px-3 py-1 rounded-xl bg-slate-950/70 border border-slate-800/80 shadow-md shrink-0">
-          <div className="flex items-center gap-1.5 text-amber-300 font-bold">
+        <div className="w-full flex items-center justify-between text-xs text-[#475569] font-semibold px-3 py-1 rounded-xl bg-white/95 border border-[#93C5FD] shadow-sm shrink-0">
+          <div className="flex items-center gap-1.5 text-[#C2410C] font-bold">
             <span>🧱</span>
-            <span>Kullanılan Engel: <strong className="text-white font-black">{placedObstaclesCount}</strong></span>
+            <span>Kullanılan Engel: <strong className="text-[#14213D] font-black">{placedObstaclesCount}</strong></span>
           </div>
-          <span className="hidden sm:inline text-slate-400">
+          <span className="hidden sm:inline text-[#475569]">
             Kural: 1. Taşını komşu kareye taşı ➜ 2. İstediğin boş kareye engel koy
           </span>
-          <div className="flex items-center gap-1 text-emerald-400 font-bold">
+          <div className="flex items-center gap-1 text-[#15803D] font-bold">
             <span>🎯</span>
             <span className="hidden xs:inline">Amaç:</span>
             <span>Rakibi Kıstır!</span>
@@ -847,45 +847,45 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
 
       {/* RULES MODAL */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
-          <div className="max-w-md w-full bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 shadow-2xl flex flex-col text-slate-200 animate-fadeIn max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
-              <h3 className="text-base sm:text-lg font-black text-amber-300 uppercase tracking-wide flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-md w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-2xl flex flex-col text-[#14213D] animate-fadeIn max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-3 border-b-2 border-[#DBEAFE] pb-2">
+              <h3 className="text-base sm:text-lg font-black text-[#1D4ED8] uppercase tracking-wide flex items-center gap-2">
                 <span>📖 Abluka Oyunu Kuralları</span>
               </h3>
               <button
                 onClick={() => setShowRulesModal(false)}
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm font-medium leading-relaxed">
-              <div className="p-2.5 rounded-2xl bg-slate-800/80 border border-slate-700">
-                <span className="font-bold text-amber-300 block mb-0.5">🎯 Oyunun Amacı:</span>
+            <div className="space-y-3 text-xs sm:text-sm font-medium leading-relaxed text-[#334155]">
+              <div className="p-2.5 rounded-2xl bg-[#FFF8EE] border border-[#FDBA74]">
+                <span className="font-black text-[#C2410C] block mb-0.5">🎯 Oyunun Amacı:</span>
                 Rakibinin tüm kaçış yollarını kapatıp onu tamamen ablukaya almak. Sırası geldiğinde hareket edecek boş komşu karesi kalmayan oyuncu oyunu kaybeder!
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-slate-800/80 border border-slate-700">
-                <span className="font-bold text-emerald-300 block mb-0.5">1. Aşama - Taşını Hareket Ettir:</span>
+              <div className="p-2.5 rounded-2xl bg-[#F2FDF6] border border-[#86EFAC]">
+                <span className="font-black text-[#15803D] block mb-0.5">1. Aşama - Taşını Hareket Ettir:</span>
                 Kendi ana taşını bulunduğu kareye komşu boş bir kareye taşı (İleri, geri, sağa, sola veya çapraz - toplam 8 yön).
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-slate-800/80 border border-slate-700">
-                <span className="font-bold text-blue-300 block mb-0.5">2. Aşama - Engel Taşı Koy:</span>
+              <div className="p-2.5 rounded-2xl bg-[#F3F8FF] border border-[#93C5FD]">
+                <span className="font-black text-[#1D4ED8] block mb-0.5">2. Aşama - Engel Taşı Koy:</span>
                 Taşını taşıdıktan hemen sonra tahtadaki boş karelerden birine engel taşı (blok 🧱) koyarak o kareyi kalıcı olarak kapat!
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-slate-800/80 border border-slate-700">
-                <span className="font-bold text-rose-300 block mb-0.5">🏆 Kazanma Şartı:</span>
+              <div className="p-2.5 rounded-2xl bg-rose-50 border border-rose-200">
+                <span className="font-black text-rose-700 block mb-0.5">🏆 Kazanma Şartı:</span>
                 Sırası geldiğinde taşını hareket ettirebilecek hiçbir boş karesi kalmayan oyuncu ablukaya alınmış olur ve rakip oyuncu seti kazanır!
               </div>
             </div>
 
             <button
               onClick={() => setShowRulesModal(false)}
-              className="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-sm uppercase tracking-wider cursor-pointer hover:scale-102 transition-transform shadow-md"
+              className="mt-4 w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-md"
             >
               Anladım, Oyuna Başla!
             </button>
@@ -895,37 +895,37 @@ export const AblukaGame: React.FC<AblukaGameProps> = ({
 
       {/* VICTORY MODAL */}
       {winner !== null && (
-        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 animate-fadeIn">
-          <div className="max-w-sm w-full bg-slate-950 border-3 border-amber-400 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-2xl bg-amber-400 border-2 border-white shadow-lg flex items-center justify-center mb-3 animate-bounce">
-              <Trophy size={36} className="text-slate-950" />
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn">
+          <div className="max-w-sm w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
+            <div className="w-16 h-16 rounded-2xl bg-[#FFF8EE] border-2 border-[#F97316] shadow-md flex items-center justify-center mb-3 animate-bounce">
+              <Trophy size={36} className="text-[#FF6B00]" />
             </div>
 
-            <span className="text-xs font-black text-amber-400 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-[#FF6B00] uppercase tracking-widest mb-1">
               🏆 ŞAMPİYON BELLİ OLDU!
             </span>
 
-            <h3 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wide drop-shadow-md mb-2">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] uppercase tracking-wide mb-2">
               {winner === 1 
                 ? (p1Student ? `${p1Student.name} (Kırmızı)` : '1. Oyuncu (Kırmızı)') 
                 : (gameMode === 'pve' ? 'Bilgisayar' : p2Student ? `${p2Student.name} (Mavi)` : '2. Oyuncu (Mavi)')
               } KAZANDI!
             </h3>
 
-            <p className="text-white/80 text-xs sm:text-sm font-semibold mb-4">
+            <p className="text-[#475569] text-xs sm:text-sm font-semibold mb-4">
               Rakibini ustaca ablukaya alarak galibiyete ulaştı!
             </p>
 
             <div className="flex items-center gap-2 w-full">
               <button
                 onClick={restartGame}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all border border-white cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 Yeniden Oyna
               </button>
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl bg-white/20 text-white font-black text-xs uppercase tracking-wider hover:bg-white/30 active:scale-95 transition-all border border-white/30 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] font-black text-xs uppercase tracking-wider active:scale-95 transition-all border border-[#BFDBFE] cursor-pointer"
               >
                 Diğer Oyunlar
               </button>

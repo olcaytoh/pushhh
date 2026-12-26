@@ -4,10 +4,170 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import nodemailer from 'nodemailer';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const FIREBASE_APPLET_API_KEY: string = (() => {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8');
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.apiKey === 'string' ? parsed.apiKey : '';
+  } catch {
+    return '';
+  }
+})();
+
+const ADMIN_NOTIFY_EMAIL = (process.env.ADMIN_NOTIFY_EMAIL || 'olcaytoh@gmail.com').trim();
+const ACCESS_EMAIL_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes per (uid, deviceId)
+const accessEmailSentAtByKey = new Map<string, number>();
+let hourlyAccessEmailCount = 0;
+let hourlyAccessEmailWindowStart = Date.now();
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function verifyFirebaseIdTokenViaLookup(idToken: string): Promise<{
+  uid: string;
+  email: string;
+  displayName: string;
+  emailVerified: boolean;
+} | null> {
+  if (!idToken || !FIREBASE_APPLET_API_KEY) return null;
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_APPLET_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!res.ok) return null;
+    const data: any = await res.json();
+    const user = Array.isArray(data?.users) ? data.users[0] : null;
+    if (!user || !user.localId || !user.email) return null;
+    return {
+      uid: String(user.localId),
+      email: String(user.email).trim().toLowerCase(),
+      displayName: String(user.displayName || 'Kullanıcı').trim().slice(0, 100),
+      emailVerified: Boolean(user.emailVerified),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function sendAccessRequestNotificationEmail(params: {
+  requesterEmail: string;
+  requesterName: string;
+  deviceId: string;
+  deviceLabel: string;
+  note: string;
+  appOrigin: string;
+}): Promise<{ sent: boolean; reason?: string }> {
+  const shortCode = `CHZ-${params.deviceId.replace(/^dev_/i, '').toUpperCase().slice(0, 6)}`;
+  const subject = `[Giriş İzni Talebi] ${params.requesterName} (${params.requesterEmail}) - ${shortCode}`;
+  const safeOrigin = /^https?:\/\/[a-zA-Z0-9._:-]+$/.test(params.appOrigin)
+    ? params.appOrigin
+    : '';
+
+  const textBody = [
+    'Siteye Google hesabı ile giriş izni talebi geldi:',
+    '',
+    `Ad Soyad: ${params.requesterName}`,
+    `Gmail Hesabı: ${params.requesterEmail}`,
+    `Cihaz: ${params.deviceLabel}`,
+    `Cihaz Kodu: ${shortCode} (${params.deviceId})`,
+    params.note ? `Kullanıcı Notu: ${params.note}` : '',
+    '',
+    'Bu hesabı sadece bu cihaz için onaylamak veya reddetmek için sitede olcaytoh@gmail.com hesabınızla Google Bulut menüsündeki "Giriş İzinleri" panelini açabilirsiniz.',
+    safeOrigin ? `Site Adresi: ${safeOrigin}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const htmlBody = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f172a;">
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Yeni Google Giriş İzni Talebi</h2>
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.5;">
+        Bir kullanıcı aşağıdaki Google hesabı ve cihaz için siteye giriş izni istedi:
+      </p>
+      <table style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;font-size:14px;">
+        <tr><td style="padding:8px 12px;font-weight:bold;color:#475569;border-bottom:1px solid #e2e8f0;">Ad Soyad</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">${escapeHtml(params.requesterName)}</td></tr>
+        <tr><td style="padding:8px 12px;font-weight:bold;color:#475569;border-bottom:1px solid #e2e8f0;">Gmail Hesabı</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(params.requesterEmail)}</strong></td></tr>
+        <tr><td style="padding:8px 12px;font-weight:bold;color:#475569;border-bottom:1px solid #e2e8f0;">Cihaz</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">${escapeHtml(params.deviceLabel)}</td></tr>
+        <tr><td style="padding:8px 12px;font-weight:bold;color:#475569;border-bottom:1px solid #e2e8f0;">Cihaz Kodu</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;"><code>${escapeHtml(shortCode)}</code></td></tr>
+        ${params.note ? `<tr><td style="padding:8px 12px;font-weight:bold;color:#475569;">Not</td><td style="padding:8px 12px;">${escapeHtml(params.note)}</td></tr>` : ''}
+      </table>
+      <p style="margin:14px 0 0;font-size:13px;color:#334155;line-height:1.5;">
+        Onay verirseniz bu hesap <strong>yalnızca bu cihazdan</strong> Google ile giriş yapabilecektir. Onaylamak veya reddetmek için sitede <strong>olcaytoh@gmail.com</strong> ile giriş yapıp Google Bulut menüsündeki <strong>Giriş İzinleri</strong> bölümünü açın.
+      </p>
+      ${safeOrigin ? `<p style="margin:14px 0 0;"><a href="${escapeHtml(safeOrigin)}" style="display:inline-block;padding:10px 16px;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;">Siteyi Aç ve Onayla</a></p>` : ''}
+    </div>
+  `;
+
+  // Option 1: Resend API (if RESEND_API_KEY is configured)
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  if (resendKey) {
+    const fromAddr = (process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev').trim();
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromAddr,
+        to: [ADMIN_NOTIFY_EMAIL],
+        reply_to: params.requesterEmail,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      }),
+    });
+    if (res.ok) {
+      return { sent: true };
+    }
+    return { sent: false, reason: 'resend_error' };
+  }
+
+  // Option 2: Standard SMTP (e.g. Gmail App Password via SMTP_USER + SMTP_PASS)
+  const smtpUser = (process.env.SMTP_USER || '').trim();
+  const smtpPass = (process.env.SMTP_PASS || '').trim();
+  if (smtpUser && smtpPass) {
+    const host = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
+    const port = Number(process.env.SMTP_PORT || 465);
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+    await transporter.sendMail({
+      from: `"Giriş İzni Sistemi" <${smtpUser}>`,
+      to: ADMIN_NOTIFY_EMAIL,
+      replyTo: params.requesterEmail,
+      subject,
+      text: textBody,
+      html: htmlBody,
+    });
+    return { sent: true };
+  }
+
+  return { sent: false, reason: 'email_not_configured' };
+}
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = IS_PROD ? Number(process.env.PORT || 3000) : 3000;
@@ -522,6 +682,74 @@ async function createServer() {
         res.status(500).json({ error: err?.message || 'Upload failed' });
       }
     });
+  });
+
+  // Authenticated device access request email notification -> olcaytoh@gmail.com
+  app.post('/api/access-request/notify', express.json({ limit: '16kb' }), async (req, res) => {
+    try {
+      const authHeader = String(req.headers.authorization || '');
+      if (!authHeader.startsWith('Bearer ')) {
+        res.status(401).json({ sent: false, reason: 'unauthorized' });
+        return;
+      }
+      const idToken = authHeader.slice(7).trim();
+      const verified = await verifyFirebaseIdTokenViaLookup(idToken);
+      if (!verified || !verified.emailVerified) {
+        res.status(401).json({ sent: false, reason: 'invalid_token' });
+        return;
+      }
+
+      const rawDeviceId = typeof req.body?.deviceId === 'string' ? req.body.deviceId.trim() : '';
+      if (!/^[a-zA-Z0-9_-]{6,64}$/.test(rawDeviceId)) {
+        res.status(400).json({ sent: false, reason: 'invalid_device' });
+        return;
+      }
+
+      const deviceLabel =
+        typeof req.body?.deviceLabel === 'string'
+          ? req.body.deviceLabel.trim().slice(0, 80)
+          : 'Tarayıcı';
+      const note =
+        typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 280) : '';
+      const appOrigin =
+        typeof req.body?.appOrigin === 'string' ? req.body.appOrigin.trim().slice(0, 120) : '';
+
+      const now = Date.now();
+      if (now - hourlyAccessEmailWindowStart > 3600000) {
+        hourlyAccessEmailWindowStart = now;
+        hourlyAccessEmailCount = 0;
+      }
+      if (hourlyAccessEmailCount >= 25) {
+        res.status(429).json({ sent: false, reason: 'rate_limited' });
+        return;
+      }
+
+      const rateKey = `${verified.uid}__${rawDeviceId}`;
+      const lastSentAt = accessEmailSentAtByKey.get(rateKey) || 0;
+      if (now - lastSentAt < ACCESS_EMAIL_COOLDOWN_MS) {
+        res.status(200).json({ sent: false, reason: 'cooldown' });
+        return;
+      }
+
+      const result = await sendAccessRequestNotificationEmail({
+        requesterEmail: verified.email,
+        requesterName: verified.displayName,
+        deviceId: rawDeviceId,
+        deviceLabel,
+        note,
+        appOrigin,
+      });
+
+      if (result.sent) {
+        accessEmailSentAtByKey.set(rateKey, now);
+        hourlyAccessEmailCount += 1;
+      }
+
+      res.status(200).json(result);
+    } catch (err: any) {
+      console.warn('[AccessRequestNotify] email dispatch error:', err?.message || 'unknown');
+      res.status(200).json({ sent: false, reason: 'send_failed' });
+    }
   });
 
   // Lightweight TTS readiness endpoint

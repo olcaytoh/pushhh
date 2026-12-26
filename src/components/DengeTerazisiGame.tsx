@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 interface DengeTerazisiGameProps {
   onClose: () => void;
@@ -202,31 +203,17 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-gradient-to-br from-[#0f766e] via-[#0284c7] to-[#4338ca] text-white flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-sky-100 text-[#14213D] flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
     >
-      {/* ÇOCUKLAR İÇİN BİLİM VE TERAZİ DENGESİ EMOJİLERİ */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20 flex justify-between items-center text-3xl sm:text-4xl select-none px-4">
-        <div className="flex flex-col gap-12 sm:gap-16">
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>⚖️</span>
-          <span className="animate-bounce" style={{ animationDuration: '7s' }}>🧪</span>
-          <span className="animate-bounce" style={{ animationDuration: '6s' }}>🍎</span>
-          <span className="animate-bounce" style={{ animationDuration: '4.5s' }}>🍉</span>
-        </div>
-        <div className="flex flex-col gap-14 sm:gap-20">
-          <span className="animate-bounce" style={{ animationDuration: '6.5s' }}>⚛️</span>
-          <span className="animate-bounce" style={{ animationDuration: '5.5s' }}>🔬</span>
-          <span className="animate-bounce" style={{ animationDuration: '7.5s' }}>🎁</span>
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>⭐</span>
-        </div>
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* GÖREV VE SKOR ŞERİDİ */}
-      <div className="w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-[#0c2a4a]/95 border-b-2 border-cyan-300/40 backdrop-blur-md z-20 shrink-0 gap-2 shadow-md">
+      <div className="relative w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] z-20 shrink-0 gap-2 shadow-sm">
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-cyan-200 hover:text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -234,7 +221,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -242,7 +229,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400/60 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] active:scale-95 text-white flex items-center justify-center border border-[#155FE0] transition cursor-pointer shadow-xs"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -251,92 +238,86 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-cyan-200 hover:text-white flex items-center justify-center border border-cyan-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
             </button>
           )}
-          <div className="px-3 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 border-2 border-white text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
+          <div className="px-3 py-1 rounded-xl bg-[#F3F8FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-xs">
             <Scale size={15} />
             <span>Eşit Kollu Denge Terazisi</span>
           </div>
         </div>
 
-        {/* Soru Sayacı (10 Soru), Kalan Can (3 Hata) ve Puan */}
         <div className="flex items-center gap-2">
-          {/* Soru Sayacı */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-400/25 border border-cyan-300 text-cyan-200 text-xs font-black shadow">
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F3F8FF] border border-[#93C5FD] text-[#1D4ED8] text-xs font-black">
             <span>Soru:</span>
-            <span className="font-mono text-sm text-white">{questionCount}/10</span>
+            <span className="font-mono text-sm text-[#14213D]">{questionCount}/10</span>
           </div>
 
-          {/* Kalan Can (3 Hata Sınırı) */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/25 border border-rose-300 text-xs font-black shadow" title="3 Hata Hakkı">
-            <span className="text-rose-200 text-[10px] hidden sm:inline">Can:</span>
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-black" title="3 Hata Hakkı">
+            <span className="text-rose-700 text-[10px] hidden sm:inline">Can:</span>
             <div className="flex items-center gap-0.5">
               {[0, 1, 2].map(idx => (
                 <Heart
                   key={idx}
                   size={14}
-                  className={idx < 3 - mistakes ? 'text-rose-400 fill-rose-500' : 'text-slate-600'}
+                  className={idx < 3 - mistakes ? 'text-rose-500 fill-rose-500' : 'text-slate-300'}
                 />
               ))}
             </div>
           </div>
 
-          {/* Skor */}
-          <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-300/25 border border-amber-300 text-amber-200 text-xs font-black shadow">
-            <Trophy size={14} />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border-2 border-[#1E293B] text-[#1D4ED8] text-xs font-black">
+            <Trophy size={14} className="text-amber-500" />
             <span>{score} P</span>
           </div>
         </div>
       </div>
 
-      {/* OYUN BİTTİ / 10 SORU VEYA 3 HATA ÖZET MODALI */}
+      {/* OYUN BİTTİ MODALI */}
       {isGameOver && (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#0f172a] via-[#1a2c4e] to-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
             {mistakes >= 3 ? (
-              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-rose-50 border-2 border-rose-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
                 💔
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
                 🏆
               </div>
             )}
 
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1">
               {mistakes >= 3 ? '3 Hata Hakkı Doldu!' : 'Tebrikler! 10 Soru Tamamlandı!'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mb-5">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mb-5">
               {mistakes >= 3 
                 ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.' 
                 : 'Ağırlıkları ve terazi dengesini başarıyla tamamladın!'}
             </p>
 
-            {/* İstatistik Kutusu */}
-            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-900/90 border border-slate-700 mb-5">
+            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE] mb-5">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-emerald-400 font-bold uppercase">Doğru</span>
-                <span className="font-mono text-xl font-black text-emerald-300">{correctCount}</span>
+                <span className="text-[10px] text-emerald-700 font-bold uppercase">Doğru</span>
+                <span className="font-mono text-xl font-black text-emerald-600">{correctCount}</span>
               </div>
-              <div className="flex flex-col items-center border-x border-slate-700">
-                <span className="text-[10px] text-rose-400 font-bold uppercase">Hata</span>
-                <span className="font-mono text-xl font-black text-rose-400">{mistakes}</span>
+              <div className="flex flex-col items-center border-x border-[#BFDBFE]">
+                <span className="text-[10px] text-rose-700 font-bold uppercase">Hata</span>
+                <span className="font-mono text-xl font-black text-rose-600">{mistakes}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-amber-400 font-bold uppercase">Toplam Puan</span>
-                <span className="font-mono text-xl font-black text-amber-300">{score}</span>
+                <span className="text-[10px] text-[#1D4ED8] font-bold uppercase">Toplam Puan</span>
+                <span className="font-mono text-xl font-black text-[#1D4ED8]">{score}</span>
               </div>
             </div>
 
-            {/* Aksiyon Butonları */}
             <div className="w-full flex items-center gap-3">
               <button
                 onClick={handleRestartGame}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <RotateCcw size={16} />
                 <span>Yeniden Başla</span>
@@ -344,7 +325,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
               {onNextActivity && (
                 <button
                   onClick={onNextActivity}
-                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 rounded-xl bg-[#00B84B] hover:bg-[#009E40] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <ArrowRight size={16} />
                   <span>Sonraki Etkinlik</span>
@@ -356,32 +337,29 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
       )}
 
       {/* ANA OYUN ALANI (TERAZİ FİZİK SİMÜLASYONU) */}
-      <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-6 min-h-0 overflow-y-auto w-full max-w-4xl mx-auto">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-5 min-h-0 overflow-y-auto w-full max-w-4xl mx-auto">
         {/* TERAZİ GÖRSELİ */}
-        <div className="relative w-full max-w-2xl h-72 sm:h-80 flex flex-col items-center justify-end select-none bg-[#0c2a4a]/90 border-3 border-cyan-400 rounded-3xl p-4 shadow-2xl backdrop-blur-md">
-          {/* İBRE VE DERECE GÖSTERGESİ (Üst Kısım) */}
+        <div className="relative w-full max-w-2xl h-72 sm:h-80 flex flex-col items-center justify-end select-none bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-4 shadow-[0_10px_28px_rgba(15,23,42,0.16)]">
           <div className="absolute top-3 z-20 flex flex-col items-center">
-            <div className={`px-4 py-1.5 rounded-full border-2 text-xs font-black flex items-center gap-1.5 shadow-xl transition-colors ${
+            <div className={`px-4 py-1.5 rounded-full border-2 text-xs font-black flex items-center gap-1.5 shadow-sm transition-colors ${
               isBalanced
-                ? 'bg-emerald-500 text-white border-white animate-bounce shadow-emerald-500/50'
-                : 'bg-[#06182c] text-amber-300 border-amber-400'
+                ? 'bg-emerald-500 text-white border-emerald-600 animate-bounce'
+                : 'bg-white text-[#1D4ED8] border-[#93C5FD]'
             }`}>
               <span>{isBalanced ? '⚖️ TAM DENGELENDİ!' : '⚖️ TERAZİ DENGEDE DEĞİL'}</span>
             </div>
           </div>
 
-          {/* TERAZİ MERKEZ STANDI (DİREK) */}
-          <div className="absolute bottom-4 w-6 sm:w-8 h-48 sm:h-52 bg-gradient-to-t from-slate-900 via-amber-700 to-amber-500 rounded-t-lg border-2 border-white/60 shadow-2xl flex flex-col items-center justify-start z-10">
-            {/* Göbek Pivot Halkası */}
-            <div className="w-10 h-10 -mt-3 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 border-2 border-white shadow-lg flex items-center justify-center">
+          {/* TERAZİ MERKEZ STANDI */}
+          <div className="absolute bottom-4 w-6 sm:w-8 h-48 sm:h-52 bg-gradient-to-t from-slate-800 via-amber-700 to-amber-500 rounded-t-lg border-2 border-white shadow-lg flex flex-col items-center justify-start z-10">
+            <div className="w-10 h-10 -mt-3 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 border-2 border-white shadow-md flex items-center justify-center">
               <div className="w-3 h-3 rounded-full bg-amber-950" />
             </div>
           </div>
 
-          {/* TERAZİ TABAN AYAKLIĞI */}
-          <div className="absolute bottom-0 w-48 sm:w-64 h-6 rounded-t-2xl bg-gradient-to-r from-amber-800 via-amber-600 to-amber-800 border-t-2 border-white/80 shadow-2xl" />
+          <div className="absolute bottom-0 w-48 sm:w-64 h-6 rounded-t-2xl bg-gradient-to-r from-amber-800 via-amber-600 to-amber-800 border-t-2 border-white shadow-md" />
 
-          {/* DÖNEN TERAZİ KOLU VE KEFELER (Tilt Group) */}
+          {/* DÖNEN TERAZİ KOLU VE KEFELER */}
           <div
             className="absolute top-16 sm:top-20 w-full max-w-lg sm:max-w-xl flex items-center justify-between z-20 transition-transform duration-500 ease-out"
             style={{
@@ -389,22 +367,19 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
               transformOrigin: '50% 50%'
             }}
           >
-            {/* SOL KEFELİK ASKI VE KEFE (Nesnenin Durduğu Yer) */}
             <div
               className="flex flex-col items-center transition-transform duration-500"
               style={{ transform: `rotate(${-tiltAngle}deg)` }}
             >
-              {/* Asma Zincirleri */}
-              <div className="w-0.5 h-14 sm:h-18 bg-amber-300/80 shadow" />
-              {/* Kefe Çanağı */}
-              <div className="w-32 sm:w-40 min-h-[50px] rounded-b-3xl bg-gradient-to-b from-amber-300/90 to-amber-600 border-2 border-white shadow-xl flex flex-col items-center justify-center p-2 relative">
-                <div className="text-3xl sm:text-4xl filter drop-shadow">
+              <div className="w-0.5 h-14 sm:h-18 bg-amber-600 shadow" />
+              <div className="w-32 sm:w-40 min-h-[50px] rounded-b-3xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-white shadow-lg flex flex-col items-center justify-center p-2 relative">
+                <div className="text-3xl sm:text-4xl">
                   {currentProblem.icon}
                 </div>
                 <span className="text-[10px] sm:text-xs font-black text-slate-950 mt-0.5 truncate max-w-[110px]">
                   {currentProblem.objectName}
                 </span>
-                <span className="text-[10px] font-bold text-amber-950 bg-amber-200/90 px-1.5 py-0.2 rounded-full">
+                <span className="text-[10px] font-bold text-amber-950 bg-white/90 px-1.5 py-0.2 rounded-full">
                   {currentProblem.weight >= 1000
                     ? `${(currentProblem.weight / 1000).toFixed(1)} kg (${currentProblem.weight} g)`
                     : `${currentProblem.weight} g`}
@@ -412,18 +387,14 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
               </div>
             </div>
 
-            {/* DÖNEN METAL KOL (Beam) */}
-            <div className="flex-1 h-3 sm:h-4 bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 border-2 border-white shadow-md rounded-full -mx-4" />
+            <div className="flex-1 h-3 sm:h-4 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 border-2 border-white shadow-md rounded-full -mx-4" />
 
-            {/* SAĞ KEFELİK ASKI VE KEFE (Ağırlıkların Konulduğu Yer) */}
             <div
               className="flex flex-col items-center transition-transform duration-500"
               style={{ transform: `rotate(${-tiltAngle}deg)` }}
             >
-              {/* Asma Zincirleri */}
-              <div className="w-0.5 h-14 sm:h-18 bg-amber-300/80 shadow" />
-              {/* Kefe Çanağı */}
-              <div className="w-32 sm:w-40 min-h-[50px] rounded-b-3xl bg-gradient-to-b from-amber-300/90 to-amber-600 border-2 border-white shadow-xl flex flex-col items-center justify-center p-2 relative">
+              <div className="w-0.5 h-14 sm:h-18 bg-amber-600 shadow" />
+              <div className="w-32 sm:w-40 min-h-[50px] rounded-b-3xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-white shadow-lg flex flex-col items-center justify-center p-2 relative">
                 <div className="flex flex-wrap gap-1 items-center justify-center max-w-[120px] min-h-[30px]">
                   {rightPanWeights.length === 0 ? (
                     <span className="text-[10px] text-amber-950 font-black">Boş Kefe</span>
@@ -432,7 +403,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
                       <button
                         key={w.id}
                         onClick={() => handleRemoveWeight(idx)}
-                        className="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 font-mono text-[9px] font-black border border-white shadow hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded bg-[#1E293B] text-white font-mono text-[9px] font-black border border-white shadow hover:bg-rose-600 transition-colors cursor-pointer"
                         title="Kefeden çıkarmak için dokun"
                       >
                         {w.label}
@@ -440,7 +411,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
                     ))
                   )}
                 </div>
-                <span className="text-[10px] font-bold text-amber-950 bg-amber-200/90 px-1.5 py-0.2 rounded-full mt-1">
+                <span className="text-[10px] font-bold text-amber-950 bg-white/90 px-1.5 py-0.2 rounded-full mt-1">
                   Toplam: {rightTotal} g
                 </span>
               </div>
@@ -449,28 +420,27 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
         </div>
 
         {/* ALT KONTROL ALANI: AĞIRLIK SEÇME KUTULARI */}
-        <div className="w-full bg-[#08223c]/95 border-3 border-amber-300 rounded-3xl p-3 sm:p-4 flex flex-col items-center gap-3 shadow-2xl backdrop-blur-md">
-          <div className="w-full flex items-center justify-between pb-1 border-b border-amber-400/40">
-            <span className="text-xs font-black uppercase text-yellow-300 tracking-wider">
+        <div className="w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-3 sm:p-4 flex flex-col items-center gap-3 shadow-[0_10px_28px_rgba(15,23,42,0.16)]">
+          <div className="w-full flex items-center justify-between pb-1.5 border-b border-[#BFDBFE]">
+            <span className="text-xs font-black uppercase text-[#1D4ED8] tracking-wider">
               STANDART AĞIRLIKLAR (Sağ Kefeye Eklemek İçin Dokunun)
             </span>
             {rightPanWeights.length > 0 && (
               <button
                 onClick={handleClear}
-                className="px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-rose-200 text-[10px] font-black border border-rose-400 cursor-pointer shadow transition-all"
+                className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-black border border-rose-300 cursor-pointer transition-all"
               >
                 Kefeyi Boşalt
               </button>
             )}
           </div>
 
-          {/* Ağırlık Düğmeleri */}
           <div className="w-full grid grid-cols-2 sm:grid-cols-5 gap-2">
             {STANDARD_WEIGHTS.map(item => (
               <button
                 key={item.id}
                 onClick={() => handleAddWeight(item)}
-                className={`p-2.5 rounded-2xl bg-gradient-to-br ${item.color} border-2 border-white shadow-lg flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer`}
+                className={`p-2.5 rounded-2xl bg-gradient-to-br ${item.color} border-2 border-white shadow-md flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer`}
               >
                 <Scale size={16} className="text-white drop-shadow mb-0.5" />
                 <span className="text-sm sm:text-base font-black text-white drop-shadow">
@@ -481,23 +451,21 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
             ))}
           </div>
 
-          {/* Teraziyi Kontrol Et Butonu */}
           <button
             onClick={handleCheck}
-            className="w-full max-w-md py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 border-2 border-white shadow-xl hover:brightness-110 active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2 mt-1"
+            className="w-full max-w-md py-3 rounded-2xl font-black text-base text-white bg-[#1A73F8] hover:bg-[#155FE0] border-2 border-[#155FE0] shadow-md active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2 mt-1"
           >
             <CheckCircle2 size={20} />
             <span>DENGEYİ KONTROL ET ({rightTotal} g)</span>
           </button>
 
-          {/* Geri Bildirim */}
           {feedback === 'correct' && (
-            <div className="w-full max-w-md py-2.5 rounded-2xl bg-emerald-500/25 border-2 border-emerald-300 text-emerald-200 text-center font-black text-sm animate-bounce shadow">
+            <div className="w-full max-w-md py-2.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 text-center font-black text-sm animate-bounce shadow-xs">
               🎉 MÜKEMMEL! Terazi tam dengelendi! (+20 Puan)
             </div>
           )}
           {feedback === 'wrong' && (
-            <div className="w-full max-w-md py-2 rounded-2xl bg-rose-500/25 border-2 border-rose-300 text-rose-200 text-center font-bold text-xs shadow">
+            <div className="w-full max-w-md py-2 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-700 text-center font-bold text-xs shadow-xs">
               {rightTotal > leftTotal
                 ? `Sağ kefe fazla ağır bastı! (${rightTotal} g koydun, ${leftTotal} g olmalı)`
                 : `Sağ kefe henüz hafif kaldı! (${rightTotal} g koydun, ${leftTotal} g olmalı)`}
@@ -508,7 +476,7 @@ export const DengeTerazisiGame: React.FC<DengeTerazisiGameProps> = ({
 
       {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-20 px-2 sm:px-4 py-1 bg-slate-950/95 border-t border-slate-800">
+        <div className="relative z-20 w-full shrink-0 px-2 sm:px-4 py-1">
           <StudentAvatarDock
             students={students}
             currentGrade={grade || 2}

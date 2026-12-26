@@ -8,6 +8,7 @@ import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityQuestionFrame, QuestionBadge, QuestionVisual, QuestionSentence } from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 export type BinType = 'kagit' | 'plastik' | 'cam' | 'organik' | 'pil';
 
@@ -21,11 +22,11 @@ export interface WasteItem {
 }
 
 export const RECYCLING_BINS: { type: BinType; name: string; color: string; border: string; bg: string; icon: string }[] = [
-  { type: 'kagit', name: 'Kağıt', color: 'text-blue-300', border: 'border-blue-400', bg: 'bg-blue-600/30 hover:bg-blue-600/50', icon: '📄' },
-  { type: 'plastik', name: 'Plastik', color: 'text-yellow-300', border: 'border-yellow-400', bg: 'bg-yellow-600/30 hover:bg-yellow-600/50', icon: '🧴' },
-  { type: 'cam', name: 'Cam', color: 'text-emerald-300', border: 'border-emerald-400', bg: 'bg-emerald-600/30 hover:bg-emerald-600/50', icon: '🍾' },
-  { type: 'organik', name: 'Organik', color: 'text-amber-300', border: 'border-amber-600', bg: 'bg-amber-800/30 hover:bg-amber-800/50', icon: '🍎' },
-  { type: 'pil', name: 'Pil/Elektronik', color: 'text-rose-300', border: 'border-rose-400', bg: 'bg-rose-600/30 hover:bg-rose-600/50', icon: '🔋' }
+  { type: 'kagit', name: 'Kağıt', color: 'text-white', border: 'border-[#155FE0]', bg: 'bg-[#1A73F8] hover:bg-[#155FE0]', icon: '📄' },
+  { type: 'plastik', name: 'Plastik', color: 'text-white', border: 'border-[#D97706]', bg: 'bg-[#F59E0B] hover:bg-[#D97706]', icon: '🧴' },
+  { type: 'cam', name: 'Cam', color: 'text-white', border: 'border-[#059669]', bg: 'bg-[#00B84B] hover:bg-[#009E3F]', icon: '🍾' },
+  { type: 'organik', name: 'Organik', color: 'text-white', border: 'border-[#B45309]', bg: 'bg-[#D97706] hover:bg-[#B45309]', icon: '🍎' },
+  { type: 'pil', name: 'Pil/Elektronik', color: 'text-white', border: 'border-[#BE123C]', bg: 'bg-[#E11D48] hover:bg-[#BE123C]', icon: '🔋' }
 ];
 
 export const WASTE_ITEMS: WasteItem[] = [
@@ -82,9 +83,9 @@ const GeriDonusumQuestionContent: React.FC<{ emoji: string; name: string }> = ({
   <>
     <QuestionBadge>♻️ Hangi kutuya atmalıyız?</QuestionBadge>
     <QuestionVisual>
-      <span className="text-[1.5em] leading-none filter drop-shadow-xl">{emoji}</span>
+      <span className="text-[1.5em] leading-none filter drop-shadow-md">{emoji}</span>
     </QuestionVisual>
-    <QuestionSentence className="text-[0.62em] text-amber-200">{name}</QuestionSentence>
+    <QuestionSentence className="text-[0.62em] text-[#14213D]">{name}</QuestionSentence>
   </>
 );
 
@@ -271,9 +272,8 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-900 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ DOĞA VE GERİ DÖNÜŞÜM ARKA PLANI */}
       <ActivityBackground theme="doga" />
 
       {/* Main Game Area */}
@@ -284,99 +284,93 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
           const sStudent = effectiveSelectedStudentIds[0]
             ? students?.find(s => s.id === effectiveSelectedStudentIds[0])
             : null;
+          const theme = getCleanArithmeticTheme(0);
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
               <div className="flex-1 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2.5 sm:p-4 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+                <div className={`flex-1 flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* FLUSH WHITE HEADER */}
+                  <div className={`bg-white border-b-2 ${theme.headerBorder} px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {sStudent ? (
                         <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
+                          className={`w-8 h-8 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-400 to-yellow-500'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0`}
                           title={`Aktif Öğrenci: ${sStudent.name}`}
                         >
                           {sStudent.avatar}
                         </div>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
                           1
                         </div>
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {sStudent ? sStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • Geri Dönüşüm
-                          </span>
-                        </div>
-                        <img src="/MENUIKON/grid_icon_27.webp" alt="Etkinlik" className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1" />
+                      <div className="flex items-center min-w-0 gap-1.5">
+                        <span className={`font-black text-sm sm:text-base ${theme.headerAccent} truncate`}>
+                          {sStudent ? sStudent.name : '1. Öğrenci'}
+                        </span>
+                        <span className="text-slate-400 font-bold">•</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-[#14213D] truncate">
+                          {sPlayer.itemIndex + 1}/5 • Geri Dönüşüm
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {sPlayer.itemIndex + 1}/5
-                        </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {sPlayer.score} P
-                        </span>
-                      </div>
+                    <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center justify-center leading-none min-w-[54px] shrink-0">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">PUAN</span>
+                      <span className={`text-sm font-black ${theme.headerAccent}`}>{sPlayer.score}</span>
                     </div>
                   </div>
 
-                  {/* CENTER: SORU KUTUSU (İleri Üçer Sayma ile aynı tasarım) */}
-                  <div className="flex-1 flex flex-col items-stretch justify-center my-1 sm:my-2 min-h-0 w-full overflow-hidden gap-1.5">
+                  {/* CENTER: SORU KUTUSU */}
+                  <div className="flex-1 flex flex-col items-stretch justify-center p-2.5 sm:p-4 min-h-0 w-full overflow-hidden gap-1.5">
                     <div className="flex-1 min-h-0 flex">
                       <ActivityQuestionFrame mode={1} contentKey={currentItem.name}>
                         <GeriDonusumQuestionContent emoji={currentItem.emoji} name={currentItem.name} />
                       </ActivityQuestionFrame>
                     </div>
-                      {sPlayer.showFeedback && (
-                        <div className="relative z-10 p-2 rounded-xl bg-black/80 border border-white/20 text-xs sm:text-sm text-amber-200 text-center animate-fade-in shrink-0 w-full shadow-lg">
-                          <span className="font-black text-emerald-300 mr-1.5">{currentItem.binName}:</span>
-                          <span className="font-semibold">{currentItem.explanation}</span>
-                        </div>
-                      )}
+                    {sPlayer.showFeedback && (
+                      <div className="relative z-10 p-2 rounded-xl bg-white border-2 border-[#3B82F6] text-xs sm:text-sm text-[#14213D] text-center animate-fade-in shrink-0 w-full shadow-sm">
+                        <span className="font-black text-[#059669] mr-1.5">{currentItem.binName}:</span>
+                        <span className="font-bold">{currentItem.explanation}</span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* BOTTOM: GERİ DÖNÜŞÜM KUTULARI (5 KUTU) */}
-                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full shrink-0 mt-1 sm:mt-2">
-                    {RECYCLING_BINS.map((bin) => {
-                      const isChosen = sPlayer.chosenBin === bin.type;
-                      const isRight = bin.type === currentItem.bin;
-                      let binStyle = `${bin.bg} ${bin.border}`;
+                  {/* FLUSH WHITE BOTTOM DOCK */}
+                  <div className={`bg-white border-t ${theme.footerBorder} p-2.5 sm:p-3.5 shrink-0`}>
+                    <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 w-full">
+                      {RECYCLING_BINS.map((bin) => {
+                        const isChosen = sPlayer.chosenBin === bin.type;
+                        const isRight = bin.type === currentItem.bin;
+                        let binStyle = `${bin.bg} ${bin.border}`;
 
-                      if (sPlayer.showFeedback) {
-                        if (isRight) {
-                          binStyle = 'bg-emerald-600 text-white border-emerald-300 ring-4 ring-emerald-400 scale-102';
-                        } else if (isChosen && !isRight) {
-                          binStyle = 'bg-rose-600 text-white border-rose-300 ring-2 ring-rose-400';
-                        } else {
-                          binStyle = 'opacity-30 border-slate-700 bg-slate-800';
+                        if (sPlayer.showFeedback) {
+                          if (isRight) {
+                            binStyle = 'bg-[#00B84B] text-white border-emerald-300 ring-4 ring-emerald-300/60 scale-[1.02]';
+                          } else if (isChosen && !isRight) {
+                            binStyle = 'bg-[#E11D48] text-white border-rose-300 ring-4 ring-rose-300/60';
+                          } else {
+                            binStyle = 'opacity-35 border-slate-200 bg-slate-200 text-slate-500';
+                          }
                         }
-                      }
 
-                      return (
-                        <button
-                          key={bin.type}
-                          disabled={sPlayer.showFeedback}
-                          onClick={() => handleSelectBin(0, bin.type)}
-                          className={`fast-quiz-btn relative flex flex-col items-center justify-between p-2 sm:p-2.5 min-h-[56px] sm:min-h-[64px] md:min-h-[72px] rounded-2xl border-2 transition-all cursor-pointer active:scale-95 shadow-md ${binStyle}`}
-                        >
-                          <span className="text-2xl sm:text-3xl md:text-4xl leading-none drop-shadow-sm">{bin.icon}</span>
-                          <span className={`text-[10px] sm:text-xs md:text-sm font-black uppercase tracking-tight mt-1 truncate max-w-full ${bin.color}`}>
-                            {bin.name}
-                          </span>
-                        </button>
-                      );
-                    })}
+                        return (
+                          <button
+                            key={bin.type}
+                            disabled={sPlayer.showFeedback}
+                            onClick={() => handleSelectBin(0, bin.type)}
+                            className={`fast-quiz-btn relative flex flex-col items-center justify-between p-2 sm:p-2.5 min-h-[58px] sm:min-h-[68px] md:min-h-[76px] rounded-2xl border-2 transition-all cursor-pointer active:scale-95 shadow-sm ${binStyle}`}
+                          >
+                            <span className="text-2xl sm:text-3xl md:text-4xl leading-none">{bin.icon}</span>
+                            <span className={`text-[10px] sm:text-xs md:text-sm font-black uppercase tracking-tight mt-1 truncate max-w-full ${sPlayer.showFeedback && !isRight && !isChosen ? 'text-slate-500' : bin.color}`}>
+                              {bin.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-
                 </div>
               </div>
             </div>
@@ -391,85 +385,77 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
               ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
               : null;
             const displayName = pStudent ? pStudent.name : player.name;
-
-            const cardBorder = player.colorName === 'rose'
-              ? 'border-rose-500/80 bg-[#250d18]/90'
-              : player.colorName === 'blue'
-              ? 'border-sky-500/80 bg-[#0d1c31]/90'
-              : 'border-emerald-500/80 bg-[#0b2419]/90';
+            const theme = getCleanArithmeticTheme(pIdx);
 
             return (
               <div
                 key={player.id}
-                className={`rounded-2xl border-2 ${cardBorder} p-2 sm:p-2.5 flex flex-col justify-between shadow-xl min-h-0 overflow-y-auto no-scrollbar`}
+                className={`rounded-2xl sm:rounded-3xl border-[2.5px] ${theme.cardBg} ${theme.cardBorder} flex flex-col justify-between shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden`}
               >
-                {/* 1. BÖLÜM: Header */}
-                <div className="flex items-center justify-between border-b border-white/15 pb-1 mb-1 shrink-0 h-7 sm:h-8">
+                {/* FLUSH WHITE HEADER */}
+                <div className={`bg-white border-b-2 ${theme.headerBorder} px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 shrink-0`}>
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm sm:text-base shrink-0">
-                      {player.colorName === 'rose' ? '🔴' : player.colorName === 'blue' ? '🔵' : '🟢'}
-                    </span>
-                    <span className="font-black text-xs sm:text-sm text-slate-100 truncate">
+                    <span className={`font-black text-xs sm:text-sm ${theme.headerAccent} truncate`}>
                       {displayName}
                     </span>
+                    <span className="text-[10px] sm:text-xs font-extrabold text-slate-500 shrink-0">
+                      • {player.itemIndex + 1}/5
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                      Atık: {player.itemIndex + 1}/5
-                    </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-xs">
-                      {player.score} P
-                    </span>
+                  <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2 py-0.5 flex flex-col items-center leading-none min-w-[44px] shrink-0">
+                    <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                    <span className={`text-xs font-black ${theme.headerAccent}`}>{player.score}</span>
                   </div>
                 </div>
 
-                {/* SORU KUTUSU (İleri Üçer Sayma ile aynı tasarım) */}
-                <div className="flex-1 min-h-0 flex my-1 overflow-hidden">
+                {/* SORU KUTUSU */}
+                <div className="flex-1 min-h-0 flex p-2 overflow-hidden">
                   <ActivityQuestionFrame mode={playerMode as 2 | 3} contentKey={currentItem.name}>
                     <GeriDonusumQuestionContent emoji={currentItem.emoji} name={currentItem.name} />
                   </ActivityQuestionFrame>
                 </div>
 
-                {/* 3. BÖLÜM: Geri Dönüşüm Kutuları */}
-                <div className="grid grid-cols-5 gap-1 sm:gap-1.5 my-1 shrink-0">
-                  {RECYCLING_BINS.map((bin) => {
-                    const isChosen = player.chosenBin === bin.type;
-                    const isRight = bin.type === currentItem.bin;
-                    let binStyle = `${bin.bg} ${bin.border}`;
+                {/* FLUSH WHITE BOTTOM DOCK */}
+                <div className={`bg-white border-t ${theme.footerBorder} p-2 shrink-0`}>
+                  <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
+                    {RECYCLING_BINS.map((bin) => {
+                      const isChosen = player.chosenBin === bin.type;
+                      const isRight = bin.type === currentItem.bin;
+                      let binStyle = `${bin.bg} ${bin.border}`;
 
-                    if (player.showFeedback) {
-                      if (isRight) {
-                        binStyle = 'bg-emerald-600 text-white border-emerald-300 ring-4 ring-emerald-400 scale-105';
-                      } else if (isChosen && !isRight) {
-                        binStyle = 'bg-rose-600 text-white border-rose-300 ring-2 ring-rose-400';
-                      } else {
-                        binStyle = 'opacity-30 border-slate-700 bg-slate-800';
+                      if (player.showFeedback) {
+                        if (isRight) {
+                          binStyle = 'bg-[#00B84B] text-white border-emerald-300 ring-4 ring-emerald-300/60 scale-105';
+                        } else if (isChosen && !isRight) {
+                          binStyle = 'bg-[#E11D48] text-white border-rose-300 ring-4 ring-rose-300/60';
+                        } else {
+                          binStyle = 'opacity-35 border-slate-200 bg-slate-200 text-slate-500';
+                        }
                       }
-                    }
 
-                    return (
-                      <button
-                        key={bin.type}
-                        disabled={player.showFeedback}
-                        onClick={() => handleSelectBin(pIdx, bin.type)}
-                        className={`flex flex-col items-center justify-between p-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-95 shadow-md ${binStyle}`}
-                      >
-                        <span className="text-xl sm:text-2xl md:text-3xl leading-none">{bin.icon}</span>
-                        <span className={`text-[8.5px] sm:text-[10px] md:text-xs font-black uppercase tracking-tight mt-0.5 truncate max-w-full ${bin.color}`}>
-                          {bin.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Didaktik Açıklama */}
-                {player.showFeedback && (
-                  <div className="mt-0.5 p-1.5 rounded-lg bg-black/60 border border-white/10 text-[10px] sm:text-xs text-amber-200 text-center animate-fade-in shrink-0">
-                    <span className="font-black text-emerald-300 block">{currentItem.binName}</span>
-                    <span className="line-clamp-2">{currentItem.explanation}</span>
+                      return (
+                        <button
+                          key={bin.type}
+                          disabled={player.showFeedback}
+                          onClick={() => handleSelectBin(pIdx, bin.type)}
+                          className={`flex flex-col items-center justify-between p-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-95 shadow-sm ${binStyle}`}
+                        >
+                          <span className="text-xl sm:text-2xl md:text-3xl leading-none">{bin.icon}</span>
+                          <span className={`text-[8.5px] sm:text-[10px] md:text-xs font-black uppercase tracking-tight mt-0.5 truncate max-w-full ${player.showFeedback && !isRight && !isChosen ? 'text-slate-500' : bin.color}`}>
+                            {bin.name}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
+
+                  {player.showFeedback && (
+                    <div className="mt-1.5 p-1.5 rounded-lg bg-[#F3F8FF] border border-[#BFDBFE] text-[10px] sm:text-xs text-[#14213D] text-center animate-fade-in">
+                      <span className="font-black text-[#059669] block">{currentItem.binName}</span>
+                      <span className="line-clamp-2 font-semibold">{currentItem.explanation}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -494,15 +480,15 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
 
       {/* Victory Modal */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 animate-fade-in">
-          <div className="bg-gradient-to-b from-[#0f2c1d] to-[#06140d] border-2 border-emerald-400 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-400 text-slate-950 flex items-center justify-center text-3xl shadow-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border-[2.5px] border-[#16A34A] rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-[0_20px_50px_rgba(15,23,42,0.28)] text-center flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#F2FDF6] border-2 border-[#16A34A] flex items-center justify-center text-3xl shadow-sm">
               🌱
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-emerald-300 uppercase">
+            <h2 className="text-xl sm:text-2xl font-black text-[#059669] uppercase">
               Doğa Sana Teşekkür Ediyor!
             </h2>
-            <p className="text-xs sm:text-sm text-slate-200">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold">
               Atıkları doğru kutulara ayırarak çevremizi ve geleceğimizi korudun!
             </p>
 
@@ -512,11 +498,11 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
                   ? students?.find(s => s.id === effectiveSelectedStudentIds[idx])
                   : null;
                 return (
-                  <div key={p.id} className="flex-1 bg-black/40 border border-white/15 rounded-xl p-2">
-                    <span className="text-[11px] block font-bold text-slate-300 truncate">
+                  <div key={p.id} className="flex-1 bg-[#F2FDF6] border border-[#BBF7D0] rounded-xl p-2">
+                    <span className="text-[11px] block font-bold text-slate-600 truncate">
                       {st ? st.name : p.name}
                     </span>
-                    <span className="text-base font-black text-emerald-300">{p.score} P</span>
+                    <span className="text-base font-black text-[#059669]">{p.score} P</span>
                   </div>
                 );
               })}
@@ -525,13 +511,13 @@ export const GeriDonusumGame: React.FC<GeriDonusumGameProps> = ({
             <div className="flex items-center gap-2 w-full mt-1">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={15} /> Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold text-xs sm:text-sm transition cursor-pointer"
               >
                 Menüye Dön
               </button>

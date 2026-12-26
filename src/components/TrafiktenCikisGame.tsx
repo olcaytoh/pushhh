@@ -766,17 +766,17 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-emerald-50 via-sky-50 to-amber-50 text-slate-900"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       <ActivityBackground theme="doga" />
 
       {/* Header */}
-      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-slate-950/95 border-b border-amber-400/30 flex items-center justify-between gap-2 shrink-0 shadow-md text-white">
+      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm text-[#14213D]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={18} />
@@ -784,7 +784,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title={isEn ? 'Back' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -792,7 +792,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shrink-0"
               title={isEn ? 'Home' : 'Ana Sayfaya Dön'}
             >
               <Home size={16} />
@@ -801,7 +801,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={18} />
@@ -809,10 +809,10 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           )}
 
           <div className="flex flex-col min-w-0 ml-1">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-rose-400 uppercase whitespace-nowrap">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
               {isEn ? 'Traffic Escape' : 'Trafikten Çıkış'}
             </h1>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden md:inline truncate">
               {isEn
                 ? 'Slide cars out of the way so the red car reaches the exit'
                 : 'Araçları kaydırarak kırmızı arabayı çıkış kapısına ulaştır'}
@@ -821,22 +821,22 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
         </div>
 
         {/* Center HUD Stats */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <div className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold flex items-center gap-2">
-            <span className="text-slate-400">{isEn ? 'Level' : 'Seviye'}</span>
-            <span className="text-amber-300 font-black tabular-nums">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="px-3 py-1 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-bold flex items-center gap-2">
+            <span className="text-[#475569]">{isEn ? 'Level' : 'Seviye'}</span>
+            <span className="text-[#1D4ED8] font-black tabular-nums">
               {level.id}/{TRAFFIC_LEVELS.length}
             </span>
           </div>
-          <div className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold flex items-center gap-2">
-            <span className="text-slate-400">{isEn ? 'Moves' : 'Hamle'}</span>
-            <span className="text-white font-black tabular-nums">{moves}</span>
-            <span className="text-slate-500 hidden sm:inline tabular-nums">
+          <div className="px-3 py-1 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-bold flex items-center gap-2">
+            <span className="text-[#475569]">{isEn ? 'Moves' : 'Hamle'}</span>
+            <span className="text-[#14213D] font-black tabular-nums">{moves}</span>
+            <span className="text-[#64748B] hidden sm:inline tabular-nums">
               ({isEn ? 'Goal' : 'Hedef'}: {level.par})
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-black tabular-nums">
-            <Star size={14} className="fill-amber-400 text-amber-400" />
+          <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFF8EE] border border-[#FDBA74] text-[#C2410C] text-xs font-black tabular-nums">
+            <Star size={14} className="fill-[#FF6B00] text-[#FF6B00]" />
             {totalStars}/{TRAFFIC_LEVELS.length * 3}
           </div>
         </div>
@@ -846,7 +846,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           <button
             onClick={handleShowHint}
             disabled={solved}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] disabled:opacity-40 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title={isEn ? 'Show Optimal Hint' : 'İpucu Göster'}
           >
             <Lightbulb size={15} />
@@ -855,7 +855,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-40 text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Undo' : 'Geri Al'}
           >
             <Undo2 size={15} />
@@ -863,14 +863,14 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           </button>
           <button
             onClick={() => loadLevel(levelIdx)}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Reset Level' : 'Sıfırla'}
           >
             <RotateCcw size={15} />
           </button>
           <button
             onClick={() => setSoundEnabled((s) => !s)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600 transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -883,7 +883,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
         <section className="relative flex flex-col items-center justify-center">
           <div className="relative flex items-center">
             {/* Asphalt Parking Board */}
-            <div className="relative p-2.5 sm:p-3.5 rounded-[26px] bg-slate-800 border-4 border-slate-900 shadow-[0_16px_38px_rgba(15,23,42,0.38)]">
+            <div className="relative p-2.5 sm:p-3.5 rounded-[26px] bg-slate-800 border-4 border-slate-900 shadow-[0_14px_32px_rgba(15,23,42,0.28)]">
               {/* Outer warning curb on right except exit row */}
               <div
                 ref={boardRef}
@@ -1008,9 +1008,9 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                 style={{ top: `calc(${((EXIT_ROW + 0.5) / GRID_SIZE) * 100}%)` }}
                 className="absolute -right-8 sm:-right-10 -translate-y-1/2 z-30 flex flex-col items-center"
               >
-                <div className="px-1.5 py-2.5 rounded-r-xl bg-amber-400 border-2 border-l-0 border-slate-900 shadow-lg flex flex-col items-center gap-0.5">
-                  <ArrowRight className="w-4 h-4 text-slate-950 stroke-[3]" />
-                  <span className="text-[9px] font-black text-slate-950 uppercase tracking-tighter [writing-mode:vertical-rl]">
+                <div className="px-1.5 py-2.5 rounded-r-xl bg-[#FF6B00] border-2 border-l-0 border-slate-900 shadow-lg flex flex-col items-center gap-0.5">
+                  <ArrowRight className="w-4 h-4 text-white stroke-[3]" />
+                  <span className="text-[9px] font-black text-white uppercase tracking-tighter [writing-mode:vertical-rl]">
                     {isEn ? 'EXIT' : 'ÇIKIŞ'}
                   </span>
                 </div>
@@ -1020,9 +1020,9 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
 
           {/* Solved Overlay Banner */}
           {solved && (
-            <div className="mt-3 w-full max-w-[440px] rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white px-4 py-3 shadow-xl border-2 border-white/40 flex items-center justify-between gap-3">
+            <div className="mt-3 w-full max-w-[440px] rounded-2xl bg-[#00B84B] text-white px-4 py-3 shadow-lg border-2 border-[#86EFAC] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Trophy className="w-7 h-7 text-amber-300 shrink-0" />
+                <Trophy className="w-7 h-7 text-amber-200 shrink-0" />
                 <div>
                   <div className="font-black text-sm sm:text-base flex items-center gap-1.5">
                     {isEn ? 'Escaped the Traffic!' : 'Trafikten Kurtuldun!'}
@@ -1040,7 +1040,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                       ))}
                     </span>
                   </div>
-                  <div className="text-xs text-emerald-100 font-semibold">
+                  <div className="text-xs text-emerald-50 font-semibold">
                     {isEn
                       ? `Completed in ${moves} moves (Goal: ${level.par})`
                       : `${moves} hamlede tamamlandı (Hedef: ${level.par})`}
@@ -1050,7 +1050,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
               {levelIdx < TRAFFIC_LEVELS.length - 1 ? (
                 <button
                   onClick={() => loadLevel(levelIdx + 1)}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1"
+                  className="px-4 py-2 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1"
                 >
                   <Sparkles size={15} />
                   {isEn ? 'Next Level' : 'Sonraki Seviye'}
@@ -1058,7 +1058,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
               ) : (
                 <button
                   onClick={() => loadLevel(0)}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer"
                 >
                   {isEn ? 'Play Again' : 'Baştan Oyna'}
                 </button>
@@ -1070,13 +1070,13 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
         {/* Right Side Controls & Level Selector */}
         <aside className="w-full max-w-[440px] lg:w-72 shrink-0 flex flex-col gap-3">
           {/* Touch-Friendly Direction Pad (great for Smartboards) */}
-          <div className="rounded-2xl bg-white/90 backdrop-blur-sm border-2 border-slate-200 p-3.5 shadow-md">
+          <div className="rounded-2xl sm:rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] p-3.5 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+              <span className="text-xs font-black uppercase tracking-wider text-[#1D4ED8]">
                 {isEn ? 'Slide Selected Car' : 'Seçili Aracı Kaydır'}
               </span>
               {selectedVehicle && (
-                <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-slate-900 text-white">
+                <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-[#1E293B] text-white">
                   {selectedVehicle.isTarget
                     ? isEn
                       ? 'Red Car ★'
@@ -1093,7 +1093,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                     <button
                       onClick={() => nudgeSelected(-1)}
                       disabled={solved || selectedVehicle.col <= selectedBounds.min}
-                      className="flex-1 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                      className="flex-1 h-11 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm cursor-pointer"
                     >
                       <ArrowLeft size={18} />
                       {isEn ? 'Left' : 'Sola'}
@@ -1101,7 +1101,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                     <button
                       onClick={() => nudgeSelected(1)}
                       disabled={solved || selectedVehicle.col >= selectedBounds.max}
-                      className="flex-1 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                      className="flex-1 h-11 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm cursor-pointer"
                     >
                       {isEn ? 'Right' : 'Sağa'}
                       <ArrowRight size={18} />
@@ -1112,7 +1112,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                     <button
                       onClick={() => nudgeSelected(-1)}
                       disabled={solved || selectedVehicle.row <= selectedBounds.min}
-                      className="flex-1 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                      className="flex-1 h-11 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm cursor-pointer"
                     >
                       <ArrowUp size={18} />
                       {isEn ? 'Up' : 'Yukarı'}
@@ -1120,7 +1120,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                     <button
                       onClick={() => nudgeSelected(1)}
                       disabled={solved || selectedVehicle.row >= selectedBounds.max}
-                      className="flex-1 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                      className="flex-1 h-11 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] disabled:opacity-35 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm cursor-pointer"
                     >
                       <ArrowDown size={18} />
                       {isEn ? 'Down' : 'Aşağı'}
@@ -1130,7 +1130,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
               </div>
             )}
 
-            <p className="mt-2 text-[11px] font-medium text-slate-500 text-center">
+            <p className="mt-2 text-[11px] font-semibold text-[#475569] text-center">
               {isEn
                 ? 'Drag any vehicle directly on the road, or tap a car and use the buttons.'
                 : 'Araçları doğrudan sürükleyebilir veya dokunup yön tuşlarıyla kaydırabilirsin.'}
@@ -1138,12 +1138,12 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
           </div>
 
           {/* 12 Levels Grid */}
-          <div className="rounded-2xl bg-white/90 backdrop-blur-sm border-2 border-slate-200 p-3.5 shadow-md">
+          <div className="rounded-2xl sm:rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] p-3.5 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+              <span className="text-xs font-black uppercase tracking-wider text-[#1D4ED8]">
                 {isEn ? 'Levels (Easy → Hard)' : 'Seviyeler (Kolay → Zor)'}
               </span>
-              <span className="text-[11px] font-bold text-emerald-700">
+              <span className="text-[11px] font-black text-[#15803D]">
                 {level.difficulty === 'easy'
                   ? isEn
                     ? 'Easy'
@@ -1167,10 +1167,10 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                     onClick={() => loadLevel(idx)}
                     className={`py-1.5 px-1 rounded-xl border-2 flex flex-col items-center justify-center transition cursor-pointer ${
                       active
-                        ? 'bg-rose-600 border-rose-800 text-white shadow-md scale-105'
+                        ? 'bg-[#1A73F8] border-[#1D4ED8] text-white shadow-md scale-105'
                         : stars > 0
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#F2FDF6] border-[#16A34A] text-[#15803D] hover:bg-emerald-100'
+                          : 'bg-white border-[#BFDBFE] text-[#14213D] hover:bg-[#DBEAFE]'
                     }`}
                   >
                     <span className="text-xs sm:text-sm font-black tabular-nums leading-tight">
@@ -1185,7 +1185,7 @@ export const TrafiktenCikisGame: React.FC<TrafiktenCikisGameProps> = ({
                             s <= stars
                               ? active
                                 ? 'fill-amber-300 text-amber-300'
-                                : 'fill-amber-400 text-amber-400'
+                                : 'fill-[#FF6B00] text-[#FF6B00]'
                               : active
                                 ? 'text-white/35'
                                 : 'text-slate-300'

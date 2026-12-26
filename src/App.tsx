@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { 
   Sun, Moon, Volume2, VolumeX, Trophy, Heart, Flame, RotateCcw, Home, BarChart2,
   ChevronDown, ChevronRight, Play, Sparkles, X, Trash2, ArrowLeft, Grid, Check, Image, Plus,
@@ -117,13 +117,18 @@ const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'head
 import { auth, onAuthStateChanged, User } from './firebase';
 import { GoogleAuthSyncModal } from './components/GoogleAuthSyncModal';
 import {
+  GoogleLoginNoticeModal,
+  hasSeenGoogleLoginNotice,
+  markGoogleLoginNoticeSeen
+} from './components/GoogleLoginNoticeModal';
+import {
   signInWithGoogle,
   signInWithRedirectGoogle,
   checkRedirectResult,
   signOutUser,
+  recordUserProfile,
   saveUserDataToCloud,
   loadUserDataFromCloud,
-  subscribeToUserDataInCloud,
   loadLocalGameStats,
   mergeSingleStats,
   mergeStatsRecords,
@@ -136,6 +141,10 @@ import {
   setCloudSyncMode,
   CloudSyncMode
 } from './services/cloudSyncService';
+import {
+  checkCurrentDeviceAccess,
+  DeviceAccessCheckResult,
+} from './services/accessApprovalService';
 import { BADGES, BadgeItem, getBadgeRepeatCount } from './badges';
 import { AslanSVG } from './components/Mascot';
 const Geometry3DLab = lazyComponent(() => import('./components/Geometry3DLab'), 'Geometry3DLab');
@@ -635,14 +644,14 @@ function getDynamicOptionFontClass(
 // KULLANICI KURALI: "tüm kesirleri alt alta yaz, pay altında kesir çizgisi onunda altında payda. yan yana yazma."
 export function renderFractionHTML(pay: string | number, payda: string | number, tam?: string | number, isGrade4: boolean = false): string {
   const tamClass = isGrade4
-    ? "text-lg sm:text-xl md:text-2xl lg:text-3xl font-black text-amber-300 mr-1"
-    : "text-base sm:text-lg md:text-xl font-black text-amber-300 mr-0.5";
+    ? "text-lg sm:text-xl md:text-2xl lg:text-3xl font-black text-amber-500 mr-1"
+    : "text-base sm:text-lg md:text-xl font-black text-amber-500 mr-0.5";
   const numClass = isGrade4
     ? "text-sm sm:text-base md:text-lg lg:text-xl font-black px-1.5 leading-none py-0.5"
     : "text-xs sm:text-sm md:text-base font-black px-1 leading-none py-0.5";
   const lineClass = isGrade4
-    ? "w-full h-[2px] sm:h-[3px] bg-white rounded-full my-[1px] min-w-[18px]"
-    : "w-full h-[2px] bg-white rounded-full my-[1.5px] min-w-[14px]";
+    ? "w-full h-[2.5px] sm:h-[3px] bg-current rounded-full my-[1px] min-w-[18px]"
+    : "w-full h-[2px] bg-current rounded-full my-[1.5px] min-w-[14px]";
 
   return `<span class="inline-flex items-center justify-center gap-1.5 font-black align-middle select-none">${
     tam ? `<span class="${tamClass}">${tam}</span>` : ''
@@ -3596,7 +3605,10 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
   // Google Auth & Cloud Synchronization States
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [pendingApprovalUser, setPendingApprovalUser] = useState<User | null>(null);
+  const [deviceAccessResult, setDeviceAccessResult] = useState<DeviceAccessCheckResult | null>(null);
   const [showGoogleAuthModal, setShowGoogleAuthModal] = useState(false);
+  const [showGoogleLoginNotice, setShowGoogleLoginNotice] = useState<boolean>(() => !hasSeenGoogleLoginNotice());
   const [lastCloudSyncedAt, setLastCloudSyncedAt] = useState<string | null>(() => getLocalLastSyncedAt());
   const [isCloudSyncing, setIsCloudSyncing] = useState(false);
   const isInitialCloudSyncDone = useRef(false);
@@ -3604,6 +3616,160 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   const cloudSubscriptionRef = useRef<(() => void) | null>(null);
   const isApplyingCloudUpdateRef = useRef(false);
   const lastTabCloudRefreshRef = useRef(0);
+
+  const activateApprovedGoogleUser = useCallback(async (user: User) => {
+    setPendingApprovalUser(null);
+    setCurrentUser(user);
+    void recordUserProfile(user);
+
+    // 1. Switch active store scope immediately to this user
+    setActiveStoreUser(user.uid, user.email);
+    setActiveStoreHomeworkUser(user.uid, user.email);
+    setActiveCounterEmail(user.email);
+    const initCounters = loadCounters(user.email);
+    setCountersData(initCounters);
+    isInitialCloudSyncDone.current = false;
+
+    // 2. Load locally cached students strictly for THIS user
+    let userLocalStudents = loadStudents(user.uid, user.email);
+
+    // If local had students, update UI immediately
+    if (userLocalStudents && userLocalStudents.length > 0) {
+      currentLoadedUserRef.current = user.uid;
+      setStudents(userLocalStudents);
+    }
+    setLastCloudSyncedAt(getLocalLastSyncedAt(user.uid));
+
+    setIsCloudSyncing(true);
+    try {
+      // 3. Load from Firestore Cloud (respects quota lock; read-only, never overwrites cloud)
+      const [cloudData] = await Promise.all([
+        loadUserDataFromCloud(user.uid, user.email),
+        loadClassBehaviorFromCloud(user.uid, user.email, { forceServer: false }),
+      ]);
+      let finalStudents = userLocalStudents;
+
+      if (cloudData && Array.isArray(cloudData.students) && cloudData.students.length > 0) {
+        finalStudents = mergeStudentLists(userLocalStudents, cloudData.students, user.email);
+
+        if (cloudData.counters) {
+          const cleanedCounters = sanitizeCountersForUser(cloudData.counters, user.email);
+          setCountersData(cleanedCounters);
+          saveCounters(cleanedCounters);
+          try {
+            localStorage.setItem(`olcico_class_counters_user_${user.uid}`, JSON.stringify(cleanedCounters));
+          } catch {}
+        }
+        if (cloudData.selectedStudentIds && Array.isArray(cloudData.selectedStudentIds)) {
+          setSelectedStudentIds(cloudData.selectedStudentIds);
+        }
+        if (cloudData.homeworkData) {
+          const localHw = loadHomeworkData(user.uid, user.email);
+          const cleanedCloudHw = sanitizeHomeworkForUser(cloudData.homeworkData, user.email);
+          const mergedHw = mergeHomeworkData(localHw, cleanedCloudHw);
+          saveHomeworkData(mergedHw, user.uid, user.email);
+        }
+        if (cloudData.singleStatsData) {
+          setSingleStatsData(prev => {
+            const merged = mergeSingleStats(prev, cloudData.singleStatsData);
+            try {
+              localStorage.setItem('mathGameSingleStats_v1', JSON.stringify(merged));
+            } catch {}
+            return merged;
+          });
+        }
+        if (cloudData.statsData) {
+          setStatsData(prev => {
+            const merged = mergeStatsRecords(prev, cloudData.statsData);
+            try {
+              localStorage.setItem('mathGameStats_v1', JSON.stringify(merged));
+            } catch {}
+            return merged;
+          });
+        }
+        if (cloudData.groupStatsData) {
+          setGroupStatsData(prev => {
+            const merged = mergeGroupStats(prev, cloudData.groupStatsData);
+            try {
+              localStorage.setItem('mathGameGroupStats_v1', JSON.stringify(merged));
+            } catch {}
+            return merged;
+          });
+        }
+        if (cloudData.lastSyncedAt) {
+          setLastCloudSyncedAt(cloudData.lastSyncedAt);
+        }
+      }
+
+      if (!finalStudents || finalStudents.length === 0) {
+        finalStudents = getDefaultStudentsForUser(user.email);
+      }
+
+      currentLoadedUserRef.current = user.uid;
+      setStudents(finalStudents);
+      saveStudents(finalStudents, user.uid);
+      saveToMultiUserVault(user.uid, finalStudents, { userId: user.uid, userEmail: user.email || undefined });
+      if (user.email) {
+        saveToMultiUserVault(user.email.toLowerCase(), finalStudents, { userId: user.uid, userEmail: user.email });
+      }
+
+      setActivityToast(`Google Hesabı Bağlandı (${user.displayName || user.email})! Bilgileriniz başarıyla yüklendi. ☁️`);
+      setTimeout(() => setActivityToast(null), 3500);
+    } catch (err: any) {
+      console.error('Cloud auto-sync error on login:', err);
+      currentLoadedUserRef.current = user.uid;
+      if (userLocalStudents && userLocalStudents.length > 0) {
+        setStudents(userLocalStudents);
+      }
+    } finally {
+      setIsCloudSyncing(false);
+      // Mark initial load complete and wait past React effect flush so initial setStudents doesn't echo-write to Firestore
+      isApplyingCloudUpdateRef.current = true;
+      isInitialCloudSyncDone.current = true;
+      setTimeout(() => {
+        isApplyingCloudUpdateRef.current = false;
+      }, 150);
+    }
+
+    // 4. Kota Optimizasyonu: Sürekli açık onSnapshot dinleyicisi yerine açılışta tek okuma,
+    // sekme yeniden açıldığında (15 dk arayla) sessiz yenileme ve manuel "Buluttan Çek" kullanılır.
+    if (cloudSubscriptionRef.current) {
+      cloudSubscriptionRef.current();
+      cloudSubscriptionRef.current = null;
+    }
+  }, []);
+
+  const handleRecheckDeviceApproval = useCallback(async (): Promise<DeviceAccessCheckResult | null> => {
+    const candidate = auth.currentUser;
+    if (!candidate) return null;
+    const access = await checkCurrentDeviceAccess(candidate);
+    setDeviceAccessResult(access);
+    if (access.allowed) {
+      await activateApprovedGoogleUser(candidate);
+    }
+    return access;
+  }, [activateApprovedGoogleUser]);
+
+  const handleContinueAsBrowserGuest = useCallback(async () => {
+    try {
+      await signOutUser();
+    } catch {}
+    setPendingApprovalUser(null);
+    setDeviceAccessResult(null);
+    setCurrentUser(null);
+    setActiveStoreUser(null, null);
+    setActiveStoreHomeworkUser(null, null);
+    setActiveCounterEmail(null);
+    isInitialCloudSyncDone.current = false;
+    currentLoadedUserRef.current = null;
+    setStudents(loadStudents(null, null));
+    setCountersData(loadCounters(null));
+    setSelectedStudentIds([null, null, null]);
+    setLastCloudSyncedAt(null);
+    setShowGoogleAuthModal(false);
+    setActivityToast('Tarayıcı (Misafir) modunda tüm etkinlikleri özgürce kullanabilirsiniz.');
+    setTimeout(() => setActivityToast(null), 3500);
+  }, []);
 
   // Check for Google redirect sign-in result and listen to Firebase Auth state
   useEffect(() => {
@@ -3613,195 +3779,27 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     });
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
       if (user) {
-        // 1. Switch active store scope immediately to this user
-        setActiveStoreUser(user.uid, user.email);
-        setActiveStoreHomeworkUser(user.uid, user.email);
-        setActiveCounterEmail(user.email);
-        const initCounters = loadCounters(user.email);
-        setCountersData(initCounters);
-        isInitialCloudSyncDone.current = false;
-
-        // 2. Load locally cached students strictly for THIS user
-        let userLocalStudents = loadStudents(user.uid, user.email);
-
-        // If local had students, update UI immediately
-        if (userLocalStudents && userLocalStudents.length > 0) {
-          currentLoadedUserRef.current = user.uid;
-          setStudents(userLocalStudents);
+        // Cihaz bazlı yönetici onay kontrolü (yöneticiler otomatik geçer, diğer hesaplar bu cihaz için onaylı olmalı)
+        const access = await checkCurrentDeviceAccess(user);
+        setDeviceAccessResult(access);
+        if (!access.allowed) {
+          setCurrentUser(null);
+          setPendingApprovalUser(user);
+          setActiveStoreUser(null, null);
+          setActiveStoreHomeworkUser(null, null);
+          setActiveCounterEmail(null);
+          isInitialCloudSyncDone.current = false;
+          currentLoadedUserRef.current = null;
+          setShowGoogleAuthModal(true);
+          return;
         }
-        setLastCloudSyncedAt(getLocalLastSyncedAt(user.uid));
-
-        setIsCloudSyncing(true);
-        try {
-          // Eski zaman aşımı kilitlerinin buluttan okumayı engellemesini önle (salt okunur)
-          await clearFirestoreQuotaExceeded();
-          // 3. Load from Firestore Cloud (including class_behavior points, read-only)
-          const [cloudData] = await Promise.all([
-            loadUserDataFromCloud(user.uid, user.email),
-            loadClassBehaviorFromCloud(user.uid, user.email, { forceServer: true }),
-          ]);
-          let finalStudents = userLocalStudents;
-
-          if (cloudData && Array.isArray(cloudData.students) && cloudData.students.length > 0) {
-            finalStudents = mergeStudentLists(userLocalStudents, cloudData.students, user.email);
-
-            if (cloudData.counters) {
-              const cleanedCounters = sanitizeCountersForUser(cloudData.counters, user.email);
-              setCountersData(cleanedCounters);
-              saveCounters(cleanedCounters);
-              try {
-                localStorage.setItem(`olcico_class_counters_user_${user.uid}`, JSON.stringify(cleanedCounters));
-              } catch {}
-            }
-            if (cloudData.selectedStudentIds && Array.isArray(cloudData.selectedStudentIds)) {
-              setSelectedStudentIds(cloudData.selectedStudentIds);
-            }
-            if (cloudData.homeworkData) {
-              const localHw = loadHomeworkData(user.uid, user.email);
-              const cleanedCloudHw = sanitizeHomeworkForUser(cloudData.homeworkData, user.email);
-              const mergedHw = mergeHomeworkData(localHw, cleanedCloudHw);
-              saveHomeworkData(mergedHw, user.uid, user.email);
-            }
-            if (cloudData.singleStatsData) {
-              setSingleStatsData(prev => {
-                const merged = mergeSingleStats(prev, cloudData.singleStatsData);
-                try {
-                  localStorage.setItem('mathGameSingleStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-            if (cloudData.statsData) {
-              setStatsData(prev => {
-                const merged = mergeStatsRecords(prev, cloudData.statsData);
-                try {
-                  localStorage.setItem('mathGameStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-            if (cloudData.groupStatsData) {
-              setGroupStatsData(prev => {
-                const merged = mergeGroupStats(prev, cloudData.groupStatsData);
-                try {
-                  localStorage.setItem('mathGameGroupStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-            if (cloudData.lastSyncedAt) {
-              setLastCloudSyncedAt(cloudData.lastSyncedAt);
-            }
-          }
-
-          if (!finalStudents || finalStudents.length === 0) {
-            finalStudents = getDefaultStudentsForUser(user.email);
-          }
-
-          currentLoadedUserRef.current = user.uid;
-          setStudents(finalStudents);
-          saveStudents(finalStudents, user.uid);
-          saveToMultiUserVault(user.uid, finalStudents, { userId: user.uid, userEmail: user.email || undefined });
-          if (user.email) {
-            saveToMultiUserVault(user.email.toLowerCase(), finalStudents, { userId: user.uid, userEmail: user.email });
-          }
-
-          setActivityToast(`Google Hesabı Bağlandı (${user.displayName || user.email})! Bilgileriniz başarıyla yüklendi. ☁️`);
-          setTimeout(() => setActivityToast(null), 3500);
-        } catch (err: any) {
-          console.error('Cloud auto-sync error on login:', err);
-          currentLoadedUserRef.current = user.uid;
-          if (userLocalStudents && userLocalStudents.length > 0) {
-            setStudents(userLocalStudents);
-          }
-        } finally {
-          setIsCloudSyncing(false);
-          // Mark initial load complete and wait past React effect flush so initial setStudents doesn't echo-write to Firestore
-          isApplyingCloudUpdateRef.current = true;
-          isInitialCloudSyncDone.current = true;
-          setTimeout(() => {
-            isApplyingCloudUpdateRef.current = false;
-          }, 150);
-        }
-
-        // 4. Attach real-time cloud listener so smartboard, school PC, and home MacBook stay 100% in sync
-        if (cloudSubscriptionRef.current) {
-          cloudSubscriptionRef.current();
-          cloudSubscriptionRef.current = null;
-        }
-        cloudSubscriptionRef.current = subscribeToUserDataInCloud(
-          user.uid,
-          user.email,
-          (incomingCloudData) => {
-            if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
-            isApplyingCloudUpdateRef.current = true;
-
-            if (incomingCloudData.students && Array.isArray(incomingCloudData.students) && incomingCloudData.students.length > 0) {
-              setStudents(prev => {
-                const merged = mergeStudentLists(prev, incomingCloudData.students, user.email);
-                if (JSON.stringify(merged) === JSON.stringify(prev)) return prev;
-                saveStudents(merged, user.uid);
-                return merged;
-              });
-            }
-
-            if (incomingCloudData.counters) {
-              const cleanedCounters = sanitizeCountersForUser(incomingCloudData.counters, user.email);
-              setCountersData(cleanedCounters);
-              saveCounters(cleanedCounters);
-              try {
-                localStorage.setItem(`olcico_class_counters_user_${user.uid}`, JSON.stringify(cleanedCounters));
-              } catch {}
-            }
-
-            if (incomingCloudData.singleStatsData) {
-              setSingleStatsData(prev => {
-                const merged = mergeSingleStats(prev, incomingCloudData.singleStatsData);
-                try {
-                  localStorage.setItem('mathGameSingleStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-
-            if (incomingCloudData.statsData) {
-              setStatsData(prev => {
-                const merged = mergeStatsRecords(prev, incomingCloudData.statsData);
-                try {
-                  localStorage.setItem('mathGameStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-
-            if (incomingCloudData.groupStatsData) {
-              setGroupStatsData(prev => {
-                const merged = mergeGroupStats(prev, incomingCloudData.groupStatsData);
-                try {
-                  localStorage.setItem('mathGameGroupStats_v1', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-
-            if (incomingCloudData.homeworkData) {
-              const curHw = loadHomeworkData(user.uid, user.email);
-              const mergedHw = mergeHomeworkData(curHw, incomingCloudData.homeworkData);
-              saveHomeworkData(mergedHw, user.uid, user.email);
-            }
-
-            if (incomingCloudData.lastSyncedAt) {
-              setLastCloudSyncedAt(incomingCloudData.lastSyncedAt);
-            }
-            setTimeout(() => {
-              isApplyingCloudUpdateRef.current = false;
-            }, 150);
-          }
-        );
+        await activateApprovedGoogleUser(user);
       } else {
         // User logged out: switch store to guest and cancel subscription
+        setPendingApprovalUser(null);
+        setDeviceAccessResult(null);
+        setCurrentUser(null);
         if (cloudSubscriptionRef.current) {
           cloudSubscriptionRef.current();
           cloudSubscriptionRef.current = null;
@@ -3858,13 +3856,18 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
   // veya ekran kilidi açıldığında buluttan en son verileri anında ve sessizce günceller.
   useEffect(() => {
     const handleTabReactivation = () => {
-      if (document.visibilityState === 'visible' && auth.currentUser && !isFirestoreQuotaExceeded()) {
+      if (
+        document.visibilityState === 'visible' &&
+        auth.currentUser &&
+        currentLoadedUserRef.current === auth.currentUser.uid &&
+        !isFirestoreQuotaExceeded()
+      ) {
         const now = Date.now();
-        // En fazla 5 dakikada bir buluttan yenile (kota tasarrufu)
-        if (now - lastTabCloudRefreshRef.current < 300000) return;
+        // En fazla 15 dakikada bir buluttan yenile (yüksek kota tasarrufu)
+        if (now - lastTabCloudRefreshRef.current < 900000) return;
         lastTabCloudRefreshRef.current = now;
         const u = auth.currentUser;
-        void loadClassBehaviorFromCloud(u.uid, u.email, { forceServer: true });
+        void loadClassBehaviorFromCloud(u.uid, u.email, { forceServer: false });
         loadUserDataFromCloud(u.uid, u.email).then(cData => {
           if (!cData) return;
           isApplyingCloudUpdateRef.current = true;
@@ -3960,7 +3963,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     updatedSelectedIds?: (string | null)[],
     immediate: boolean = false
   ) => {
-    if (!auth.currentUser) return;
+    if (!auth.currentUser || currentLoadedUserRef.current !== auth.currentUser.uid) return;
     if (cloudSyncMode === 'manual') return;
     if (isFirestoreQuotaExceeded()) return;
     const targetUid = auth.currentUser.uid;
@@ -4013,12 +4016,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     syncTimeoutRef.current = setTimeout(() => {
       syncTimeoutRef.current = null;
       void runSync();
-    }, 15000);
+    }, 30000);
   };
 
   // KOTA OPTİMİZASYONU:
-  // countersData her soru çözüldüğünde değişir; bu yüzden sürekli buluta yazılmaz!
-  // Sadece öğrenciler veya seçili öğrenci değiştiğinde toplu eşitlenir.
+  // countersData ve aktif öğrenci seçimi (selectedStudentIds) sık değişir; bu yüzden buluta yazma tetiklemez!
+  // Sadece öğrenci listesi/puanları değiştiğinde toplu eşitlenir.
   useEffect(() => {
     if (!currentUser) return;
     if (!isInitialCloudSyncDone.current) return;
@@ -4027,7 +4030,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     if (isFirestoreQuotaExceeded()) return;
     if (Date.now() - lastImmediateSyncAtRef.current < 1500) return;
     triggerImmediateCloudSync(students, countersData, selectedStudentIds);
-  }, [students, selectedStudentIds, currentUser, cloudSyncMode]);
+  }, [students, currentUser, cloudSyncMode]);
 
   // Manual Sync Up Handler (Forced upload)
   const handleManualSyncUp = async () => {
@@ -12784,89 +12787,68 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           );
         }
 
+        const cleanTheme1P = getCleanArithmeticTheme(0);
+        const qNum1P = Math.min((score || 0) + 1, 10);
         return (
           <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-            {/* MERKEZ: SORU ÇERÇEVESİ (ŞIKLARIN GENİŞLİĞİ KADAR, ŞIKLAR ÇERÇEVENİN İÇİNDE) */}
-            <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-              <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328]/85 backdrop-blur-md border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
-                {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                  {/* LEFT: GROUP BADGE & TOPIC */}
-                  <div className="flex items-center gap-1.5 min-w-0 h-full">
-                    {assignedStudent ? (
-                      <div 
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${assignedStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
-                        title={`Aktif Öğrenci: ${assignedStudent.name}`}
-                      >
-                        {assignedStudent.avatar}
-                      </div>
-                    ) : (
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
-                        1
-                      </div>
-                    )}
-                    <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2 sm:px-3 flex items-center justify-between gap-1 sm:gap-1.5 min-w-0">
-                      <div className="flex items-center min-w-0">
-                        <span className="font-black text-[11px] sm:text-xs text-blue-200 uppercase tracking-wide truncate">
-                          {assignedStudent ? assignedStudent.name : '1. GRUP'}
-                        </span>
-                        <span className="hidden xs:inline sm:inline text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[90px] sm:max-w-[150px]">
-                          • {getCurrentTopicInfo(currentTopic, selectedGrade)?.title || 'Etkinlik'}
-                        </span>
-                      </div>
-                      <img 
-                        src={getGradeIconForTopic(currentTopic, selectedGrade)} 
-                        alt="Sınıf" 
-                        className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1" 
-                      />
-                    </div>
-                  </div>
+            {/* MERKEZ: ZİHİNDEN TOPLAMA İLE AYNI SADE, AYDINLIK, YÜKSEK KONTRASTLI ETKİNLİK KARTI */}
+            <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink pb-1">
+              <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme1P.panelBorder} ${cleanTheme1P.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative h-full`}>
+                {/* ÜST TEMİZ BAŞLIK ÇUBUĞU */}
+                <div className={`shrink-0 bg-white border-b-2 ${cleanTheme1P.headerBorder} px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRosterModalGrade(activeGradeNumber);
+                      setStatsModalGrade(activeGradeNumber);
+                      setShowStudentRosterModal(true);
+                    }}
+                    className={`flex items-center gap-1.5 sm:gap-2 font-black text-sm sm:text-base ${cleanTheme1P.headerText} min-w-0 cursor-pointer hover:opacity-80 transition`}
+                  >
+                    <UserIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                    <span className="truncate">
+                      {assignedStudent ? assignedStudent.name : '1. Öğrenci'} · {qNum1P}/10
+                    </span>
+                    <span className="hidden sm:inline text-xs font-bold text-slate-500 truncate max-w-[200px]">
+                      · {getCurrentTopicInfo(currentTopic, selectedGrade)?.title || 'Etkinlik'}
+                    </span>
+                  </button>
 
-                  {/* RIGHT: SCORE, TIMER & LIVES */}
-                  <div className="flex items-center gap-1.5 shrink-0 h-full">
-                    {/* Tek Kişilik Geri Sayım Sayacı (10 doğru için toplam 100s, süreli etkinliklerde soru başı 10s) */}
+                  <div className="flex items-center gap-2 shrink-0">
                     <QuestionTimerBadge
                       store={questionTimerStore}
                       title={isTimedTopic(currentTopic) ? "Soru Başı Süre: 10s" : "10 Doğru İçin Toplam Kalan Süre (100s)"}
                     />
-
-                    <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                      <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                        {score} / 10
-                      </span>
-                      <div className="flex items-center gap-1 px-1">
+                    {lives < 3 && (
+                      <div className="flex items-center gap-0.5 text-xs">
                         {Array.from({ length: 3 }).map((_, i) => (
-                          <span key={i} className={`text-xs sm:text-sm transition-all ${i < lives ? 'text-rose-500 scale-100' : 'text-slate-600 opacity-30 grayscale'}`}>
-                            ❤️
-                          </span>
+                          <span key={i} className={i < lives ? 'text-rose-500' : 'opacity-20 grayscale'}>❤️</span>
                         ))}
                       </div>
+                    )}
+                    <div className={`px-2.5 sm:px-3 py-0.5 rounded-xl bg-white border-2 ${cleanTheme1P.scoreBorder} flex flex-col items-center justify-center leading-none min-w-[46px]`}>
+                      <span className="text-[8px] sm:text-[9px] font-black text-slate-800 tracking-wider uppercase">PUAN</span>
+                      <span className={`text-sm sm:text-base font-black tabular-nums ${cleanTheme1P.scoreText}`}>{score}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* CENTER: SORU ÇERÇEVESİ */}
-                <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                  <div 
-                    className={`relative flex-1 rounded-2xl sm:rounded-3xl bg-[#080e1d]/90 border-2 sm:border-3 border-amber-300/90 shadow-[0_12px_40px_rgba(0,0,0,0.9),inset_0_1px_3px_rgba(255,255,255,0.2)] ${currentTopic === 'uzamsal_iliskiler' ? 'p-1.5 sm:p-2' : 'p-2 sm:p-3'} flex flex-col items-center justify-center text-center overflow-hidden min-h-0 w-full`}
-                  >
-                    <div className="relative z-10 w-full h-full flex items-center justify-center min-h-0 max-h-full overflow-hidden px-1 sm:px-2">
-                      <AutoFitQuestionBox
-                        questionHTML={currentQuestionData?.questionHTML}
-                        questionText={currentQuestionData?.question}
-                        mode={1}
-                        notebookTheme={false}
-                        fontClassOverride={getDynamicQuestionFontClass(
-                          currentQuestionData?.question || currentQuestionData?.questionHTML || '',
-                          Boolean(currentQuestionData?.questionHTML),
-                          1
-                        )}
-                      />
-                    </div>
-                  </div>
+                {/* ORTA: AYDINLIK, GÖZ YORMAYAN SORU ALANI */}
+                <div className={`flex-1 flex items-center justify-center ${currentTopic === 'uzamsal_iliskiler' ? 'p-1.5 sm:p-2' : 'px-3 sm:px-6 py-2 sm:py-3'} min-h-0 overflow-hidden`}>
+                  <AutoFitQuestionBox
+                    questionHTML={currentQuestionData?.questionHTML}
+                    questionText={currentQuestionData?.question}
+                    mode={1}
+                    notebookTheme={true}
+                    fontClassOverride={getDynamicQuestionFontClass(
+                      currentQuestionData?.question || currentQuestionData?.questionHTML || '',
+                      Boolean(currentQuestionData?.questionHTML),
+                      1
+                    )}
+                  />
                 </div>
 
-                {/* BOTTOM: ŞIKLAR (ÇERÇEVENİN İÇİNDE, 2x2 GRID - TELEFONDA UZUN ŞIKLAR TEK SÜTUN) */}
+                {/* ALT: SADE 2x2 RENKLİ CEVAP BUTONLARI */}
                 {(() => {
                   const hasVeryLongPlainOption = optionsList.some((o) => {
                     const s = String(o ?? '');
@@ -12874,51 +12856,53 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                   });
                   const uniformOptFontClass = getDynamicOptionFontClass(optionsList, 1, selectedGrade);
                   const singleOptHeightClass = (currentTopic === 'uzamsal_iliskiler_simetri' || currentTopic === 'sira_sayilari'
-                    ? 'h-[50px] sm:h-[60px] md:h-[68px] min-h-[50px] sm:min-h-[60px] md:min-h-[68px] py-1 px-1.5 sm:px-2.5'
+                    ? 'h-[52px] sm:h-[62px] md:h-[70px] min-h-[52px] sm:min-h-[62px] md:min-h-[70px] py-1 px-1.5 sm:px-2.5'
                     : currentTopic === 'uzamsal_iliskiler'
-                    ? 'py-1.5 sm:py-2 px-1.5 sm:px-2.5 min-h-[42px] sm:min-h-[50px]'
+                    ? 'py-1.5 sm:py-2 px-1.5 sm:px-2.5 min-h-[46px] sm:min-h-[54px]'
                     : hasVeryLongPlainOption
-                    ? 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[34px] sm:min-h-[44px] md:min-h-[50px] sm:max-h-[58px]'
-                    : 'py-1.5 sm:py-2 px-1.5 sm:px-3 min-h-[38px] sm:min-h-[44px] md:min-h-[50px] sm:max-h-[58px]');
+                    ? 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[44px] sm:min-h-[52px] md:min-h-[58px]'
+                    : 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[50px] sm:min-h-[58px] md:min-h-[66px]');
 
                   return (
-                <div className={`grid ${hasVeryLongPlainOption ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-1 sm:gap-2 w-full shrink-0 mt-1`}>
-                  {optionsList.map((opt, idx) => {
-                      const isCorrect = selectedOption !== null && currentQuestionData && opt === currentQuestionData.correct;
-                      const isWrong = selectedOption !== null && currentQuestionData && opt === selectedOption && opt !== currentQuestionData.correct;
+                    <div className={`shrink-0 bg-white border-t ${cleanTheme1P.divider} p-2 sm:p-3 grid ${hasVeryLongPlainOption ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-2 sm:gap-2.5`}>
+                      {optionsList.map((opt, idx) => {
+                        const isCorrect = selectedOption !== null && currentQuestionData && opt === currentQuestionData.correct;
+                        const isWrong = selectedOption !== null && currentQuestionData && opt === selectedOption && opt !== currentQuestionData.correct;
+                        const isVisualOpt = typeof opt === 'string' && (opt.includes('<svg') || opt.includes('<img'));
 
-                      let feedbackClasses = "border-2 border-blue-500/35 bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] hover:border-blue-400/70 active:from-[#0e1726] active:to-[#090f1a] text-blue-50";
-                      if (isCorrect) {
-                        feedbackClasses = "ring-4 ring-inset ring-emerald-500/80 border-emerald-400/80 bg-emerald-800 text-white";
-                      } else if (isWrong) {
-                        feedbackClasses = "ring-4 ring-inset ring-rose-600/80 border-rose-400/80 bg-rose-900 text-white";
-                      }
+                        let feedbackClasses = isVisualOpt
+                          ? 'bg-[#F3F8FF] hover:bg-[#E3F0FF] text-[#14213D] border-2 border-[#3B82F6] shadow-xs'
+                          : cleanTheme1P.btnDefault;
+                        if (isCorrect) {
+                          feedbackClasses = 'bg-[#059669] text-white ring-4 ring-emerald-300 border-transparent';
+                        } else if (isWrong) {
+                          feedbackClasses = 'bg-[#DC2626] text-white ring-4 ring-rose-300 border-transparent';
+                        }
 
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => handleAnswer(opt)}
-                          disabled={feedbackState !== 'none'}
-                          className={`fast-quiz-btn relative w-full ${singleOptHeightClass} rounded-2xl border-2 transition-colors duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wider overflow-hidden active:scale-98 ${feedbackClasses}`}
-                        >
-                          {/* Subtle top glare in button */}
-                          <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-blue-300/10 to-transparent pointer-events-none rounded-t-2xl" />
-                          {(() => {
-                            const displayOpt = cleanOptionForDisplay(opt, selectedGrade === 4);
-                            return (
-                              <AutoFitOptionContent
-                                opt={opt}
-                                displayOpt={displayOpt}
-                                isGrade4={selectedGrade === 4}
-                                mode={1}
-                                fallbackFontClass={uniformOptFontClass}
-                              />
-                            );
-                          })()}
-                        </button>
-                      );
-                    })}
-                </div>
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => handleAnswer(opt)}
+                            disabled={feedbackState !== 'none'}
+                            className={`fast-quiz-btn relative w-full ${singleOptHeightClass} rounded-xl sm:rounded-2xl transition-transform duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-[0.98] ${feedbackClasses}`}
+                          >
+                            {(() => {
+                              const displayOpt = cleanOptionForDisplay(opt, selectedGrade === 4);
+                              return (
+                                <AutoFitOptionContent
+                                  opt={opt}
+                                  displayOpt={displayOpt}
+                                  isGrade4={selectedGrade === 4}
+                                  mode={1}
+                                  fallbackFontClass={uniformOptFontClass}
+                                  tone={isVisualOpt && !isCorrect && !isWrong ? 'light' : 'dark'}
+                                />
+                              );
+                            })()}
+                          </button>
+                        );
+                      })}
+                    </div>
                   );
                 })()}
               </div>
@@ -12957,15 +12941,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         <div className={`flex-1 flex flex-col p-1.5 sm:p-2.5 w-full h-full overflow-hidden min-h-0 relative z-10 ${isHalatCekmeTopic(currentTopic) ? 'w-full max-w-full px-2 sm:px-4' : (playerCountMode === 2 ? 'max-w-[clamp(1024px,calc(512px+50vw),1800px)]' : 'max-w-[clamp(1200px,calc(500px+70vw),2200px)] w-full')} mx-auto`}>
           {/* COMMON TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
           <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 shrink-0 h-8 sm:h-9 w-full">
-            <span className="h-full px-2.5 sm:px-3 flex items-center bg-[#0e172a] border border-slate-700/80 text-slate-200 font-black text-xs rounded-xl shadow-xs uppercase tracking-wider shrink-0">
+            <span className="h-full px-3 flex items-center bg-white/95 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm rounded-xl shadow-xs uppercase tracking-wider shrink-0">
               ⚔️ {playerCountMode} OYUNCU DÜELLO
             </span>
             <div className="flex-1 min-w-0 text-center px-1 flex items-center justify-center gap-1.5 h-full">
-              <span className="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-widest drop-shadow-sm">
+              <span className="text-xs sm:text-sm font-black text-slate-800 bg-white/90 border border-amber-300 px-3 py-1 rounded-xl uppercase tracking-wider shadow-xs">
                 ⚡ HIZLI VE DİKKATLİ OLAN KAZANIR ⚡
               </span>
             </div>
-            <span className="h-full px-2.5 sm:px-3 flex items-center bg-[#0e172a] border border-slate-700/80 text-slate-200 font-black text-xs rounded-xl shadow-xs uppercase tracking-wider shrink-0">
+            <span className="h-full px-3 flex items-center bg-white/95 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm rounded-xl shadow-xs uppercase tracking-wider shrink-0">
               🎯 HEDEF: 10 PUAN
             </span>
           </div>
@@ -13081,52 +13065,19 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 );
               }
 
-              const groupTheme = pIdx === 0 
-                ? {
-                    accentColor: "blue",
-                    containerBorder: "border-blue-500/50 shadow-md",
-                    headerBorder: "border-slate-700/80",
-                    headerAccentBorder: "border-l-4 border-l-blue-400",
-                    headerTitleColor: "text-blue-200",
-                    avatarBorder: "border-2 border-blue-400",
-                    avatarBg: "bg-[#080e1d] text-blue-300",
-                    buttonDefault: "bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] active:from-[#0e1726] active:to-[#090f1a] text-blue-50/95 border-2 border-blue-500/35 hover:border-blue-400/70",
-                    buttonGlare: "from-blue-300/10 to-transparent",
-                  }
-                : pIdx === 1
-                ? {
-                    accentColor: "rose",
-                    containerBorder: "border-rose-500/50 shadow-md",
-                    headerBorder: "border-slate-700/80",
-                    headerAccentBorder: "border-l-4 border-l-rose-400",
-                    headerTitleColor: "text-rose-200",
-                    avatarBorder: "border-2 border-rose-400",
-                    avatarBg: "bg-[#080e1d] text-rose-300",
-                    buttonDefault: "bg-gradient-to-b from-[#2e1925] via-[#24131d] to-[#180b13] hover:from-[#3a2030] hover:via-[#2c1724] hover:to-[#1d0e17] active:from-[#190c14] active:to-[#10070c] text-rose-50/95 border-2 border-rose-500/35 hover:border-rose-400/70",
-                    buttonGlare: "from-rose-300/10 to-transparent",
-                  }
-                : {
-                    accentColor: "emerald",
-                    containerBorder: "border-emerald-500/50 shadow-md",
-                    headerBorder: "border-slate-700/80",
-                    headerAccentBorder: "border-l-4 border-l-emerald-400",
-                    headerTitleColor: "text-emerald-200",
-                    avatarBorder: "border-2 border-emerald-400",
-                    avatarBg: "bg-[#080e1d] text-emerald-300",
-                    buttonDefault: "bg-gradient-to-b from-[#142821] via-[#0f201a] to-[#091511] hover:from-[#1a332a] hover:via-[#142921] hover:to-[#0c1c16] active:from-[#0a1612] active:to-[#050c0a] text-emerald-50/95 border-2 border-emerald-500/35 hover:border-emerald-400/70",
-                    buttonGlare: "from-emerald-300/10 to-transparent",
-                  };
+              const cleanTheme = getCleanArithmeticTheme(pIdx);
+              const qNum = Math.min((p.score || 0) + 1, 10);
 
               const uniformOptFontClass = getDynamicOptionFontClass(p.shuffledOptions, playerCountMode, selectedGrade);
               const optHeightClasses = (playerCountMode === 3
                 ? (currentTopic === 'uzamsal_iliskiler_simetri' || currentTopic === 'sira_sayilari'
                     ? "min-h-[46px] sm:min-h-[52px] md:min-h-[58px] py-1 px-1.5"
-                    : "py-1.5 sm:py-2 px-1.5 min-h-[40px] sm:min-h-[46px] md:min-h-[52px]")
+                    : "py-1.5 sm:py-2 px-1.5 min-h-[44px] sm:min-h-[50px] md:min-h-[56px]")
                 : (currentTopic === 'uzamsal_iliskiler_simetri' || currentTopic === 'sira_sayilari'
                     ? "h-[48px] sm:h-[54px] md:h-[62px] min-h-[48px] sm:min-h-[54px] py-1 px-2"
                     : currentTopic === 'uzamsal_iliskiler'
-                    ? "py-1.5 sm:py-2 px-2 min-h-[38px] sm:min-h-[44px]"
-                    : "py-1.5 sm:py-2 px-2 min-h-[38px] sm:min-h-[44px] md:min-h-[50px] max-h-[56px]"));
+                    ? "py-1.5 sm:py-2 px-2 min-h-[42px] sm:min-h-[48px]"
+                    : "py-1.5 sm:py-2 px-2 min-h-[46px] sm:min-h-[52px] md:min-h-[58px]"));
 
               const isHalat = isHalatCekmeTopic(currentTopic);
               const isSpatialOrSymmetry = currentTopic === 'uzamsal_iliskiler' || currentTopic === 'uzamsal_iliskiler_simetri';
@@ -13134,18 +13085,15 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 ? (isHalat ? 'w-full mx-0' : isSpatialOrSymmetry ? 'mx-auto' : (pIdx === 0 ? 'mr-auto ml-0' : 'ml-auto mr-0'))
                 : '';
               const cardMaxWidth = playerCountMode === 2
-                ? (isHalat ? 'w-full max-w-none' : isSpatialOrSymmetry ? 'max-w-[500px] lg:max-w-[560px] xl:max-w-[620px]' : 'max-w-[480px] lg:max-w-[520px]')
+                ? (isHalat ? 'w-full max-w-none' : isSpatialOrSymmetry ? 'max-w-[500px] lg:max-w-[560px] xl:max-w-[620px]' : 'max-w-[500px] lg:max-w-[540px]')
                 : 'max-w-none';
-              const optionsMaxWidth = playerCountMode === 2
-                ? (isHalat ? 'w-full max-w-none px-1 sm:px-2' : isSpatialOrSymmetry ? 'max-w-[420px] sm:max-w-[480px]' : 'max-w-[440px] sm:max-w-[480px] md:max-w-[520px] lg:max-w-[560px]')
-                : (playerCountMode === 3 ? 'w-full max-w-full' : 'max-w-[360px] sm:max-w-[420px]');
 
-              // SORU GRUBU SÜTUNU: NÖTR KOYU ANTRASİT/LACİVERT PANEL & OYUNCU ACCENT KENARLIK
+              // SORU GRUBU SÜTUNU: ZİHİNDEN TOPLAMA İLE AYNI SADE, AYDINLIK TEMA (1: Mavi, 2: Turuncu, 3: Yeşil)
               const containerClasses = isWinnerGroup
-                ? `relative flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl border-4 border-yellow-400 bg-[#0b1328] shadow-lg ring-4 ring-yellow-400/50 overflow-hidden min-h-0 z-30 scale-[1.02] transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
+                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-4 border-yellow-400 ${cleanTheme.panelBg} shadow-lg ring-4 ring-yellow-400/50 overflow-hidden min-h-0 z-30 scale-[1.02] transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
                 : isOtherGroup
-                ? `relative flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl border-2 ${groupTheme.containerBorder} bg-[#0b1328] opacity-75 shadow-md overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
-                : `relative flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl border-2 ${groupTheme.containerBorder} bg-[#0b1328] shadow-md overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`;
+                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} opacity-80 shadow-md overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
+                : `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_6px_18px_rgba(15,23,42,0.1)] overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`;
 
               return (
                 <div
@@ -13154,76 +13102,52 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 >
                   {/* PLAYER HEADER BAR */}
                   {isWinnerGroup ? (
-                    <div className="flex items-center justify-between z-10 shrink-0 w-full mb-1 h-8 sm:h-9">
-                      {/* LEFT: GOLD TROPHY */}
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-yellow-400 via-amber-300 to-yellow-600 border-2 border-white shadow-[0_0_15px_rgba(250,204,21,0.9)] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
-                        🏆
-                      </div>
-                      {/* GOLD CHAMPION CAPSULE */}
-                      <div className="flex-1 h-full ml-1.5 sm:ml-2 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-2 border-white rounded-xl px-2.5 flex items-center justify-between shadow-lg">
-                        <span className="font-black text-xs text-slate-950 uppercase tracking-wide truncate flex items-center gap-1.5">
-                          <img src={winCfg.img} alt={winCfg.title} className="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block" />
-                          <span>{pIdx + 1}. GRUP {assignedStudent ? `(${assignedStudent.name}) ` : ''}KAZANDI!</span>
-                        </span>
-                        <span className="bg-slate-950 text-yellow-300 font-black text-xs px-2 py-0.5 rounded-lg shadow-inner">
-                          {p.score} / 10 🎯
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between z-10 shrink-0 w-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-b-2 border-yellow-300 px-2.5 py-1.5">
+                      <span className="font-black text-xs text-slate-950 uppercase tracking-wide truncate flex items-center gap-1.5">
+                        <img src={winCfg.img} alt={winCfg.title} className="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block" />
+                        <span>🏆 {pIdx + 1}. GRUP {assignedStudent ? `(${assignedStudent.name}) ` : ''}KAZANDI!</span>
+                      </span>
+                      <span className="bg-slate-950 text-yellow-300 font-black text-xs px-2 py-0.5 rounded-lg">
+                        {p.score} / 10 🎯
+                      </span>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between z-10 shrink-0 w-full mb-1 h-8 sm:h-9">
-                      {/* LEFT: CIRCLE BADGE (1), (2), (3) - AVATAR ÇERÇEVESİ */}
-                      <div
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${groupTheme.avatarBg} ${groupTheme.avatarBorder} font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:scale-105 transition`}
-                        title={assignedStudent ? `${assignedStudent.name} (Dokunarak sınıf listesini aç)` : `${pIdx + 1}. Grup (Dokunarak öğrenci seç)`}
+                    <div className={`shrink-0 bg-white border-b-2 ${cleanTheme.headerBorder} px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 z-10`}>
+                      <button
+                        type="button"
                         onClick={() => {
                           setRosterModalGrade(activeGradeNumber);
                           setStatsModalGrade(activeGradeNumber);
                           setShowStudentRosterModal(true);
                         }}
+                        className={`flex items-center gap-1.5 font-black text-xs sm:text-sm md:text-[15px] ${cleanTheme.headerText} min-w-0 cursor-pointer hover:opacity-80 transition`}
                       >
-                        {assignedStudent ? (
-                          <span className="text-base sm:text-lg select-none">{assignedStudent.avatar}</span>
-                        ) : (
-                          pIdx + 1
-                        )}
-                      </div>
-
-                      {/* CONNECTED SOLID CAPSULE FOR GROUP NAME, INDIVIDUAL TIMER & SCORE */}
-                      <div className={`flex-1 h-full ml-1.5 sm:ml-2 bg-[#0e172a] border border-slate-700/80 ${groupTheme.headerAccentBorder} rounded-xl px-2 sm:px-2.5 flex items-center justify-between shadow-xs gap-1 sm:gap-1.5`}>
-                        <span className={`font-black text-xs ${groupTheme.headerTitleColor} uppercase tracking-wide truncate flex items-center gap-1`}>
-                          <span>{pIdx + 1}. GRUP</span>
-                          {assignedStudent && (
-                            <span className="text-amber-300 font-bold normal-case text-[10px] sm:text-[11px] truncate max-w-[70px] sm:max-w-[105px]">
-                              ({assignedStudent.name.split(' ')[0]})
-                            </span>
-                          )}
+                        <UserIcon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">
+                          {assignedStudent ? assignedStudent.name.split(' ')[0] : `${pIdx + 1}. Öğrenci`} · {qNum}/10
                         </span>
+                      </button>
 
-                        {/* INDIVIDUAL PLAYER COUNTDOWN TIMER */}
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {!isOtherGroup && isTimedTopic(currentTopic) && p.lives > 0 && (
-                          <div className={`h-6 sm:h-7 px-1.5 sm:px-2 py-0.5 rounded-lg border font-mono font-black text-xs flex items-center gap-1 shrink-0 transition-all ${
+                          <span className={`px-1.5 py-0.5 rounded-lg border font-mono font-black text-[11px] tabular-nums ${
                             (p.timeLeft ?? 10) <= 3
-                              ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60'
-                              : 'bg-[#080e1d] border-slate-700 text-slate-200'
+                              ? 'bg-rose-100 border-rose-500 text-rose-700'
+                              : 'bg-slate-100 border-slate-300 text-slate-700'
                           }`}>
-                            <span className="text-xs">⏱️</span>
-                            <span>{p.timeLeft ?? 10}s</span>
-                          </div>
-                        )}
-
-                        {/* RIGHT: SCORE & HEARTS */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                            {p.score} / 10
+                            {p.timeLeft ?? 10}s
                           </span>
-                          <div className="flex items-center gap-1 px-0.5">
+                        )}
+                        {p.lives < 3 && (
+                          <div className="flex items-center gap-0.5 text-[11px]">
                             {Array.from({ length: 3 }).map((_, i) => (
-                              <span key={i} className={`text-xs sm:text-sm transition-all ${i < p.lives ? 'text-rose-500 scale-100' : 'text-slate-600 opacity-30 grayscale'}`}>
-                                ❤️
-                              </span>
+                              <span key={i} className={i < p.lives ? 'text-rose-500' : 'opacity-20 grayscale'}>❤️</span>
                             ))}
                           </div>
+                        )}
+                        <div className={`px-2 sm:px-2.5 py-0.5 rounded-xl bg-white border-2 ${cleanTheme.scoreBorder} flex flex-col items-center justify-center leading-none min-w-[42px]`}>
+                          <span className="text-[8px] font-black text-slate-900 tracking-wider uppercase">PUAN</span>
+                          <span className={`text-sm sm:text-base font-black tabular-nums ${cleanTheme.scoreText}`}>{p.score}</span>
                         </div>
                       </div>
                     </div>
@@ -13231,7 +13155,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
                   {/* WINNER GROUP VIDEO IN ITS OWN FRAME */}
                   {isWinnerGroup ? (
-                    <div className="relative flex-1 rounded-2xl sm:rounded-3xl bg-black border-2 border-yellow-400/80 shadow-[inset_0_0_25px_rgba(0,0,0,0.9),0_0_25px_rgba(250,204,21,0.5)] overflow-hidden flex flex-col items-center justify-center min-h-0 w-full my-0.5">
+                    <div className="relative flex-1 bg-black overflow-hidden flex flex-col items-center justify-center min-h-0 w-full">
                       <video
                         key={winCfg.videoSrc}
                         src={winCfg.videoSrc}
@@ -13245,13 +13169,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         }}
                       />
 
-                      {/* Mascot floating badge on video */}
-                      <div className={`absolute top-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-gradient-to-r ${winCfg.badgeBg} text-white font-black text-[10px] sm:text-xs px-3 py-1 rounded-full border border-white shadow-xl flex items-center gap-1.5 z-20 pointer-events-none drop-shadow-md animate-pulse`}>
+                      <div className={`absolute top-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-gradient-to-r ${winCfg.badgeBg} text-white font-black text-[10px] sm:text-xs px-3 py-1 rounded-full border border-white shadow-xl flex items-center gap-1.5 z-20 pointer-events-none animate-pulse`}>
                         <img src={winCfg.img} alt="Şampiyon" className="w-4 h-4 object-contain" />
                         <span>{winCfg.title}</span>
                       </div>
 
-                      {/* Fast forward to results button */}
                       <button
                         type="button"
                         onClick={handleTrackVideoComplete}
@@ -13262,40 +13184,38 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       </button>
                     </div>
                   ) : isOtherGroup ? (
-                    /* OTHER GROUPS IN DUEL COMPLETED STATE */
-                    <div className="relative flex-1 rounded-2xl sm:rounded-3xl bg-[#060a14] border border-slate-700/70 flex flex-col items-center justify-center text-center p-3 my-0.5 min-h-0 w-full">
-                      <div className="text-2xl sm:text-3xl mb-1 filter drop-shadow">🏁</div>
-                      <div className="text-xs sm:text-sm font-black text-slate-200 uppercase tracking-wide">
+                    <div className="relative flex-1 flex flex-col items-center justify-center text-center p-3 min-h-0 w-full">
+                      <div className="text-2xl sm:text-3xl mb-1">🏁</div>
+                      <div className="text-xs sm:text-sm font-black text-slate-800 uppercase tracking-wide">
                         YARIŞMA TAMAMLANDI
                       </div>
-                      <div className="text-[11px] text-amber-300 font-bold mt-0.5">
+                      <div className="text-xs text-amber-700 font-bold mt-0.5">
                         Final Skoru: {p.score} / 10
                       </div>
                     </div>
                   ) : (
-                    /* NORMAL GAME PLAYING VIEW */
+                    /* NORMAL GAME PLAYING VIEW (ZİHİNDEN TOPLAMA AYDINLIK STİLİ) */
                     <>
-                      {/* QUESTION SOLID CONTAINER FOR THIS PLAYER */}
-                      <div 
-                        className={`relative flex-1 rounded-2xl sm:rounded-3xl bg-[#080e1d] border-2 border-amber-300/80 shadow-md ${currentTopic === 'uzamsal_iliskiler' || currentTopic === 'uzamsal_iliskiler_simetri' ? 'p-1 sm:p-1.5' : (playerCountMode === 3 ? 'px-1 py-1 sm:px-1.5 sm:py-1.5 my-0.5' : 'px-2 py-1.5 sm:px-3 sm:py-2.5 my-1')} flex flex-col items-center justify-center text-center z-10 overflow-hidden min-h-0 w-full`}
+                      <div
+                        className={`relative flex-1 ${currentTopic === 'uzamsal_iliskiler' || currentTopic === 'uzamsal_iliskiler_simetri' ? 'p-1 sm:p-1.5' : (playerCountMode === 3 ? 'px-2 py-1.5' : 'px-2.5 py-2 sm:px-4 sm:py-3')} flex flex-col items-center justify-center text-center z-10 overflow-hidden min-h-0 w-full`}
                       >
                         {p.lives <= 0 ? (
                           <div className="relative z-20 flex flex-col items-center justify-center gap-1 p-2">
-                            <div className="text-2xl sm:text-3xl animate-bounce">💔</div>
-                            <div className="text-xl xs:text-2xl sm:text-3xl font-black text-rose-500 uppercase tracking-widest [text-shadow:0_3px_6px_#000,0_6px_16px_rgba(0,0,0,0.95)] drop-shadow-[0_4px_12px_rgba(225,29,72,0.95)] animate-pulse">
+                            <div className="text-2xl sm:text-3xl">💔</div>
+                            <div className="text-xl xs:text-2xl sm:text-3xl font-black text-rose-600 uppercase tracking-widest">
                               ELENDİ!
                             </div>
-                            <div className="text-slate-300 text-[11px] sm:text-xs font-black">
+                            <div className="text-slate-600 text-xs sm:text-sm font-bold">
                               Diğer oyuncular yarışıyor...
                             </div>
                           </div>
                         ) : (
-                          <div className="relative z-10 w-full h-full flex items-center justify-center min-h-0 max-h-full overflow-hidden px-1 sm:px-2">
+                          <div className="relative z-10 w-full h-full flex items-center justify-center min-h-0 max-h-full overflow-hidden px-0.5 sm:px-1.5">
                             <AutoFitQuestionBox
                               questionHTML={p.currentQuestionData?.questionHTML}
                               questionText={p.currentQuestionData?.question}
                               mode={playerCountMode}
-                              notebookTheme={false}
+                              notebookTheme={true}
                               fontClassOverride={getDynamicQuestionFontClass(
                                 p.currentQuestionData?.question || p.currentQuestionData?.questionHTML || '',
                                 Boolean(p.currentQuestionData?.questionHTML),
@@ -13308,16 +13228,19 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
 
                       {/* CHOICE BUTTONS GRID FOR THIS PLAYER */}
                       {p.lives > 0 && (
-                        <div className={`grid grid-cols-2 gap-1.5 sm:gap-2 w-full ${optionsMaxWidth} mx-auto shrink-0 z-10`}>
+                        <div className={`shrink-0 bg-white border-t ${cleanTheme.divider} p-1.5 sm:p-2 grid grid-cols-2 gap-1.5 sm:gap-2 w-full z-10`}>
                           {p.shuffledOptions.map((opt, oIdx) => {
                             const isCorrect = p.selectedOption !== null && p.currentQuestionData && opt === p.currentQuestionData.correct;
                             const isWrong = p.selectedOption !== null && p.currentQuestionData && opt === p.selectedOption && opt !== p.currentQuestionData.correct;
+                            const isVisualOpt = typeof opt === 'string' && (opt.includes('<svg') || opt.includes('<img'));
 
-                            let btnClass = groupTheme.buttonDefault;
+                            let btnClass = isVisualOpt
+                              ? `${cleanTheme.panelBg} hover:opacity-90 text-[#14213D] border-2 ${cleanTheme.panelBorder} shadow-xs`
+                              : cleanTheme.btnDefault;
                             if (isCorrect) {
-                              btnClass = "ring-4 ring-inset ring-emerald-500/80 border-emerald-400/80 bg-emerald-800 text-white";
+                              btnClass = 'bg-[#059669] text-white ring-4 ring-emerald-300 border-transparent';
                             } else if (isWrong) {
-                              btnClass = "ring-4 ring-inset ring-rose-600/80 border-rose-400/80 bg-rose-900 text-white";
+                              btnClass = 'bg-[#DC2626] text-white ring-4 ring-rose-300 border-transparent';
                             }
 
                             return (
@@ -13325,10 +13248,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                                 key={oIdx}
                                 onClick={() => handlePlayerAnswer(pIdx, opt)}
                                 disabled={p.feedbackState !== 'none'}
-                                className={`fast-quiz-btn relative w-full ${optHeightClasses} rounded-xl sm:rounded-2xl border-2 transition-colors duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-98 ${btnClass}`}
+                                className={`fast-quiz-btn relative w-full ${optHeightClasses} rounded-xl sm:rounded-2xl transition-transform duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-[0.98] ${btnClass}`}
                               >
-                                {/* Inner top glare */}
-                                <div className={`absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b ${groupTheme.buttonGlare} pointer-events-none rounded-t-xl sm:rounded-t-2xl`} />
                                 {(() => {
                                   const displayOpt = cleanOptionForDisplay(opt, selectedGrade === 4);
                                   return (
@@ -13338,6 +13259,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                                       isGrade4={selectedGrade === 4}
                                       mode={playerCountMode}
                                       fallbackFontClass={uniformOptFontClass}
+                                      tone={isVisualOpt && !isCorrect && !isWrong ? 'light' : 'dark'}
                                     />
                                   );
                                 })()}
@@ -14097,16 +14019,31 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         onOpenCloudSync={() => setShowGoogleAuthModal(true)}
       />
 
+      {/* İLK ZİYARET BİLGİLENDİRME DUYURUSU (HERKES SADECE 1 KEZ GÖRÜR) */}
+      <GoogleLoginNoticeModal
+        isOpen={showGoogleLoginNotice}
+        onDismiss={() => {
+          markGoogleLoginNoticeSeen();
+          setShowGoogleLoginNotice(false);
+        }}
+      />
+
       {/* GOOGLE GİRİŞ VE BULUT SENKRONİZASYONU MODALI */}
       <GoogleAuthSyncModal
         isOpen={showGoogleAuthModal}
         onClose={() => setShowGoogleAuthModal(false)}
         currentUser={currentUser}
+        pendingApprovalUser={pendingApprovalUser}
+        deviceAccessResult={deviceAccessResult}
+        onRecheckDeviceApproval={handleRecheckDeviceApproval}
+        onContinueAsBrowserGuest={handleContinueAsBrowserGuest}
         onSignIn={async () => {
           await signInWithGoogle();
         }}
         onSignOut={async () => {
           await signOutUser();
+          setPendingApprovalUser(null);
+          setDeviceAccessResult(null);
           setCurrentUser(null);
           setActiveStoreUser(null, null);
           setActiveStoreHomeworkUser(null, null);

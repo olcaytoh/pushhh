@@ -530,9 +530,9 @@ export const AdresimiBiliyorumGame: React.FC<AdresimiBiliyorumGameProps> = ({
     const isDragged = dragChipId === chip.id;
 
     let tone =
-      'bg-gradient-to-b from-amber-300 to-amber-500 text-slate-900 border-amber-100 shadow-[0_4px_10px_rgba(0,0,0,0.45)]';
-    if (status === 'correct') tone = 'bg-gradient-to-b from-emerald-300 to-emerald-500 text-slate-900 border-emerald-100';
-    if (status === 'wrong') tone = 'bg-gradient-to-b from-rose-300 to-rose-500 text-slate-900 border-rose-100';
+      'bg-[#1A73F8] hover:bg-[#155FE0] text-white border-[#155FE0] shadow-sm';
+    if (status === 'correct') tone = 'bg-emerald-600 text-white border-emerald-700';
+    if (status === 'wrong') tone = 'bg-rose-600 text-white border-rose-700';
 
     return (
       <button
@@ -540,9 +540,9 @@ export const AdresimiBiliyorumGame: React.FC<AdresimiBiliyorumGameProps> = ({
         type="button"
         onPointerDown={(e) => handleChipPointerDown(e, chip.id)}
         className={`touch-none cursor-grab active:cursor-grabbing select-none flex items-center gap-1.5 rounded-xl border-2 font-black leading-tight transition-transform ${
-          compact ? 'px-2 py-1 text-xs sm:text-sm' : 'px-3 py-2 text-sm sm:text-base md:text-lg'
+          compact ? 'px-2.5 py-1.5 text-xs sm:text-sm' : 'px-3 py-2 text-sm sm:text-base md:text-lg'
         } ${tone} ${
-          isSelected ? 'ring-4 ring-white scale-105 shadow-[0_0_22px_rgba(255,255,255,0.65)]' : 'hover:-translate-y-0.5'
+          isSelected ? 'ring-4 ring-amber-400 scale-105 shadow-md' : 'hover:-translate-y-0.5'
         } ${isDragged ? 'opacity-40 scale-95' : ''}`}
       >
         {chip.emoji && <span className="text-xl sm:text-2xl leading-none">{chip.emoji}</span>}
@@ -557,256 +557,259 @@ export const AdresimiBiliyorumGame: React.FC<AdresimiBiliyorumGameProps> = ({
     <div
       onContextMenu={(e) => e.preventDefault()}
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      <ActivityBackground theme="doga" opacity={0.45} dimCenter={true} />
+      <ActivityBackground theme="doga" />
 
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5 flex flex-col gap-1.5 sm:gap-2 overflow-hidden min-h-0">
-        {/* ÜST ŞERİT: BAŞLIK + BÖLÜM SEÇİCİ + PUAN */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:py-2 rounded-2xl bg-[#0c162d]/95 border border-slate-700/80 shadow-lg shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            {activeStudent && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-400/60 shrink-0">
-                <div
-                  className={`w-7 h-7 rounded-full bg-gradient-to-br ${activeStudent.avatarBg || 'from-amber-400 to-orange-500'} border border-amber-300 text-slate-950 font-black text-xs flex items-center justify-center shrink-0`}
-                  title={activeStudent.name}
-                >
-                  {activeStudent.avatar}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5 flex flex-col overflow-hidden min-h-0">
+        <div className="flex-1 min-h-0 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden">
+          {/* FLUSH WHITE HEADER BAR */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 border-[#93C5FD] shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              {activeStudent && (
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] shrink-0">
+                  <div
+                    className={`w-7 h-7 rounded-full bg-gradient-to-br ${activeStudent.avatarBg || 'from-amber-400 to-orange-500'} border border-[#3B82F6] text-slate-950 font-black text-xs flex items-center justify-center shrink-0`}
+                    title={activeStudent.name}
+                  >
+                    {activeStudent.avatar}
+                  </div>
+                  <span className="text-xs font-black text-[#1D4ED8] max-w-[110px] truncate">{activeStudent.name}</span>
                 </div>
-                <span className="text-xs font-black text-amber-200 max-w-[110px] truncate">{activeStudent.name}</span>
+              )}
+              <div className="flex flex-col min-w-0">
+                <h2 className="text-xs sm:text-sm md:text-base font-black tracking-wide text-[#1D4ED8] uppercase truncate">
+                  Adresimi Biliyorum (Sürükle Bırak)
+                </h2>
+                <p className="text-[11px] sm:text-xs font-semibold text-slate-600 truncate">
+                  {mode === 'adres'
+                    ? 'Adres parçalarını sürükleyip adres kartındaki doğru yere bırakın.'
+                    : 'Kartları sürükleyip doğru kutuya bırakın: adresimizi kime verebiliriz?'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-1 bg-[#F3F8FF] p-1 rounded-xl border border-[#BFDBFE]">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode('adres')}
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
+                    mode === 'adres' ? 'bg-[#1A73F8] text-white shadow-xs' : 'text-slate-600 hover:bg-white hover:text-[#14213D]'
+                  }`}
+                >
+                  1. Adres Kartı
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode('paylas')}
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
+                    mode === 'paylas' ? 'bg-[#1A73F8] text-white shadow-xs' : 'text-slate-600 hover:bg-white hover:text-[#14213D]'
+                  }`}
+                >
+                  2. Kime Veririm?
+                </button>
+              </div>
+              <div className="bg-white border-2 border-[#1E293B] rounded-xl px-3 py-0.5 flex flex-col items-center leading-none shadow-xs">
+                <span className="text-[9px] font-black tracking-wider text-slate-500 uppercase">PUAN</span>
+                <span className="text-sm sm:text-base font-black text-[#1D4ED8] tabular-nums">{score}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ORTA ALAN */}
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-2.5 p-2.5 sm:p-4">
+            {mode === 'adres' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                {/* ADRES KARTI */}
+                <div className="lg:col-span-3 rounded-2xl border-2 border-[#93C5FD] bg-white text-[#14213D] shadow-sm p-2.5 sm:p-3.5 flex flex-col gap-1.5 sm:gap-2">
+                  <div className="flex items-center justify-between border-b-2 border-dashed border-[#BFDBFE] pb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl sm:text-3xl">🏠</span>
+                      <div className="leading-tight">
+                        <div className="text-sm sm:text-base font-black text-[#1D4ED8] uppercase tracking-wide">Ev Adresi Kartı</div>
+                        <div className="text-[10px] sm:text-xs font-bold text-slate-500">Adres, bu sıraya göre yazılır</div>
+                      </div>
+                    </div>
+                    <span className="text-2xl sm:text-3xl">📍</span>
+                  </div>
+
+                  {ADDRESS_SLOTS.map((slot) => {
+                    const occupant = chips.find((c) => placement[c.id] === slot.id);
+                    const res = results[slot.id];
+                    const isOver = overTargetId === slot.id;
+
+                    let slotTone = 'border-dashed border-[#93C5FD] bg-[#F3F8FF]';
+                    if (res === 'correct') slotTone = 'border-solid border-emerald-500 bg-emerald-50';
+                    else if (res === 'wrong') slotTone = 'border-solid border-rose-500 bg-rose-50';
+                    else if (isOver) slotTone = 'border-solid border-[#1A73F8] bg-blue-100 scale-[1.02]';
+                    else if (selectedChipId) slotTone = 'border-dashed border-[#1A73F8] bg-blue-50 animate-pulse';
+
+                    return (
+                      <div key={slot.id} className="flex items-center gap-2">
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1A73F8] text-white font-black text-sm sm:text-base flex items-center justify-center shrink-0 shadow-xs">
+                          {slot.no}
+                        </div>
+                        <div className="w-[38%] sm:w-[34%] shrink-0 flex items-center gap-1 text-[11px] sm:text-sm font-extrabold text-[#14213D] leading-tight">
+                          <span className="text-base sm:text-xl shrink-0">{slot.icon}</span>
+                          <span>{slot.label}</span>
+                        </div>
+                        <div
+                          ref={setTargetRef(slot.id)}
+                          onClick={() => handleTargetTap(slot.id)}
+                          className={`flex-1 min-h-[44px] sm:min-h-[52px] rounded-xl border-2 flex items-center justify-center px-1.5 py-1 transition-all ${slotTone}`}
+                        >
+                          {occupant ? (
+                            renderChip(occupant, res, true)
+                          ) : (
+                            <span className="text-[10px] sm:text-xs font-bold text-slate-400 pointer-events-none">buraya bırak</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* ADRES PARÇALARI TEPSİSİ */}
+                <div className="lg:col-span-2 rounded-2xl border-2 border-[#BFDBFE] bg-white shadow-sm p-3 sm:p-4 flex flex-col gap-2.5">
+                  <div className="text-xs sm:text-sm font-black text-[#1D4ED8] uppercase tracking-wide">🧩 Adres Parçaları</div>
+                  <div className="flex flex-wrap gap-2 content-start min-h-[60px]">
+                    {trayChips.length > 0 ? (
+                      trayChips.map((chip) => renderChip(chip, null))
+                    ) : (
+                      <div className="text-xs sm:text-sm font-bold text-slate-500">
+                        Bütün parçalar yerleşti. Şimdi KONTROL ET'e basabilirsin!
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-auto text-[11px] sm:text-xs font-semibold text-slate-600 border-t border-[#E2E8F0] pt-2">
+                    📞 Evimizin adresini ve aile bireylerimizin telefon numaralarını bilmeliyiz.
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5 sm:gap-3">
+                {/* İKİ KUTU: VEREBİLİRİM / VERMEMELİYİM */}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {SHARE_ZONES.map((zone) => {
+                    const inZone = chips.filter((c) => placement[c.id] === zone.id);
+                    const isOver = overTargetId === zone.id;
+                    const isYes = zone.id === 'verebilir';
+                    const base = isYes
+                      ? 'border-emerald-400 bg-emerald-50/90'
+                      : 'border-rose-400 bg-rose-50/90';
+                    return (
+                      <div
+                        key={zone.id}
+                        ref={setTargetRef(zone.id)}
+                        onClick={() => handleTargetTap(zone.id)}
+                        className={`rounded-2xl border-[2.5px] p-2.5 sm:p-3.5 min-h-[150px] sm:min-h-[190px] flex flex-col gap-2 transition-all shadow-sm ${base} ${
+                          isOver ? 'ring-4 ring-[#3B82F6] scale-[1.01]' : selectedChipId ? 'ring-2 ring-[#3B82F6]/60 animate-pulse' : ''
+                        }`}
+                      >
+                        <div className={`text-sm sm:text-lg font-black uppercase tracking-wide ${isYes ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          {zone.emoji} {zone.title}
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          {inZone.length === 0 && (
+                            <span className="text-[11px] sm:text-xs font-bold text-slate-500 pointer-events-none">
+                              kartı buraya bırak
+                            </span>
+                          )}
+                          {inZone.map((chip) => renderChip(chip, results[chip.id], true))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* KART TEPSİSİ */}
+                <div className="rounded-2xl border-2 border-[#BFDBFE] bg-white shadow-sm p-3 sm:p-4 flex flex-col gap-2">
+                  <div className="text-xs sm:text-sm font-black text-[#1D4ED8] uppercase tracking-wide">🃏 Kartlar</div>
+                  <div className="flex flex-wrap gap-2 content-start min-h-[48px]">
+                    {trayChips.length > 0 ? (
+                      trayChips.map((chip) => renderChip(chip, null))
+                    ) : (
+                      <div className="text-xs sm:text-sm font-bold text-slate-500">
+                        Bütün kartlar yerleşti. Şimdi KONTROL ET'e basabilirsin!
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-600 border-t border-[#E2E8F0] pt-2">
+                    🔒 Tanımadığımız insanlara adres bilgilerimizi vermemeliyiz. Güvenliğimiz için adresimizi güvenlik görevlileri ile paylaşabiliriz.
+                  </div>
+                </div>
               </div>
             )}
-            <div className="flex flex-col min-w-0">
-              <h2 className="text-xs sm:text-sm md:text-base font-black tracking-wide text-amber-300 uppercase truncate">
-                Adresimi Biliyorum (Sürükle Bırak)
-              </h2>
-              <p className="text-[11px] sm:text-xs font-semibold text-slate-300 truncate">
-                {mode === 'adres'
-                  ? 'Adres parçalarını sürükleyip adres kartındaki doğru yere bırakın.'
-                  : 'Kartları sürükleyip doğru kutuya bırakın: adresimizi kime verebiliriz?'}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/80">
-              <button
-                type="button"
-                onClick={() => handleSwitchMode('adres')}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
-                  mode === 'adres' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                1. Adres Kartı
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchMode('paylas')}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
-                  mode === 'paylas' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                2. Kime Veririm?
-              </button>
-            </div>
-            <div className="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-black text-amber-300 tabular-nums">
-              {score} P
-            </div>
-          </div>
-        </div>
-
-        {/* ORTA ALAN */}
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-2">
-          {mode === 'adres' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-2 sm:gap-3">
-              {/* ADRES KARTI */}
-              <div className="lg:col-span-3 rounded-2xl border-4 border-rose-400/90 bg-gradient-to-b from-amber-50 to-orange-100 text-slate-800 shadow-2xl p-2.5 sm:p-3.5 flex flex-col gap-1.5 sm:gap-2">
-                <div className="flex items-center justify-between border-b-2 border-dashed border-rose-300 pb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl sm:text-3xl">🏠</span>
-                    <div className="leading-tight">
-                      <div className="text-sm sm:text-base font-black text-rose-600 uppercase tracking-wide">Ev Adresi Kartı</div>
-                      <div className="text-[10px] sm:text-xs font-bold text-slate-500">Adres, bu sıraya göre yazılır</div>
-                    </div>
-                  </div>
-                  <span className="text-2xl sm:text-3xl">📍</span>
-                </div>
-
-                {ADDRESS_SLOTS.map((slot) => {
-                  const occupant = chips.find((c) => placement[c.id] === slot.id);
-                  const res = results[slot.id];
-                  const isOver = overTargetId === slot.id;
-
-                  let slotTone = 'border-dashed border-slate-400 bg-white/70';
-                  if (res === 'correct') slotTone = 'border-solid border-emerald-500 bg-emerald-100';
-                  else if (res === 'wrong') slotTone = 'border-solid border-rose-500 bg-rose-100';
-                  else if (isOver) slotTone = 'border-solid border-amber-500 bg-amber-100 scale-[1.02]';
-                  else if (selectedChipId) slotTone = 'border-dashed border-amber-500 bg-amber-50 animate-pulse';
-
-                  return (
-                    <div key={slot.id} className="flex items-center gap-2">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-500 text-white font-black text-sm sm:text-base flex items-center justify-center shrink-0 shadow">
-                        {slot.no}
-                      </div>
-                      <div className="w-[38%] sm:w-[34%] shrink-0 flex items-center gap-1 text-[11px] sm:text-sm font-extrabold text-slate-700 leading-tight">
-                        <span className="text-base sm:text-xl shrink-0">{slot.icon}</span>
-                        <span>{slot.label}</span>
-                      </div>
-                      <div
-                        ref={setTargetRef(slot.id)}
-                        onClick={() => handleTargetTap(slot.id)}
-                        className={`flex-1 min-h-[44px] sm:min-h-[52px] rounded-xl border-2 flex items-center justify-center px-1.5 py-1 transition-all ${slotTone}`}
-                      >
-                        {occupant ? (
-                          renderChip(occupant, res, true)
-                        ) : (
-                          <span className="text-[10px] sm:text-xs font-bold text-slate-400 pointer-events-none">buraya bırak</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* ADRES PARÇALARI TEPSİSİ */}
-              <div className="lg:col-span-2 rounded-2xl border-2 border-sky-400/70 bg-[#0b1a33]/95 shadow-xl p-2.5 sm:p-3.5 flex flex-col gap-2">
-                <div className="text-xs sm:text-sm font-black text-sky-300 uppercase tracking-wide">🧩 Adres Parçaları</div>
-                <div className="flex flex-wrap gap-2 content-start min-h-[60px]">
-                  {trayChips.length > 0 ? (
-                    trayChips.map((chip) => renderChip(chip, null))
+            {/* GERİ BİLDİRİM */}
+            {allCorrect && (
+              <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm animate-fade-in">
+                <div className="text-xs sm:text-sm font-bold text-emerald-900">
+                  <span className="font-black text-emerald-700">🎉 Harika! </span>
+                  {mode === 'adres' ? (
+                    <>
+                      Adresi doğru sıraladın:{' '}
+                      <span className="font-black text-[#14213D]">{addressSentence}</span>
+                    </>
                   ) : (
-                    <div className="text-xs sm:text-sm font-bold text-slate-400">
-                      Bütün parçalar yerleşti. Şimdi KONTROL ET'e basabilirsin!
-                    </div>
+                    <>Adresimizi kime verip kime vermeyeceğimizi çok iyi ayırt ettin!</>
                   )}
                 </div>
-                <div className="mt-auto text-[11px] sm:text-xs font-semibold text-sky-200/80 border-t border-sky-500/30 pt-1.5">
-                  📞 Evimizin adresini ve aile bireylerimizin telefon numaralarını bilmeliyiz.
-                </div>
+                <button
+                  type="button"
+                  onClick={handleNextSet}
+                  className="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95 transition"
+                >
+                  {mode === 'adres' ? 'Sıradaki Adres' : 'Sıradaki Kartlar'}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2 sm:gap-3">
-              {/* İKİ KUTU: VEREBİLİRİM / VERMEMELİYİM */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                {SHARE_ZONES.map((zone) => {
-                  const inZone = chips.filter((c) => placement[c.id] === zone.id);
-                  const isOver = overTargetId === zone.id;
-                  const isYes = zone.id === 'verebilir';
-                  const base = isYes
-                    ? 'border-emerald-400/80 bg-gradient-to-b from-emerald-950/90 to-[#071910]/95'
-                    : 'border-rose-400/80 bg-gradient-to-b from-rose-950/90 to-[#1c0a10]/95';
-                  return (
-                    <div
-                      key={zone.id}
-                      ref={setTargetRef(zone.id)}
-                      onClick={() => handleTargetTap(zone.id)}
-                      className={`rounded-2xl border-4 p-2 sm:p-3 min-h-[150px] sm:min-h-[190px] flex flex-col gap-2 transition-all shadow-xl ${base} ${
-                        isOver ? 'ring-4 ring-amber-300 scale-[1.01]' : selectedChipId ? 'ring-2 ring-amber-300/70 animate-pulse' : ''
-                      }`}
-                    >
-                      <div className={`text-sm sm:text-lg font-black uppercase tracking-wide ${isYes ? 'text-emerald-300' : 'text-rose-300'}`}>
-                        {zone.emoji} {zone.title}
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {inZone.length === 0 && (
-                          <span className="text-[11px] sm:text-xs font-bold text-slate-400 pointer-events-none">
-                            kartı buraya bırak
-                          </span>
-                        )}
-                        {inZone.map((chip) => renderChip(chip, results[chip.id], true))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            )}
 
-              {/* KART TEPSİSİ */}
-              <div className="rounded-2xl border-2 border-sky-400/70 bg-[#0b1a33]/95 shadow-xl p-2.5 sm:p-3.5 flex flex-col gap-2">
-                <div className="text-xs sm:text-sm font-black text-sky-300 uppercase tracking-wide">🃏 Kartlar</div>
-                <div className="flex flex-wrap gap-2 content-start min-h-[48px]">
-                  {trayChips.length > 0 ? (
-                    trayChips.map((chip) => renderChip(chip, null))
-                  ) : (
-                    <div className="text-xs sm:text-sm font-bold text-slate-400">
-                      Bütün kartlar yerleşti. Şimdi KONTROL ET'e basabilirsin!
-                    </div>
-                  )}
-                </div>
-                <div className="text-[11px] sm:text-xs font-semibold text-sky-200/80 border-t border-sky-500/30 pt-1.5">
-                  🔒 Tanımadığımız insanlara adres bilgilerimizi vermemeliyiz. Güvenliğimiz için adresimizi güvenlik görevlileri ile paylaşabiliriz.
-                </div>
+            {!allCorrect && hasChecked && activeHint && (
+              <div className="rounded-2xl border-2 border-rose-400 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-rose-800 shadow-sm animate-fade-in">
+                💡 {activeHint}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* GERİ BİLDİRİM */}
-          {allCorrect && (
-            <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-900/80 px-3 py-2 sm:py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-lg animate-fade-in">
-              <div className="text-xs sm:text-sm font-bold text-emerald-100">
-                <span className="font-black text-emerald-300">🎉 Harika! </span>
-                {mode === 'adres' ? (
-                  <>
-                    Adresi doğru sıraladın:{' '}
-                    <span className="font-black text-white">{addressSentence}</span>
-                  </>
-                ) : (
-                  <>Adresimizi kime verip kime vermeyeceğimizi çok iyi ayırt ettin!</>
-                )}
-              </div>
+          {/* FLUSH WHITE ALT KONTROL ÇUBUĞU */}
+          <div className="shrink-0 bg-white border-t border-[#BFDBFE] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+            <div className="hidden sm:flex items-center px-3 py-1.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-extrabold text-[#1D4ED8] tabular-nums">
+              {placedCount}/{chips.length} Yerleştirildi
+            </div>
+
+            <div className="flex items-center justify-center gap-2 w-full sm:w-auto sm:ml-auto">
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="flex items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] border border-slate-300 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition"
+                title="Tüm parçaları geri al"
+              >
+                <Eraser className="w-4 h-4" />
+                <span>Temizle</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleNextSet}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-amber-100 shadow cursor-pointer active:scale-95 transition"
+                className="flex items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-[#F3F8FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#93C5FD] font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition"
+                title={mode === 'adres' ? 'Farklı bir adres getir' : 'Farklı kartlar getir'}
               >
-                {mode === 'adres' ? 'Sıradaki Adres' : 'Sıradaki Kartlar'}
-                <ArrowRight className="w-4 h-4" />
+                <RotateCcw className="w-4 h-4" />
+                <span className="hidden xs:inline">{mode === 'adres' ? 'Yeni Adres' : 'Yeni Kartlar'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCheckAnswers}
+                className="flex items-center gap-1.5 px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm cursor-pointer active:scale-95 shadow-md transition"
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                <span>KONTROL ET</span>
               </button>
             </div>
-          )}
-
-          {!allCorrect && hasChecked && activeHint && (
-            <div className="rounded-2xl border-2 border-rose-400/80 bg-rose-950/80 px-3 py-2 text-xs sm:text-sm font-bold text-rose-100 shadow-lg animate-fade-in">
-              💡 {activeHint}
-            </div>
-          )}
-        </div>
-
-        {/* ALT KONTROL ÇUBUĞU */}
-        <div className="shrink-0 rounded-2xl bg-[#0b1326]/95 border-2 border-slate-700/90 px-2.5 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2">
-          <div className="hidden sm:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 tabular-nums">
-            {placedCount}/{chips.length} Yerleştirildi
-          </div>
-
-          <div className="flex items-center justify-center gap-2 w-full sm:w-auto sm:ml-auto">
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition"
-              title="Tüm parçaları geri al"
-            >
-              <Eraser className="w-4 h-4" />
-              <span>Temizle</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleNextSet}
-              className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-indigo-100 border border-indigo-500/60 font-bold text-xs sm:text-sm cursor-pointer active:scale-95 transition"
-              title={mode === 'adres' ? 'Farklı bir adres getir' : 'Farklı kartlar getir'}
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span className="hidden xs:inline">{mode === 'adres' ? 'Yeni Adres' : 'Yeni Kartlar'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCheckAnswers}
-              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 border-2 border-emerald-200 font-black text-xs sm:text-sm cursor-pointer active:scale-95 shadow-lg transition"
-            >
-              <CheckCircle2 className="w-5 h-5" />
-              <span>KONTROL ET</span>
-            </button>
           </div>
         </div>
       </main>
@@ -828,7 +831,7 @@ export const AdresimiBiliyorumGame: React.FC<AdresimiBiliyorumGameProps> = ({
       {dragChip && dragMovedRef.current && (
         <div
           style={{ left: dragPos.x, top: dragPos.y, transform: 'translate(-50%, -50%)' }}
-          className="fixed z-[500] pointer-events-none flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-100 text-slate-900 font-black text-sm sm:text-lg shadow-[0_8px_24px_rgba(0,0,0,0.6)] rotate-2 scale-110"
+          className="fixed z-[500] pointer-events-none flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1A73F8] border-2 border-white text-white font-black text-sm sm:text-lg shadow-xl rotate-2 scale-110"
         >
           {dragChip.emoji && <span className="text-xl sm:text-2xl leading-none">{dragChip.emoji}</span>}
           <span>{dragChip.label}</span>

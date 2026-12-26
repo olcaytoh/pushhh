@@ -3,6 +3,7 @@ import { Trophy, RotateCcw, X, SkipBack, SkipForward, Sparkles, Star, Heart, Hea
 import confetti from 'canvas-confetti';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 export interface RoundingGameConfig {
   topicKey: string;
@@ -460,19 +461,17 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
     const targetPct = Math.max(0, Math.min(100, ((q.target - q.leftTen) / (q.rightTen - q.leftTen)) * 100));
 
     return (
-      <div className={`w-full bg-emerald-950/80 border border-emerald-500/40 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 ${isCompact ? 'py-1.5' : 'py-2 sm:py-3'} shadow-md`}>
+      <div className={`w-full bg-white border-2 border-[#BFDBFE] rounded-xl sm:rounded-2xl px-2.5 sm:px-4 ${isCompact ? 'py-1.5' : 'py-2 sm:py-3'} shadow-xs`}>
         <div className="flex items-center justify-between mb-0.5">
-          <span className="text-[10px] sm:text-xs font-black text-emerald-300 flex items-center gap-1">
+          <span className="text-[10px] sm:text-xs font-black text-[#1D4ED8] flex items-center gap-1">
             📏 Sayı Doğrusu
           </span>
-          <span className="text-[9px] sm:text-[11px] text-emerald-200/70 font-semibold">
+          <span className="text-[9px] sm:text-[11px] text-slate-600 font-bold">
             {fmt(q.target)} kime daha yakın?
           </span>
         </div>
         <div className={`relative mx-4 sm:mx-6 ${isCompact ? 'mt-5 mb-4 h-4' : 'mt-7 mb-5 h-5'}`}>
-          {/* Çizgi */}
-          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1.5 bg-emerald-700/60 rounded-full" />
-          {/* Çentikler */}
+          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1.5 bg-[#93C5FD] rounded-full" />
           {ticks.map((v, k) => {
             const isExtreme = k === 0 || k === 10;
             return (
@@ -484,13 +483,13 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                 <div
                   className={`rounded-full border ${
                     isExtreme
-                      ? 'w-3 h-3 sm:w-3.5 sm:h-3.5 bg-amber-400 border-white'
-                      : 'w-1.5 h-1.5 sm:w-2 sm:h-2 bg-emerald-400 border-transparent'
+                      ? 'w-3 h-3 sm:w-3.5 sm:h-3.5 bg-[#1A73F8] border-white shadow-xs'
+                      : 'w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#3B82F6] border-transparent'
                   }`}
                 />
                 <span
                   className={`mt-1 font-bold tabular-nums whitespace-nowrap ${
-                    isExtreme ? 'text-[9px] sm:text-xs text-amber-300 font-black' : 'hidden md:inline text-[8px] text-emerald-300/80'
+                    isExtreme ? 'text-[9px] sm:text-xs text-[#1D4ED8] font-black' : 'hidden md:inline text-[8px] text-slate-500'
                   }`}
                 >
                   {fmt(v)}
@@ -498,15 +497,14 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
               </div>
             );
           })}
-          {/* Hedef Sayı İşareti */}
           <div
             className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10"
             style={{ left: `${targetPct}%` }}
           >
-            <div className="absolute -top-6 bg-red-600 text-white font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded shadow whitespace-nowrap">
+            <div className="absolute -top-6 bg-rose-600 text-white font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded shadow whitespace-nowrap">
               {fmt(q.target)} 📍
             </div>
-            <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-red-500 border-2 border-white shadow" />
+            <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-500 border-2 border-white shadow" />
           </div>
         </div>
       </div>
@@ -516,27 +514,27 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)', fontFamily: SITE_FONT }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col select-none overflow-hidden bg-gradient-to-b from-[#0a182b] via-[#0f243e] to-[#06101d] text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
+      <ActivityBackground theme="doga" />
+
       {/* ÜST KONTROL & BİLGİ ŞERİDİ */}
-      <div className="relative z-30 px-3 sm:px-6 py-2 bg-slate-900/90 border-b border-cyan-500/30 flex items-center justify-between shrink-0 flex-wrap gap-2">
-        {/* Sol: Başlık ve Mod Değiştirme Butonu */}
+      <div className="relative z-30 px-3 sm:px-6 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between shrink-0 flex-wrap gap-2 shadow-sm">
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex items-center gap-1.5">
             <span className="text-xl">🎯</span>
-            <span className="font-black text-sm sm:text-base text-cyan-300 hidden md:inline">
+            <span className="font-black text-sm sm:text-base text-[#1D4ED8] hidden md:inline">
               {cfg.title}
             </span>
           </div>
 
-          {/* 1 Kişilik / 2 Kişilik Mod Butonları */}
-          <div className="flex items-center bg-slate-950 p-0.5 rounded-xl border border-cyan-500/40 shadow-inner">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => handleSwitchMode(1)}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 playerMode === 1
-                  ? 'bg-cyan-500 text-slate-950 shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#DBEAFE]'
               }`}
             >
               <User size={13} />
@@ -546,8 +544,8 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
               onClick={() => handleSwitchMode(2)}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 playerMode === 2
-                  ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#DBEAFE]'
               }`}
             >
               <Users size={13} />
@@ -556,20 +554,18 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
           </div>
         </div>
 
-        {/* Orta: Süre ve Oyun Bilgisi */}
         <div className="flex items-center gap-2">
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950/80 border border-emerald-500/40 text-xs font-black text-emerald-300 shadow">
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-black text-[#1D4ED8]">
             <span>🎯 7 Doğru Yapan Bitirir • 3 Hata Yapan Yanar</span>
           </div>
-          <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-800 border border-slate-700 shadow">
-            <Clock size={16} className={timeLeft <= 15 ? 'text-red-400 animate-pulse' : 'text-cyan-400'} />
-            <span className={`font-black text-sm sm:text-base tabular-nums ${timeLeft <= 15 ? 'text-red-400' : 'text-white'}`}>
+          <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#1E293B] text-white shadow-xs">
+            <Clock size={15} className={timeLeft <= 15 ? 'text-rose-400 animate-pulse' : 'text-sky-300'} />
+            <span className={`font-black text-xs sm:text-sm tabular-nums ${timeLeft <= 15 ? 'text-rose-300' : 'text-white'}`}>
               {timeLeft}s
             </span>
           </div>
         </div>
 
-        {/* Sağ: Kontrol Butonları */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onGoHome && (
             <button
@@ -577,7 +573,7 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                 playMp3?.('/op.mp3');
                 onGoHome();
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs flex items-center gap-1 shadow border border-amber-200 transition-all cursor-pointer active:scale-95"
+              className="px-2.5 py-1.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs flex items-center gap-1 shadow-xs transition-all cursor-pointer active:scale-95"
               title="Ana Sayfaya Dön"
             >
               <Home size={15} />
@@ -586,7 +582,7 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
           )}
           <button
             onClick={handleRestart}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-all cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] transition-all cursor-pointer"
             title="Yeniden Başlat"
           >
             <RotateCcw size={16} />
@@ -594,7 +590,7 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-all cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] transition-all cursor-pointer"
               title="Önceki Etkinlik"
             >
               <SkipBack size={16} />
@@ -603,7 +599,7 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 transition-all cursor-pointer font-bold text-xs flex items-center gap-1"
+              className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] transition-all cursor-pointer font-bold text-xs flex items-center gap-1"
               title="Sonraki Etkinlik"
             >
               <SkipForward size={16} />
@@ -611,7 +607,7 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
           )}
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black border border-red-400 transition-all cursor-pointer shadow ml-1"
+            className="p-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black transition-all cursor-pointer shadow-xs ml-1"
             title="Kapat"
           >
             <X size={16} />
@@ -621,126 +617,112 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
 
       {/* 1 KİŞİLİK OYUN ALANI */}
       {playerMode === 1 && (
-        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-between p-2 sm:p-4 max-w-4xl mx-auto w-full overflow-y-auto">
-          {/* Oyuncu Durum Hapı */}
-          <div className="w-full bg-slate-900/90 border border-cyan-500/40 rounded-2xl px-4 py-2 flex items-center justify-between shadow-lg">
-            {/* Canlar */}
-            <div className="flex items-center gap-1">
-              {Array.from({ length: MAX_MISTAKES }).map((_, i) =>
-                i < MAX_MISTAKES - p1.mistakes ? (
-                  <Heart key={i} size={22} className="text-rose-500 fill-rose-500" />
-                ) : (
-                  <HeartCrack key={i} size={22} className="text-slate-600" />
-                )
-              )}
+        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 max-w-4xl mx-auto w-full overflow-y-auto">
+          <div className="w-full flex-1 flex flex-col justify-between bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden">
+            <div className="w-full bg-white border-b-2 border-[#93C5FD] px-4 py-2 flex items-center justify-between">
+              <div className="flex items-center gap-1">
+                {Array.from({ length: MAX_MISTAKES }).map((_, i) =>
+                  i < MAX_MISTAKES - p1.mistakes ? (
+                    <Heart key={i} size={20} className="text-rose-500 fill-rose-500" />
+                  ) : (
+                    <HeartCrack key={i} size={20} className="text-slate-300" />
+                  )
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-xl">
+                <span>🎯 Hedef:</span>
+                <span className="text-base sm:text-lg text-[#14213D] tabular-nums">{p1.correctCount} / {TARGET_CORRECT} Doğru</span>
+              </div>
+              <div className="px-3 py-0.5 rounded-xl bg-white border-2 border-[#1E293B] flex flex-col items-center leading-none">
+                <span className="text-[9px] font-black text-slate-500 uppercase">PUAN</span>
+                <span className="text-base sm:text-lg font-black text-[#1D4ED8] tabular-nums">{p1.score}</span>
+              </div>
             </div>
 
-            {/* Doğru Hedefi */}
-            <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 px-3 py-1 rounded-xl">
-              <span>🎯 Hedef:</span>
-              <span className="text-base sm:text-lg text-white tabular-nums">{p1.correctCount} / {TARGET_CORRECT} Doğru</span>
-            </div>
+            <div className="flex-1 w-full flex flex-col items-center justify-center p-4 sm:p-6 gap-4">
+              <span className="text-xs sm:text-sm font-black text-slate-600">
+                Bu sayı hangi {unitDatQ} daha yakın? Seçimini yap!
+              </span>
 
-            {/* Puan */}
-            <div className="flex items-center gap-1.5 font-black text-base sm:text-xl text-amber-400">
-              <Star size={18} className="fill-amber-400 text-amber-400" />
-              <span>{p1.score} Puan</span>
-            </div>
-          </div>
+              <div className="w-full flex items-center justify-center gap-3 sm:gap-8">
+                <button
+                  onClick={() => handleAnswerP1('left')}
+                  disabled={p1.isLocked || gameOver}
+                  className={`flex-1 max-w-[220px] h-28 sm:h-36 rounded-3xl border-b-4 flex flex-col items-center justify-center text-white font-black shadow-md transition-all cursor-pointer select-none active:scale-95 ${
+                    p1.feedback?.picked === 'left'
+                      ? p1.feedback.correct
+                        ? 'bg-emerald-500 border-emerald-700 ring-4 ring-emerald-300'
+                        : 'bg-rose-500 border-rose-700 ring-4 ring-rose-300'
+                      : 'bg-[#1A73F8] hover:bg-[#155FE0] border-[#155FE0]'
+                  }`}
+                >
+                  <span className="text-[10px] sm:text-xs uppercase font-bold opacity-90 mb-0.5">Sol {unitWord}</span>
+                  <span className="text-3xl sm:text-5xl md:text-6xl tabular-nums">{fmt(p1.question.leftTen)}</span>
+                </button>
 
-          {/* Soru Gövdesi */}
-          <div className="flex-1 w-full flex flex-col items-center justify-center my-3 gap-4">
-            <span className="text-xs sm:text-sm font-bold text-slate-300">
-              Bu sayı hangi {unitDatQ} daha yakın? Seçimini yap!
-            </span>
+                <div className="shrink-0 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white border-4 border-[#3B82F6] shadow-lg flex flex-col items-center justify-center z-10">
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-full mb-0.5">
+                    Sayı
+                  </span>
+                  <span className="text-4xl sm:text-5xl md:text-6xl font-black text-[#14213D] tabular-nums leading-none">
+                    {fmt(p1.question.target)}
+                  </span>
+                </div>
 
-            {/* Yan Yana Butonlar ve Merkez Sayı */}
-            <div className="w-full flex items-center justify-center gap-3 sm:gap-8">
-              {/* Sol Onluk Butonu */}
-              <button
-                onClick={() => handleAnswerP1('left')}
-                disabled={p1.isLocked || gameOver}
-                className={`flex-1 max-w-[220px] h-28 sm:h-36 rounded-3xl border-b-6 flex flex-col items-center justify-center text-white font-black shadow-xl transition-all cursor-pointer select-none active:scale-95 ${
-                  p1.feedback?.picked === 'left'
-                    ? p1.feedback.correct
-                      ? 'bg-emerald-500 border-emerald-700 ring-4 ring-emerald-300'
-                      : 'bg-red-500 border-red-700 ring-4 ring-red-300'
-                    : 'bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 border-blue-900'
-                }`}
-              >
-                <span className="text-[10px] sm:text-xs uppercase font-bold opacity-80 mb-0.5">Sol {unitWord}</span>
-                <span className="text-3xl sm:text-5xl md:text-6xl tabular-nums drop-shadow">{fmt(p1.question.leftTen)}</span>
-              </button>
-
-              {/* Merkez Sayı Rozeti */}
-              <div className="shrink-0 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 border-4 sm:border-6 border-white shadow-2xl flex flex-col items-center justify-center z-10">
-                <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-950 bg-white/80 px-2 py-0.2 rounded-full mb-0.5">
-                  Sayı
-                </span>
-                <span className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-950 tabular-nums leading-none">
-                  {fmt(p1.question.target)}
-                </span>
+                <button
+                  onClick={() => handleAnswerP1('right')}
+                  disabled={p1.isLocked || gameOver}
+                  className={`flex-1 max-w-[220px] h-28 sm:h-36 rounded-3xl border-b-4 flex flex-col items-center justify-center text-white font-black shadow-md transition-all cursor-pointer select-none active:scale-95 ${
+                    p1.feedback?.picked === 'right'
+                      ? p1.feedback.correct
+                        ? 'bg-emerald-500 border-emerald-700 ring-4 ring-emerald-300'
+                        : 'bg-rose-500 border-rose-700 ring-4 ring-rose-300'
+                      : 'bg-[#1A73F8] hover:bg-[#155FE0] border-[#155FE0]'
+                  }`}
+                >
+                  <span className="text-[10px] sm:text-xs uppercase font-bold opacity-90 mb-0.5">Sağ {unitWord}</span>
+                  <span className="text-3xl sm:text-5xl md:text-6xl tabular-nums">{fmt(p1.question.rightTen)}</span>
+                </button>
               </div>
 
-              {/* Sağ Onluk Butonu */}
-              <button
-                onClick={() => handleAnswerP1('right')}
-                disabled={p1.isLocked || gameOver}
-                className={`flex-1 max-w-[220px] h-28 sm:h-36 rounded-3xl border-b-6 flex flex-col items-center justify-center text-white font-black shadow-xl transition-all cursor-pointer select-none active:scale-95 ${
-                  p1.feedback?.picked === 'right'
-                    ? p1.feedback.correct
-                      ? 'bg-emerald-500 border-emerald-700 ring-4 ring-emerald-300'
-                      : 'bg-red-500 border-red-700 ring-4 ring-red-300'
-                    : 'bg-gradient-to-b from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 border-purple-900'
-                }`}
-              >
-                <span className="text-[10px] sm:text-xs uppercase font-bold opacity-80 mb-0.5">Sağ {unitWord}</span>
-                <span className="text-3xl sm:text-5xl md:text-6xl tabular-nums drop-shadow">{fmt(p1.question.rightTen)}</span>
-              </button>
-            </div>
-
-            {/* Sayı Doğrusu Yardımı */}
-            <div className="w-full mt-2">
-              {renderNumberLine(p1.question, false)}
+              <div className="w-full mt-1">
+                {renderNumberLine(p1.question, false)}
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 2 KİŞİLİK KAPIŞMA (DÜELLO) ALANI - AKILLI TAHTADA YAN YANA İKİ ÖĞRENCİ */}
+      {/* 2 KİŞİLİK KAPIŞMA (DÜELLO) ALANI */}
       {playerMode === 2 && (
-        <div className="relative z-20 flex-1 min-h-0 flex items-stretch divide-x-2 divide-cyan-500/30 p-1 sm:p-2 overflow-y-auto">
-          {/* 1. OYUNCU (SOL TARAF - MAVİ TAKIM) */}
-          <div className="flex-1 flex flex-col justify-between px-2 sm:px-4 py-1.5">
-            {/* Üst Kartuş */}
-            <div className="bg-sky-950/80 border border-sky-400/50 rounded-2xl p-2 flex items-center justify-between shadow">
+        <div className="relative z-20 flex-1 min-h-0 flex items-stretch gap-2.5 sm:gap-3.5 p-2 sm:p-3 overflow-y-auto">
+          {/* 1. OYUNCU */}
+          <div className="flex-1 flex flex-col justify-between bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden">
+            <div className="bg-white border-b-2 border-[#93C5FD] px-3 py-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-sky-500 text-slate-950 font-black text-xs flex items-center justify-center">1</span>
-                <span className="font-black text-xs sm:text-sm text-sky-200 truncate max-w-[100px]">{p1Name}</span>
+                <span className="w-6 h-6 rounded-full bg-[#1A73F8] text-white font-black text-xs flex items-center justify-center">1</span>
+                <span className="font-black text-xs sm:text-sm text-[#1D4ED8] truncate max-w-[100px]">{p1Name}</span>
               </div>
               <div className="flex items-center gap-0.5">
                 {Array.from({ length: MAX_MISTAKES }).map((_, i) =>
                   i < MAX_MISTAKES - p1.mistakes ? (
                     <Heart key={i} size={16} className="text-rose-500 fill-rose-500" />
                   ) : (
-                    <HeartCrack key={i} size={16} className="text-slate-600" />
+                    <HeartCrack key={i} size={16} className="text-slate-300" />
                   )
                 )}
               </div>
-              <div className="font-black text-xs text-amber-300">
-                {p1.score} P <span className="text-emerald-300 font-bold">({p1.correctCount}/{TARGET_CORRECT} Doğru)</span>
+              <div className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] font-black text-xs text-[#1D4ED8]">
+                {p1.score} P <span className="text-emerald-600 font-bold">({p1.correctCount}/{TARGET_CORRECT})</span>
               </div>
             </div>
 
-            {/* Soru & Butonlar */}
-            <div className="flex-1 flex flex-col items-center justify-center my-2 gap-2 sm:gap-3">
-              {/* Hedef Sayı */}
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-3 border-white shadow-lg flex flex-col items-center justify-center">
-                <span className="text-[8px] font-black uppercase text-amber-950 bg-white/80 px-1.5 rounded-full">Sayı</span>
-                <span className="text-2xl sm:text-4xl font-black text-slate-950 tabular-nums">{fmt(p1.question.target)}</span>
+            <div className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-4 gap-2 sm:gap-3">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-4 border-[#3B82F6] shadow-md flex flex-col items-center justify-center">
+                <span className="text-[8px] font-black uppercase text-[#1D4ED8] bg-[#EFF6FF] px-1.5 rounded-full">Sayı</span>
+                <span className="text-2xl sm:text-4xl font-black text-[#14213D] tabular-nums">{fmt(p1.question.target)}</span>
               </div>
 
-              {/* Sol ve Sağ Seçenek Butonları */}
               <div className="w-full flex items-center justify-center gap-2 sm:gap-3">
                 <button
                   onClick={() => handleAnswerP1('left')}
@@ -749,11 +731,11 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     p1.feedback?.picked === 'left'
                       ? p1.feedback.correct
                         ? 'bg-emerald-500 border-emerald-700'
-                        : 'bg-red-500 border-red-700'
-                      : 'bg-gradient-to-b from-sky-400 to-blue-600 border-blue-900'
+                        : 'bg-rose-500 border-rose-700'
+                      : 'bg-[#1A73F8] hover:bg-[#155FE0] border-[#155FE0]'
                   }`}
                 >
-                  <span className="text-[9px] uppercase opacity-75">Sol</span>
+                  <span className="text-[9px] uppercase opacity-90">Sol</span>
                   <span className="text-xl sm:text-3xl tabular-nums">{fmt(p1.question.leftTen)}</span>
                 </button>
 
@@ -764,64 +746,59 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     p1.feedback?.picked === 'right'
                       ? p1.feedback.correct
                         ? 'bg-emerald-500 border-emerald-700'
-                        : 'bg-red-500 border-red-700'
-                      : 'bg-gradient-to-b from-indigo-500 to-blue-700 border-indigo-900'
+                        : 'bg-rose-500 border-rose-700'
+                      : 'bg-[#1A73F8] hover:bg-[#155FE0] border-[#155FE0]'
                   }`}
                 >
-                  <span className="text-[9px] uppercase opacity-75">Sağ</span>
+                  <span className="text-[9px] uppercase opacity-90">Sağ</span>
                   <span className="text-xl sm:text-3xl tabular-nums">{fmt(p1.question.rightTen)}</span>
                 </button>
               </div>
 
-              {/* Kompakt Sayı Doğrusu */}
               <div className="w-full">
                 {renderNumberLine(p1.question, true)}
               </div>
             </div>
 
             {p1.isEliminated && (
-              <div className="py-1 px-2 rounded-lg bg-red-950/90 border border-red-500/60 text-center text-red-200 text-xs font-bold">
+              <div className="mx-3 mb-2 py-1 px-2 rounded-lg bg-rose-50 border border-rose-300 text-center text-rose-700 text-xs font-bold">
                 💔 3 Hata Yaptın! (Elendin)
               </div>
             )}
             {p1.isFinished && !p1.isEliminated && (
-              <div className="py-1 px-2 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-center text-emerald-200 text-xs font-bold">
+              <div className="mx-3 mb-2 py-1 px-2 rounded-lg bg-emerald-50 border border-emerald-300 text-center text-emerald-700 text-xs font-bold">
                 ⭐ 7 Doğru Tamamlandı! Tebrikler!
               </div>
             )}
           </div>
 
-          {/* 2. OYUNCU (SAĞ TARAF - KIRMIZI/MOR TAKIM) */}
-          <div className="flex-1 flex flex-col justify-between px-2 sm:px-4 py-1.5">
-            {/* Üst Kartuş */}
-            <div className="bg-rose-950/80 border border-rose-400/50 rounded-2xl p-2 flex items-center justify-between shadow">
+          {/* 2. OYUNCU */}
+          <div className="flex-1 flex flex-col justify-between bg-[#FFF8EE] border-[2.5px] border-[#F97316] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden">
+            <div className="bg-white border-b-2 border-[#FDBA74] px-3 py-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-rose-500 text-white font-black text-xs flex items-center justify-center">2</span>
-                <span className="font-black text-xs sm:text-sm text-rose-200 truncate max-w-[100px]">{p2Name}</span>
+                <span className="w-6 h-6 rounded-full bg-[#FF6B00] text-white font-black text-xs flex items-center justify-center">2</span>
+                <span className="font-black text-xs sm:text-sm text-[#C2410C] truncate max-w-[100px]">{p2Name}</span>
               </div>
               <div className="flex items-center gap-0.5">
                 {Array.from({ length: MAX_MISTAKES }).map((_, i) =>
                   i < MAX_MISTAKES - p2.mistakes ? (
                     <Heart key={i} size={16} className="text-rose-500 fill-rose-500" />
                   ) : (
-                    <HeartCrack key={i} size={16} className="text-slate-600" />
+                    <HeartCrack key={i} size={16} className="text-slate-300" />
                   )
                 )}
               </div>
-              <div className="font-black text-xs text-amber-300">
-                {p2.score} P <span className="text-emerald-300 font-bold">({p2.correctCount}/{TARGET_CORRECT} Doğru)</span>
+              <div className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] font-black text-xs text-[#C2410C]">
+                {p2.score} P <span className="text-emerald-600 font-bold">({p2.correctCount}/{TARGET_CORRECT})</span>
               </div>
             </div>
 
-            {/* Soru & Butonlar */}
-            <div className="flex-1 flex flex-col items-center justify-center my-2 gap-2 sm:gap-3">
-              {/* Hedef Sayı */}
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-3 border-white shadow-lg flex flex-col items-center justify-center">
-                <span className="text-[8px] font-black uppercase text-amber-950 bg-white/80 px-1.5 rounded-full">Sayı</span>
-                <span className="text-2xl sm:text-4xl font-black text-slate-950 tabular-nums">{fmt(p2.question.target)}</span>
+            <div className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-4 gap-2 sm:gap-3">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-4 border-[#F97316] shadow-md flex flex-col items-center justify-center">
+                <span className="text-[8px] font-black uppercase text-[#C2410C] bg-orange-50 px-1.5 rounded-full">Sayı</span>
+                <span className="text-2xl sm:text-4xl font-black text-[#14213D] tabular-nums">{fmt(p2.question.target)}</span>
               </div>
 
-              {/* Sol ve Sağ Seçenek Butonları */}
               <div className="w-full flex items-center justify-center gap-2 sm:gap-3">
                 <button
                   onClick={() => handleAnswerP2('left')}
@@ -830,11 +807,11 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     p2.feedback?.picked === 'left'
                       ? p2.feedback.correct
                         ? 'bg-emerald-500 border-emerald-700'
-                        : 'bg-red-500 border-red-700'
-                      : 'bg-gradient-to-b from-fuchsia-500 to-purple-600 border-purple-900'
+                        : 'bg-rose-500 border-rose-700'
+                      : 'bg-[#FF6B00] hover:bg-[#EA580C] border-[#C2410C]'
                   }`}
                 >
-                  <span className="text-[9px] uppercase opacity-75">Sol</span>
+                  <span className="text-[9px] uppercase opacity-90">Sol</span>
                   <span className="text-xl sm:text-3xl tabular-nums">{fmt(p2.question.leftTen)}</span>
                 </button>
 
@@ -845,28 +822,27 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     p2.feedback?.picked === 'right'
                       ? p2.feedback.correct
                         ? 'bg-emerald-500 border-emerald-700'
-                        : 'bg-red-500 border-red-700'
-                      : 'bg-gradient-to-b from-rose-500 to-pink-600 border-rose-900'
+                        : 'bg-rose-500 border-rose-700'
+                      : 'bg-[#FF6B00] hover:bg-[#EA580C] border-[#C2410C]'
                   }`}
                 >
-                  <span className="text-[9px] uppercase opacity-75">Sağ</span>
+                  <span className="text-[9px] uppercase opacity-90">Sağ</span>
                   <span className="text-xl sm:text-3xl tabular-nums">{fmt(p2.question.rightTen)}</span>
                 </button>
               </div>
 
-              {/* Kompakt Sayı Doğrusu */}
               <div className="w-full">
                 {renderNumberLine(p2.question, true)}
               </div>
             </div>
 
             {p2.isEliminated && (
-              <div className="py-1 px-2 rounded-lg bg-red-950/90 border border-red-500/60 text-center text-red-200 text-xs font-bold">
+              <div className="mx-3 mb-2 py-1 px-2 rounded-lg bg-rose-50 border border-rose-300 text-center text-rose-700 text-xs font-bold">
                 💔 3 Hata Yaptın! (Elendin)
               </div>
             )}
             {p2.isFinished && !p2.isEliminated && (
-              <div className="py-1 px-2 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-center text-emerald-200 text-xs font-bold">
+              <div className="mx-3 mb-2 py-1 px-2 rounded-lg bg-emerald-50 border border-emerald-300 text-center text-emerald-700 text-xs font-bold">
                 ⭐ 7 Doğru Tamamlandı! Tebrikler!
               </div>
             )}
@@ -874,9 +850,9 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
         </div>
       )}
 
-      {/* ALT: ÖĞRENCİ SEÇİM ÇUBUĞU (1 veya 2 Kişilik) */}
+      {/* ALT: ÖĞRENCİ SEÇİM ÇUBUĞU */}
       {students && onOpenRosterModal && (
-        <div className="relative w-full shrink-0 z-40 px-1 sm:px-2 pb-0.5 mt-auto bg-slate-950/90 border-t border-slate-800">
+        <div className="relative w-full shrink-0 z-40 px-1 sm:px-2 pb-0.5 mt-auto">
           <StudentAvatarDock
             students={students}
             currentGrade={grade}
@@ -889,24 +865,24 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
         </div>
       )}
 
-      {/* SONUÇ PENCERESİ (1 KİŞİLİK VEYA 2 KİŞİLİK DÜELLO) */}
+      {/* SONUÇ PENCERESİ */}
       {gameOver && (
-        <div className="absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
-          <div className="relative w-full max-w-md bg-[#0f172a] border-4 border-amber-400 rounded-3xl p-5 text-center text-white shadow-2xl">
-            <div className="w-14 h-14 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow-lg border-2 border-amber-300">
-              <Trophy size={32} className="text-slate-950" />
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="relative w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 text-center text-[#14213D] shadow-2xl">
+            <div className="w-14 h-14 mx-auto mb-2 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center shadow-sm">
+              <Trophy size={30} className="text-amber-600" />
             </div>
 
             {playerMode === 2 ? (
               <>
-                <h2 className="text-2xl font-black mb-1 text-amber-300">
+                <h2 className="text-2xl font-black mb-1 text-[#1D4ED8]">
                   {duelWinner === 'p1'
                     ? `🏆 ${p1Name} Kazandı!`
                     : duelWinner === 'p2'
                     ? `🏆 ${p2Name} Kazandı!`
                     : '🤝 Berabere!'}
                 </h2>
-                <p className="text-xs text-slate-300 mb-3">
+                <p className="text-xs text-slate-600 font-semibold mb-3">
                   {endReason === 'lives'
                     ? `💔 ${duelWinner === 'p1' ? p2Name : p1Name} 3 hata yaparak elendi!`
                     : endReason === 'done'
@@ -914,26 +890,25 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     : '⏰ 100 Saniye Süre Doldu!'}
                 </p>
 
-                {/* Skor Karşılaştırması */}
                 <div className="grid grid-cols-2 gap-2 mb-4">
-                  <div className={`p-2.5 rounded-xl border ${duelWinner === 'p1' ? 'bg-sky-950/90 border-sky-400' : 'bg-slate-900 border-slate-700'}`}>
-                    <div className="text-xs font-bold text-sky-300 truncate">{p1Name}</div>
-                    <div className="text-2xl font-black text-amber-400 mt-0.5">{p1.score} P</div>
-                    <div className="text-[11px] text-slate-300">{p1.correctCount} Doğru • {p1.mistakes} Hata</div>
+                  <div className={`p-2.5 rounded-xl border-2 ${duelWinner === 'p1' ? 'bg-[#F3F8FF] border-[#3B82F6]' : 'bg-slate-50 border-slate-200'}`}>
+                    <div className="text-xs font-black text-[#1D4ED8] truncate">{p1Name}</div>
+                    <div className="text-2xl font-black text-[#14213D] mt-0.5">{p1.score} P</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">{p1.correctCount} Doğru • {p1.mistakes} Hata</div>
                   </div>
-                  <div className={`p-2.5 rounded-xl border ${duelWinner === 'p2' ? 'bg-rose-950/90 border-rose-400' : 'bg-slate-900 border-slate-700'}`}>
-                    <div className="text-xs font-bold text-rose-300 truncate">{p2Name}</div>
-                    <div className="text-2xl font-black text-amber-400 mt-0.5">{p2.score} P</div>
-                    <div className="text-[11px] text-slate-300">{p2.correctCount} Doğru • {p2.mistakes} Hata</div>
+                  <div className={`p-2.5 rounded-xl border-2 ${duelWinner === 'p2' ? 'bg-[#FFF8EE] border-[#F97316]' : 'bg-slate-50 border-slate-200'}`}>
+                    <div className="text-xs font-black text-[#C2410C] truncate">{p2Name}</div>
+                    <div className="text-2xl font-black text-[#14213D] mt-0.5">{p2.score} P</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">{p2.correctCount} Doğru • {p2.mistakes} Hata</div>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <div className="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-bold text-xs uppercase mb-1.5">
+                <div className="inline-block px-3 py-0.5 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-bold text-xs uppercase mb-1.5">
                   {endReason === 'done' ? '7 Doğru Tamamlandı' : endReason === 'lives' ? '3 Hata Yapıldı' : '100 Saniye Doldu'}
                 </div>
-                <h2 className="text-2xl font-black mb-1">
+                <h2 className="text-2xl font-black mb-1 text-[#14213D]">
                   {endReason === 'lives'
                     ? '💔 Elendin!'
                     : endReason === 'time'
@@ -942,37 +917,36 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
                     ? '🌟 Harika! 7 Doğru Tamam!'
                     : '👏 Çok İyi!'}
                 </h2>
-                <div className="bg-slate-900 border border-slate-700 rounded-2xl p-3 mb-4 flex items-center justify-around">
+                <div className="bg-[#F3F8FF] border border-[#BFDBFE] rounded-2xl p-3 mb-4 flex items-center justify-around">
                   <div className="text-center">
-                    <div className="text-[10px] text-emerald-400 font-bold uppercase">Doğru</div>
-                    <div className="text-xl font-black text-emerald-400">{p1.correctCount} / {TARGET_CORRECT}</div>
+                    <div className="text-[10px] text-emerald-700 font-bold uppercase">Doğru</div>
+                    <div className="text-xl font-black text-emerald-600">{p1.correctCount} / {TARGET_CORRECT}</div>
                   </div>
-                  <div className="w-px h-8 bg-slate-700" />
+                  <div className="w-px h-8 bg-[#BFDBFE]" />
                   <div className="text-center">
-                    <div className="text-[10px] text-rose-400 font-bold uppercase">Hata</div>
-                    <div className="text-xl font-black">{p1.mistakes} / {MAX_MISTAKES}</div>
+                    <div className="text-[10px] text-rose-700 font-bold uppercase">Hata</div>
+                    <div className="text-xl font-black text-rose-600">{p1.mistakes} / {MAX_MISTAKES}</div>
                   </div>
-                  <div className="w-px h-8 bg-slate-700" />
+                  <div className="w-px h-8 bg-[#BFDBFE]" />
                   <div className="text-center">
-                    <div className="text-[10px] text-amber-400 font-bold uppercase">Puan</div>
-                    <div className="text-xl font-black text-amber-400">{p1.score}</div>
+                    <div className="text-[10px] text-[#1D4ED8] font-bold uppercase">Puan</div>
+                    <div className="text-xl font-black text-[#1D4ED8]">{p1.score}</div>
                   </div>
                 </div>
               </>
             )}
 
-            {/* Butonlar */}
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRestart}
-                className="flex-1 py-2.5 px-4 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black rounded-xl shadow border border-amber-200 flex items-center justify-center gap-1.5 cursor-pointer text-sm"
+                className="flex-1 py-2.5 px-4 bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer text-sm"
               >
                 <RotateCcw size={16} />
                 <span>Tekrar Oyna</span>
               </button>
               <button
                 onClick={onClose}
-                className="py-2.5 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer text-sm"
+                className="py-2.5 px-5 bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] font-bold rounded-xl border border-[#93C5FD] flex items-center justify-center gap-1.5 cursor-pointer text-sm"
               >
                 <X size={16} />
                 <span>Kapat</span>

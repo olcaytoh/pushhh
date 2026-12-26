@@ -926,35 +926,33 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
     return (
       <section
-        className={`relative flex flex-col justify-between rounded-2xl border-2 p-2 sm:p-3 transition-all min-h-0 h-full ${
+        className={`relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] p-2 sm:p-3 transition-all min-h-0 h-full shadow-[0_10px_28px_rgba(15,23,42,0.16)] ${
           isWinner
-            ? 'border-amber-400 bg-gradient-to-b from-amber-950/80 via-slate-900/95 to-slate-950/95 shadow-[0_0_32px_rgba(251,191,36,0.45)]'
+            ? 'border-[#16A34A] bg-[#F2FDF6]/95 ring-4 ring-[#86EFAC]/70'
             : isP1
-              ? 'border-blue-500/70 bg-gradient-to-b from-[#0d1c3d]/95 via-[#0b142b]/95 to-[#091020]/95 shadow-[0_0_24px_rgba(37,99,235,0.22)]'
-              : 'border-rose-500/70 bg-gradient-to-b from-[#3b0e24]/95 via-[#210d1b]/95 to-[#140a14]/95 shadow-[0_0_24px_rgba(225,29,72,0.22)]'
+              ? 'border-[#3B82F6] bg-[#F3F8FF]/95'
+              : 'border-[#F97316] bg-[#FFF8EE]/95'
         }`}
       >
         {/* Oyuncu Üst Bilgi Şeridi */}
-        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 shrink-0">
+        <div className={`flex items-center justify-between gap-2 pb-1.5 border-b shrink-0 ${isP1 ? 'border-[#BFDBFE]' : 'border-[#FED7AA]'}`}>
           <div className="flex items-center gap-2 min-w-0">
             <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-black text-sm sm:text-base text-white shadow-md shrink-0 border border-white/25 ${
-                isP1
-                  ? 'bg-gradient-to-br from-blue-500 to-indigo-700'
-                  : 'bg-gradient-to-br from-rose-500 to-red-700'
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-black text-sm sm:text-base text-white shadow-sm shrink-0 ${
+                isP1 ? 'bg-[#1A73F8]' : 'bg-[#FF6B00]'
               }`}
             >
               {isP1 ? '1' : '2'}
             </div>
             <div className="min-w-0">
-              <div className="font-black text-xs sm:text-sm md:text-base text-white truncate leading-tight">
+              <div className="font-black text-xs sm:text-sm md:text-base text-[#14213D] truncate leading-tight">
                 {playerName}
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-slate-300">
-                <span className={isP1 ? 'text-sky-300' : 'text-rose-300'}>
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-slate-600">
+                <span className={isP1 ? 'text-[#1D4ED8]' : 'text-[#C2410C]'}>
                   {matches}/{totalCells} {isEn ? 'cubes' : 'küp'}
                 </span>
-                <span className="text-slate-500">·</span>
+                <span className="text-slate-400">·</span>
                 <span>%{pct}</span>
               </div>
             </div>
@@ -962,12 +960,12 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0">
             {playerMode === 2 && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/45 border border-amber-400/45 shadow-inner">
-                <Trophy size={13} className="text-amber-400" />
-                <span className="font-black text-sm sm:text-base text-amber-300 tabular-nums">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border-2 border-[#1E293B] shadow-xs">
+                <Trophy size={13} className="text-[#FF6B00]" />
+                <span className="font-black text-sm sm:text-base text-[#14213D] tabular-nums">
                   {playerScore}
                 </span>
-                <span className="text-[10px] font-bold text-slate-400">/{targetScore}</span>
+                <span className="text-[10px] font-bold text-slate-500">/{targetScore}</span>
               </div>
             )}
 
@@ -976,7 +974,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               onClick={() => handleClearPlayerBoard(playerIdx)}
               disabled={isLocked}
               title={isEn ? 'Clear tray' : 'Tepsiyi Temizle'}
-              className="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 disabled:opacity-40 border border-white/15 text-[11px] font-extrabold text-slate-200 flex items-center gap-1 transition cursor-pointer"
+              className="px-2 py-1.5 rounded-xl bg-white hover:bg-[#EFF6FF] active:scale-95 disabled:opacity-40 border border-[#BFDBFE] text-[11px] font-extrabold text-[#14213D] flex items-center gap-1 transition cursor-pointer shadow-xs"
             >
               <RotateCcw size={13} />
               <span className="hidden xl:inline">{isEn ? 'Clear' : 'Temizle'}</span>
@@ -985,26 +983,24 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
         </div>
 
         {/* İlerleme Çubuğu */}
-        <div className="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden my-1.5 shrink-0">
+        <div className="w-full h-2 rounded-full bg-white border border-slate-200 overflow-hidden my-1.5 shrink-0">
           <div
             className={`h-full rounded-full transition-all duration-200 ${
               isWinner
-                ? 'bg-gradient-to-r from-amber-400 to-emerald-400'
+                ? 'bg-[#00B84B]'
                 : isP1
-                  ? 'bg-gradient-to-r from-sky-400 to-blue-600'
-                  : 'bg-gradient-to-r from-pink-400 to-rose-600'
+                  ? 'bg-[#1A73F8]'
+                  : 'bg-[#FF6B00]'
             }`}
             style={{ width: `${pct}%` }}
           />
         </div>
 
-        {/* Q-BITZ AHŞAP / AKRİLİK KÜP TEPSİSİ (IZGARA) */}
+        {/* Q-BITZ KÜP TEPSİSİ (IZGARA) */}
         <div className="flex-1 flex items-center justify-center min-h-0 py-1">
           <div
-            className={`relative aspect-square w-full max-w-[290px] sm:max-w-[330px] md:max-w-[360px] lg:max-w-[380px] max-h-full p-2 sm:p-2.5 rounded-2xl border-2 shadow-[inset_0_4px_14px_rgba(0,0,0,0.65),0_10px_28px_rgba(0,0,0,0.45)] ${
-              isP1
-                ? 'bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 border-blue-400/50'
-                : 'bg-gradient-to-br from-slate-800 via-slate-900 to-rose-950 border-rose-400/50'
+            className={`relative aspect-square w-full max-w-[290px] sm:max-w-[330px] md:max-w-[360px] lg:max-w-[380px] max-h-full p-2 sm:p-2.5 rounded-2xl border-2 bg-white shadow-inner ${
+              isP1 ? 'border-[#93C5FD]' : 'border-[#FDBA74]'
             }`}
           >
             <div
@@ -1035,30 +1031,32 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                       }
                     }}
                     aria-label={`${playerName} ${idx + 1}. küp`}
-                    className={`relative w-full h-full rounded-lg sm:rounded-xl overflow-hidden transition-transform duration-100 touch-none select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                    className={`relative w-full h-full rounded-lg sm:rounded-xl overflow-hidden transition-transform duration-100 touch-none select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73F8] ${
                       cell === null
-                        ? 'bg-slate-950/75 border-2 border-dashed border-slate-600/70 hover:border-slate-400/90 shadow-[inset_0_3px_8px_rgba(0,0,0,0.7)]'
-                        : 'border-2 shadow-[inset_0_2px_0_rgba(255,255,255,0.6),0_3px_8px_rgba(0,0,0,0.45)] active:scale-95'
+                        ? isP1
+                          ? 'bg-[#F3F8FF] border-2 border-dashed border-[#93C5FD] hover:border-[#3B82F6]'
+                          : 'bg-[#FFF8EE] border-2 border-dashed border-[#FDBA74] hover:border-[#F97316]'
+                        : 'border-2 shadow-sm active:scale-95'
                     } ${
                       cell !== null && showLiveHints && isWrong
-                        ? 'border-amber-400 ring-2 ring-amber-400/70'
+                        ? 'border-[#FF6B00] ring-2 ring-[#FDBA74]'
                         : cell !== null && showLiveHints && isCorrect
-                          ? 'border-emerald-400'
+                          ? 'border-[#00B84B]'
                           : cell !== null
                             ? isP1
-                              ? 'border-blue-200/80'
-                              : 'border-rose-200/80'
+                              ? 'border-[#3B82F6]'
+                              : 'border-[#F97316]'
                             : ''
                     } ${justTapped ? 'scale-[1.03]' : ''}`}
                   >
                     {cell !== null ? (
                       <QBitzTileSvg face={cell} color={cubeColor} />
                     ) : (
-                      <span className="text-[10px] font-bold text-slate-600/70">+</span>
+                      <span className="text-xs font-black text-slate-400">+</span>
                     )}
                     {/* İpucu açıksa doğru/yanlış küçük köşe işareti */}
                     {showLiveHints && cell !== null && isWrong && (
-                      <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900 shadow" />
+                      <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B00] border border-white shadow" />
                     )}
                   </button>
                 );
@@ -1067,12 +1065,12 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
             {/* Hafıza modunda geri sayım kilidi katmanı */}
             {roundRule === 'memory' && memorySecondsLeft > 0 && (
-              <div className="absolute inset-0 rounded-2xl bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-3 pointer-events-none">
-                <Clock className="w-7 h-7 text-amber-300 animate-pulse mb-1" />
-                <div className="font-black text-sm sm:text-base text-amber-200">
+              <div className="absolute inset-0 rounded-2xl bg-white/85 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-3 pointer-events-none">
+                <Clock className="w-7 h-7 text-[#1A73F8] animate-pulse mb-1" />
+                <div className="font-black text-sm sm:text-base text-[#14213D]">
                   {isEn ? 'Study the Card!' : 'Kartı Hafızana Al!'}
                 </div>
-                <div className="text-xs font-bold text-slate-300 mt-0.5">
+                <div className="text-xs font-bold text-[#1D4ED8] mt-0.5">
                   {memorySecondsLeft} {isEn ? 'sec' : 'sn'}
                 </div>
               </div>
@@ -1080,13 +1078,13 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
           </div>
         </div>
 
-        {/* BAĞIMSIZ 8 YÜZLÜ KÜP PALETİ (TEK DOKUNUŞLA SEÇ, TEKRAR DOKUNARAK ÜÇGENİ DÖNDÜR) */}
-        <div className="pt-1.5 border-t border-white/10 shrink-0">
+        {/* BAĞIMSIZ 8 YÜZLÜ KÜP PALETİ */}
+        <div className={`pt-1.5 border-t shrink-0 ${isP1 ? 'border-[#BFDBFE]' : 'border-[#FED7AA]'}`}>
           <div className="flex items-center justify-between mb-1 px-0.5">
-            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
               {isEn ? 'Cube Faces (Tap to Select)' : 'Küp Yüzeyleri (Seç & Yerleştir)'}
             </span>
-            <span className="text-[10px] font-bold text-amber-300/90 truncate max-w-[140px]">
+            <span className={`text-[10px] font-black truncate max-w-[140px] ${isP1 ? 'text-[#1D4ED8]' : 'text-[#C2410C]'}`}>
               {isEn ? FACE_LABELS[selectedFace].en : FACE_LABELS[selectedFace].tr}
             </span>
           </div>
@@ -1105,10 +1103,10 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   onClick={() => setSelectedFace(face)}
                   title={isEn ? FACE_LABELS[face].en : FACE_LABELS[face].tr}
                   aria-label={isEn ? FACE_LABELS[face].en : FACE_LABELS[face].tr}
-                  className={`aspect-square rounded-lg overflow-hidden border-2 transition-all touch-none cursor-pointer ${
+                  className={`aspect-square rounded-lg overflow-hidden border-2 transition-all touch-none cursor-pointer bg-white ${
                     isSelected
-                      ? 'border-amber-300 ring-2 ring-amber-400/90 scale-110 -translate-y-0.5 shadow-[0_0_14px_rgba(251,191,36,0.7)] z-10'
-                      : 'border-white/25 hover:border-white/70 opacity-85 hover:opacity-100 active:scale-95'
+                      ? 'border-[#FF6B00] ring-2 ring-[#FDBA74] scale-110 -translate-y-0.5 shadow-md z-10'
+                      : 'border-slate-300 hover:border-[#3B82F6] opacity-90 hover:opacity-100 active:scale-95'
                   }`}
                 >
                   <QBitzTileSvg face={face} color={cubeColor} />
@@ -1122,12 +1120,11 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white">
+    <div className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]">
       <ActivityBackground theme="doga" showFloatingElements={false} />
-      <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] pointer-events-none z-0" />
 
       {/* ÜST KONTROL ÇUBUĞU */}
-      <header className="relative z-20 flex items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 bg-slate-950/90 border-b border-white/15 shrink-0 flex-wrap">
+      <header className="relative z-20 flex items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 bg-white/95 border-b-2 border-[#93C5FD] shrink-0 flex-wrap shadow-sm">
         {/* Sol: Geri / Ana Sayfa / Başlık */}
         <div className="flex items-center gap-1.5">
           <button
@@ -1136,7 +1133,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               playMp3?.('/op.mp3');
               onClose();
             }}
-            className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center transition cursor-pointer"
             title={isEn ? 'Back' : 'Geri'}
           >
             <ArrowLeft size={16} />
@@ -1149,15 +1146,15 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                 playMp3?.('/op.mp3');
                 onGoHome();
               }}
-              className="hidden sm:flex items-center gap-1 px-2.5 h-8 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/40 text-xs font-black transition cursor-pointer"
+              className="hidden sm:flex items-center gap-1 px-2.5 h-8 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-white text-xs font-black transition cursor-pointer shadow-xs"
               title={isEn ? 'Home' : 'Ana Sayfa'}
             >
               <Home size={14} />
             </button>
           )}
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-indigo-600/80 via-violet-600/80 to-fuchsia-600/80 border border-white/25 shadow">
-            <LayoutGrid size={15} className="text-amber-300 shrink-0" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#1A73F8] text-white shadow-xs">
+            <LayoutGrid size={15} className="text-white shrink-0" />
             <span className="font-black text-xs sm:text-sm tracking-wide uppercase">
               Q-Bitz
             </span>
@@ -1167,7 +1164,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
         {/* Orta: Oyuncu Sayısı · Izgara · Kural Modu · İpucu */}
         <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-center">
           {/* 1 / 2 Kişilik */}
-          <div className="flex items-center bg-slate-900 rounded-xl p-0.5 border border-white/15">
+          <div className="flex items-center bg-[#F3F8FF] rounded-xl p-0.5 border border-[#BFDBFE]">
             <button
               type="button"
               onClick={() => {
@@ -1178,8 +1175,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 playerMode === 2
-                  ? 'bg-rose-600 text-white shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <Users size={13} />
@@ -1195,8 +1192,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 playerMode === 1
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <User size={13} />
@@ -1205,7 +1202,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
           </div>
 
           {/* 3x3 / 4x4 Boyut */}
-          <div className="flex items-center bg-slate-900 rounded-xl p-0.5 border border-white/15">
+          <div className="flex items-center bg-[#F3F8FF] rounded-xl p-0.5 border border-[#BFDBFE]">
             <button
               type="button"
               onClick={() => {
@@ -1216,8 +1213,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 gridSize === 3
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#00B84B] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <Grid3X3 size={12} />
@@ -1233,8 +1230,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 gridSize === 4
-                  ? 'bg-indigo-600 text-white shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <LayoutGrid size={12} />
@@ -1243,7 +1240,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
           </div>
 
           {/* Hız / Hafıza Turu */}
-          <div className="flex items-center bg-slate-900 rounded-xl p-0.5 border border-white/15">
+          <div className="flex items-center bg-[#F3F8FF] rounded-xl p-0.5 border border-[#BFDBFE]">
             <button
               type="button"
               onClick={() => {
@@ -1254,8 +1251,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 roundRule === 'speed'
-                  ? 'bg-amber-500 text-slate-950 shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <Sparkles size={12} />
@@ -1271,8 +1268,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               }}
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition cursor-pointer ${
                 roundRule === 'memory'
-                  ? 'bg-violet-600 text-white shadow'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#14213D]'
               }`}
             >
               <EyeOff size={12} />
@@ -1288,7 +1285,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                 playMp3?.('/op.mp3');
                 setTargetScore((prev) => (prev === 3 ? 5 : 3));
               }}
-              className="px-2 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/35 text-[11px] sm:text-xs font-black text-amber-300 flex items-center gap-1 cursor-pointer"
+              className="px-2 py-1 rounded-xl bg-[#FFF8EE] hover:bg-[#FFEDD5] border border-[#FDBA74] text-[11px] sm:text-xs font-black text-[#C2410C] flex items-center gap-1 cursor-pointer"
               title={isEn ? 'Target match score' : 'Maç hedef skoru (3 veya 5)'}
             >
               <Trophy size={12} />
@@ -1305,8 +1302,8 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
             }}
             className={`flex items-center gap-1 px-2 py-1 rounded-xl border text-[11px] sm:text-xs font-black transition cursor-pointer ${
               showLiveHints
-                ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                : 'bg-slate-900 border-white/15 text-slate-300 hover:text-white'
+                ? 'bg-[#FFF8EE] border-[#F97316] text-[#C2410C]'
+                : 'bg-[#F3F8FF] border-[#BFDBFE] text-slate-600 hover:text-[#14213D]'
             }`}
             title={isEn ? 'Highlight mismatched tiles' : 'Yanlış yerleştirilen küpleri vurgula'}
           >
@@ -1323,10 +1320,10 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               playMp3?.('/op.mp3');
               setShowRulesModal(true);
             }}
-            className="px-2 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 text-xs font-bold text-slate-100 cursor-pointer"
+            className="px-2 h-8 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] flex items-center gap-1 text-xs font-black text-[#1D4ED8] cursor-pointer"
             title={isEn ? 'How to Play' : 'Nasıl Oynanır?'}
           >
-            <HelpCircle size={15} className="text-sky-300" />
+            <HelpCircle size={15} className="text-[#1A73F8]" />
             <span className="hidden lg:inline">{isEn ? 'Rules' : 'Kurallar'}</span>
           </button>
 
@@ -1337,7 +1334,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                 playMp3?.('/op.mp3');
                 onPrevActivity();
               }}
-              className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center cursor-pointer"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={16} />
@@ -1350,7 +1347,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                 playMp3?.('/op.mp3');
                 onNextActivity();
               }}
-              className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center cursor-pointer"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={16} />
@@ -1368,7 +1365,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
               : 'grid-cols-1 md:grid-cols-[minmax(260px,340px)_minmax(0,540px)] justify-center'
           }`}
         >
-          {/* 1. OYUNCU İSTASYONU (2 kişilikte solda; tek kişilikte sağda göstermek için order ayarı) */}
+          {/* 1. OYUNCU İSTASYONU */}
           <div className={playerMode === 1 ? 'order-2 h-full min-h-0' : 'order-2 lg:order-1 h-full min-h-0'}>
             {renderPlayerStation(0)}
           </div>
@@ -1377,49 +1374,49 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
           <section
             className={`${
               playerMode === 1 ? 'order-1' : 'order-1 lg:order-2'
-            } flex flex-col items-center justify-between rounded-2xl border-2 border-amber-400/75 bg-gradient-to-b from-[#1a1333]/95 via-[#131830]/95 to-[#0c1122]/95 p-2.5 sm:p-3 shadow-[0_0_28px_rgba(251,191,36,0.2)] min-h-0`}
+            } flex flex-col items-center justify-between rounded-2xl sm:rounded-3xl border-[2.5px] border-[#3B82F6] bg-white/95 p-2.5 sm:p-3 shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0`}
           >
             {/* Kart Üst Başlık & Tur Bilgisi */}
             <div className="w-full flex items-center justify-between gap-1.5 shrink-0">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] sm:text-xs uppercase shrink-0">
+                <span className="px-2 py-0.5 rounded-lg bg-[#1A73F8] text-white font-black text-[10px] sm:text-xs uppercase shrink-0">
                   {isEn ? `Card #${roundNumber}` : `Kart #${roundNumber}`}
                 </span>
-                <h2 className="font-black text-xs sm:text-sm text-amber-100 truncate">
+                <h2 className="font-black text-xs sm:text-sm text-[#14213D] truncate">
                   {isEn ? currentPattern.nameEn : currentPattern.name}
                 </h2>
               </div>
 
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/40 border border-white/15 text-[11px] font-black text-sky-200 tabular-nums shrink-0">
-                <Clock size={12} className="text-sky-400" />
+              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1E293B] text-[11px] font-black text-white tabular-nums shrink-0">
+                <Clock size={12} className="text-sky-300" />
                 <span>{formatTime(elapsedSec)}</span>
               </div>
             </div>
 
             {/* 2 Kişilik Skor Panosu veya Tek Kişilik Rekor */}
             {playerMode === 2 ? (
-              <div className="w-full flex items-center justify-center gap-2 my-1.5 py-1.5 px-2.5 rounded-xl bg-black/40 border border-white/10 shrink-0">
+              <div className="w-full flex items-center justify-center gap-2 my-1.5 py-1.5 px-2.5 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] shrink-0">
                 <div className="flex-1 text-right min-w-0">
-                  <div className="text-[10px] font-bold text-sky-300 truncate">{p1Name}</div>
+                  <div className="text-[10px] font-black text-[#1D4ED8] truncate">{p1Name}</div>
                 </div>
-                <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-lg bg-slate-900 border border-amber-400/40 font-black text-base sm:text-lg tabular-nums">
-                  <span className="text-sky-400">{scores[0]}</span>
-                  <span className="text-slate-500 text-xs">:</span>
-                  <span className="text-rose-400">{scores[1]}</span>
+                <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] font-black text-base sm:text-lg tabular-nums">
+                  <span className="text-[#1D4ED8]">{scores[0]}</span>
+                  <span className="text-slate-400 text-xs">:</span>
+                  <span className="text-[#C2410C]">{scores[1]}</span>
                 </div>
                 <div className="flex-1 text-left min-w-0">
-                  <div className="text-[10px] font-bold text-rose-300 truncate">{p2Name}</div>
+                  <div className="text-[10px] font-black text-[#C2410C] truncate">{p2Name}</div>
                 </div>
               </div>
             ) : (
-              <div className="w-full flex items-center justify-between my-1.5 py-1.5 px-3 rounded-xl bg-black/40 border border-white/10 text-xs font-bold shrink-0">
-                <span className="text-slate-300">
+              <div className="w-full flex items-center justify-between my-1.5 py-1.5 px-3 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-xs font-bold shrink-0">
+                <span className="text-slate-600">
                   {isEn ? 'Solved:' : 'Çözülen:'}{' '}
-                  <strong className="text-amber-300">{scores[0]}</strong>
+                  <strong className="text-[#1D4ED8]">{scores[0]}</strong>
                 </span>
-                <span className="text-slate-300">
+                <span className="text-slate-600">
                   {isEn ? 'Best:' : 'En İyi:'}{' '}
-                  <strong className="text-emerald-300">
+                  <strong className="text-[#16A34A]">
                     {soloBestSec !== null ? formatTime(soloBestSec) : '--:--'}
                   </strong>
                 </span>
@@ -1428,14 +1425,14 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
             {/* HEDEF KART GÖRSELİ (OTANTİK Q-BITZ KARTI) */}
             <div className="flex-1 w-full flex flex-col items-center justify-center min-h-0 py-1">
-              <div className="relative aspect-square w-full max-w-[200px] sm:max-w-[235px] lg:max-w-[250px] max-h-full rounded-2xl bg-gradient-to-b from-amber-50 to-slate-100 p-2.5 sm:p-3 border-[3px] border-amber-300 shadow-[0_12px_28px_rgba(0,0,0,0.55)] flex items-center justify-center">
+              <div className="relative aspect-square w-full max-w-[200px] sm:max-w-[235px] lg:max-w-[250px] max-h-full rounded-2xl bg-[#F8FAFC] p-2.5 sm:p-3 border-[3px] border-[#3B82F6] shadow-md flex items-center justify-center">
                 {isCardHidden && !isPeeking ? (
-                  <div className="w-full h-full rounded-xl bg-gradient-to-br from-violet-900 via-indigo-950 to-slate-950 border-2 border-violet-400/50 flex flex-col items-center justify-center text-center p-3 gap-2">
-                    <EyeOff className="w-10 h-10 text-violet-300" />
-                    <div className="font-black text-sm text-white uppercase tracking-wide">
+                  <div className="w-full h-full rounded-xl bg-[#F3F8FF] border-2 border-[#93C5FD] flex flex-col items-center justify-center text-center p-3 gap-2">
+                    <EyeOff className="w-10 h-10 text-[#1A73F8]" />
+                    <div className="font-black text-sm text-[#14213D] uppercase tracking-wide">
                       {isEn ? 'Memory Mode' : 'Hafıza Turu'}
                     </div>
-                    <p className="text-[11px] text-violet-200/85 leading-snug">
+                    <p className="text-[11px] text-slate-600 font-semibold leading-snug">
                       {isEn
                         ? 'Rebuild the pattern from memory!'
                         : 'Deseni aklında kaldığı gibi oluştur!'}
@@ -1443,7 +1440,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                     <button
                       type="button"
                       onClick={handlePeekCard}
-                      className="mt-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow transition cursor-pointer"
+                      className="mt-1 px-3 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs flex items-center gap-1.5 shadow transition cursor-pointer"
                     >
                       <Eye size={14} />
                       <span>{isEn ? 'Peek (3s)' : 'İpucu Bak (3 sn)'}</span>
@@ -1459,7 +1456,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   >
                     {currentPattern.cells.map((face, idx) => (
                       <div key={idx} className="w-full h-full bg-white overflow-hidden">
-                        <QBitzTileSvg face={face} color="#1E293B" bgColor="#FFFFFF" />
+                        <QBitzTileSvg face={face} color="#14213D" bgColor="#FFFFFF" />
                       </div>
                     ))}
                   </div>
@@ -1467,7 +1464,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
                 {/* Hafıza geri sayım rozeti */}
                 {roundRule === 'memory' && memorySecondsLeft > 0 && (
-                  <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow-lg border-2 border-white whitespace-nowrap animate-bounce">
+                  <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#FF6B00] text-white font-black text-xs shadow-md border-2 border-white whitespace-nowrap animate-bounce">
                     {isEn ? `Memorize: ${memorySecondsLeft}s` : `Ezberle: ${memorySecondsLeft} sn`}
                   </div>
                 )}
@@ -1482,7 +1479,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   playMp3?.('/coin.mp3');
                   startNextRound({ randomCard: false });
                 }}
-                className="flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-95 border border-indigo-300/40 font-black text-xs text-white flex items-center justify-center gap-1.5 shadow transition cursor-pointer"
+                className="flex-1 py-2 px-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] active:scale-95 font-black text-xs text-white flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
               >
                 <Shuffle size={14} />
                 <span>{isEn ? 'New Card' : 'Yeni Kart'}</span>
@@ -1494,7 +1491,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   playMp3?.('/op.mp3');
                   startNextRound({ resetMatch: true });
                 }}
-                className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 font-black text-xs text-slate-200 flex items-center justify-center gap-1 transition cursor-pointer"
+                className="py-2 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 border border-[#BFDBFE] font-black text-xs text-[#1D4ED8] flex items-center justify-center gap-1 transition cursor-pointer"
                 title={isEn ? 'Reset Match' : 'Maçı Sıfırla'}
               >
                 <RotateCcw size={14} />
@@ -1527,17 +1524,17 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
       {/* TUR / MAÇ ZAFERİ MODAL KATMANI */}
       {roundWinner !== null && (
-        <div className="fixed inset-0 z-[260] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-slate-900 via-[#151a33] to-slate-950 p-6 text-center shadow-[0_0_50px_rgba(251,191,36,0.4)]">
-            <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg border-2 border-yellow-200">
+        <div className="fixed inset-0 z-[260] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl border-[2.5px] border-[#3B82F6] bg-white p-6 text-center shadow-2xl text-[#14213D]">
+            <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#FF6B00] flex items-center justify-center shadow-md border-4 border-[#FED7AA]">
               {matchWinner !== null ? (
-                <Trophy className="w-9 h-9 text-slate-950" />
+                <Trophy className="w-9 h-9 text-white" />
               ) : (
-                <CheckCircle2 className="w-9 h-9 text-slate-950" />
+                <CheckCircle2 className="w-9 h-9 text-white" />
               )}
             </div>
 
-            <div className="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-black text-xs uppercase tracking-wider mb-2">
+            <div className="inline-block px-3 py-0.5 rounded-full bg-[#F3F8FF] border border-[#93C5FD] text-[#1D4ED8] font-black text-xs uppercase tracking-wider mb-2">
               {matchWinner !== null
                 ? isEn
                   ? 'Match Champion!'
@@ -1547,26 +1544,26 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   : `${roundNumber}. Tur Tamamlandı!`}
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-black text-white mb-1">
+            <h3 className="text-2xl sm:text-3xl font-black text-[#14213D] mb-1">
               {roundWinner === 0 ? p1Name : p2Name} {isEn ? 'Wins!' : 'Kazandı!'}
             </h3>
 
-            <p className="text-sm text-slate-300 font-semibold mb-4">
+            <p className="text-sm text-slate-600 font-bold mb-4">
               {isEn
                 ? `Completed "${currentPattern.nameEn}" in ${formatTime(elapsedSec)}`
                 : `"${currentPattern.name}" desenini ${formatTime(elapsedSec)} sürede tamamladı!`}
             </p>
 
             {playerMode === 2 && (
-              <div className="flex items-center justify-center gap-4 mb-5 py-2.5 px-4 rounded-2xl bg-black/45 border border-white/10">
+              <div className="flex items-center justify-center gap-4 mb-5 py-2.5 px-4 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE]">
                 <div className="text-center">
-                  <div className="text-xs font-bold text-sky-300">{p1Name}</div>
-                  <div className="text-2xl font-black text-white tabular-nums">{scores[0]}</div>
+                  <div className="text-xs font-black text-[#1D4ED8]">{p1Name}</div>
+                  <div className="text-2xl font-black text-[#14213D] tabular-nums">{scores[0]}</div>
                 </div>
-                <div className="text-slate-500 font-black text-lg">—</div>
+                <div className="text-slate-400 font-black text-lg">—</div>
                 <div className="text-center">
-                  <div className="text-xs font-bold text-rose-300">{p2Name}</div>
-                  <div className="text-2xl font-black text-white tabular-nums">{scores[1]}</div>
+                  <div className="text-xs font-black text-[#C2410C]">{p2Name}</div>
+                  <div className="text-2xl font-black text-[#14213D] tabular-nums">{scores[1]}</div>
                 </div>
               </div>
             )}
@@ -1579,7 +1576,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                     playMp3?.('/coin.mp3');
                     startNextRound({ resetMatch: true });
                   }}
-                  className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm uppercase tracking-wide shadow-lg transition cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-sm uppercase tracking-wide shadow-md transition cursor-pointer"
                 >
                   {isEn ? 'Play New Match' : 'Yeni Maça Başla'}
                 </button>
@@ -1590,7 +1587,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                     playMp3?.('/coin.mp3');
                     startNextRound({ resetMatch: false });
                   }}
-                  className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-black text-sm uppercase tracking-wide shadow-lg transition cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-sm uppercase tracking-wide shadow-md transition cursor-pointer"
                 >
                   {isEn ? 'Next Pattern Card' : 'Sonraki Kartla Devam Et'}
                 </button>
@@ -1602,27 +1599,27 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
 
       {/* NASIL OYNANIR MODALI */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-[270] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-3xl border-2 border-indigo-400/70 bg-slate-900 p-5 sm:p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="fixed inset-0 z-[270] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-3xl border-[2.5px] border-[#3B82F6] bg-white p-5 sm:p-6 shadow-2xl text-[#14213D]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#BFDBFE]">
               <div className="flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-sky-400" />
-                <h3 className="font-black text-lg text-white">
+                <HelpCircle className="w-5 h-5 text-[#1A73F8]" />
+                <h3 className="font-black text-lg text-[#1D4ED8]">
                   {isEn ? 'How to Play Q-Bitz' : 'Q-Bitz Nasıl Oynanır?'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="space-y-3 mt-4 text-sm text-slate-200 leading-relaxed">
+            <div className="space-y-3 mt-4 text-sm text-slate-700 leading-relaxed">
               <p>
-                <strong className="text-amber-300">
+                <strong className="text-[#1D4ED8]">
                   {isEn ? '1. Goal:' : '1. Amaç:'}
                 </strong>{' '}
                 {isEn
@@ -1630,7 +1627,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   : 'Ortadaki hedef desen kartını kendi küp tepsinde rakibinden daha hızlı oluştur.'}
               </p>
               <p>
-                <strong className="text-sky-300">
+                <strong className="text-[#C2410C]">
                   {isEn ? '2. Place & Rotate:' : '2. Yerleştir ve Döndür:'}
                 </strong>{' '}
                 {isEn
@@ -1638,14 +1635,14 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
                   : 'Alttaki 8 küp yüzeyinden birini seçip tepsideki karelere dokunarak yerleştir. Yerleştirdiğin bir üçgene tekrar dokunursan 90° saat yönünde döner!'}
               </p>
               <p>
-                <strong className="text-violet-300">
+                <strong className="text-[#16A34A]">
                   {isEn ? '3. Speed & Memory Modes:' : '3. Hız ve Hafıza Turları:'}
                 </strong>{' '}
                 {isEn
                   ? 'In Speed Mode the card stays visible. In Memory Mode you study the card for 10 seconds before it flips face-down!'
                   : 'Hız Turunda kart hep açık kalır. Hafıza Turunda kartı 10 saniye inceledikten sonra kart kapanır ve aklından tamamlarsın!'}
               </p>
-              <p className="text-xs text-slate-400 pt-1">
+              <p className="text-xs text-slate-500 pt-1">
                 {isEn
                   ? 'Tip: White squares in the target pattern also require placing the white cube face.'
                   : 'İpucu: Hedef karttaki boş beyaz kareler için de en soldaki "Boş Beyaz" küp yüzeyini yerleştirmelisin.'}
@@ -1655,7 +1652,7 @@ export const QBitzGame: React.FC<QBitzGameProps> = ({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
-              className="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-black text-sm text-white cursor-pointer"
+              className="mt-5 w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] font-black text-sm text-white cursor-pointer"
             >
               {isEn ? 'Got It!' : 'Anladım, Başlayalım!'}
             </button>

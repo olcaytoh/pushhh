@@ -302,20 +302,20 @@ export const XOXGame: React.FC<XOXGameProps> = ({
   };
 
   return (
-    <div 
+    <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[48px] xs:top-[56px] sm:top-[68px] md:top-[74px] z-40 overflow-y-auto lg:overflow-hidden flex flex-col items-center justify-between p-1 sm:p-2 font-sans select-none bg-gradient-to-br from-sky-100 via-blue-50 to-amber-50/70 dark:from-[#0B132B] dark:via-blue-950 dark:to-slate-950 text-blue-950 dark:text-gray-100"
+      className="fixed inset-x-0 bottom-0 top-[48px] xs:top-[56px] sm:top-[68px] md:top-[74px] z-40 overflow-y-auto lg:overflow-hidden flex flex-col items-center justify-between p-1 sm:p-2 font-sans select-none bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ XOX OYUN ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
-      {/* Top Game Bar - Compact, below global navigation header */}
+      {/* Top Game Bar */}
       <div className="relative z-10 w-full max-w-xl flex items-center justify-between gap-1.5 shrink-0 mb-0.5 px-1">
         <div className="flex items-center gap-1 sm:gap-1.5">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="p-1 sm:p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 active:bg-slate-950 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer shadow-sm"
+              className="p-1 sm:p-1.5 rounded-xl bg-white/95 hover:bg-[#DBEAFE] border-2 border-[#93C5FD] text-[#1D4ED8] transition cursor-pointer shadow-xs"
               title="Önceki Etkinlik"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -324,10 +324,10 @@ export const XOXGame: React.FC<XOXGameProps> = ({
 
           <button
             onClick={onClose}
-            className="group relative px-2.5 sm:px-3 h-[26px] sm:h-[28px] rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 border border-amber-300/60 shadow-md transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)] shrink-0"
+            className="group relative px-2.5 sm:px-3 h-[28px] sm:h-[30px] rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] border border-[#FDBA74] shadow-sm transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer shrink-0"
             title="Menüye Dön"
           >
-            <span className="relative z-10 text-white font-black text-[9px] sm:text-xs tracking-wider [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] uppercase select-none">
+            <span className="relative z-10 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase select-none">
               MENÜ
             </span>
           </button>
@@ -338,7 +338,7 @@ export const XOXGame: React.FC<XOXGameProps> = ({
                 triggerSound('click');
                 onGoHome();
               }}
-              className="flex items-center gap-1 px-2 py-1 bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 hover:text-white rounded-lg font-bold text-[10px] sm:text-xs border border-emerald-500/80 shadow transition-all cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 bg-[#00B84B] hover:bg-[#16A34A] text-white rounded-xl font-black text-[10px] sm:text-xs border border-[#86EFAC] shadow-sm transition-all cursor-pointer"
               title="Ana Sayfaya Dön"
             >
               <Home className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export const XOXGame: React.FC<XOXGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="p-1 sm:p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 active:bg-slate-950 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer shadow-sm"
+              className="p-1 sm:p-1.5 rounded-xl bg-white/95 hover:bg-[#DBEAFE] border-2 border-[#93C5FD] text-[#1D4ED8] transition cursor-pointer shadow-xs"
               title="Sonraki Etkinlik"
             >
               <ChevronRight className="w-4 h-4" />
@@ -360,221 +360,218 @@ export const XOXGame: React.FC<XOXGameProps> = ({
         <button
           onClick={resetAll}
           title="Tüm Skorları Sıfırla"
-          className="group relative w-7 h-7 sm:w-8 sm:h-8 aspect-square transition-all transform hover:scale-110 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)] shrink-0"
+          className="group relative w-7 h-7 sm:w-8 sm:h-8 aspect-square transition-all transform hover:scale-110 active:scale-95 flex items-center justify-center cursor-pointer filter drop-shadow-[0_2px_4px_rgba(15,23,42,0.2)] shrink-0"
         >
-          <img 
-            src="/tekrar.webp" 
-            alt="Tüm Skorları Sıfırla" 
-            className="w-full h-full object-contain pointer-events-none" 
+          <img
+            src="/tekrar.webp"
+            alt="Tüm Skorları Sıfırla"
+            className="w-full h-full object-contain pointer-events-none"
           />
         </button>
       </div>
 
-      {/* Main Content Container - Fits viewport seamlessly without vertical cutoff */}
-      <div className="w-full max-w-md flex-1 min-h-0 flex flex-col items-center justify-center py-0.5 gap-1 sm:gap-1.5 z-10">
-        
-        {/* Game Mode & Difficulty Controls */}
-        <div className="w-full flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/95 p-1 sm:p-1.5 rounded-xl border border-indigo-500/40 shadow-md shrink-0">
-          {/* PVP / PVE Toggle */}
-          <div className="flex rounded-lg bg-slate-950 p-0.5 border border-white/10 shrink-0">
-            <button
-              onClick={() => {
-                setGameMode('pve');
-                resetRound();
-              }}
-              className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
-                gameMode === 'pve'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Bot size={12} />
-              <span>Robot'a Karşı</span>
-            </button>
-            <button
-              onClick={() => {
-                setGameMode('pvp');
-                resetRound();
-              }}
-              className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
-                gameMode === 'pvp'
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Users size={12} />
-              <span>2 Kişilik</span>
-            </button>
-          </div>
-
-          {/* Bot Difficulty (Visible only in PVE) */}
-          {gameMode === 'pve' && (
-            <div className="flex rounded-lg bg-slate-950 p-0.5 border border-white/10 shrink-0">
-              {(['easy', 'medium', 'hard'] as Difficulty[]).map(d => (
-                <button
-                  key={d}
-                  onClick={() => {
-                    setDifficulty(d);
-                    resetRound();
-                  }}
-                  className={`px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold capitalize transition-all cursor-pointer ${
-                    difficulty === d
-                      ? d === 'hard'
-                        ? 'bg-red-600 text-white shadow-md'
-                        : d === 'medium'
-                        ? 'bg-amber-500 text-slate-950 shadow-md'
-                        : 'bg-emerald-600 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {d === 'easy' ? 'Kolay' : d === 'medium' ? 'Orta' : '👑 Zor'}
-                </button>
-              ))}
+      {/* Main Content Container */}
+      <div className="w-full max-w-md flex-1 min-h-0 flex flex-col items-center justify-center py-1 gap-1.5 sm:gap-2 z-10">
+        <div className="w-full rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-2.5 sm:p-3.5 flex flex-col items-center gap-2">
+          {/* Game Mode & Difficulty Controls */}
+          <div className="w-full flex flex-wrap items-center justify-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#BFDBFE] shadow-xs shrink-0">
+            {/* PVP / PVE Toggle */}
+            <div className="flex rounded-xl bg-[#F3F8FF] p-0.5 border border-[#BFDBFE] shrink-0">
+              <button
+                onClick={() => {
+                  setGameMode('pve');
+                  resetRound();
+                }}
+                className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
+                  gameMode === 'pve'
+                    ? 'bg-[#1A73F8] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-[#1D4ED8]'
+                }`}
+              >
+                <Bot size={12} />
+                <span>Robot'a Karşı</span>
+              </button>
+              <button
+                onClick={() => {
+                  setGameMode('pvp');
+                  resetRound();
+                }}
+                className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 cursor-pointer ${
+                  gameMode === 'pvp'
+                    ? 'bg-[#FF6B00] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-[#EA580C]'
+                }`}
+              >
+                <Users size={12} />
+                <span>2 Kişilik</span>
+              </button>
             </div>
-          )}
 
-          {/* Math Challenge Toggle */}
-          <button
-            onClick={() => {
-              setMathChallengeEnabled(prev => !prev);
-              triggerSound('click');
-            }}
-            className={`px-2 py-0.5 sm:py-1 rounded-lg text-[9px] sm:text-[11px] font-black border transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
-              mathChallengeEnabled
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-300 shadow-md ring-1 ring-purple-400/50'
-                : 'bg-slate-950/80 text-purple-300 border-purple-500/30 hover:bg-purple-950/40'
-            }`}
-          >
-            <Brain size={12} className={mathChallengeEnabled ? 'animate-bounce' : ''} />
-            <span>Matematik Sorulu</span>
-          </button>
-        </div>
-
-        {/* Score & Turn Banner */}
-        <div className="w-full grid grid-cols-3 gap-1.5 text-center shrink-0">
-          {/* Player X Card */}
-          <div className={`py-1 px-1.5 rounded-xl border transition-all ${
-            turn === 'X' && !winner
-              ? 'bg-cyan-950/90 border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] scale-102 ring-1 ring-cyan-400/30'
-              : 'bg-slate-900/90 border-cyan-800/40 opacity-85'
-          }`}>
-            <div className="flex items-center justify-center gap-1 text-cyan-400 text-[9px] sm:text-[11px] font-black">
-              <span>{gameMode === 'pve' ? 'Sen (X)' : '1. Oyuncu (X)'}</span>
-            </div>
-            <div className="text-lg sm:text-xl font-black text-white leading-tight">{scores.X}</div>
-            <div className="text-[8px] sm:text-[9px] font-bold text-cyan-300">Galibiyet</div>
-          </div>
-
-          {/* Draws / Status Card */}
-          <div className="py-1 px-1.5 rounded-xl bg-slate-900/90 border border-slate-700/50 flex flex-col justify-center items-center">
-            <div className="text-[9px] sm:text-[10px] font-bold text-slate-400">Beraberlik</div>
-            <div className="text-base sm:text-lg font-black text-slate-200 leading-tight">{scores.draws}</div>
-            {streak > 1 && (
-              <div className="text-[8px] sm:text-[9px] font-black text-amber-400 flex items-center gap-0.5">
-                <Flame size={10} className="fill-amber-400 text-amber-400" />
-                <span>{streak} Seri!</span>
+            {/* Bot Difficulty (Visible only in PVE) */}
+            {gameMode === 'pve' && (
+              <div className="flex rounded-xl bg-[#F3F8FF] p-0.5 border border-[#BFDBFE] shrink-0">
+                {(['easy', 'medium', 'hard'] as Difficulty[]).map(d => (
+                  <button
+                    key={d}
+                    onClick={() => {
+                      setDifficulty(d);
+                      resetRound();
+                    }}
+                    className={`px-1.5 sm:px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-black capitalize transition-all cursor-pointer ${
+                      difficulty === d
+                        ? d === 'hard'
+                          ? 'bg-rose-600 text-white shadow-xs'
+                          : d === 'medium'
+                          ? 'bg-[#FF6B00] text-white shadow-xs'
+                          : 'bg-[#00B84B] text-white shadow-xs'
+                        : 'text-slate-600 hover:text-[#14213D]'
+                    }`}
+                  >
+                    {d === 'easy' ? 'Kolay' : d === 'medium' ? 'Orta' : '👑 Zor'}
+                  </button>
+                ))}
               </div>
+            )}
+
+            {/* Math Challenge Toggle */}
+            <button
+              onClick={() => {
+                setMathChallengeEnabled(prev => !prev);
+                triggerSound('click');
+              }}
+              className={`px-2 py-0.5 sm:py-1 rounded-xl text-[9px] sm:text-[11px] font-black border transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
+                mathChallengeEnabled
+                  ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
+                  : 'bg-[#F3F8FF] text-purple-700 border-purple-200 hover:bg-purple-50'
+              }`}
+            >
+              <Brain size={12} className={mathChallengeEnabled ? 'animate-bounce' : ''} />
+              <span>Matematik Sorulu</span>
+            </button>
+          </div>
+
+          {/* Score & Turn Banner */}
+          <div className="w-full grid grid-cols-3 gap-1.5 text-center shrink-0">
+            {/* Player X Card */}
+            <div className={`py-1.5 px-1.5 rounded-2xl border-2 transition-all ${
+              turn === 'X' && !winner
+                ? 'bg-[#EFF6FF] border-[#3B82F6] shadow-sm scale-102'
+                : 'bg-white border-slate-200 opacity-85'
+            }`}>
+              <div className="flex items-center justify-center gap-1 text-[#1D4ED8] text-[9px] sm:text-[11px] font-black">
+                <span>{gameMode === 'pve' ? 'Sen (X)' : '1. Oyuncu (X)'}</span>
+              </div>
+              <div className="text-lg sm:text-xl font-black text-[#14213D] leading-tight">{scores.X}</div>
+              <div className="text-[8px] sm:text-[9px] font-bold text-slate-500">Galibiyet</div>
+            </div>
+
+            {/* Draws / Status Card */}
+            <div className="py-1.5 px-1.5 rounded-2xl bg-white border-2 border-slate-200 flex flex-col justify-center items-center">
+              <div className="text-[9px] sm:text-[10px] font-bold text-slate-500">Beraberlik</div>
+              <div className="text-base sm:text-lg font-black text-[#14213D] leading-tight">{scores.draws}</div>
+              {streak > 1 && (
+                <div className="text-[8px] sm:text-[9px] font-black text-[#EA580C] flex items-center gap-0.5">
+                  <Flame size={10} className="fill-[#FF6B00] text-[#FF6B00]" />
+                  <span>{streak} Seri!</span>
+                </div>
+              )}
+            </div>
+
+            {/* Player O Card */}
+            <div className={`py-1.5 px-1.5 rounded-2xl border-2 transition-all ${
+              turn === 'O' && !winner
+                ? 'bg-[#FFF8EE] border-[#F97316] shadow-sm scale-102'
+                : 'bg-white border-slate-200 opacity-85'
+            }`}>
+              <div className="flex items-center justify-center gap-1 text-[#C2410C] text-[9px] sm:text-[11px] font-black">
+                <span>{gameMode === 'pve' ? 'Robot (O)' : '2. Oyuncu (O)'}</span>
+              </div>
+              <div className="text-lg sm:text-xl font-black text-[#14213D] leading-tight">{scores.O}</div>
+              <div className="text-[8px] sm:text-[9px] font-bold text-slate-500">Galibiyet</div>
+            </div>
+          </div>
+
+          {/* Turn Indicator Message */}
+          <div className="h-5 flex items-center justify-center shrink-0">
+            {winner === 'X' ? (
+              <span className="text-xs sm:text-sm font-black text-[#1D4ED8] animate-pulse flex items-center gap-1">
+                🎉 {gameMode === 'pve' ? 'Tebrikler, Sen Kazandın!' : '1. Oyuncu (X) Kazandı!'}
+              </span>
+            ) : winner === 'O' ? (
+              <span className="text-xs sm:text-sm font-black text-[#EA580C] animate-pulse flex items-center gap-1">
+                👑 {gameMode === 'pve' ? 'Robot Kazandı!' : '2. Oyuncu (O) Kazandı!'}
+              </span>
+            ) : winner === 'draw' ? (
+              <span className="text-xs sm:text-sm font-black text-[#16A34A]">
+                🤝 Dostluk Kazandı! Berabere!
+              </span>
+            ) : (
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#14213D] flex items-center gap-1">
+                Sıra: <span className={turn === 'X' ? 'text-[#1D4ED8] font-black' : 'text-[#EA580C] font-black'}>
+                  {turn === 'X' ? (gameMode === 'pve' ? 'Senin Hamlen (X)' : '1. Oyuncu (X)') : (gameMode === 'pve' ? 'Robot Düşünüyor... (O)' : '2. Oyuncu (O)')}
+                </span>
+              </span>
             )}
           </div>
 
-          {/* Player O Card */}
-          <div className={`py-1 px-1.5 rounded-xl border transition-all ${
-            turn === 'O' && !winner
-              ? 'bg-amber-950/90 border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.4)] scale-102 ring-1 ring-amber-400/30'
-              : 'bg-slate-900/90 border-amber-800/40 opacity-85'
-          }`}>
-            <div className="flex items-center justify-center gap-1 text-amber-400 text-[9px] sm:text-[11px] font-black">
-              <span>{gameMode === 'pve' ? 'Robot (O)' : '2. Oyuncu (O)'}</span>
+          {/* 3x3 XOX Game Board */}
+          <div className="relative p-2 sm:p-2.5 rounded-2xl bg-white border-[2.5px] border-[#93C5FD] shadow-sm shrink-0">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+              {board.map((cell, idx) => {
+                const isWinningCell = winningLine?.includes(idx);
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => handleCellClick(idx)}
+                    disabled={Boolean(cell || winner || (gameMode === 'pve' && turn === 'O'))}
+                    className={`w-14 h-14 xs:w-16 xs:h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-3xl xs:text-4xl sm:text-4xl md:text-5xl transition-all transform cursor-pointer select-none ${
+                      cell === null
+                        ? 'bg-[#F3F8FF] hover:bg-[#DBEAFE] border-2 border-[#BFDBFE] hover:border-[#3B82F6] shadow-xs hover:scale-103 active:scale-95'
+                        : isWinningCell
+                        ? cell === 'X'
+                          ? 'bg-[#1A73F8] text-white border-[3px] border-[#93C5FD] shadow-md scale-105 animate-bounce'
+                          : 'bg-[#FF6B00] text-white border-[3px] border-[#FED7AA] shadow-md scale-105 animate-bounce'
+                        : cell === 'X'
+                        ? 'bg-[#DBEAFE] text-[#1D4ED8] border-2 border-[#3B82F6]'
+                        : 'bg-[#FFEDD5] text-[#C2410C] border-2 border-[#F97316]'
+                    }`}
+                  >
+                    {cell === 'X' && <span>X</span>}
+                    {cell === 'O' && <span>O</span>}
+                  </button>
+                );
+              })}
             </div>
-            <div className="text-lg sm:text-xl font-black text-white leading-tight">{scores.O}</div>
-            <div className="text-[8px] sm:text-[9px] font-bold text-amber-300">Galibiyet</div>
           </div>
-        </div>
 
-        {/* Turn Indicator Message */}
-        <div className="h-4 sm:h-5 flex items-center justify-center shrink-0">
-          {winner === 'X' ? (
-            <span className="text-xs sm:text-sm font-black text-cyan-400 animate-pulse flex items-center gap-1">
-              🎉 {gameMode === 'pve' ? 'Tebrikler, Sen Kazandın!' : '1. Oyuncu (X) Kazandı!'}
-            </span>
-          ) : winner === 'O' ? (
-            <span className="text-xs sm:text-sm font-black text-amber-400 animate-pulse flex items-center gap-1">
-              👑 {gameMode === 'pve' ? 'Robot Kazandı!' : '2. Oyuncu (O) Kazandı!'}
-            </span>
-          ) : winner === 'draw' ? (
-            <span className="text-xs sm:text-sm font-black text-yellow-300">
-              🤝 Dostluk Kazandı! Berabere!
-            </span>
-          ) : (
-            <span className="text-[10px] sm:text-xs font-extrabold text-slate-900 dark:text-slate-200 flex items-center gap-1 [text-shadow:0_1px_2px_rgba(255,255,255,0.7)] dark:[text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">
-              Sıra: <span className={turn === 'X' ? 'text-blue-600 dark:text-cyan-400 font-black' : 'text-amber-600 dark:text-amber-400 font-black'}>
-                {turn === 'X' ? (gameMode === 'pve' ? 'Senin Hamlen (X)' : '1. Oyuncu (X)') : (gameMode === 'pve' ? 'Robot Düşünüyor... (O)' : '2. Oyuncu (O)')}
-              </span>
-            </span>
-          )}
-        </div>
+          {/* Bottom Game Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 shrink-0 mt-0.5 z-10 w-full px-2">
+            {history.length > 0 && !winner && (
+              <button
+                onClick={undoMove}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#DBEAFE] text-[#1D4ED8] font-black text-[11px] sm:text-xs border border-[#BFDBFE] transition-all flex items-center gap-1 cursor-pointer shadow-xs"
+                title="Son hamleyi geri al"
+              >
+                <RotateCcw size={13} />
+                <span>Geri Al</span>
+              </button>
+            )}
 
-        {/* 3x3 XOX Game Board - Scaled to fit viewport without scrolling */}
-        <div className="relative p-1.5 sm:p-2.5 rounded-2xl bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 border-2 sm:border-3 border-indigo-500/50 shadow-[0_8px_25px_rgba(0,0,0,0.7),inset_0_2px_4px_rgba(255,255,255,0.2)] shrink-0">
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            {board.map((cell, idx) => {
-              const isWinningCell = winningLine?.includes(idx);
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleCellClick(idx)}
-                  disabled={Boolean(cell || winner || (gameMode === 'pve' && turn === 'O'))}
-                  className={`w-13 h-13 xs:w-15 xs:h-15 sm:w-17 sm:h-17 md:w-19 md:h-19 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-2xl xs:text-3xl sm:text-4xl md:text-5xl transition-all transform cursor-pointer select-none ${
-                    cell === null
-                      ? 'bg-slate-800/90 hover:bg-slate-700/90 border-2 border-slate-700 hover:border-indigo-400/80 shadow-md hover:scale-103 active:scale-95'
-                      : isWinningCell
-                      ? cell === 'X'
-                        ? 'bg-gradient-to-br from-cyan-400 to-blue-600 text-white border-3 border-white shadow-[0_0_20px_rgba(6,182,212,0.8)] scale-105 animate-bounce'
-                        : 'bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 border-3 border-white shadow-[0_0_20px_rgba(251,191,36,0.8)] scale-105 animate-bounce'
-                      : cell === 'X'
-                      ? 'bg-cyan-950/90 text-cyan-400 border-2 border-cyan-500/50 shadow-inner'
-                      : 'bg-amber-950/90 text-amber-400 border-2 border-amber-500/50 shadow-inner'
-                  }`}
-                >
-                  {cell === 'X' && (
-                    <span className="drop-shadow-[0_2px_8px_rgba(6,182,212,0.8)]">X</span>
-                  )}
-                  {cell === 'O' && (
-                    <span className="drop-shadow-[0_2px_8px_rgba(251,191,36,0.8)]">O</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Bottom Game Action Buttons - Streamlined and compact */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 shrink-0 mt-0.5 z-10 w-full px-2">
-          {history.length > 0 && !winner && (
             <button
-              onClick={undoMove}
-              className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] sm:text-xs border border-white/20 transition-all flex items-center gap-1 cursor-pointer shadow-md"
-              title="Son hamleyi geri al"
+              onClick={() => {
+                resetRound();
+                triggerSound('click');
+              }}
+              className="px-4 py-1.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-xs shadow-sm transition-all transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
             >
-              <RotateCcw size={13} />
-              <span>Geri Al</span>
+              <RotateCcw size={14} />
+              <span>Yeniden Oyna</span>
             </button>
-          )}
-
-          <button
-            onClick={() => {
-              resetRound();
-              triggerSound('click');
-            }}
-            className="px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white font-black text-[11px] sm:text-xs border-2 border-emerald-300 shadow-[0_4px_12px_rgba(16,185,129,0.4)] transition-all transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
-          >
-            <RotateCcw size={14} />
-            <span>Yeniden Oyna</span>
-          </button>
+          </div>
         </div>
       </div>
 
-      {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU - TEK SIRA (GENİŞ VE TAM SIĞAN) */}
+      {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU */}
       {students && onOpenRosterModal && (
         <div className="w-full max-w-[1850px] mx-auto shrink-0 z-20 px-1 sm:px-2 pb-0.5 mt-auto">
           <StudentAvatarDock
@@ -595,17 +592,17 @@ export const XOXGame: React.FC<XOXGameProps> = ({
 
       {/* Math Challenge Modal Overlay */}
       {mathQuestion && (
-        <div className="fixed inset-0 z-60 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="max-w-sm w-full bg-gradient-to-b from-indigo-900 to-slate-950 p-5 rounded-3xl border-3 border-amber-400 shadow-2xl text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-black uppercase mb-3 shadow-md">
+        <div className="fixed inset-0 z-60 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="max-w-sm w-full bg-white p-5 rounded-3xl border-[2.5px] border-[#3B82F6] shadow-2xl text-center flex flex-col items-center text-[#14213D]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-black uppercase mb-3 shadow-xs">
               <Brain size={15} />
               <span>Hamle İçin Hızlı İşlem!</span>
             </div>
 
-            <h3 className="text-3xl font-black text-amber-300 drop-shadow-md mb-2">
+            <h3 className="text-3xl font-black text-[#14213D] mb-2">
               {mathQuestion.text}
             </h3>
-            <p className="text-xs font-bold text-slate-300 mb-4">
+            <p className="text-xs font-bold text-slate-600 mb-4">
               Kareyi kapmak için doğru cevabı seç:
             </p>
 
@@ -614,7 +611,7 @@ export const XOXGame: React.FC<XOXGameProps> = ({
                 <button
                   key={i}
                   onClick={() => handleMathAnswer(opt)}
-                  className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white font-black text-xl border-2 border-indigo-400/50 hover:border-white shadow-lg transition-all transform active:scale-95 cursor-pointer"
+                  className="py-3 px-4 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xl shadow-sm transition-all transform active:scale-95 cursor-pointer"
                 >
                   {opt}
                 </button>
@@ -626,7 +623,7 @@ export const XOXGame: React.FC<XOXGameProps> = ({
                 setMathQuestion(null);
                 setPendingMoveIndex(null);
               }}
-              className="mt-4 text-xs font-bold text-slate-400 hover:text-slate-200 cursor-pointer"
+              className="mt-4 text-xs font-bold text-slate-500 hover:text-[#14213D] cursor-pointer"
             >
               Vazgeç
             </button>

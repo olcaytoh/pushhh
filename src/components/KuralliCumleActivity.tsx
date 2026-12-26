@@ -8,7 +8,9 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { GRADE_SENTENCES, SentenceData } from '../data/kuralliCumleData';
 import { speakTurkish } from '../utils/turkishSpeech';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 export type GradeLevel = 1 | 2 | 3 | 4;
 
@@ -30,1131 +32,6 @@ export interface KuralliCumleActivityProps {
   onQuestionAnswered?: (isCorrect: boolean, playerIndex?: number) => void;
   onGameCompleted?: (winnerPlayerIndex: number | null, playerCount: number) => void;
 }
-
-interface SentenceData {
-  id: string;
-  grade: GradeLevel;
-  themeTitle: string;
-  themeEmoji: string;
-  categoryTheme: 'nature' | 'animals' | 'space' | 'school' | 'robot';
-  themeGradient: string;
-  borderColor: string;
-  glowColor: string;
-  correctWords: string[];
-  punctuation: string;
-  didacticHint: string;
-  funFact: string;
-}
-
-const GRADE_SENTENCES: Record<GradeLevel, SentenceData[]> = {
-  // 1. SINIF: 3 KELİMEYE SAHİP CÜMLELER
-  1: [
-    {
-      id: "g1-1",
-      grade: 1,
-      themeTitle: "Elma Bahçesi",
-      themeEmoji: "🍎",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#2f0e14] via-[#45141e] to-[#2f0e14]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Ali", "elma", "yedi"],
-      punctuation: ".",
-      didacticHint: "Türkçe kurallı cümlelerde iş, oluş, hareket bildiren eylem (yüklem) cümlenin en sonunda yer alır. Bu cümlede 'yedi' kelimesi en sonda olmalıdır!",
-      funFact: "Elmalar C vitamini bakımından çok zengindir ve bize enerji verir!"
-    },
-    {
-      id: "g1-2",
-      grade: 1,
-      themeTitle: "Sevimli Kedi",
-      themeEmoji: "🐱",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Kedi", "süt", "içti"],
-      punctuation: ".",
-      didacticHint: "İşi yapan (Kedi) başta, yapılan hareket (içti) cümlenin en sonunda bulunur!",
-      funFact: "Kediler karanlıkta insanlardan yaklaşık 6 kat daha iyi görürler!"
-    },
-    {
-      id: "g1-3",
-      grade: 1,
-      themeTitle: "Pırıl Pırıl Sabah",
-      themeEmoji: "☀️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Güneş", "neşeyle", "doğdu"],
-      punctuation: ".",
-      didacticHint: "Hareket bildiren 'doğdu' eylemi cümlenin en sonunda yer almalıdır!",
-      funFact: "Güneş ışınları Dünya'mıza yaklaşık 8 dakikada ulaşır!"
-    },
-    {
-      id: "g1-4",
-      grade: 1,
-      themeTitle: "Kitap Sevgisi",
-      themeEmoji: "📖",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Ayşe", "kitap", "okudu"],
-      punctuation: ".",
-      didacticHint: "İşi yapan 'Ayşe' başta, yapılan eylem olan 'okudu' en sonda yer alır!",
-      funFact: "Her gün düzenli kitap okumak hayal gücünü ve hafızayı güçlendirir!"
-    },
-    {
-      id: "g1-5",
-      grade: 1,
-      themeTitle: "Mavi Gökyüzü",
-      themeEmoji: "🕊️",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#171138] via-[#241a52] to-[#171138]",
-      borderColor: "border-violet-400",
-      glowColor: "shadow-[0_0_20px_rgba(167,139,250,0.35)]",
-      correctWords: ["Kuşlar", "gökyüzünde", "uçtu"],
-      punctuation: ".",
-      didacticHint: "'uçtu' eylemi cümlenin yüklemidir ve kurallı cümlelerde en sonda yer alır!",
-      funFact: "Kuşların kemikleri hafif ve içi boş olduğu için gökyüzünde rahatça uçarlar!"
-    },
-    {
-      id: "g1-6",
-      grade: 1,
-      themeTitle: "Temiz Çevre",
-      themeEmoji: "🗑️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çöpleri", "çöpe", "atarım"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'atarım' cümlenin sonunda yer alır!",
-      funFact: "Çevremizi temiz tutmak hepimizin en önemli görevidir!"
-    },
-    {
-      id: "g1-7",
-      grade: 1,
-      themeTitle: "Hayvan Sevgisi",
-      themeEmoji: "🐾",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Hayvanları", "çok", "severim"],
-      punctuation: ".",
-      didacticHint: "'severim' eylemi cümlenin yüklemidir ve en sonda yer alır!",
-      funFact: "Hayvanlara sevgi ve şefkat göstermek dünyayı güzelleştirir!"
-    },
-    {
-      id: "g1-8",
-      grade: 1,
-      themeTitle: "Doğruluk",
-      themeEmoji: "⭐",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Herkese", "dürüst", "olurum"],
-      punctuation: ".",
-      didacticHint: "'dürüst olurum' ifadesi cümlenin sonunda olmalıdır!",
-      funFact: "Dürüstlük en güzel erdemdir ve bize saygınlık kazandırır!"
-    },
-    {
-      id: "g1-user-1",
-      grade: 1,
-      themeTitle: "Paylaşma Erdemi",
-      themeEmoji: "🧸",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Arkadaşımla", "oyuncaklarımı", "güzelce", "paylaşırım"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'paylaşırım' yüklemi kurallı cümlede en sonda yer alır!",
-      funFact: "Paylaşmak dostlukları pekiştirir ve insanı çok mutlu eder!"
-    },
-    {
-      id: "g1-user-2",
-      grade: 1,
-      themeTitle: "Düzenli Oda",
-      themeEmoji: "🛏️",
-      categoryTheme: 'school',
-      themeGradient: "from-[#111936] via-[#1b2654] to-[#111936]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      correctWords: ["Odamı", "akşamları", "düzenli", "topluyorum"],
-      punctuation: ".",
-      didacticHint: "İş bildiren 'topluyorum' kelimesi cümlenin en sonunda yer alır!",
-      funFact: "Düzenli bir oda zihnimizin dinlenmesini ve mutlu hissetmemizi sağlar!"
-    },
-    {
-      id: "g1-user-3",
-      grade: 1,
-      themeTitle: "Sınıf Kuralları",
-      themeEmoji: "👩‍🏫",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Öğretmenimi", "sınıfta", "sessizce", "dinlerim"],
-      punctuation: ".",
-      didacticHint: "Cümlede yapılan iş olan 'dinlerim' kelimesi yüklemdir ve en sonda yer alır!",
-      funFact: "Dersi dikkatle dinlemek bilgileri kalıcı ve kolay öğrenmemizi sağlar!"
-    },
-    {
-      id: "g1-user-4",
-      grade: 1,
-      themeTitle: "Yardımlaşma",
-      themeEmoji: "🤗",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Arkadaşıma", "yardım", "etmeyi", "severim"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'severim' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Yardımlaşmak ve dayanışma içinde olmak hem bizi hem çevremizi mutlu eder!"
-    },
-    {
-      id: "g1-user-5",
-      grade: 1,
-      themeTitle: "Güleryüzlü Selam",
-      themeEmoji: "🌅",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-orange-400",
-      glowColor: "shadow-[0_0_20px_rgba(249,115,22,0.35)]",
-      correctWords: ["Sabahları", "günaydın", "demeyi", "unutmam"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'unutmam' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Sabahları güler yüzle günaydın demek etrafımıza neşe yayar!"
-    },
-    {
-      id: "g1-user-6",
-      grade: 1,
-      themeTitle: "Nazik Davranış",
-      themeEmoji: "💖",
-      categoryTheme: 'school',
-      themeGradient: "from-[#331122] via-[#4d1933] to-[#331122]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Arkadaşımın", "kalbini", "asla", "kırmam"],
-      punctuation: ".",
-      didacticHint: "Cümlenin yüklemi olan 'kırmam' eylemi en sonda yer almalıdır!",
-      funFact: "Tatlı dilli olmak ve kalp kırmamak en güzel insanlık erdemidir!"
-    },
-    {
-      id: "g1-user-7",
-      grade: 1,
-      themeTitle: "Özür Dilemek",
-      themeEmoji: "🙏",
-      categoryTheme: 'school',
-      themeGradient: "from-[#111936] via-[#1b2654] to-[#111936]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      correctWords: ["Hata", "yapınca", "özür", "dilerim"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'özür dilerim' yüklemi cümlenin sonunda yer alır!",
-      funFact: "Hata yaptığımızda samimiyetle özür dilemek büyük bir olgunluktur!"
-    },
-    {
-      id: "g1-user-8",
-      grade: 1,
-      themeTitle: "Görgü Kuralları",
-      themeEmoji: "🚪",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2b1807] via-[#3f240b] to-[#2b1807]",
-      borderColor: "border-amber-500",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Kapıyı", "çalarak", "içeri", "girerim"],
-      punctuation: ".",
-      didacticHint: "Hareket bildiren 'girerim' yüklemi cümlenin en sonunda bulunmalıdır!",
-      funFact: "Kapıyı çalmak başkalarının haklarına ve mahremiyetine saygıdır!"
-    },
-    {
-      id: "g1-user-9",
-      grade: 1,
-      themeTitle: "Sağlık ve Temizlik",
-      themeEmoji: "🧼",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Yemekten", "önce", "ellerimi", "yıkarım"],
-      punctuation: ".",
-      didacticHint: "İş bildiren 'yıkarım' eylemi cümlenin en sonunda olmalıdır!",
-      funFact: "Elleri sabunla yıkamak mikroplardan korunmanın en etkili yoludur!"
-    },
-    {
-      id: "g1-user-10",
-      grade: 1,
-      themeTitle: "Sorumluluk Bilinci",
-      themeEmoji: "⏰",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2a1708] via-[#3d220c] to-[#2a1708]",
-      borderColor: "border-orange-400",
-      glowColor: "shadow-[0_0_20px_rgba(249,115,22,0.35)]",
-      correctWords: ["Görevlerimi", "zamanında", "yerine", "getiririm"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'yerine getiririm' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Sorumluluklarını zamanında yerine getirenler her zaman başarılı olurlar!"
-    },
-    {
-      id: "g1-user-11",
-      grade: 1,
-      themeTitle: "Hayvan Sevgisi",
-      themeEmoji: "🐾",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Hayvanları", "çok", "şefkatle", "severim"],
-      punctuation: ".",
-      didacticHint: "Duygu ve eylem bildiren 'severim' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Can dostlarımıza sevgi ve şefkat göstermek kalbimizi zenginleştirir!"
-    },
-    {
-      id: "g1-user-12",
-      grade: 1,
-      themeTitle: "Oyun Kuralları",
-      themeEmoji: "🎲",
-      categoryTheme: 'school',
-      themeGradient: "from-[#171138] via-[#241a52] to-[#171138]",
-      borderColor: "border-violet-400",
-      glowColor: "shadow-[0_0_20px_rgba(167,139,250,0.35)]",
-      correctWords: ["Arkadaşımın", "oyununa", "saygı", "duyarım"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'saygı duyarım' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Oyun oynarken kurallara uymak oyunu herkes için çok daha eğlenceli kılar!"
-    },
-    {
-      id: "g1-user-13",
-      grade: 1,
-      themeTitle: "Dürüstlük ve İzin",
-      themeEmoji: "🎒",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Başkalarının", "eşyalarını", "izinsiz", "almam"],
-      punctuation: ".",
-      didacticHint: "Cümlenin eylemi olan 'almam' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Bir eşyayı kullanmadan önce izin istemek büyük bir nezaket kuralıdır!"
-    },
-    {
-      id: "g1-user-14",
-      grade: 1,
-      themeTitle: "Doğa Dostu",
-      themeEmoji: "🌳",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çevreyi", "her", "zaman", "korurum"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'korurum' yüklemi cümlenin en sonunda yer alır!",
-      funFact: "Temiz ve yeşil bir çevre tüm canlıların yaşam kaynağıdır!"
-    },
-    {
-      id: "g1-user-15",
-      grade: 1,
-      themeTitle: "Tatlı Dil",
-      themeEmoji: "💬",
-      categoryTheme: 'school',
-      themeGradient: "from-[#331122] via-[#4d1933] to-[#331122]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Güzel", "sözler", "söylemeyi", "severim"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'severim' cümlenin en sonunda bulunmalıdır!",
-      funFact: "Tatlı dil yılanı deliğinden çıkarır, insanları birbirine sevdirir!"
-    },
-    {
-      id: "g1-user-16",
-      grade: 1,
-      themeTitle: "Sabır ve Sıra",
-      themeEmoji: "🧍",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Sıramı", "sabırla", "sessizce", "beklerim"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'beklerim' yüklemi cümlenin en sonunda yer alır!",
-      funFact: "Sıraya girmek ve sıramızı sabırla beklemek adaletin temelidir!"
-    },
-    {
-      id: "g1-user-17",
-      grade: 1,
-      themeTitle: "Birlikte Oyun",
-      themeEmoji: "⚽",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Arkadaşımla", "güzel", "oyunlar", "kurarım"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'kurarım' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Birlikte hayal kurup oyun oynamak arkadaşlıkları ömür boyu unutulmaz kılar!"
-    },
-    {
-      id: "g1-user-18",
-      grade: 1,
-      themeTitle: "Doğruluk ve Dürüstlük",
-      themeEmoji: "⭐",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Herkese", "karşı", "dürüst", "olurum"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'dürüst olurum' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Dürüst olmak insanların bize güvenmesini ve bizi çok sevmesini sağlar!"
-    },
-    {
-      id: "g1-user-19",
-      grade: 1,
-      themeTitle: "Temiz Çevre Bilinci",
-      themeEmoji: "🗑️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çöpleri", "her", "zaman", "çöpe", "atarım"],
-      punctuation: ".",
-      didacticHint: "Yapılan işi belirten 'atarım' yüklemi cümlenin en sonunda olmalıdır!",
-      funFact: "Çöpleri doğru yerlere atmak doğamızı ve canlıları korur!"
-    },
-    {
-      id: "g1-user-20",
-      grade: 1,
-      themeTitle: "Büyüklere Saygı",
-      themeEmoji: "🤝",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Büyüklere", "her", "zaman", "saygı", "duyarım"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'saygı duyarım' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Büyüklere saygı ve küçüklere sevgi toplumumuzu güzelleştirir!"
-    }
-  ],
-
-  // 2. SINIF: 4 KELİMEYE SAHİP CÜMLELER (20 ÖZEL ERDEM & ALIŞKANLIK CÜMLESİ DAHİL)
-  2: [
-    {
-      id: "g2-1",
-      grade: 2,
-      themeTitle: "Orman Macerası",
-      themeEmoji: "🐿️",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2b1807] via-[#3f240b] to-[#2b1807]",
-      borderColor: "border-amber-500",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Küçük", "sincap", "ceviz", "topladı"],
-      punctuation: ".",
-      didacticHint: "İşi yapan 'Küçük sincap' başta, yapılan işi belirten 'topladı' en sonda yer alır!",
-      funFact: "Sincaplar toprağa sakladıkları cevizleri unutarak yeni ağaçların büyümesine vesile olurlar!"
-    },
-    {
-      id: "g2-2",
-      grade: 2,
-      themeTitle: "Okul Bahçesi",
-      themeEmoji: "🏃",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çocuklar", "bahçede", "hızlıca", "koştu"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'koştu' kelimesi cümlenin sonunda bulunmalıdır!",
-      funFact: "Koşmak kalp sağlığımızı korur ve vücudumuzun mutluluk hormonu salgılamasını sağlar!"
-    },
-    {
-      id: "g2-3",
-      grade: 2,
-      themeTitle: "Çiçekli Balkon",
-      themeEmoji: "🌸",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#331122] via-[#4d1933] to-[#331122]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Annem", "balkondaki", "çiçekleri", "suladı"],
-      punctuation: ".",
-      didacticHint: "Cümlede yapılan işi bildiren 'suladı' kelimesi yüklemdir ve sonda yer almalıdır!",
-      funFact: "Çiçekler sabahın erken saatlerinde sulandığında suyu köklerine çok daha verimli çekerler!"
-    },
-    {
-      id: "g2-4",
-      grade: 2,
-      themeTitle: "Resim Atölyesi",
-      themeEmoji: "🎨",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2a1708] via-[#3d220c] to-[#2a1708]",
-      borderColor: "border-orange-400",
-      glowColor: "shadow-[0_0_20px_rgba(249,115,22,0.35)]",
-      correctWords: ["Can", "rengarenk", "resimler", "çizdi"],
-      punctuation: ".",
-      didacticHint: "Resmi yapan 'Can' başta, yapılan işi bildiren 'çizdi' yüklemi ise en sonda olmalıdır!",
-      funFact: "Resim yapmak el-göz koordinasyonunu ve yaratıcı düşünme becerilerini geliştirir!"
-    },
-    {
-      id: "g2-user-1",
-      grade: 2,
-      themeTitle: "Paylaşma Erdemi",
-      themeEmoji: "🧸",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Arkadaşımla", "oyuncaklarımı", "güzelce", "paylaşırım"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'paylaşırım' yüklemi kurallı cümlede en sonda yer alır!",
-      funFact: "Paylaşmak dostlukları pekiştirir ve insanı çok mutlu eder!"
-    },
-    {
-      id: "g2-user-2",
-      grade: 2,
-      themeTitle: "Düzenli Oda",
-      themeEmoji: "🛏️",
-      categoryTheme: 'school',
-      themeGradient: "from-[#111936] via-[#1b2654] to-[#111936]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      correctWords: ["Odamı", "akşamları", "düzenli", "topluyorum"],
-      punctuation: ".",
-      didacticHint: "İş bildiren 'topluyorum' kelimesi cümlenin en sonunda yer alır!",
-      funFact: "Düzenli bir oda zihnimizin dinlenmesini ve mutlu hissetmemizi sağlar!"
-    },
-    {
-      id: "g2-user-3",
-      grade: 2,
-      themeTitle: "Sınıf Kuralları",
-      themeEmoji: "👩‍🏫",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Öğretmenimi", "sınıfta", "sessizce", "dinlerim"],
-      punctuation: ".",
-      didacticHint: "Cümlede yapılan iş olan 'dinlerim' kelimesi yüklemdir ve en sonda yer alır!",
-      funFact: "Dersi dikkatle dinlemek bilgileri kalıcı ve kolay öğrenmemizi sağlar!"
-    },
-    {
-      id: "g2-user-4",
-      grade: 2,
-      themeTitle: "Yardımlaşma",
-      themeEmoji: "🤗",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Arkadaşıma", "yardım", "etmeyi", "severim"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'severim' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Yardımlaşmak ve dayanışma içinde olmak hem bizi hem çevremizi mutlu eder!"
-    },
-    {
-      id: "g2-user-5",
-      grade: 2,
-      themeTitle: "Güleryüzlü Selam",
-      themeEmoji: "🌅",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-orange-400",
-      glowColor: "shadow-[0_0_20px_rgba(249,115,22,0.35)]",
-      correctWords: ["Sabahları", "günaydın", "demeyi", "unutmam"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'unutmam' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Sabahları güler yüzle günaydın demek etrafımıza neşe yayar!"
-    },
-    {
-      id: "g2-user-6",
-      grade: 2,
-      themeTitle: "Nazik Davranış",
-      themeEmoji: "💖",
-      categoryTheme: 'school',
-      themeGradient: "from-[#331122] via-[#4d1933] to-[#331122]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Arkadaşımın", "kalbini", "asla", "kırmam"],
-      punctuation: ".",
-      didacticHint: "Cümlenin yüklemi olan 'kırmam' eylemi en sonda yer almalıdır!",
-      funFact: "Tatlı dilli olmak ve kalp kırmamak en güzel insanlık erdemidir!"
-    },
-    {
-      id: "g2-user-7",
-      grade: 2,
-      themeTitle: "Özür Dilemek",
-      themeEmoji: "🙏",
-      categoryTheme: 'school',
-      themeGradient: "from-[#111936] via-[#1b2654] to-[#111936]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      correctWords: ["Hata", "yapınca", "özür", "dilerim"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'özür dilerim' yüklemi cümlenin sonunda yer alır!",
-      funFact: "Hata yaptığımızda samimiyetle özür dilemek büyük bir olgunluktur!"
-    },
-    {
-      id: "g2-user-8",
-      grade: 2,
-      themeTitle: "Görgü Kuralları",
-      themeEmoji: "🚪",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2b1807] via-[#3f240b] to-[#2b1807]",
-      borderColor: "border-amber-500",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Kapıyı", "çalarak", "içeri", "girerim"],
-      punctuation: ".",
-      didacticHint: "Hareket bildiren 'girerim' yüklemi cümlenin en sonunda bulunmalıdır!",
-      funFact: "Kapıyı çalmak başkalarının haklarına ve mahremiyetine saygıdır!"
-    },
-    {
-      id: "g2-user-9",
-      grade: 2,
-      themeTitle: "Sağlık ve Temizlik",
-      themeEmoji: "🧼",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Yemekten", "önce", "ellerimi", "yıkarım"],
-      punctuation: ".",
-      didacticHint: "İş bildiren 'yıkarım' eylemi cümlenin en sonunda olmalıdır!",
-      funFact: "Elleri sabunla yıkamak mikroplardan korunmanın en etkili yoludur!"
-    },
-    {
-      id: "g2-user-10",
-      grade: 2,
-      themeTitle: "Sorumluluk Bilinci",
-      themeEmoji: "⏰",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2a1708] via-[#3d220c] to-[#2a1708]",
-      borderColor: "border-orange-400",
-      glowColor: "shadow-[0_0_20px_rgba(249,115,22,0.35)]",
-      correctWords: ["Görevlerimi", "zamanında", "yerine", "getiririm"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'yerine getiririm' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Sorumluluklarını zamanında yerine getirenler her zaman başarılı olurlar!"
-    },
-    {
-      id: "g2-user-11",
-      grade: 2,
-      themeTitle: "Hayvan Sevgisi",
-      themeEmoji: "🐾",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Hayvanları", "çok", "şefkatle", "severim"],
-      punctuation: ".",
-      didacticHint: "Duygu ve eylem bildiren 'severim' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Can dostlarımıza sevgi ve şefkat göstermek kalbimizi zenginleştirir!"
-    },
-    {
-      id: "g2-user-12",
-      grade: 2,
-      themeTitle: "Oyun Kuralları",
-      themeEmoji: "🎲",
-      categoryTheme: 'school',
-      themeGradient: "from-[#171138] via-[#241a52] to-[#171138]",
-      borderColor: "border-violet-400",
-      glowColor: "shadow-[0_0_20px_rgba(167,139,250,0.35)]",
-      correctWords: ["Arkadaşımın", "oyununa", "saygı", "duyarım"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'saygı duyarım' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Oyun oynarken kurallara uymak oyunu herkes için çok daha eğlenceli kılar!"
-    },
-    {
-      id: "g2-user-13",
-      grade: 2,
-      themeTitle: "Dürüstlük ve İzin",
-      themeEmoji: "🎒",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Başkalarının", "eşyalarını", "izinsiz", "almam"],
-      punctuation: ".",
-      didacticHint: "Cümlenin eylemi olan 'almam' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Bir eşyayı kullanmadan önce izin istemek büyük bir nezaket kuralıdır!"
-    },
-    {
-      id: "g2-user-14",
-      grade: 2,
-      themeTitle: "Doğa Dostu",
-      themeEmoji: "🌳",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çevreyi", "her", "zaman", "korurum"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'korurum' yüklemi cümlenin en sonunda yer alır!",
-      funFact: "Temiz ve yeşil bir çevre tüm canlıların yaşam kaynağıdır!"
-    },
-    {
-      id: "g2-user-15",
-      grade: 2,
-      themeTitle: "Tatlı Dil",
-      themeEmoji: "💬",
-      categoryTheme: 'school',
-      themeGradient: "from-[#331122] via-[#4d1933] to-[#331122]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Güzel", "sözler", "söylemeyi", "severim"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'severim' cümlenin en sonunda bulunmalıdır!",
-      funFact: "Tatlı dil yılanı deliğinden çıkarır, insanları birbirine sevdirir!"
-    },
-    {
-      id: "g2-user-16",
-      grade: 2,
-      themeTitle: "Sabır ve Sıra",
-      themeEmoji: "🧍",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Sıramı", "sabırla", "sessizce", "beklerim"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'beklerim' yüklemi cümlenin en sonunda yer alır!",
-      funFact: "Sıraya girmek ve sıramızı sabırla beklemek adaletin temelidir!"
-    },
-    {
-      id: "g2-user-17",
-      grade: 2,
-      themeTitle: "Birlikte Oyun",
-      themeEmoji: "⚽",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Arkadaşımla", "güzel", "oyunlar", "kurarım"],
-      punctuation: ".",
-      didacticHint: "Eylem olan 'kurarım' kelimesi cümlenin sonunda olmalıdır!",
-      funFact: "Birlikte hayal kurup oyun oynamak arkadaşlıkları ömür boyu unutulmaz kılar!"
-    },
-    {
-      id: "g2-user-18",
-      grade: 2,
-      themeTitle: "Doğruluk ve Dürüstlük",
-      themeEmoji: "⭐",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Herkese", "karşı", "dürüst", "olurum"],
-      punctuation: ".",
-      didacticHint: "Yüklem olan 'dürüst olurum' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Dürüst olmak insanların bize güvenmesini ve bizi çok sevmesini sağlar!"
-    },
-    {
-      id: "g2-user-19",
-      grade: 2,
-      themeTitle: "Temiz Çevre Bilinci",
-      themeEmoji: "🗑️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çöpleri", "her", "zaman", "çöpe", "atarım"],
-      punctuation: ".",
-      didacticHint: "Yapılan işi belirten 'atarım' yüklemi cümlenin en sonunda olmalıdır!",
-      funFact: "Çöpleri doğru yerlere atmak doğamızı ve canlıları korur!"
-    },
-    {
-      id: "g2-user-20",
-      grade: 2,
-      themeTitle: "Büyüklere Saygı",
-      themeEmoji: "🤝",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Büyüklere", "her", "zaman", "saygı", "duyarım"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'saygı duyarım' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Büyüklere saygı ve küçüklere sevgi toplumumuzu güzelleştirir!"
-    }
-  ],
-
-  // 3. SINIF: 5 KELİMEYE SAHİP CÜMLELER
-  3: [
-    {
-      id: "g3-user-1",
-      grade: 3,
-      themeTitle: "Temiz Çevre Bilinci",
-      themeEmoji: "🗑️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Çöpleri", "her", "zaman", "çöpe", "atarım"],
-      punctuation: ".",
-      didacticHint: "Yapılan işi belirten 'atarım' yüklemi cümlenin en sonunda olmalıdır!",
-      funFact: "Çöpleri doğru yerlere atmak doğamızı ve canlıları korur!"
-    },
-    {
-      id: "g3-user-2",
-      grade: 3,
-      themeTitle: "Büyüklere Saygı",
-      themeEmoji: "🤝",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Büyüklere", "her", "zaman", "saygı", "duyarım"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'saygı duyarım' yüklemi cümlenin en sonunda bulunur!",
-      funFact: "Büyüklere saygı ve küçüklere sevgi toplumumuzu güzelleştirir!"
-    },
-    {
-      id: "g3-1",
-      grade: 3,
-      themeTitle: "Uzay Keşfi",
-      themeEmoji: "🚀",
-      categoryTheme: 'space',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Cesur", "astronot", "uzay", "gemisine", "bindi"],
-      punctuation: ".",
-      didacticHint: "Eylemi yapan 'Cesur astronot' cümlenin başında, yapılan eylem 'bindi' en sonda bulunmalıdır!",
-      funFact: "Astronotlar uzayda yerçekimi olmadığı için özel uzay giysileriyle hareket ederler!"
-    },
-    {
-      id: "g3-2",
-      grade: 3,
-      themeTitle: "Parkta Oyun",
-      themeEmoji: "🐕",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#0d2822] via-[#143a31] to-[#0d2822]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Yavru", "köpek", "sokakta", "top", "oynadı"],
-      punctuation: ".",
-      didacticHint: "'Yavru köpek' özne olarak başta, 'oynadı' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Köpeklerin koku alma duyusu insanlarınkinden binlerce kat daha güçlüdür!"
-    },
-    {
-      id: "g3-3",
-      grade: 3,
-      themeTitle: "Müzik Dersi",
-      themeEmoji: "🎵",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2c0f24] via-[#411635] to-[#2c0f24]",
-      borderColor: "border-fuchsia-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,114,182,0.35)]",
-      correctWords: ["Öğretmenimiz", "sınıfta", "yeni", "şarkı", "öğretti"],
-      punctuation: ".",
-      didacticHint: "İşi yapan 'Öğretmenimiz' başta, eylem 'öğretti' cümlenin sonunda olmalıdır!",
-      funFact: "Müzik dinlemek ve şarkı söylemek beynimizin iki yarım küresini birden çalıştırır!"
-    },
-    {
-      id: "g3-4",
-      grade: 3,
-      themeTitle: "Tarih Öncesi Orman",
-      themeEmoji: "🦖",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Yeşil", "dinozor", "ormanda", "meyveleri", "yedi"],
-      punctuation: ".",
-      didacticHint: "Cümlede yapılan iş olan 'yedi' kelimesi yüklemdir ve cümlenin sonunda yer alır!",
-      funFact: "Bazı otçul dinozorlar günde yüzlerce kilo yaprak ve meyve tüketebilirdi!"
-    },
-    {
-      id: "g3-5",
-      grade: 3,
-      themeTitle: "Karınca Yuvası",
-      themeEmoji: "🐜",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#1e1e24] via-[#2e2e38] to-[#1e1e24]",
-      borderColor: "border-stone-400",
-      glowColor: "shadow-[0_0_20px_rgba(168,162,158,0.35)]",
-      correctWords: ["Çalışkan", "karıncalar", "yuvalarına", "buğday", "taşıdı"],
-      punctuation: ".",
-      didacticHint: "Hareket bildiren 'taşıdı' eylemi kurallı cümle gereği en sona yerleştirilmelidir!",
-      funFact: "Karıncalar kendi vücut ağırlıklarının 20 katına kadar yük taşıyabilirler!"
-    },
-    {
-      id: "g3-6",
-      grade: 3,
-      themeTitle: "Sorumluluk Sevgisi",
-      themeEmoji: "📖",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Görevlerimi", "her", "gün", "zamanında", "yaparım"],
-      punctuation: ".",
-      didacticHint: "'yaparım' eylemi yüklem olarak cümlenin en sonunda yer alır!",
-      funFact: "Düzenli çalışan öğrenciler derslerinde her zaman başarılı olurlar!"
-    },
-    {
-      id: "g3-7",
-      grade: 3,
-      themeTitle: "Yıldız Gözlemi",
-      themeEmoji: "🔭",
-      categoryTheme: 'space',
-      themeGradient: "from-[#0d1630] via-[#132247] to-[#0d1630]",
-      borderColor: "border-cyan-400",
-      glowColor: "shadow-[0_0_20px_rgba(6,182,212,0.35)]",
-      correctWords: ["Gözlemci", "çocuklar", "gökyüzünde", "parlak", "yıldızları", "inceledi"],
-      punctuation: ".",
-      didacticHint: "Cümlenin eylemi olan 'inceledi' kelimesi yüklemdir ve en sonda olmalıdır!",
-      funFact: "Kutup Yıldızı kuzey yönünü gösterir ve geceleri yön bulmamıza yardımcı olur!"
-    },
-    {
-      id: "g3-8",
-      grade: 3,
-      themeTitle: "Meşe Ormanı",
-      themeEmoji: "🐿️",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#2f1c0a] via-[#43270e] to-[#2f1c0a]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Sevimli", "sincap", "meşe", "ağacına", "fındık", "sakladı"],
-      punctuation: ".",
-      didacticHint: "Yapılan işi bildiren 'sakladı' eylemi cümlenin en sonunda yer alır!",
-      funFact: "Sincaplar sakladıkları tohumların bir kısmını unuttukları için yeni ağaçların büyümesine vesile olurlar!"
-    },
-    {
-      id: "g3-9",
-      grade: 3,
-      themeTitle: "Kütüphane Düzeni",
-      themeEmoji: "📚",
-      categoryTheme: 'school',
-      themeGradient: "from-[#1c0d28] via-[#2d1440] to-[#1c0d28]",
-      borderColor: "border-purple-400",
-      glowColor: "shadow-[0_0_20px_rgba(168,85,247,0.35)]",
-      correctWords: ["Akıllı", "kütüphaneci", "raflardaki", "kitapları", "özenle", "dizdi"],
-      punctuation: ".",
-      didacticHint: "Cümlede iş bildiren 'dizdi' yüklemi kural gereği en sonda bulunmalıdır!",
-      funFact: "Dünyanın en eski kütüphanelerinden biri Anadolu'daki Efes Celsus Kütüphanesi'dir!"
-    },
-    {
-      id: "g3-10",
-      grade: 3,
-      themeTitle: "Ressamın Tuvali",
-      themeEmoji: "🎨",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2c0f24] via-[#411635] to-[#2c0f24]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Yetenekli", "ressam", "tuvale", "harika", "manzaralar", "çizdi"],
-      punctuation: ".",
-      didacticHint: "İş bildiren 'çizdi' yüklemi kurallı Türkçe cümlelerde en sonda yer alır!",
-      funFact: "Resim yapmak el-göz koordinasyonunu ve estetik bakış açısını geliştirir!"
-    },
-    {
-      id: "g3-11",
-      grade: 3,
-      themeTitle: "Karlı Zirve",
-      themeEmoji: "🏔️",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#081e28] via-[#0d2d3d] to-[#081e28]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Cesur", "dağcı", "karlı", "zirveye", "gururla", "tırmandı"],
-      punctuation: ".",
-      didacticHint: "'tırmandı' eylemi cümlenin yüklemidir ve en sona gelmelidir!",
-      funFact: "Türkiye'nin en yüksek dağı 5137 metre yüksekliğindeki Ağrı Dağı'dır!"
-    },
-    {
-      id: "g3-12",
-      grade: 3,
-      themeTitle: "Deniz Feneri",
-      themeEmoji: "🏮",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0a1b2c] via-[#0e2944] to-[#0a1b2c]",
-      borderColor: "border-teal-400",
-      glowColor: "shadow-[0_0_20px_rgba(20,184,166,0.35)]",
-      correctWords: ["Deniz", "feneri", "karanlıkta", "gemilere", "yol", "gösterdi"],
-      punctuation: ".",
-      didacticHint: "Eylem bildiren 'gösterdi' yüklemi cümlenin en sonunda yer alır!",
-      funFact: "Deniz fenerleri güçlü optik mercekler sayesinde kilometrelerce öteden görülebilir!"
-    }
-  ],
-
-  // 4. SINIF: 6-7 KELİMEYE SAHİP CÜMLELER
-  4: [
-    {
-      id: "g4-1",
-      grade: 4,
-      themeTitle: "Robot Fabrikası",
-      themeEmoji: "🤖",
-      categoryTheme: 'robot',
-      themeGradient: "from-[#08222a] via-[#0d3440] to-[#08222a]",
-      borderColor: "border-cyan-400",
-      glowColor: "shadow-[0_0_20px_rgba(6,182,212,0.35)]",
-      correctWords: ["Akıllı", "robot", "fabrikada", "parçaları", "başarıyla", "birleştirdi"],
-      punctuation: ".",
-      didacticHint: "Cümlenin yüklemi olan 'birleştirdi' kelimesi kurallı cümlelerde mutlaka en sonda olmalıdır!",
-      funFact: "Sanayi robotları milimetrenin binde biri hassasiyetle parça yerleştirebilir!"
-    },
-    {
-      id: "g4-2",
-      grade: 4,
-      themeTitle: "Derin Denizler",
-      themeEmoji: "🐬",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#0a1e38] via-[#0f2d54] to-[#0a1e38]",
-      borderColor: "border-blue-400",
-      glowColor: "shadow-[0_0_20px_rgba(59,130,246,0.35)]",
-      correctWords: ["Neşeli", "yunuslar", "masmavi", "denizde", "birlikte", "dans", "etti"],
-      punctuation: ".",
-      didacticHint: "'dans etti' birleşik eylemi cümlenin yüklemidir ve en sonda yer almalıdır!",
-      funFact: "Yunuslar ses dalgalarını kullanarak suyun altında nesneleri haritalandırabilirler!"
-    },
-    {
-      id: "g4-3",
-      grade: 4,
-      themeTitle: "Tohumdan Çınara",
-      themeEmoji: "🌱",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#0c2512] via-[#13381b] to-[#0c2512]",
-      borderColor: "border-green-400",
-      glowColor: "shadow-[0_0_20px_rgba(34,197,94,0.35)]",
-      correctWords: ["Bahçıvan", "özenle", "toprağa", "küçük", "fidanlar", "dikti"],
-      punctuation: ".",
-      didacticHint: "Eylemi yapan 'Bahçıvan' başta, yapılan işi bildiren 'dikti' yüklemi en sonda yer alır!",
-      funFact: "Tek bir meşe ağacı ömrü boyunca milyonlarca meşe palamudu üretebilir!"
-    },
-    {
-      id: "g4-4",
-      grade: 4,
-      themeTitle: "Okyanus Yolculuğu",
-      themeEmoji: "⛵",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#091b2c] via-[#0e2944] to-[#091b2c]",
-      borderColor: "border-teal-400",
-      glowColor: "shadow-[0_0_20px_rgba(20,184,166,0.35)]",
-      correctWords: ["Kaptan", "fırtınalı", "denizde", "gemisini", "güvenle", "limana", "yanaştırdı"],
-      punctuation: ".",
-      didacticHint: "Cümlenin yüklemi 'yanaştırdı' kelimesidir ve kurallı cümlelerde yüklem daima sonda yer alır!",
-      funFact: "Modern gemiler dev dalgalarda savrulmamak için akıllı jiroskopik dengeleyiciler kullanırlar!"
-    },
-    {
-      id: "g4-5",
-      grade: 4,
-      themeTitle: "Bilim Laboratuvarı",
-      themeEmoji: "🔬",
-      categoryTheme: 'school',
-      themeGradient: "from-[#180f33] via-[#271952] to-[#180f33]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(129,140,248,0.35)]",
-      correctWords: ["Meraklı", "bilim", "insanı", "laboratuvarda", "buluşlar", "yaptı"],
-      punctuation: ".",
-      didacticHint: "'yaptı' eylemi cümlenin yüklemidir ve kurallı cümle yapısında en sonda yer alır!",
-      funFact: "Tarihteki en büyük buluşların çoğu, bilim insanlarının bitmek bilmeyen merak duygusuyla ortaya çıkmıştır!"
-    },
-    {
-      id: "g4-6",
-      grade: 4,
-      themeTitle: "Paylaşma Erdemi",
-      themeEmoji: "🤝",
-      categoryTheme: 'school',
-      themeGradient: "from-[#0c243f] via-[#12365e] to-[#0c243f]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Arkadaşımla", "oyuncaklarımı", "her", "zaman", "güzelce", "paylaşırım"],
-      punctuation: ".",
-      didacticHint: "'paylaşırım' yüklemi kurallı cümlenin en sonunda bulunur!",
-      funFact: "Paylaşmak ve dostluk dünyayı güzelleştiren en değerli değerdir!"
-    },
-    {
-      id: "g4-7",
-      grade: 4,
-      themeTitle: "Mars Keşif Aracı",
-      themeEmoji: "🪐",
-      categoryTheme: 'space',
-      themeGradient: "from-[#2c0f1f] via-[#45142f] to-[#2c0f1f]",
-      borderColor: "border-rose-400",
-      glowColor: "shadow-[0_0_20px_rgba(244,63,94,0.35)]",
-      correctWords: ["Uzay", "aracı", "kızıl", "gezegen", "yüzeyine", "güvenle", "indi"],
-      punctuation: ".",
-      didacticHint: "Cümlenin eylemi olan 'indi' kelimesi yüklem olarak en sonda yer alır!",
-      funFact: "Mars yüzeyindeki robot kaşifler güneş panelleriyle elektrik enerjisi üretir!"
-    },
-    {
-      id: "g4-8",
-      grade: 4,
-      themeTitle: "Ekolojik Köprü",
-      themeEmoji: "🌉",
-      categoryTheme: 'nature',
-      themeGradient: "from-[#09221b] via-[#10352b] to-[#09221b]",
-      borderColor: "border-emerald-400",
-      glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      correctWords: ["Yaratıcı", "mimar", "orman", "yoluna", "yeşil", "köprü", "inşa", "etti"],
-      punctuation: ".",
-      didacticHint: "'inşa etti' birleşik eylemi yüklemdir ve cümlenin sonunda yer alır!",
-      funFact: "Yaban hayatı köprüleri geyiklerin ve ayıların otoyollardan güvenle geçmesini sağlar!"
-    },
-    {
-      id: "g4-9",
-      grade: 4,
-      themeTitle: "Kutup Macerası",
-      themeEmoji: "🐧",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#091b2c] via-[#0e2944] to-[#091b2c]",
-      borderColor: "border-sky-400",
-      glowColor: "shadow-[0_0_20px_rgba(56,189,248,0.35)]",
-      correctWords: ["Sevimli", "penguenler", "buzlu", "tepelerden", "denize", "doğru", "kaydı"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'kaydı' yüklemi kurallı cümle sonunda bulunur!",
-      funFact: "İmparator penguenler -50 derece soğukta bile birbirlerine sarılarak ısınırlar!"
-    },
-    {
-      id: "g4-10",
-      grade: 4,
-      themeTitle: "Tarihi Kazı",
-      themeEmoji: "🏺",
-      categoryTheme: 'school',
-      themeGradient: "from-[#2f2208] via-[#48330c] to-[#2f2208]",
-      borderColor: "border-amber-400",
-      glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      correctWords: ["Arkeologlar", "antik", "kentte", "binlerce", "yıllık", "eserler", "buldu"],
-      punctuation: ".",
-      didacticHint: "Cümlede iş bildiren 'buldu' yüklemi kurallı cümle gereği en sonda olmalıdır!",
-      funFact: "Göbeklitepe, insanlık tarihinin bilinen en eski anıtsal tapınak kompleksidir!"
-    },
-    {
-      id: "g4-11",
-      grade: 4,
-      themeTitle: "Yazılım Dünyası",
-      themeEmoji: "💻",
-      categoryTheme: 'robot',
-      themeGradient: "from-[#110e2e] via-[#1a1745] to-[#110e2e]",
-      borderColor: "border-indigo-400",
-      glowColor: "shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      correctWords: ["Genç", "mühendis", "okul", "için", "eğitici", "bir", "oyun", "geliştirdi"],
-      punctuation: ".",
-      didacticHint: "Cümlenin yüklemi olan 'geliştirdi' sözcüğü cümlenin sonunda yer alır!",
-      funFact: "Kodlama öğrenmek algoritmik düşünme ve problem çözme becerilerini geliştirir!"
-    },
-    {
-      id: "g4-12",
-      grade: 4,
-      themeTitle: "Mercan Resifi",
-      themeEmoji: "🤿",
-      categoryTheme: 'animals',
-      themeGradient: "from-[#081e28] via-[#0d2d3d] to-[#081e28]",
-      borderColor: "border-cyan-400",
-      glowColor: "shadow-[0_0_20px_rgba(6,182,212,0.35)]",
-      correctWords: ["Dalgıç", "rengarenk", "resiflerde", "nadir", "deniz", "canlılarını", "fotoğrafladı"],
-      punctuation: ".",
-      didacticHint: "Eylemi bildiren 'fotoğrafladı' yüklemi kurallı cümlede en sonda yer alır!",
-      funFact: "Mercan resifleri denizlerdeki canlı türlerinin yüzde yirmi beşine ev sahipliği yapar!"
-    }
-  ]
-};
 
 interface WordItem {
   id: string;
@@ -1292,8 +169,10 @@ export function checkSentenceCorrectness(
   const canonicalKey = c.join(' ');
   const rule = SENTENCE_RULES[canonicalKey];
 
-  const v = rule 
-    ? rule.verb.map(clean) 
+  const v = sentence.verbWords
+    ? sentence.verbWords.map(clean)
+    : rule
+    ? rule.verb.map(clean)
     : [clean(sentence.correctWords[sentence.correctWords.length - 1])];
 
   if (u.length >= v.length) {
@@ -1540,22 +419,22 @@ const multiCarFont = (text: string) =>
 
 const PLAYER_THEMES = {
   p1: {
-    panelBg: 'bg-[#3f161f]/90', border: 'border-rose-500/80', divider: 'border-rose-500/30',
-    dot: '🔴', nameText: 'text-rose-200', labelText: 'text-rose-200',
-    previewText: 'text-rose-100 border-rose-400/20',
-    btn: 'from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 border-rose-300',
+    panelBg: 'bg-[#F3F8FF]', border: 'border-[#3B82F6]', headerBorder: 'border-[#93C5FD]', divider: 'border-[#BFDBFE]',
+    dot: '🔵', nameText: 'text-[#1D4ED8]', labelText: 'text-[#1D4ED8]',
+    previewText: 'text-[#14213D] bg-white border-[#BFDBFE]',
+    btn: 'bg-[#1A73F8] hover:bg-[#155FE0] border-transparent shadow-[0_3px_0_rgba(29,78,216,0.55)]',
   },
   p2: {
-    panelBg: 'bg-[#132847]/90', border: 'border-sky-500/80', divider: 'border-sky-500/30',
-    dot: '🔵', nameText: 'text-sky-200', labelText: 'text-sky-200',
-    previewText: 'text-sky-100 border-sky-400/20',
-    btn: 'from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 border-sky-300',
+    panelBg: 'bg-[#FFF8EE]', border: 'border-[#F97316]', headerBorder: 'border-[#FDBA74]', divider: 'border-[#FED7AA]',
+    dot: '🟠', nameText: 'text-[#EA580C]', labelText: 'text-[#EA580C]',
+    previewText: 'text-[#14213D] bg-white border-[#FED7AA]',
+    btn: 'bg-[#FF6B00] hover:bg-[#EA580C] border-transparent shadow-[0_3px_0_rgba(234,88,12,0.55)]',
   },
   p3: {
-    panelBg: 'bg-[#0f2e20]/90', border: 'border-emerald-500/80', divider: 'border-emerald-500/30',
-    dot: '🟢', nameText: 'text-emerald-200', labelText: 'text-emerald-200',
-    previewText: 'text-emerald-100 border-emerald-400/20',
-    btn: 'from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 border-emerald-300',
+    panelBg: 'bg-[#F2FDF6]', border: 'border-[#16A34A]', headerBorder: 'border-[#86EFAC]', divider: 'border-[#BBF7D0]',
+    dot: '🟢', nameText: 'text-[#059669]', labelText: 'text-[#059669]',
+    previewText: 'text-[#14213D] bg-white border-[#BBF7D0]',
+    btn: 'bg-[#00B84B] hover:bg-[#00A140] border-transparent shadow-[0_3px_0_rgba(5,150,105,0.55)]',
   },
 } as const;
 
@@ -2158,15 +1037,15 @@ export const KuralliCumleActivity: React.FC<KuralliCumleActivityProps> = ({
               <button
                 key={gradeNum}
                 onClick={() => handleGradeChange(gradeNum)}
-                className={`relative px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center gap-1.5 shadow-md ${
+                className={`relative px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl font-black text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                   isGradeActive
-                    ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black shadow-lg shadow-amber-500/25 scale-105 border-2 border-white/60'
-                    : 'bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600/80'
+                    ? 'bg-[#1A73F8] text-white shadow-[0_3px_0_rgba(29,78,216,0.55)] scale-105 border-2 border-[#93C5FD]'
+                    : 'bg-white/95 hover:bg-[#EFF6FF] text-[#1D4ED8] border-2 border-[#BFDBFE] shadow-xs'
                 }`}
               >
                 <span>{gradeNum}. Sınıf</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  isGradeActive ? 'bg-slate-950/20 text-slate-900' : 'bg-slate-900/60 text-slate-300'
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                  isGradeActive ? 'bg-white/20 text-white' : 'bg-[#EFF6FF] text-[#1D4ED8]'
                 }`}>
                   {wordsCount} Kelime
                 </span>
@@ -2281,122 +1160,132 @@ export const KuralliCumleActivity: React.FC<KuralliCumleActivityProps> = ({
             }),
           ];
 
+          const cleanTheme = getCleanArithmeticTheme(0);
+
           return (
             <div className="w-full flex-1 flex flex-col items-center justify-between max-w-5xl mx-auto min-h-0 overflow-hidden px-1 sm:px-2 py-0.5">
-              <main className="flex-1 w-full flex flex-col items-center justify-between gap-1 sm:gap-1.5 min-h-0 overflow-hidden py-0.5">
-              
-                {/* Cümle Kartı Başlığı & Geri Sayım Sayacı */}
-                <div className="flex items-center gap-2 sm:gap-3 bg-black/60 px-3 sm:px-4 py-0.5 rounded-xl border border-white/15 shadow-sm shrink-0">
-                  <span className="text-base sm:text-lg">{currentSentence.themeEmoji}</span>
-                  <span className="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide">
-                    {currentSentence.themeTitle}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    ({currentSentenceIndex + 1} / {currentGradeSentences.length})
-                  </span>
-                  {/* 100s Geri Sayım Sayacı */}
-                  <div className={`border rounded-lg px-2 py-0.5 flex items-center gap-1 font-mono font-black text-xs shrink-0 transition-all ${
-                    singleTimeLeft <= 3 
-                      ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                      : 'bg-[#080e1d] border-slate-700 text-slate-200'
-                  }`}>
-                    <span className="text-xs">⏱️</span>
-                    <span>{singleTimeLeft}s</span>
-                  </div>
-                </div>
-
-                {/* Kelimeler & Tren Alanı */}
-                <div className={`w-full flex-1 min-h-0 p-2 sm:p-2.5 rounded-2xl bg-gradient-to-b ${currentSentence.themeGradient} border-2 ${currentSentence.borderColor} ${currentSentence.glowColor} shadow-xl flex flex-col items-center justify-between gap-1 overflow-hidden transition-all ${
+              <main className="flex-1 w-full flex flex-col items-center justify-between min-h-0 overflow-hidden py-0.5">
+                {/* Zihinden Toplama Standart Kart */}
+                <div className={`w-full flex-1 min-h-0 rounded-2xl sm:rounded-3xl ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col justify-between overflow-hidden transition-all ${
                   showErrorShake ? 'animate-shake' : ''
                 }`}>
-                  {/* Bilgilendirme */}
-                  <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/40 border border-amber-400/40 text-[10px] sm:text-xs font-bold text-amber-200 text-center shrink-0">
-                    <img src={LOCOMOTIVE_IMG} alt="Lokomotif" className="w-5 h-auto object-contain inline-block" />
-                    <span>Vagonları sürükleyerek veya tıklayarak doğru sıraya diz!</span>
-                  </div>
-
-                  {/* TREN ARENASI: FitTrain ile kutuya otomatik sığdırılır, asla ekrandan taşmaz */}
-                  <FitTrain
-                    items={singleCarItems}
-                    className="w-full flex-1 min-h-0 my-0.5 border-2 border-amber-300/80 rounded-xl shadow-md bg-notebook-paper relative"
-                    gapX={0}
-                    maxScale={1.5}
-                  />
-
-                  {/* Önizleme Cümlesi */}
-                  <div className="w-full bg-black/50 border border-white/10 rounded-xl px-2.5 py-1 text-center shrink-0">
-                    <span className="text-[9px] sm:text-[10px] text-amber-300 uppercase tracking-widest block font-bold">
-                      Oluşturulan Cümle
-                    </span>
-                    <span className={`text-sm sm:text-base md:text-lg font-black ${
-                      isCorrect ? 'text-emerald-400' : 'text-white'
-                    }`}>
-                      "{assembledText}"
-                    </span>
-                  </div>
-
-                  {/* Kontrol Geri Bildirimi & Didaktik İpucu */}
-                  {feedbackMessage && (
-                    <div className={`w-full px-3 py-1.5 rounded-xl border text-xs sm:text-sm text-center font-bold animate-fade-in shrink-0 shadow-md ${
-                      feedbackMessage.type === 'success'
-                        ? 'bg-emerald-950/90 border-emerald-500/80 text-emerald-200'
-                        : 'bg-rose-950/90 border-rose-500/80 text-rose-200'
-                    }`}>
-                      {feedbackMessage.text}
+                  {/* Beyaz Üst Şerit */}
+                  <div className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0`}>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-lg sm:text-xl shrink-0">{currentSentence.themeEmoji}</span>
+                      <span className={`text-sm sm:text-base font-black ${cleanTheme.headerText} truncate`}>
+                        {currentSentence.themeTitle} · {currentSentenceIndex + 1}/{currentGradeSentences.length}
+                      </span>
                     </div>
-                  )}
 
-                  {/* Aksiyon Butonları */}
-                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button
-                      onClick={handleShuffle}
-                      className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-slate-600 transition"
-                      title="Kelimeleri Karıştır"
-                    >
-                      <Shuffle size={13} />
-                      <span>Karıştır</span>
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className={`rounded-full px-2.5 py-1 flex items-center gap-1 font-mono font-black text-xs sm:text-sm shrink-0 transition-all ${
+                        singleTimeLeft <= 3 
+                          ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse' 
+                          : 'bg-[#1E293B] text-white'
+                      }`}>
+                        <span className="text-xs">⏱️</span>
+                        <span>{singleTimeLeft}s</span>
+                      </div>
+                      <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2.5 py-0.5 flex flex-col items-center justify-center min-w-[46px] shadow-xs`}>
+                        <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                        <span className={`text-sm sm:text-base font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                          {gradeCompletedCount}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
-                    {!isCorrect ? (
-                      <button
-                        onClick={handleCheck}
-                        className="px-5 sm:px-6 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg border border-emerald-300 flex items-center gap-2 cursor-pointer transition active:scale-95"
-                      >
-                        <CheckCircle2 size={15} />
-                        <span>KONTROL ET</span>
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handleNextSentence}
-                        className="px-5 sm:px-6 py-1.5 sm:py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg border border-amber-200 flex items-center gap-2 cursor-pointer transition active:scale-95 animate-bounce"
-                      >
-                        <span>SONRAKİ CÜMLE</span>
-                        <ArrowRight size={15} />
-                      </button>
+                  {/* Orta Tren Alanı */}
+                  <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-between gap-1.5 p-2.5 sm:p-4 overflow-hidden">
+                    <div className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#BFDBFE] text-xs sm:text-sm font-black text-[#1D4ED8] text-center shrink-0">
+                      <img src={LOCOMOTIVE_IMG} alt="Lokomotif" className="w-5 h-auto object-contain inline-block" />
+                      <span>Vagonları sürükleyerek veya tıklayarak doğru sıraya diz!</span>
+                    </div>
+
+                    <FitTrain
+                      items={singleCarItems}
+                      className="w-full flex-1 min-h-0 my-0.5 border-2 border-[#BFDBFE] rounded-2xl bg-white relative"
+                      gapX={0}
+                      maxScale={1.5}
+                    />
+
+                    {/* Önizleme Cümlesi */}
+                    <div className="w-full bg-white border-2 border-[#BFDBFE] rounded-2xl px-3 py-1.5 text-center shrink-0 font-reading">
+                      <span className="text-[10px] sm:text-xs text-[#1D4ED8] uppercase tracking-wider block font-extrabold">
+                        Oluşturulan Cümle
+                      </span>
+                      <span className={`text-lg sm:text-xl md:text-2xl font-black ${
+                        isCorrect ? 'text-emerald-700' : 'text-[#14213D]'
+                      }`}>
+                        "{assembledText}"
+                      </span>
+                    </div>
+
+                    {/* Kontrol Geri Bildirimi & Didaktik İpucu */}
+                    {feedbackMessage && (
+                      <div className={`w-full px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm text-center font-bold animate-fade-in shrink-0 ${
+                        feedbackMessage.type === 'success'
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                          : 'bg-rose-50 border-rose-400 text-rose-900'
+                      }`}>
+                        {feedbackMessage.text}
+                      </div>
                     )}
-
-                    <button
-                      onClick={() => speakSentence(assembledText)}
-                      className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-slate-600 transition"
-                      title="Sesli Oku"
-                    >
-                      <Volume2 size={13} />
-                      <span>Dinle</span>
-                    </button>
                   </div>
 
-                  {/* Didaktik İpucu ve Eğlenceli Bilgi (Kompakt Tek Satır Izgara) */}
-                  <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-1 shrink-0">
-                    <div className="bg-amber-950/40 border border-amber-500/30 rounded-lg px-2 py-0.5 text-[11px] text-amber-200 flex items-center gap-1.5 truncate">
-                      <HelpCircle size={13} className="text-amber-400 shrink-0" />
-                      <span className="font-bold text-amber-300 shrink-0">Kural:</span>
-                      <span className="truncate">{currentSentence.didacticHint}</span>
+                  {/* Alt Beyaz Kontrol Şeridi */}
+                  <div className={`w-full bg-white border-t ${cleanTheme.divider} px-3 sm:px-5 py-2.5 flex flex-col items-center gap-2 shrink-0`}>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <button
+                        onClick={handleShuffle}
+                        className="px-3.5 py-2 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] rounded-xl font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer border border-[#93C5FD] transition"
+                        title="Kelimeleri Karıştır"
+                      >
+                        <Shuffle size={14} />
+                        <span>Karıştır</span>
+                      </button>
+
+                      {!isCorrect ? (
+                        <button
+                          onClick={handleCheck}
+                          className="px-7 sm:px-9 py-2.5 bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm sm:text-base rounded-xl shadow-[0_3px_0_rgba(29,78,216,0.55)] flex items-center gap-2 cursor-pointer transition active:scale-95"
+                        >
+                          <CheckCircle2 size={17} />
+                          <span>KONTROL ET</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleNextSentence}
+                          className="px-7 sm:px-9 py-2.5 bg-[#00B84B] hover:bg-[#00A140] text-white font-black text-sm sm:text-base rounded-xl shadow-[0_3px_0_rgba(5,150,105,0.55)] flex items-center gap-2 cursor-pointer transition active:scale-95"
+                        >
+                          <span>SONRAKİ CÜMLE</span>
+                          <ArrowRight size={17} />
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => speakSentence(assembledText)}
+                        className="px-3.5 py-2 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] rounded-xl font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer border border-[#93C5FD] transition"
+                        title="Sesli Oku"
+                      >
+                        <Volume2 size={14} />
+                        <span>Dinle</span>
+                      </button>
                     </div>
 
-                    <div className="bg-sky-950/40 border border-sky-500/30 rounded-lg px-2 py-0.5 text-[11px] text-sky-200 flex items-center gap-1.5 truncate">
-                      <Sparkles size={13} className="text-sky-400 shrink-0" />
-                      <span className="font-bold text-sky-300 shrink-0">İpucu:</span>
-                      <span className="truncate">{currentSentence.funFact}</span>
+                    <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div className="bg-[#F3F8FF] border border-[#BFDBFE] rounded-xl px-2.5 py-1 text-xs text-[#14213D] flex items-center gap-1.5 truncate">
+                        <HelpCircle size={14} className="text-[#1A73F8] shrink-0" />
+                        <span className="font-extrabold text-[#1D4ED8] shrink-0">Kural:</span>
+                        <span className="truncate font-semibold">{currentSentence.didacticHint}</span>
+                      </div>
+
+                      <div className="bg-[#F3F8FF] border border-[#BFDBFE] rounded-xl px-2.5 py-1 text-xs text-[#14213D] flex items-center gap-1.5 truncate">
+                        <Sparkles size={14} className="text-[#1A73F8] shrink-0" />
+                        <span className="font-extrabold text-[#1D4ED8] shrink-0">Bilgi:</span>
+                        <span className="truncate font-semibold">{currentSentence.funFact}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2410,12 +1299,12 @@ export const KuralliCumleActivity: React.FC<KuralliCumleActivityProps> = ({
           <main className="flex-1 min-h-[290px] w-full flex flex-col items-center gap-1.5 py-0.5">
             
             {/* Cümle Konusu Bilgi Şeridi */}
-            <div className="bg-black/60 px-3 py-0.5 rounded-2xl border border-white/20 flex items-center gap-2 shrink-0 max-w-full">
-              <span className="text-base">{currentSentence.themeEmoji}</span>
-              <span className="text-xs sm:text-sm font-black text-amber-300 uppercase whitespace-nowrap">
+            <div className="bg-white/95 px-3.5 py-1 rounded-2xl border-2 border-sky-200 flex items-center gap-2 shrink-0 max-w-full shadow-xs">
+              <span className="text-base sm:text-lg">{currentSentence.themeEmoji}</span>
+              <span className="text-xs sm:text-sm font-black text-sky-900 uppercase whitespace-nowrap">
                 {currentSentence.themeTitle}
               </span>
-              <span className="text-[10px] sm:text-xs text-slate-300 truncate">
+              <span className="text-xs sm:text-sm text-slate-600 font-semibold truncate">
                 — Cümleyi ilk kurup "KONTROL ET" butonuna basan kazanır!
               </span>
             </div>
@@ -2508,46 +1397,49 @@ export const KuralliCumleActivity: React.FC<KuralliCumleActivityProps> = ({
                 return (
                   <div
                     key={p.key}
-                    className={`flex-1 basis-0 min-w-0 min-h-0 rounded-2xl sm:rounded-3xl ${t.panelBg} border-2 ${
-                      roundWinner === p.key ? 'border-emerald-400 ring-4 ring-emerald-400/50' : t.border
-                    } p-1.5 sm:p-2 flex flex-col shadow-xl transition-all ${p.shake ? 'animate-shake' : ''}`}
+                    className={`flex-1 basis-0 min-w-0 min-h-0 rounded-2xl sm:rounded-3xl ${t.panelBg} border-[2.5px] ${
+                      roundWinner === p.key ? 'border-emerald-500 ring-4 ring-emerald-300/60' : t.border
+                    } flex flex-col shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden transition-all ${p.shake ? 'animate-shake' : ''}`}
                   >
-                    {/* OYUNCU BİLGİ VE SKOR ŞERİDİ */}
-                    <div className={`flex items-center justify-between gap-1 border-b ${t.divider} pb-1 shrink-0 h-8`}>
+                    {/* OYUNCU BEYAZ ÜST ŞERİT */}
+                    <div className={`flex items-center justify-between gap-1 bg-white border-b-2 ${t.headerBorder} px-3 py-1.5 shrink-0`}>
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-base sm:text-lg shrink-0">{t.dot}</span>
-                        <span className={`font-black ${t.nameText} text-xs sm:text-sm uppercase truncate`}>
+                        <span className="text-base shrink-0">{t.dot}</span>
+                        <span className={`font-black ${t.nameText} text-xs sm:text-sm truncate`}>
                           {p.student ? p.student.name : p.label}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <span className="font-black text-amber-300 text-xs sm:text-sm bg-black/40 px-1.5 py-0.5 rounded-lg border border-amber-400/30 whitespace-nowrap">
-                          {p.score} Puan
-                        </span>
-                        <div className="flex items-center gap-0.5 text-xs sm:text-sm">
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-0.5 text-xs">
                           {[0, 1, 2].map(i => (
                             <span key={i} className={i >= (MAX_MISTAKES - p.mistakes) ? 'opacity-30 grayscale' : ''}>
                               {i < (MAX_MISTAKES - p.mistakes) ? '❤️' : '❌'}
                             </span>
                           ))}
                         </div>
+                        <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2 py-0.5 flex flex-col items-center justify-center min-w-[40px]">
+                          <span className="text-[7px] font-black uppercase text-slate-500 leading-none">PUAN</span>
+                          <span className={`text-xs sm:text-sm font-black leading-tight ${t.nameText} tabular-nums`}>{p.score}</span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* TREN ARENASI: kutuya otomatik sığdırılır */}
-                    <FitTrain
-                      items={carItems}
-                      className="my-1 border-2 border-amber-300/80 rounded-2xl shadow-sm bg-notebook-paper-dense relative"
-                    />
+                    {/* TREN ARENASI */}
+                    <div className="flex-1 min-h-0 flex p-2">
+                      <FitTrain
+                        items={carItems}
+                        className="border-2 border-[#BFDBFE] rounded-2xl bg-white relative"
+                      />
+                    </div>
 
-                    {/* ÖNİZLEME VE KONTROL BUTONU */}
-                    <div className={`pt-1 border-t ${t.divider} flex flex-col gap-1 shrink-0`}>
-                      <div className={`bg-black/50 px-2 py-0.5 rounded-xl text-xs sm:text-sm font-bold text-center truncate border ${t.previewText}`}>
+                    {/* BEYAZ ALT ÖNİZLEME VE KONTROL ŞERİDİ */}
+                    <div className={`bg-white border-t ${t.divider} p-2 sm:p-2.5 flex flex-col gap-1.5 shrink-0`}>
+                      <div className={`px-2.5 py-1 rounded-xl text-sm sm:text-base font-black text-center truncate border-2 font-reading ${t.previewText}`}>
                         "{p.words.map(w => w.text).join(' ')}"
                       </div>
                       <button
                         onClick={() => handleMultiCheck(p.key)}
-                        className={`w-full py-1.5 sm:py-2 bg-gradient-to-r ${t.btn} text-white font-black text-xs sm:text-sm md:text-base rounded-xl sm:rounded-2xl shadow-lg border active:scale-95 cursor-pointer transition-all`}
+                        className={`w-full py-2 ${t.btn} text-white font-black text-xs sm:text-sm md:text-base rounded-xl border-2 active:scale-[0.98] cursor-pointer transition-all`}
                       >
                         ✓ KONTROL ET
                       </button>

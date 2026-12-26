@@ -714,18 +714,18 @@ export const KureGame: React.FC<KureGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-sky-100 via-cyan-50 to-slate-100 dark:from-[#071521] dark:via-[#0b2236] dark:to-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       <ActivityBackground theme="doga" />
 
       {/* ÜST KONTROL ÇUBUĞU */}
-      <header className="relative z-20 px-2 sm:px-5 py-1.5 sm:py-2 bg-slate-950/95 border-b border-cyan-400/30 flex items-center justify-between gap-2 shrink-0 shadow-md">
+      <header className="relative z-20 px-2 sm:px-5 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm">
         {/* SOL: GEZİNTİ & BAŞLIK */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -733,7 +733,7 @@ export const KureGame: React.FC<KureGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -741,7 +741,7 @@ export const KureGame: React.FC<KureGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#86EFAC] transition cursor-pointer shrink-0 shadow-xs"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -750,7 +750,7 @@ export const KureGame: React.FC<KureGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -759,14 +759,14 @@ export const KureGame: React.FC<KureGameProps> = ({
 
           <div className="flex flex-col min-w-0 ml-0.5">
             <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-black tracking-wide text-cyan-300 uppercase whitespace-nowrap">
+              <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
                 Küre
               </h1>
-              <span className="hidden sm:inline text-xs font-semibold text-slate-400 whitespace-nowrap">
+              <span className="hidden sm:inline text-xs font-bold text-slate-500 whitespace-nowrap">
                 · 7×7 Akıl ve Strateji Oyunu
               </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-slate-600 font-semibold hidden md:inline truncate">
               Rakip küreleri iki taşın arasına sıkıştır, 4 taş toplayan kazanır
             </span>
           </div>
@@ -774,7 +774,7 @@ export const KureGame: React.FC<KureGameProps> = ({
 
         {/* ORTA: 1 KİŞİLİK / 2 KİŞİLİK & ZORLUK */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => {
                 if (gameMode !== 'pve') {
@@ -783,10 +783,10 @@ export const KureGame: React.FC<KureGameProps> = ({
                   triggerSound('/click.mp3');
                 }
               }}
-              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 gameMode === 'pve'
-                  ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#1D4ED8]'
               }`}
             >
               <Bot size={14} />
@@ -801,10 +801,10 @@ export const KureGame: React.FC<KureGameProps> = ({
                   triggerSound('/click.mp3');
                 }
               }}
-              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 gameMode === 'pvp'
-                  ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#EA580C]'
               }`}
             >
               <Users size={14} />
@@ -814,7 +814,7 @@ export const KureGame: React.FC<KureGameProps> = ({
           </div>
 
           {gameMode === 'pve' && (
-            <div className="hidden md:flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700 text-xs">
+            <div className="hidden md:flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] text-xs">
               {(['easy', 'medium', 'hard'] as BotDifficulty[]).map(diff => (
                 <button
                   key={diff}
@@ -822,10 +822,10 @@ export const KureGame: React.FC<KureGameProps> = ({
                     setDifficulty(diff);
                     triggerSound('/click.mp3');
                   }}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-black transition-all whitespace-nowrap cursor-pointer ${
                     difficulty === diff
-                      ? 'bg-purple-500 text-white font-black'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#1A73F8] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-[#1D4ED8]'
                   }`}
                 >
                   {diff === 'easy' ? 'Kolay' : diff === 'medium' ? 'Orta' : 'Usta'}
@@ -839,7 +839,7 @@ export const KureGame: React.FC<KureGameProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => setShowRulesModal(true)}
-            className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-400/40 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+            className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] flex items-center gap-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap"
             title="Küre Oyunu Kuralları"
           >
             <HelpCircle size={16} />
@@ -849,7 +849,7 @@ export const KureGame: React.FC<KureGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0 || isBotThinking || winner !== null}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-200 border border-slate-700 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-35 disabled:cursor-not-allowed text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center transition cursor-pointer"
             title="Son Hamleyi Geri Al"
           >
             <Undo2 size={16} />
@@ -857,7 +857,7 @@ export const KureGame: React.FC<KureGameProps> = ({
 
           <button
             onClick={restartGame}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black flex items-center justify-center transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white font-black flex items-center justify-center transition cursor-pointer shadow-sm"
             title="Yeni Oyun"
           >
             <RotateCcw size={16} />
@@ -868,25 +868,25 @@ export const KureGame: React.FC<KureGameProps> = ({
       {/* ANA OYUN ALANI */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-between p-1.5 sm:p-2.5 overflow-hidden min-h-0 w-full max-w-5xl mx-auto gap-1.5">
         {/* SKOR & SIRA HUD ÇUBUĞU */}
-        <div className="w-full flex items-center justify-between gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-slate-950/92 border border-slate-800 shadow-lg shrink-0">
+        <div className="w-full flex items-center justify-between gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.14)] shrink-0">
           {/* OYUNCU 1: MOR */}
           <div
             className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl transition-all min-w-0 ${
               turn === 1 && winner === null
-                ? 'bg-purple-950/95 border-2 border-purple-400 shadow-[0_0_16px_rgba(168,85,247,0.45)]'
-                : 'bg-slate-900/70 border border-slate-800 text-slate-400'
+                ? 'bg-purple-50 border-2 border-purple-500 shadow-sm'
+                : 'bg-[#F8FAFC] border border-slate-200 text-slate-500'
             }`}
           >
-            <div className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-950 border-2 border-purple-200/90 shadow-md flex items-center justify-center shrink-0">
+            <div className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-950 border-2 border-purple-200 shadow-md flex items-center justify-center shrink-0">
               <div className="absolute top-1 left-1.5 w-2.5 h-1.5 rounded-full bg-white/65 -rotate-30" />
               <span className="text-xs sm:text-sm relative z-10">{p1Student?.avatar || ''}</span>
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs sm:text-sm text-white truncate max-w-[110px] sm:max-w-[150px]">
+                <span className="font-black text-xs sm:text-sm text-[#14213D] truncate max-w-[110px] sm:max-w-[150px]">
                   {p1Student ? p1Student.name : 'Mor'}
                 </span>
-                <span className="text-[11px] font-mono tabular-nums text-purple-300 font-bold">
+                <span className="text-[11px] font-mono tabular-nums text-purple-700 font-black">
                   · {scores.p1} set
                 </span>
               </div>
@@ -897,12 +897,12 @@ export const KureGame: React.FC<KureGameProps> = ({
                     key={slot}
                     className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border transition-all ${
                       slot < capturedBy[1]
-                        ? 'bg-gradient-to-br from-amber-300 via-orange-500 to-red-700 border-amber-200 shadow-sm scale-105'
-                        : 'bg-slate-900/90 border-slate-700'
+                        ? 'bg-gradient-to-br from-amber-300 via-orange-500 to-red-700 border-amber-400 shadow-sm scale-105'
+                        : 'bg-white border-slate-300'
                     }`}
                   />
                 ))}
-                <span className="text-[10px] sm:text-xs font-mono tabular-nums font-bold text-purple-200 ml-1">
+                <span className="text-[10px] sm:text-xs font-mono tabular-nums font-black text-purple-700 ml-1">
                   {capturedBy[1]}/4
                 </span>
               </div>
@@ -912,19 +912,19 @@ export const KureGame: React.FC<KureGameProps> = ({
           {/* ORTA: DURUM VE KURAL BİLDİRİMİ */}
           <div className="flex-1 flex flex-col items-center justify-center text-center px-1 min-w-0">
             {winner !== null ? (
-              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide">
-                <Trophy size={16} className="shrink-0" />
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#16A34A] uppercase tracking-wide">
+                <Trophy size={16} className="shrink-0 text-[#FF6B00]" />
                 <span className="truncate">
                   {winner === 1 ? p1Label : p2Label} Kazandı!
                 </span>
               </div>
             ) : ruleHint ? (
-              <div className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[11px] sm:text-xs font-bold max-w-md">
-                <AlertCircle size={14} className="shrink-0 text-amber-400" />
+              <div className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FFF8EE] border border-[#F97316] text-[#C2410C] text-[11px] sm:text-xs font-bold max-w-md">
+                <AlertCircle size={14} className="shrink-0 text-[#FF6B00]" />
                 <span className="line-clamp-2">{ruleHint}</span>
               </div>
             ) : isBotThinking ? (
-              <div className="text-xs sm:text-sm font-bold text-orange-300 flex items-center gap-1.5">
+              <div className="text-xs sm:text-sm font-black text-[#EA580C] flex items-center gap-1.5">
                 <Sparkles size={14} className="animate-spin shrink-0" />
                 <span>Bilgisayar hamlesini düşünüyor...</span>
               </div>
@@ -932,12 +932,12 @@ export const KureGame: React.FC<KureGameProps> = ({
               <div className="flex flex-col items-center">
                 <span
                   className={`text-xs sm:text-sm font-black tracking-wide ${
-                    turn === 1 ? 'text-purple-300' : 'text-orange-300'
+                    turn === 1 ? 'text-purple-700' : 'text-[#EA580C]'
                   }`}
                 >
                   Sıra: {turn === 1 ? p1Label : p2Label}
                 </span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-medium hidden sm:inline">
+                <span className="text-[10px] sm:text-xs text-slate-600 font-semibold hidden sm:inline">
                   {selectedPiece
                     ? 'Parlayan yuvaya tıkla (sıkıştırılan taş otomatik alınır)'
                     : 'Oynatmak istediğin kendi kürene tıkla'}
@@ -950,22 +950,22 @@ export const KureGame: React.FC<KureGameProps> = ({
           <div
             className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl transition-all min-w-0 ${
               turn === 2 && winner === null
-                ? 'bg-orange-950/95 border-2 border-orange-400 shadow-[0_0_16px_rgba(251,146,60,0.45)]'
-                : 'bg-slate-900/70 border border-slate-800 text-slate-400'
+                ? 'bg-[#FFF8EE] border-2 border-[#F97316] shadow-sm'
+                : 'bg-[#F8FAFC] border border-slate-200 text-slate-500'
             }`}
           >
             <div className="flex flex-col items-end min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono tabular-nums text-orange-300 font-bold">
+                <span className="text-[11px] font-mono tabular-nums text-[#C2410C] font-black">
                   {scores.p2} set ·
                 </span>
-                <span className="font-black text-xs sm:text-sm text-white truncate max-w-[110px] sm:max-w-[150px]">
+                <span className="font-black text-xs sm:text-sm text-[#14213D] truncate max-w-[110px] sm:max-w-[150px]">
                   {gameMode === 'pve' ? 'Bilgisayar' : (p2Student ? p2Student.name : 'Turuncu')}
                 </span>
               </div>
               {/* Alınan 4 Mor Taş Göstergesi */}
               <div className="flex items-center gap-1 mt-0.5" title="Alınan Mor Küreler">
-                <span className="text-[10px] sm:text-xs font-mono tabular-nums font-bold text-orange-200 mr-1">
+                <span className="text-[10px] sm:text-xs font-mono tabular-nums font-black text-[#C2410C] mr-1">
                   {capturedBy[2]}/4
                 </span>
                 {[0, 1, 2, 3].map(slot => (
@@ -973,14 +973,14 @@ export const KureGame: React.FC<KureGameProps> = ({
                     key={slot}
                     className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border transition-all ${
                       slot < capturedBy[2]
-                        ? 'bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-900 border-purple-200 shadow-sm scale-105'
-                        : 'bg-slate-900/90 border-slate-700'
+                        ? 'bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-900 border-purple-400 shadow-sm scale-105'
+                        : 'bg-white border-slate-300'
                     }`}
                   />
                 ))}
               </div>
             </div>
-            <div className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-amber-300 via-orange-500 to-red-800 border-2 border-orange-200/90 shadow-md flex items-center justify-center shrink-0">
+            <div className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-amber-300 via-orange-500 to-red-800 border-2 border-orange-200 shadow-md flex items-center justify-center shrink-0">
               <div className="absolute top-1 left-1.5 w-2.5 h-1.5 rounded-full bg-white/65 -rotate-30" />
               <span className="text-xs sm:text-sm relative z-10">
                 {gameMode === 'pve' ? '🤖' : (p2Student?.avatar || '')}
@@ -989,10 +989,10 @@ export const KureGame: React.FC<KureGameProps> = ({
           </div>
         </div>
 
-        {/* 7x7 TURKUAZ KÜRE OYUN TAHTASI (Referans Görseldeki Gerçek Kalıp Estetiği) */}
+        {/* 7x7 TURKUAZ KÜRE OYUN TAHTASI */}
         <div className="flex-1 flex items-center justify-center w-full min-h-0 py-0.5">
-          <div className="relative aspect-square w-full max-w-[min(66vh,490px)] sm:max-w-[min(69vh,530px)] p-2.5 sm:p-4 rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-br from-[#2ad1e8] via-[#12b4cc] to-[#088196] border-[4px] border-[#0a6b7d] shadow-[0_22px_50px_rgba(0,0,0,0.65),_inset_0_3px_6px_rgba(255,255,255,0.45),_inset_0_-6px_12px_rgba(4,54,66,0.5)] flex flex-col justify-between">
-            {/* Üst Koordinatlar + Turuncu Başlangıç Çizgisi Etiketi */}
+          <div className="relative aspect-square w-full max-w-[min(66vh,490px)] sm:max-w-[min(69vh,530px)] p-2.5 sm:p-4 rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-br from-[#2ad1e8] via-[#12b4cc] to-[#088196] border-[4px] border-[#0a6b7d] shadow-[0_14px_34px_rgba(15,23,42,0.28),_inset_0_3px_6px_rgba(255,255,255,0.45),_inset_0_-6px_12px_rgba(4,54,66,0.5)] flex flex-col justify-between">
+            {/* Üst Koordinatlar */}
             <div className="grid grid-cols-7 w-full text-center px-4 sm:px-5 pb-0.5">
               {COL_LABELS.map(col => (
                 <span
@@ -1016,14 +1016,12 @@ export const KureGame: React.FC<KureGameProps> = ({
 
               {/* 7×7 Oyuk Taş Yuvaları ve Kanal Deseni */}
               <div className="relative flex-1 rounded-2xl bg-[#109eb5]/80 p-1.5 sm:p-2 shadow-[inset_0_4px_12px_rgba(4,56,68,0.45)] border border-cyan-200/35">
-                {/* Arka plan SVG: Gerçek tahtadaki dikey ve çapraz hareket kanalları */}
                 <svg
                   className="absolute inset-0 w-full h-full pointer-events-none opacity-35"
                   viewBox="0 0 700 700"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  {/* Dikey ve çapraz yollar */}
                   {Array.from({ length: 7 }).map((_, idx) => {
                     const pos = idx * 100 + 50;
                     return (
@@ -1033,7 +1031,6 @@ export const KureGame: React.FC<KureGameProps> = ({
                       </g>
                     );
                   })}
-                  {/* Çapraz kanallar */}
                   {Array.from({ length: 6 }).map((_, r) =>
                     Array.from({ length: 6 }).map((__, c) => {
                       const x1 = c * 100 + 50;
@@ -1091,19 +1088,16 @@ export const KureGame: React.FC<KureGameProps> = ({
                                     : 'bg-gradient-to-b from-[#096e82] via-[#0c859c] to-[#1aa2ba] shadow-[inset_0_5px_9px_rgba(4,45,56,0.6),_0_1px_1px_rgba(255,255,255,0.45)]'
                           } ${isOwnMovable ? 'cursor-pointer' : isValidTarget ? 'cursor-pointer' : 'cursor-default'}`}
                         >
-                          {/* Son hamle başlangıç izi */}
                           {isLastFrom && cellVal === 0 && !isValidTarget && (
                             <span className="w-2.5 h-2.5 rounded-full bg-white/45 pointer-events-none" />
                           )}
 
-                          {/* Son turda alınan taş izi */}
                           {isLastCaptured && cellVal === 0 && !isValidTarget && (
                             <span className="text-xs sm:text-sm font-black text-rose-100/90 pointer-events-none">
                               ✕
                             </span>
                           )}
 
-                          {/* Geçerli Hamle Hedef İşareti */}
                           {isValidTarget && (
                             <div className="flex flex-col items-center justify-center pointer-events-none">
                               <span
@@ -1119,10 +1113,9 @@ export const KureGame: React.FC<KureGameProps> = ({
                             </div>
                           )}
 
-                          {/* MOR KÜRE TAŞI (Oyuncu 1) */}
                           {cellVal === 1 && (
                             <div
-                              className={`relative w-[86%] h-[86%] rounded-full bg-[radial-gradient(circle_at_32%_28%,#e879f9_0%,#9333ea_38%,#581c87_78%,#2e1065_100%)] shadow-[0_7px_12px_rgba(15,23,42,0.65),_inset_0_-4px_6px_rgba(0,0,0,0.45)] transition-transform duration-150 flex items-center justify-center ${
+                              className={`relative w-[86%] h-[86%] rounded-full bg-[radial-gradient(circle_at_32%_28%,#e879f9_0%,#9333ea_38%,#581c87_78%,#2e1065_100%)] shadow-[0_7px_12px_rgba(15,23,42,0.55),_inset_0_-4px_6px_rgba(0,0,0,0.45)] transition-transform duration-150 flex items-center justify-center ${
                                 isSelected
                                   ? 'scale-112 ring-3 ring-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.9)] -translate-y-0.5'
                                   : isCapturePreviewPiece
@@ -1134,16 +1127,14 @@ export const KureGame: React.FC<KureGameProps> = ({
                                         : ''
                               }`}
                             >
-                              {/* Parlak cam yansıması */}
                               <div className="absolute top-[14%] left-[18%] w-[36%] h-[22%] rounded-full bg-white/65 -rotate-28 blur-[0.5px] pointer-events-none" />
                               <div className="absolute bottom-[16%] right-[18%] w-[18%] h-[12%] rounded-full bg-fuchsia-300/35 pointer-events-none" />
                             </div>
                           )}
 
-                          {/* TURUNCU KÜRE TAŞI (Oyuncu 2 / Bilgisayar) */}
                           {cellVal === 2 && (
                             <div
-                              className={`relative w-[86%] h-[86%] rounded-full bg-[radial-gradient(circle_at_32%_28%,#fde047_0%,#f97316_36%,#c2410c_76%,#7c2d12_100%)] shadow-[0_7px_12px_rgba(15,23,42,0.65),_inset_0_-4px_6px_rgba(0,0,0,0.45)] transition-transform duration-150 flex items-center justify-center ${
+                              className={`relative w-[86%] h-[86%] rounded-full bg-[radial-gradient(circle_at_32%_28%,#fde047_0%,#f97316_36%,#c2410c_76%,#7c2d12_100%)] shadow-[0_7px_12px_rgba(15,23,42,0.55),_inset_0_-4px_6px_rgba(0,0,0,0.45)] transition-transform duration-150 flex items-center justify-center ${
                                 isSelected
                                   ? 'scale-112 ring-3 ring-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.9)] -translate-y-0.5'
                                   : isCapturePreviewPiece
@@ -1155,7 +1146,6 @@ export const KureGame: React.FC<KureGameProps> = ({
                                         : ''
                               }`}
                             >
-                              {/* Parlak cam yansıması */}
                               <div className="absolute top-[14%] left-[18%] w-[36%] h-[22%] rounded-full bg-white/70 -rotate-28 blur-[0.5px] pointer-events-none" />
                               <div className="absolute bottom-[16%] right-[18%] w-[18%] h-[12%] rounded-full bg-amber-200/35 pointer-events-none" />
                             </div>
@@ -1167,7 +1157,7 @@ export const KureGame: React.FC<KureGameProps> = ({
                 </div>
               </div>
 
-              {/* Sağ Kenar: Satır Numaraları (Referanstaki yön işareti estetiğiyle) */}
+              {/* Sağ Kenar: Satır Numaraları */}
               <div className="flex flex-col justify-around text-center shrink-0 w-3 sm:w-4 select-none">
                 {ROW_LABELS.map(row => (
                   <span key={row} className="text-[10px] sm:text-xs font-black text-cyan-950/75">
@@ -1191,21 +1181,21 @@ export const KureGame: React.FC<KureGameProps> = ({
           </div>
         </div>
 
-        {/* ALT BİLGİ ÇUBUĞU (Temiz metin, hap karmaşası yok) */}
-        <div className="w-full flex items-center justify-between text-[11px] sm:text-xs text-slate-300 font-medium px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 shrink-0">
+        {/* ALT BİLGİ ÇUBUĞU */}
+        <div className="w-full flex items-center justify-between text-[11px] sm:text-xs text-[#14213D] font-bold px-3 py-1.5 rounded-xl bg-white/95 border border-[#93C5FD] shadow-xs shrink-0">
           <div className="flex items-center gap-2 font-mono tabular-nums">
-            <span className="text-purple-300 font-bold">Mor: {p1Remaining} taş</span>
-            <span className="text-slate-600">·</span>
-            <span className="text-orange-300 font-bold">Turuncu: {p2Remaining} taş</span>
-            <span className="text-slate-600 hidden sm:inline">·</span>
-            <span className="text-slate-400 hidden sm:inline">Hamle: {moveCount}</span>
+            <span className="text-purple-700 font-black">Mor: {p1Remaining} taş</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-[#C2410C] font-black">Turuncu: {p2Remaining} taş</span>
+            <span className="text-slate-400 hidden sm:inline">·</span>
+            <span className="text-slate-600 hidden sm:inline">Hamle: {moveCount}</span>
           </div>
-          <span className="hidden md:inline text-slate-400">
+          <span className="hidden md:inline text-slate-600 font-semibold">
             İleri, geri veya çapraz 1 adım · Yatay hareket ve 4&apos;lü dizilim yasak
           </span>
           <button
             onClick={() => setShowRulesModal(true)}
-            className="text-cyan-300 hover:text-cyan-200 font-bold underline underline-offset-2 cursor-pointer"
+            className="text-[#1D4ED8] hover:text-[#1A73F8] font-black underline underline-offset-2 cursor-pointer"
           >
             Turnuva Kuralları
           </button>
@@ -1231,60 +1221,60 @@ export const KureGame: React.FC<KureGameProps> = ({
 
       {/* TAZOF KÜRE KURALLARI MODALI */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="max-w-lg w-full bg-slate-900 border-2 border-cyan-400/70 rounded-3xl p-5 shadow-2xl flex flex-col text-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-lg w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-2xl flex flex-col text-[#14213D] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-3 border-b border-[#BFDBFE] pb-3">
               <div>
-                <h2 className="text-base sm:text-lg font-black text-cyan-300">
+                <h2 className="text-base sm:text-lg font-black text-[#1D4ED8]">
                   Küre Oyunu Kuralları (TAZOF)
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 font-semibold mt-0.5">
                   7×7 Tahta · 7 Mor &amp; 7 Turuncu Küre · İlk Hamle Mor
                 </p>
               </div>
               <button
                 onClick={() => setShowRulesModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center font-bold cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed">
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-cyan-300 block mb-0.5">1. Amaç ve Kazanma</strong>
+            <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-700">
+              <div className="p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE]">
+                <strong className="text-[#1D4ED8] block mb-0.5">1. Amaç ve Kazanma</strong>
                 Rakibinin taşlarını yatay, dikey veya çapraz olarak kendi iki taşının arasına sıkıştırıp oyun dışı bırak! Toplam <strong>4 rakip taşı</strong> toplayan (veya rakibini hamlesiz bırakan) oyuncu kazanır.
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-emerald-300 block mb-0.5">2. Hareket Kuralları</strong>
+              <div className="p-3 rounded-2xl bg-[#F2FDF6] border border-[#86EFAC]">
+                <strong className="text-[#16A34A] block mb-0.5">2. Hareket Kuralları</strong>
                 Her turda 1 taş boş komşu yuvaya <strong>1 birim</strong> gider.
                 <br />• <strong>Başlangıç sırasındaki taşlar:</strong> Yalnızca ileri düz veya ileri çapraz gider.
                 <br />• <strong>Oyundaki diğer taşlar:</strong> İleri, geri veya çapraz gider.
                 <br />• <strong>Yatay hareket yasaktır:</strong> Sağa veya sola doğrudan hareket yapılamaz.
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-purple-300 block mb-0.5">3. Başlangıç Dizilimi ve Sırası Kısıtları</strong>
+              <div className="p-3 rounded-2xl bg-purple-50 border border-purple-200">
+                <strong className="text-purple-700 block mb-0.5">3. Başlangıç Dizilimi ve Sırası Kısıtları</strong>
                 • Oyun başında her oyuncunun <strong>6 taşı kendi başlangıç sırasında</strong>, <strong>1 taşı ise rakibin başlangıç sırasının köşesinde</strong> yer alır.
                 <br />• Başlangıç sırasından ayrılan bir taş <strong>bir daha kendi başlangıç sırasına dönemez</strong>.
                 <br />• Rakibin başlangıç sırasında aynı anda <strong>en fazla 1 taş</strong> bulundurulabilir.
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-amber-300 block mb-0.5">4. Dörtlü Yasağı</strong>
+              <div className="p-3 rounded-2xl bg-[#FFF8EE] border border-[#FDBA74]">
+                <strong className="text-[#C2410C] block mb-0.5">4. Dörtlü Yasağı</strong>
                 Kendi başlangıç sıran hariç herhangi bir yatay, dikey veya çapraz çizgide (aralarında boşluk veya rakip taş olsa bile) aynı renkten <strong>4 taş bulunamaz</strong>.
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/75 border border-slate-700">
-                <strong className="text-rose-300 block mb-0.5">5. Çoklu Sıkıştırma ve Araya Girme</strong>
+              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+                <strong className="text-rose-700 block mb-0.5">5. Çoklu Sıkıştırma ve Araya Girme</strong>
                 Hamlenle rakibin <strong>bir veya bitişik birden fazla taşını</strong> (yatay, dikey veya çapraz doğrultuda) kendi iki taşın arasında bırakırsan arada kalan <strong>tüm rakip taşlar</strong> anında alınır. Aynı hamlede birden fazla yönde sıkıştırma yapılırsa hepsi birden kazanılır. Ancak kendi isteğinle rakibin taşları arasına girersen taşın <strong>alınamaz</strong>, güvende kalırsın!
               </div>
             </div>
 
             <button
               onClick={() => setShowRulesModal(false)}
-              className="mt-4 w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm uppercase tracking-wide cursor-pointer transition-colors"
+              className="mt-4 w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm uppercase tracking-wide cursor-pointer transition-colors"
             >
               Anladım, Oyuna Başla
             </button>
@@ -1294,10 +1284,10 @@ export const KureGame: React.FC<KureGameProps> = ({
 
       {/* KAZANAN MODALI */}
       {winner !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="max-w-sm w-full bg-slate-950 border-2 border-cyan-400 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="max-w-sm w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
             <div
-              className={`w-16 h-16 rounded-full border-2 border-white shadow-lg flex items-center justify-center mb-3 ${
+              className={`w-16 h-16 rounded-full border-4 border-white shadow-lg flex items-center justify-center mb-3 ${
                 winner === 1
                   ? 'bg-gradient-to-br from-fuchsia-400 via-purple-600 to-indigo-900'
                   : 'bg-gradient-to-br from-amber-300 via-orange-500 to-red-800'
@@ -1306,36 +1296,36 @@ export const KureGame: React.FC<KureGameProps> = ({
               <Trophy size={32} className="text-white" />
             </div>
 
-            <span className="text-xs font-bold text-cyan-300 uppercase tracking-widest mb-1">
+            <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-widest mb-1">
               Oyun Bitti
             </span>
 
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1.5">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1.5">
               {winner === 1 ? p1Label : p2Label} Kazandı!
             </h3>
 
-            <p className="text-slate-300 text-xs sm:text-sm mb-4">
+            <p className="text-slate-600 font-semibold text-xs sm:text-sm mb-4">
               {winReason === 'no_moves'
                 ? 'Rakibinin oynayabileceği hiçbir hamle kalmadı!'
                 : `Rakibinin ${capturedBy[winner]} küresini sıkıştırarak ${moveCount} hamlede galibiyete ulaştı!`}
             </p>
 
-            <div className="w-full flex items-center justify-center gap-4 text-xs font-mono tabular-nums text-slate-300 mb-4 py-2 px-3 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-purple-300 font-bold">Mor: {capturedBy[1]}/4</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-orange-300 font-bold">Turuncu: {capturedBy[2]}/4</span>
+            <div className="w-full flex items-center justify-center gap-4 text-xs font-mono tabular-nums mb-4 py-2 px-3 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]">
+              <span className="text-purple-700 font-black">Mor: {capturedBy[1]}/4</span>
+              <span className="text-slate-400">|</span>
+              <span className="text-[#C2410C] font-black">Turuncu: {capturedBy[2]}/4</span>
             </div>
 
             <div className="flex items-center gap-2 w-full">
               <button
                 onClick={restartGame}
-                className="flex-1 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm cursor-pointer transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-sm cursor-pointer transition-colors"
               >
                 Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] font-black text-sm border border-[#BFDBFE] cursor-pointer transition-colors"
               >
                 Çıkış
               </button>

@@ -343,17 +343,17 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50 to-sky-100 text-slate-900"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       <ActivityBackground theme="doga" />
 
       {/* Top Bar */}
-      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-slate-950/95 border-b border-amber-400/30 flex items-center justify-between gap-2 shrink-0 shadow-md text-white">
+      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm text-[#14213D]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={18} />
@@ -361,7 +361,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title={isEn ? 'Back' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -369,7 +369,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shrink-0"
               title={isEn ? 'Home' : 'Ana Sayfaya Dön'}
             >
               <Home size={16} />
@@ -378,7 +378,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={18} />
@@ -386,10 +386,10 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           )}
 
           <div className="flex flex-col min-w-0 ml-1">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-amber-300 uppercase whitespace-nowrap">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
               {isEn ? 'Tower of Hanoi' : 'Hanoi Kulesi'}
             </h1>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden md:inline truncate">
               {isEn
                 ? 'Move all rings from A to C without placing a big ring on a small ring'
                 : 'Büyük halkayı küçüğün üstüne koymadan tüm kuleyi C çubuğuna taşı'}
@@ -398,7 +398,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
         </div>
 
         {/* Center Disk Selector */}
-        <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700 shrink-0">
+        <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] shrink-0">
           {([3, 4, 5, 6] as DiskCount[]).map((cnt) => {
             const stars = bestStars[cnt] || 0;
             return (
@@ -407,8 +407,8 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
                 onClick={() => resetGame(cnt)}
                 className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                   diskCount === cnt
-                    ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                    : 'text-[#475569] hover:text-[#1D4ED8]'
                 }`}
               >
                 <span>{cnt}</span>
@@ -418,8 +418,8 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
                     size={11}
                     className={
                       diskCount === cnt
-                        ? 'fill-slate-950 text-slate-950'
-                        : 'fill-amber-400 text-amber-400'
+                        ? 'fill-amber-300 text-amber-300'
+                        : 'fill-[#FF6B00] text-[#FF6B00]'
                     }
                   />
                 )}
@@ -433,7 +433,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           <button
             onClick={handleHint}
             disabled={solved}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] disabled:opacity-40 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title={isEn ? 'Show Optimal Next Move' : 'En İyi Hamle İpucu'}
           >
             <Lightbulb size={15} />
@@ -442,7 +442,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-40 text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Undo' : 'Geri Al'}
           >
             <Undo2 size={15} />
@@ -450,14 +450,14 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
           </button>
           <button
             onClick={() => resetGame()}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Reset' : 'Sıfırla'}
           >
             <RotateCcw size={15} />
           </button>
           <button
             onClick={() => setSoundEnabled((s) => !s)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600 transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -469,17 +469,17 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
         {/* Top Metrics Strip */}
         <div className="w-full max-w-[780px] flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="px-4 py-2 rounded-2xl bg-white/95 border-2 border-amber-200 shadow-sm flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase">
+            <div className="px-4 py-2 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-sm flex items-center gap-2">
+              <span className="text-xs font-black text-[#475569] uppercase">
                 {isEn ? 'Moves' : 'Hamle'}
               </span>
-              <span className="text-2xl font-black text-slate-900 tabular-nums">{moves}</span>
+              <span className="text-2xl font-black text-[#14213D] tabular-nums">{moves}</span>
             </div>
-            <div className="px-4 py-2 rounded-2xl bg-white/95 border-2 border-emerald-200 shadow-sm flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase">
+            <div className="px-4 py-2 rounded-2xl bg-[#F2FDF6]/95 border-[2.5px] border-[#16A34A] shadow-sm flex items-center gap-2">
+              <span className="text-xs font-black text-[#15803D] uppercase">
                 {isEn ? 'Minimum Goal' : 'En Az Hamle'}
               </span>
-              <span className="text-2xl font-black text-emerald-700 tabular-nums">{minMoves}</span>
+              <span className="text-2xl font-black text-[#15803D] tabular-nums">{minMoves}</span>
             </div>
           </div>
 
@@ -491,7 +491,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
                 <span>{errorMsg}</span>
               </div>
             ) : hintMove ? (
-              <div className="px-4 py-2 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-md flex items-center gap-2">
+              <div className="px-4 py-2 rounded-2xl bg-[#FF6B00] text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2">
                 <Lightbulb size={16} className="shrink-0" />
                 <span>
                   {isEn
@@ -500,7 +500,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
                 </span>
               </div>
             ) : (
-              <div className="px-4 py-2 rounded-2xl bg-white/85 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm shadow-sm">
+              <div className="px-4 py-2 rounded-2xl bg-white/95 border-2 border-[#93C5FD] text-[#14213D] font-bold text-xs sm:text-sm shadow-sm">
                 {selectedPeg !== null
                   ? isEn
                     ? 'Now tap a target peg to drop the ring.'
@@ -515,9 +515,9 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
 
         {/* Win Celebration Banner */}
         {solved && (
-          <div className="w-full max-w-[780px] rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white px-5 py-3 shadow-xl border-2 border-white/40 flex flex-wrap items-center justify-between gap-3">
+          <div className="w-full max-w-[780px] rounded-2xl bg-[#00B84B] text-white px-5 py-3 shadow-lg border-2 border-[#86EFAC] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Trophy className="w-7 h-7 text-amber-300 shrink-0" />
+              <Trophy className="w-7 h-7 text-amber-200 shrink-0" />
               <div>
                 <div className="font-black text-sm sm:text-base flex items-center gap-2">
                   {isEn ? 'Tower Completed!' : 'Kule Başarıyla Taşındı!'}
@@ -535,7 +535,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
                     ))}
                   </span>
                 </div>
-                <div className="text-xs text-emerald-100 font-semibold">
+                <div className="text-xs text-emerald-50 font-semibold">
                   {moves === minMoves
                     ? isEn
                       ? `Perfect score! Solved in the exact minimum ${minMoves} moves!`
@@ -549,14 +549,14 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => resetGame()}
-                className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
               >
                 {isEn ? 'Replay' : 'Tekrar Dene'}
               </button>
               {diskCount < 6 && (
                 <button
                   onClick={() => resetGame((diskCount + 1) as DiskCount)}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1.5"
                 >
                   <Sparkles size={15} />
                   {isEn ? `Try ${diskCount + 1} Rings` : `${diskCount + 1} Halkaya Geç`}
@@ -567,7 +567,7 @@ export const HanoiKulesiGame: React.FC<HanoiKulesiGameProps> = ({
         )}
 
         {/* Wooden Montessori Tower Stage */}
-        <section className="w-full max-w-[820px] flex-1 max-h-[430px] rounded-[32px] bg-white/90 backdrop-blur-sm border-2 border-amber-200/90 shadow-[0_18px_42px_rgba(120,53,15,0.14)] p-4 sm:p-7 flex flex-col justify-end">
+        <section className="w-full max-w-[820px] flex-1 max-h-[430px] rounded-[32px] bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-4 sm:p-7 flex flex-col justify-end">
           {/* 3 Interactive Peg Columns */}
           <div className="flex-1 grid grid-cols-3 gap-3 sm:gap-6 items-end pt-12">
             {([0, 1, 2] as PegIndex[]).map((pegIdx) => {

@@ -262,7 +262,7 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
     container.appendChild(renderer.domElement);
 
     // Subtle Ground Grid & Reflection Plane
-    const gridHelper = new THREE.GridHelper(16, 16, 0x3b82f6, 0x1e293b);
+    const gridHelper = new THREE.GridHelper(16, 16, 0x3b82f6, 0x93c5fd);
     gridHelper.position.y = -0.05;
     scene.add(gridHelper);
 
@@ -847,7 +847,7 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[220] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[220] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ GEOMETRİK AÇINIMLAR ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
@@ -856,8 +856,8 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
       <div className="flex-1 flex flex-col md:flex-row min-h-0 relative overflow-hidden">
         
         {/* LEFT COLUMN: SOLID SELECTOR BUTTONS (MATCHING SCREENSHOT LAYOUT) */}
-        <div className="w-full md:w-56 lg:w-64 bg-[#090f20]/95 backdrop-blur-md border-b md:border-b-0 md:border-r border-slate-800 p-2 sm:p-3 flex flex-row md:flex-col gap-1.5 sm:gap-2 shrink-0 overflow-x-auto md:overflow-y-auto z-20 shadow-lg">
-          <div className="hidden md:block text-[11px] font-black uppercase text-slate-400 tracking-wider mb-1 px-1">
+        <div className="w-full md:w-56 lg:w-64 bg-white/95 backdrop-blur-md border-b-2 md:border-b-0 md:border-r-2 border-[#93C5FD] p-2 sm:p-3 flex flex-row md:flex-col gap-1.5 sm:gap-2 shrink-0 overflow-x-auto md:overflow-y-auto z-20 shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
+          <div className="hidden md:block text-[11px] font-black uppercase text-[#1D4ED8] tracking-wider mb-1 px-1">
             Cisim Seçimi
           </div>
 
@@ -872,8 +872,8 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                 }}
                 className={`flex-shrink-0 md:w-full flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2 rounded-xl text-left border-2 transition-all cursor-pointer font-bold ${
                   isSelected
-                    ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white border-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.45)] scale-[1.02]'
-                    : 'bg-slate-900/90 text-slate-200 border-slate-700/80 hover:border-slate-500 hover:bg-slate-800/90'
+                    ? 'bg-[#1A73F8] hover:bg-[#155FE0] text-white border-[#1D4ED8] shadow-[0_4px_14px_rgba(26,115,248,0.35)] scale-[1.02]'
+                    : 'bg-[#F3F8FF] text-[#14213D] border-[#BFDBFE] hover:border-[#3B82F6] hover:bg-[#EFF6FF]'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -888,26 +888,26 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
           })}
 
           {/* Quick Actions at bottom of solid menu */}
-          <div className="hidden md:flex flex-col gap-1.5 mt-auto pt-3 border-t border-slate-800/80">
+          <div className="hidden md:flex flex-col gap-1.5 mt-auto pt-3 border-t border-[#BFDBFE]">
             <button
               onClick={handleResetView}
-              className="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full py-1.5 px-2 rounded-lg bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[11px] text-[#14213D] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <RotateCcw size={12} className="text-amber-400" />
+              <RotateCcw size={12} className="text-[#FF6B00]" />
               Bakış Açısını Sıfırla
             </button>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => handleZoom(-1.2)}
-                className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                className="flex-1 py-1.5 rounded-lg bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[11px] text-[#14213D] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
               >
-                <ZoomIn size={12} className="text-cyan-400" /> Yakın
+                <ZoomIn size={12} className="text-[#1A73F8]" /> Yakın
               </button>
               <button
                 onClick={() => handleZoom(1.2)}
-                className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                className="flex-1 py-1.5 rounded-lg bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[11px] text-[#14213D] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
               >
-                <ZoomOut size={12} className="text-cyan-400" /> Uzak
+                <ZoomOut size={12} className="text-[#1A73F8]" /> Uzak
               </button>
             </div>
           </div>
@@ -918,15 +918,15 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
           
           {/* Top Stage Indicator / Hint */}
           <div className="absolute top-2 left-2 right-2 z-20 flex items-center justify-between gap-2 pointer-events-none">
-            <div className="bg-slate-900/90 backdrop-blur-md px-3 py-1 rounded-xl border border-amber-400/50 shadow-md text-xs font-semibold text-slate-200 pointer-events-auto flex items-center gap-2">
+            <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border-2 border-[#3B82F6] shadow-md text-xs font-semibold text-[#14213D] pointer-events-auto flex items-center gap-2">
               <span className="text-base">{selectedSolid.emoji}</span>
-              <span className="font-black text-amber-300 uppercase">Geometrik Cisimler Açılımı:</span>
-              <span className="font-extrabold text-white">{selectedSolid.name}</span>
-              <span className="text-slate-400 text-[11px] hidden sm:inline">| {selectedSolid.curriculumGrade}</span>
+              <span className="font-black text-[#1D4ED8] uppercase">Geometrik Cisimler Açılımı:</span>
+              <span className="font-extrabold text-[#14213D]">{selectedSolid.name}</span>
+              <span className="text-slate-500 text-[11px] hidden sm:inline">| {selectedSolid.curriculumGrade}</span>
             </div>
 
-            <div className="bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-xl border border-slate-700/80 text-[11px] text-slate-300 flex items-center gap-1.5 pointer-events-auto">
-              <Eye size={12} className="text-cyan-400" />
+            <div className="bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-xl border-2 border-[#93C5FD] text-[11px] text-[#14213D] font-bold flex items-center gap-1.5 pointer-events-auto shadow-sm">
+              <Eye size={12} className="text-[#1A73F8]" />
               <span className="hidden sm:inline">Döndürmek için sürükleyin</span>
               <span className="sm:hidden">Dokunup çevirin</span>
             </div>
@@ -944,20 +944,20 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
 
           {/* Floating Pedagogical Quiz Overlay (When enabled) */}
           {showQuiz && quizQuestion && (
-            <div className="absolute bottom-20 left-2 right-2 md:left-6 md:right-6 max-w-xl mx-auto z-30 bg-slate-900/95 backdrop-blur-md border-2 border-amber-400/90 rounded-2xl p-3 sm:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs font-black text-amber-400">
+            <div className="absolute bottom-20 left-2 right-2 md:left-6 md:right-6 max-w-xl mx-auto z-30 bg-white/98 backdrop-blur-md border-[2.5px] border-[#3B82F6] rounded-2xl p-3 sm:p-4 shadow-[0_12px_32px_rgba(15,23,42,0.22)] animate-in fade-in slide-in-from-bottom-3 duration-200">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#BFDBFE]">
+                <div className="flex items-center gap-1.5 text-xs font-black text-[#1D4ED8]">
                   <HelpCircle size={14} /> Açınım Kavrama Sorusu
                 </div>
                 <button
                   onClick={() => generateQuizForSolid(selectedSolid)}
-                  className="text-[11px] text-slate-400 hover:text-white font-bold underline"
+                  className="text-[11px] text-[#1A73F8] hover:text-[#155FE0] font-bold underline cursor-pointer"
                 >
                   Yeni Soru
                 </button>
               </div>
 
-              <p className="text-xs sm:text-sm font-extrabold text-white mb-3">
+              <p className="text-xs sm:text-sm font-extrabold text-[#14213D] mb-3">
                 {quizQuestion.q}
               </p>
 
@@ -965,13 +965,13 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                 {quizQuestion.options.map((opt, i) => {
                   const isChosen = quizSelected === opt;
                   const isCorrect = opt === quizQuestion.correct;
-                  let btnStyle = 'bg-slate-800/90 border-slate-700 text-slate-200 hover:bg-slate-700 hover:border-slate-500';
+                  let btnStyle = 'bg-[#F3F8FF] border-[#93C5FD] text-[#14213D] hover:bg-[#DBEAFE] hover:border-[#3B82F6]';
 
                   if (quizAnswered) {
                     if (isCorrect) {
-                      btnStyle = 'bg-emerald-600 border-emerald-300 text-white font-black shadow-[0_0_12px_rgba(16,185,129,0.5)]';
+                      btnStyle = 'bg-[#00B84B] border-[#16A34A] text-white font-black shadow-md';
                     } else if (isChosen && !isCorrect) {
-                      btnStyle = 'bg-rose-700 border-rose-400 text-white font-black';
+                      btnStyle = 'bg-rose-600 border-rose-500 text-white font-black';
                     }
                   }
 
@@ -990,7 +990,7 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                           triggerSound('/op.mp3');
                         }
                       }}
-                      className={`p-2 rounded-xl text-xs font-bold border text-left transition-all cursor-pointer ${btnStyle}`}
+                      className={`p-2 rounded-xl text-xs font-bold border-2 text-left transition-all cursor-pointer ${btnStyle}`}
                     >
                       {opt}
                     </button>
@@ -999,13 +999,13 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
               </div>
 
               {quizAnswered && (
-                <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-                  <span className={quizSelected === quizQuestion.correct ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+                <div className="mt-2.5 pt-2 border-t border-[#BFDBFE] flex items-center justify-between text-xs">
+                  <span className={quizSelected === quizQuestion.correct ? 'text-[#16A34A] font-bold' : 'text-[#EA580C] font-bold'}>
                     {quizSelected === quizQuestion.correct ? 'Harika! Doğru cevap.' : `Bilgi: ${quizQuestion.explanation}`}
                   </span>
                   <button
                     onClick={() => generateQuizForSolid(selectedSolid)}
-                    className="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] hover:bg-amber-300 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#1A73F8] text-white font-black text-[11px] hover:bg-[#155FE0] cursor-pointer"
                   >
                     Sonraki Soru ▶
                   </button>
@@ -1015,27 +1015,27 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
           )}
 
           {/* BOTTOM PEDAGOGICAL INFO BAR */}
-          <div className="bg-[#090f20]/95 backdrop-blur-md border-t border-slate-800 p-2 sm:p-2.5 z-20 shrink-0">
+          <div className="bg-white/95 backdrop-blur-md border-t-2 border-[#93C5FD] p-2 sm:p-2.5 z-20 shrink-0 shadow-sm">
             <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
               {/* Properties Badges */}
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-orange-950/70 border border-orange-500/50 text-orange-300 font-bold flex items-center gap-1">
-                  <Layers size={13} className="text-orange-400" />
-                  Yüz: <strong className="text-white font-black">{selectedSolid.facesCount}</strong>
+                <span className="px-2.5 py-1 rounded-lg bg-[#FFF8EE] border border-[#F97316] text-[#C2410C] font-bold flex items-center gap-1">
+                  <Layers size={13} className="text-[#EA580C]" />
+                  Yüz: <strong className="text-[#14213D] font-black">{selectedSolid.facesCount}</strong>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-blue-950/70 border border-blue-500/50 text-blue-300 font-bold flex items-center gap-1">
-                  Ayrıt: <strong className="text-white font-black">{selectedSolid.edgesCount}</strong>
+                <span className="px-2.5 py-1 rounded-lg bg-[#F3F8FF] border border-[#3B82F6] text-[#1D4ED8] font-bold flex items-center gap-1">
+                  Ayrıt: <strong className="text-[#14213D] font-black">{selectedSolid.edgesCount}</strong>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 font-bold flex items-center gap-1">
-                  Köşe: <strong className="text-white font-black">{selectedSolid.verticesCount}</strong>
+                <span className="px-2.5 py-1 rounded-lg bg-[#F2FDF6] border border-[#16A34A] text-[#15803D] font-bold flex items-center gap-1">
+                  Köşe: <strong className="text-[#14213D] font-black">{selectedSolid.verticesCount}</strong>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-purple-950/70 border border-purple-500/50 text-purple-200 font-semibold hidden md:inline">
+                <span className="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-300 text-purple-800 font-semibold hidden md:inline">
                   {selectedSolid.faceDescription}
                 </span>
               </div>
 
               {/* Didactic Fact Note */}
-              <p className="text-[11px] sm:text-xs text-amber-200/90 font-medium italic truncate max-w-md">
+              <p className="text-[11px] sm:text-xs text-[#14213D] font-semibold italic truncate max-w-md">
                 💡 {selectedSolid.didacticFact}
               </p>
             </div>
@@ -1043,7 +1043,7 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
         </div>
 
         {/* RIGHT COLUMN: FOLDING / UNFOLDING SLIDER (EXACTLY MATCHING USER SCREENSHOT) */}
-        <div className="w-full md:w-36 lg:w-44 bg-[#090f20]/95 backdrop-blur-md border-t md:border-t-0 md:border-l border-slate-800 p-2.5 sm:p-4 flex flex-row md:flex-col items-center justify-between shrink-0 z-20 shadow-lg">
+        <div className="w-full md:w-36 lg:w-44 bg-white/95 backdrop-blur-md border-t-2 md:border-t-0 md:border-l-2 border-[#93C5FD] p-2.5 sm:p-4 flex flex-row md:flex-col items-center justify-between shrink-0 z-20 shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
           
           {/* Top Label: "Kapalı" */}
           <div className="flex flex-col items-center gap-1">
@@ -1053,12 +1053,12 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                 setUnfoldRatio(0);
               }}
               title="Tamamen Kapat (3D Cisim)"
-              className="text-xs sm:text-sm font-black text-slate-200 hover:text-amber-400 transition-colors cursor-pointer flex items-center gap-1"
+              className="text-xs sm:text-sm font-black text-[#14213D] hover:text-[#1A73F8] transition-colors cursor-pointer flex items-center gap-1"
             >
-              <Box size={14} className="text-amber-400" />
+              <Box size={14} className="text-[#FF6B00]" />
               Kapalı
             </button>
-            <span className="text-[10px] text-slate-400 font-semibold hidden md:block">
+            <span className="text-[10px] text-slate-500 font-semibold hidden md:block">
               (3B Cisim)
             </span>
           </div>
@@ -1076,12 +1076,12 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                 onChange={(e) => {
                   setUnfoldRatio(parseFloat(e.target.value));
                 }}
-                className="w-full h-3 md:h-48 md:[writing-mode:vertical-lr] md:[direction:rtl] accent-amber-400 bg-slate-800 rounded-lg cursor-pointer transition-all"
+                className="w-full h-3 md:h-48 md:[writing-mode:vertical-lr] md:[direction:rtl] accent-[#1A73F8] bg-[#DBEAFE] rounded-lg cursor-pointer transition-all"
               />
             </div>
 
             {/* Percentage Indicator Badge */}
-            <div className="mt-1 px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono font-bold text-[11px]">
+            <div className="mt-1 px-2 py-0.5 rounded-md bg-[#F3F8FF] border border-[#3B82F6] text-[#1D4ED8] font-mono font-black text-[11px]">
               %{Math.round(unfoldRatio * 100)} Açık
             </div>
           </div>
@@ -1094,18 +1094,18 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                 setUnfoldRatio(1);
               }}
               title="Tamamen Aç (2D Düzlem Açınımı)"
-              className="text-xs sm:text-sm font-black text-slate-200 hover:text-emerald-400 transition-colors cursor-pointer flex items-center gap-1"
+              className="text-xs sm:text-sm font-black text-[#14213D] hover:text-[#00B84B] transition-colors cursor-pointer flex items-center gap-1"
             >
-              <Layers size={14} className="text-emerald-400" />
+              <Layers size={14} className="text-[#00B84B]" />
               Açık
             </button>
-            <span className="text-[10px] text-slate-400 font-semibold hidden md:block">
+            <span className="text-[10px] text-slate-500 font-semibold hidden md:block">
               (Düz Açınım)
             </span>
           </div>
 
           {/* Animation Auto-Play & Speed Toggle Controls */}
-          <div className="w-full flex flex-col gap-1.5 pt-2 md:pt-3 border-t border-slate-800/80 mt-1 md:mt-2">
+          <div className="w-full flex flex-col gap-1.5 pt-2 md:pt-3 border-t border-[#BFDBFE] mt-1 md:mt-2">
             <button
               onClick={() => {
                 triggerSound('/op.mp3');
@@ -1113,8 +1113,8 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
               }}
               className={`w-full py-1.5 px-2 rounded-xl font-black text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md ${
                 isPlaying
-                  ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-500'
+                  ? 'bg-[#FF6B00] text-white hover:bg-[#EA580C]'
+                  : 'bg-[#1A73F8] text-white hover:bg-[#155FE0]'
               }`}
             >
               {isPlaying ? <Pause size={13} /> : <Play size={13} />}
@@ -1129,8 +1129,8 @@ export const GeometricNetsActivity: React.FC<GeometricNetsActivityProps> = ({
                   onClick={() => setPlaySpeed(spd)}
                   className={`py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                     playSpeed === spd
-                      ? 'bg-slate-700 text-amber-300 border border-amber-400/50'
-                      : 'bg-slate-900/60 text-slate-400 hover:text-white'
+                      ? 'bg-[#1A73F8] text-white border border-[#1D4ED8]'
+                      : 'bg-[#F3F8FF] text-[#14213D] border border-[#BFDBFE] hover:bg-[#DBEAFE]'
                   }`}
                 >
                   {spd}x

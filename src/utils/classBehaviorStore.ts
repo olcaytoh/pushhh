@@ -1,8 +1,9 @@
-import { doc, getDoc, getDocFromServer, onSnapshot, setDoc, Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import {
   clearFirestoreQuotaExceeded,
   isFirestoreQuotaExceeded,
+  safeSetDocWithQuotaGuard,
   setFirestoreQuotaExceeded,
 } from '../services/cloudSyncService';
 import { Student } from '../types/student';
@@ -267,9 +268,16 @@ export function loadClassBehaviorLocal(userId?: string | null): ClassBehaviorSta
   return createDefaultClassBehaviorState();
 }
 
+const BEHAVIOR_CLOUD_DEBOUNCE_MS = 10000; // 10 sn: art arda puan vermeleri tek yazmada birleştirir
+const BEHAVIOR_CLOUD_MAX_WAIT_MS = 35000; // Kesintisiz puan vermede en geç 35 sn'de bir buluta kaydeder
+const BEHAVIOR_CLOUD_READ_COOLDOWN_MS = 180000; // 3 dk: ekranı açıp kapamada gereksiz okuma yapmaz
+
 let cloudSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let cloudMaxWaitTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingCloudWrite: { userId: string; state: ClassBehaviorState } | null = null;
 let unloadListenerRegistered = false;
+const lastSyncedBehaviorSigByUser = new Map<string, string>();
+const lastCloudReadAtByUser = new Map<string, number>();
 
 function isQuotaOrResourceExhausted(error: unknown): boolean {
   const code = String((error as any)?.code || '').toLowerCase();
@@ -277,8 +285,42 @@ function isQuotaOrResourceExhausted(error: unknown): boolean {
   return (
     code.includes('resource-exhausted') ||
     msg.includes('resource-exhausted') ||
-    msg.includes('quota exceeded')
+    msg.includes('quota exceeded') ||
+    msg.includes('quota')
   );
+}
+
+/**
+ * Buluta yazılacak sınıf davranış verisini gereksiz ağırlıklardan (ör. dev base64 görsel URL) arındırır;
+ * hiçbir puanı, etkinliği veya arşivi eksiltmez.
+ */
+function compactBehaviorStateForCloud(state: ClassBehaviorState): ClassBehaviorState {
+  const cleanSkills = state.skills.map((s) => {
+    if (s.imageUrl && s.imageUrl.startsWith('data:') && s.imageUrl.length > 512) {
+      const { imageUrl: _omit, ...rest } = s;
+      return rest;
+    }
+    return s;
+  });
+
+  return {
+    skills: cleanSkills,
+    events: state.events.slice(-2500),
+    archives: state.archives.slice(-60),
+    groups: state.groups,
+    studentAvatarMap: state.studentAvatarMap,
+    updatedAt: state.updatedAt || new Date().toISOString(),
+  };
+}
+
+function computeBehaviorContentSignature(state: ClassBehaviorState): string {
+  return JSON.stringify({
+    skills: state.skills,
+    events: state.events,
+    archives: state.archives,
+    groups: state.groups,
+    studentAvatarMap: state.studentAvatarMap,
+  });
 }
 
 async function writeBehaviorStateToCloud(
@@ -286,18 +328,28 @@ async function writeBehaviorStateToCloud(
   state: ClassBehaviorState
 ): Promise<boolean> {
   if (!userId || userId === 'guest' || isFirestoreQuotaExceeded()) return false;
+
+  const compact = compactBehaviorStateForCloud(state);
+  const sig = computeBehaviorContentSignature(compact);
+  if (lastSyncedBehaviorSigByUser.get(userId) === sig) {
+    return true;
+  }
+
   try {
     const ref = doc(db, 'users', userId, 'data', 'class_behavior');
-    await setDoc(
+    const written = await safeSetDocWithQuotaGuard(
       ref,
       {
         userId,
-        payloadJson: JSON.stringify(state),
-        updatedAt: state.updatedAt || new Date().toISOString(),
+        payloadJson: JSON.stringify(compact),
+        updatedAt: compact.updatedAt,
       },
       { merge: true }
     );
-    return true;
+    if (written) {
+      lastSyncedBehaviorSigByUser.set(userId, sig);
+    }
+    return written;
   } catch (error) {
     if (isQuotaOrResourceExhausted(error)) {
       setFirestoreQuotaExceeded();
@@ -315,6 +367,10 @@ export function flushPendingClassBehaviorCloudSync(): void {
   if (cloudSaveTimer) {
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer = null;
+  }
+  if (cloudMaxWaitTimer) {
+    clearTimeout(cloudMaxWaitTimer);
+    cloudMaxWaitTimer = null;
   }
   if (!pendingCloudWrite) return;
   const { userId, state } = pendingCloudWrite;
@@ -350,9 +406,8 @@ export function saveClassBehaviorLocal(
     console.warn('Class behavior local save error:', err);
   }
 
-  const effectiveUid = userId || auth?.currentUser?.uid;
-  if (effectiveUid && effectiveUid !== 'guest') {
-    scheduleClassBehaviorCloudSync(effectiveUid, stamped, immediateCloud);
+  if (userId && userId !== 'guest') {
+    scheduleClassBehaviorCloudSync(userId, stamped, immediateCloud);
   }
 }
 
@@ -381,18 +436,24 @@ export function scheduleClassBehaviorCloudSync(
   }
 
   if (immediate) {
+    if (cloudMaxWaitTimer) {
+      clearTimeout(cloudMaxWaitTimer);
+      cloudMaxWaitTimer = null;
+    }
     pendingCloudWrite = null;
     void writeBehaviorStateToCloud(userId, state);
-  } else {
-    pendingCloudWrite = { userId, state };
-    cloudSaveTimer = setTimeout(() => {
-      cloudSaveTimer = null;
-      const toWrite = pendingCloudWrite;
-      pendingCloudWrite = null;
-      if (toWrite) {
-        void writeBehaviorStateToCloud(toWrite.userId, toWrite.state);
-      }
-    }, 1000);
+    return;
+  }
+
+  pendingCloudWrite = { userId, state };
+  cloudSaveTimer = setTimeout(() => {
+    flushPendingClassBehaviorCloudSync();
+  }, BEHAVIOR_CLOUD_DEBOUNCE_MS);
+
+  if (!cloudMaxWaitTimer) {
+    cloudMaxWaitTimer = setTimeout(() => {
+      flushPendingClassBehaviorCloudSync();
+    }, BEHAVIOR_CLOUD_MAX_WAIT_MS);
   }
 }
 
@@ -458,6 +519,8 @@ export async function fetchClassBehaviorFromCloudDetailed(
     return { state: null, status: 'empty', updatedAt: null, eventCount: 0 };
   }
 
+  const isForced = Boolean(options.forceServer || options.forceReplaceLocal || options.clearQuotaLock);
+
   if (options.clearQuotaLock) {
     await clearFirestoreQuotaExceeded();
   } else if (isFirestoreQuotaExceeded()) {
@@ -470,6 +533,18 @@ export async function fetchClassBehaviorFromCloudDetailed(
     };
   }
 
+  // Otomatik ekran açılışlarında 3 dakika içinde tekrar okuma yapma (kota tasarrufu)
+  const lastReadAt = lastCloudReadAtByUser.get(userId) || 0;
+  if (!isForced && Date.now() - lastReadAt < BEHAVIOR_CLOUD_READ_COOLDOWN_MS) {
+    const localCached = loadClassBehaviorLocal(userId);
+    return {
+      state: localCached,
+      status: localCached.events.length > 0 || localCached.archives.length > 0 ? 'loaded' : 'empty',
+      updatedAt: localCached.updatedAt || null,
+      eventCount: localCached.events.length,
+    };
+  }
+
   const candidatePaths: string[] = [userId];
   const cleanEmail = (userEmail || '').trim().toLowerCase();
   if (cleanEmail && cleanEmail !== userId.toLowerCase()) {
@@ -479,18 +554,21 @@ export async function fetchClassBehaviorFromCloudDetailed(
   let bestRemote: ClassBehaviorState | null = null;
   let lastErrorMessage: string | undefined;
 
-  for (const ownerKey of candidatePaths) {
+  for (let i = 0; i < candidatePaths.length; i++) {
+    // Birincil UID kaydı zaten bulunduysa eski e-posta yolunu okuyup ekstra kota harcama
+    if (i > 0 && bestRemote) break;
+
+    const ownerKey = candidatePaths[i];
     try {
       const ref = doc(db, 'users', ownerKey, 'data', 'class_behavior');
       let snap;
-      if (options.forceServer !== false) {
+      if (options.forceServer) {
         try {
           snap = await getDocFromServer(ref);
         } catch (serverErr) {
           if (isQuotaOrResourceExhausted(serverErr)) {
             throw serverErr;
           }
-          // Çevrimdışıysa yerel SDK önbelleğine düş
           snap = await getDoc(ref);
         }
       } else {
@@ -525,6 +603,8 @@ export async function fetchClassBehaviorFromCloudDetailed(
     }
   }
 
+  lastCloudReadAtByUser.set(userId, Date.now());
+
   if (!bestRemote) {
     if (lastErrorMessage) {
       return {
@@ -537,6 +617,12 @@ export async function fetchClassBehaviorFromCloudDetailed(
     }
     return { state: null, status: 'empty', updatedAt: null, eventCount: 0 };
   }
+
+  // Buluttan okunan içerik imzasını kaydet; hemen ardından gereksiz geri yazım yapılmasın
+  lastSyncedBehaviorSigByUser.set(
+    userId,
+    computeBehaviorContentSignature(compactBehaviorStateForCloud(bestRemote))
+  );
 
   const local = loadClassBehaviorLocal(userId);
   if (shouldApplyRemoteOverLocal(local, bestRemote, Boolean(options.forceReplaceLocal))) {

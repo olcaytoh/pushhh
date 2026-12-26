@@ -454,13 +454,17 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
     onSelectCell: (r: number, c: number) => void
   ) => {
     const isP1 = playerIndex === 0;
-    const themeBorder = isP1 ? 'border-blue-500' : 'border-rose-500';
-    const themeSelected = isP1 ? 'bg-blue-600/50 ring-2 ring-blue-400' : 'bg-rose-600/50 ring-2 ring-rose-400';
+    const themeBorder = isP1 ? 'border-[#3B82F6]' : 'border-[#F97316]';
+    const themeSelected = isP1
+      ? 'bg-[#DBEAFE] text-[#1D4ED8] ring-2 ring-[#1A73F8] border-2 border-[#1A73F8]'
+      : 'bg-[#FFEDD5] text-[#C2410C] ring-2 ring-[#FF6B00] border-2 border-[#FF6B00]';
 
     return (
-      <div className={`relative p-1 sm:p-2 rounded-2xl bg-slate-900/90 border-2 ${themeBorder} shadow-2xl flex flex-col items-center justify-center shrink-0`}>
-        <div 
-          className="grid gap-0.5 sm:gap-1 bg-slate-800 p-1 sm:p-1.5 rounded-xl border border-slate-700 shadow-inner"
+      <div className={`relative p-1.5 sm:p-2 rounded-2xl bg-white border-[2.5px] ${themeBorder} shadow-[0_10px_28px_rgba(15,23,42,0.14)] flex flex-col items-center justify-center shrink-0`}>
+        <div
+          className={`grid gap-1 sm:gap-1.5 p-1.5 sm:p-2 rounded-xl border ${
+            isP1 ? 'bg-[#EFF6FF] border-[#BFDBFE]' : 'bg-[#FFF7ED] border-[#FED7AA]'
+          }`}
           style={{
             gridTemplateColumns: `repeat(${dim}, minmax(0, 1fr))`
           }}
@@ -478,8 +482,8 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               const isBottomBoxBorder = (r + 1) % boxRows === 0 && r + 1 < dim;
 
               const cellSizes = dim === 4
-                ? 'w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 text-xl sm:text-2xl md:text-3xl'
-                : 'w-7 h-7 xs:w-9 xs:h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 text-base sm:text-lg md:text-xl';
+                ? 'w-11 h-11 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 text-xl sm:text-2xl md:text-3xl'
+                : 'w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 text-base sm:text-lg md:text-xl';
 
               return (
                 <button
@@ -490,21 +494,23 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
                     isSelected
                       ? themeSelected
                       : isLocked
-                      ? 'bg-slate-900/90 text-cyan-200 border border-slate-700/60 shadow-xs'
+                      ? isP1
+                        ? 'bg-[#DBEAFE] text-[#14213D] border border-[#93C5FD] shadow-xs'
+                        : 'bg-[#FFEDD5] text-[#14213D] border border-[#FDBA74] shadow-xs'
                       : isError
-                      ? 'bg-rose-950/80 text-rose-300 border-2 border-rose-500 animate-pulse'
+                      ? 'bg-rose-100 text-rose-700 border-2 border-rose-500 animate-pulse'
                       : isCorrectFilled
                       ? isP1
-                        ? 'bg-blue-950/70 text-blue-200 border border-blue-400/50'
-                        : 'bg-rose-950/70 text-rose-200 border border-rose-400/50'
-                      : 'bg-slate-900/50 text-amber-300 border border-slate-700/40 hover:bg-slate-800/80'
-                  } ${isRightBoxBorder ? 'mr-1 sm:mr-1.5 border-r-2 border-r-amber-400/70' : ''} ${
-                    isBottomBoxBorder ? 'mb-1 sm:mb-1.5 border-b-2 border-b-amber-400/70' : ''
+                        ? 'bg-[#1A73F8]/15 text-[#1D4ED8] border-2 border-[#3B82F6]'
+                        : 'bg-[#FF6B00]/15 text-[#C2410C] border-2 border-[#F97316]'
+                      : 'bg-white text-[#14213D] border border-[#CBD5E1] hover:bg-[#F3F8FF]'
+                  } ${isRightBoxBorder ? (isP1 ? 'mr-1 sm:mr-1.5 border-r-[3px] border-r-[#3B82F6]' : 'mr-1 sm:mr-1.5 border-r-[3px] border-r-[#F97316]') : ''} ${
+                    isBottomBoxBorder ? (isP1 ? 'mb-1 sm:mb-1.5 border-b-[3px] border-b-[#3B82F6]' : 'mb-1 sm:mb-1.5 border-b-[3px] border-b-[#F97316]') : ''
                   }`}
                 >
                   {val > 0 ? val : ''}
                   {isLocked && (
-                    <span className="absolute top-0.5 right-0.5 text-[8px] sm:text-[9px] opacity-40">
+                    <span className="absolute top-0.5 right-0.5 text-[8px] sm:text-[9px] opacity-45">
                       🔒
                     </span>
                   )}
@@ -522,18 +528,18 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
     const isP1 = playerIndex === 0;
     const digits = Array.from({ length: dim }, (_, i) => i + 1);
 
-    const btnGrad = isP1
-      ? 'from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border-blue-400/60'
-      : 'from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 border-rose-400/60';
+    const btnColor = isP1
+      ? 'bg-[#1A73F8] hover:bg-[#155FE0] border-[#60A5FA]'
+      : 'bg-[#FF6B00] hover:bg-[#EA580C] border-[#FDBA74]';
 
     return (
-      <div className="flex items-center justify-center gap-1 sm:gap-2 mt-2 flex-wrap max-w-sm">
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2 mt-2 flex-wrap max-w-sm">
         {digits.map(num => (
           <button
             key={num}
             type="button"
             onClick={() => handleDigitInput(playerIndex, num)}
-            className={`w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl bg-gradient-to-b ${btnGrad} text-white font-black text-base sm:text-lg md:text-xl shadow-lg border active:scale-95 transition-transform flex items-center justify-center cursor-pointer`}
+            className={`w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl ${btnColor} text-white font-black text-base sm:text-lg md:text-xl shadow-md border active:scale-95 transition-transform flex items-center justify-center cursor-pointer`}
           >
             {num}
           </button>
@@ -541,7 +547,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
         <button
           type="button"
           onClick={() => handleErase(playerIndex)}
-          className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold text-xs sm:text-sm shadow-lg border border-slate-600 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+          className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm shadow-sm border-2 border-rose-300 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
           title="Sil"
         >
           <Eraser size={18} />
@@ -551,21 +557,21 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
   };
 
   return (
-    <div 
+    <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* 2. TOP HEADER BAR */}
-      <header className="relative z-20 px-2 sm:px-4 py-1.5 bg-slate-950/95 border-b border-amber-400/40 flex items-center justify-between shrink-0 shadow-lg gap-2">
+      <header className="relative z-20 px-2 sm:px-4 py-1.5 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between shrink-0 shadow-sm gap-2">
         {/* LEFT: PREV, BACK, HOME, NEXT & TITLE */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shadow-xs shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -573,7 +579,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shadow-xs shrink-0"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -581,7 +587,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white flex items-center justify-center border border-blue-400 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#86EFAC] transition cursor-pointer shadow-sm shrink-0"
               title="Ana Sayfaya Dön"
             >
               <img src="/ana.webp" alt="Ana Sayfa" className="w-5 h-5 object-contain" />
@@ -590,7 +596,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shadow-xs shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -598,14 +604,14 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           )}
 
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 p-0.5 flex items-center justify-center shadow border border-amber-300 shrink-0">
-              <img src="/MENUIKON/grid_icon_19.webp" alt="Sudoku" className="w-full h-full object-contain filter drop-shadow-sm" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] p-0.5 flex items-center justify-center shadow-xs border border-[#93C5FD] shrink-0">
+              <img src="/MENUIKON/grid_icon_19.webp" alt="Sudoku" className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
-              <h2 className="text-xs sm:text-sm font-black text-amber-300 tracking-wide uppercase truncate">
+              <h2 className="text-xs sm:text-sm font-black text-[#1D4ED8] tracking-wide uppercase truncate">
                 Sudoku Zeka Oyunu
               </h2>
-              <span className="text-[10px] text-slate-300 font-semibold truncate hidden xs:inline-block">
+              <span className="text-[10px] text-slate-600 font-bold truncate hidden xs:inline-block">
                 {size} • {playerMode === 1 ? '1 Oyuncu Tek' : '2 Oyuncu Kapışma'}
               </span>
             </div>
@@ -615,7 +621,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
         {/* CENTER: MODE & SIZE CONTROLS & 100S TIMER */}
         <div className="flex items-center gap-1.5 sm:gap-3">
           {/* Mode Switcher: 1P vs 2P */}
-          <div className="flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 shadow-inner shrink-0">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -626,8 +632,8 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               }}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer ${
                 playerMode === 1
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#1D4ED8]'
               }`}
             >
               <User size={13} />
@@ -643,8 +649,8 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               }}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer ${
                 playerMode === 2
-                  ? 'bg-rose-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#EA580C]'
               }`}
             >
               <Users size={13} />
@@ -653,14 +659,14 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           </div>
 
           {/* Size Switcher: 4x4 vs 6x6 */}
-          <div className="flex items-center bg-slate-900/90 p-0.5 rounded-xl border border-slate-700 shadow-inner shrink-0">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE] shrink-0">
             <button
               type="button"
               onClick={() => setSize('4x4')}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                 size === '4x4'
-                  ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#1D4ED8]'
               }`}
             >
               4x4
@@ -670,8 +676,8 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               onClick={() => setSize('6x6')}
               className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                 size === '6x6'
-                  ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#1D4ED8]'
               }`}
             >
               6x6
@@ -679,12 +685,12 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           </div>
 
           {/* 100-Second Countdown Timer Capsule */}
-          <div className={`px-2.5 sm:px-3 py-1 rounded-xl border font-mono font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md shrink-0 transition-all ${
+          <div className={`px-2.5 sm:px-3 py-1 rounded-full font-mono font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm shrink-0 transition-all ${
             timeLeft <= 10
-              ? 'bg-rose-950/95 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse'
-              : 'bg-slate-900/90 border-amber-400/60 text-amber-300'
+              ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse'
+              : 'bg-[#1E293B] text-white'
           }`}>
-            <Clock size={14} className={timeLeft <= 10 ? 'text-rose-400 animate-spin' : 'text-amber-400'} />
+            <Clock size={14} className={timeLeft <= 10 ? 'text-white animate-spin' : 'text-sky-300'} />
             <span>{timeLeft}s</span>
           </div>
         </div>
@@ -693,14 +699,14 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => startNewGame(size, difficulty)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-300 border border-amber-400/40 flex items-center justify-center transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white flex items-center justify-center transition cursor-pointer shadow-sm"
             title="Yeniden Başlat (100s)"
           >
             <RotateCcw size={16} />
           </button>
           <button
             onClick={() => setShowRulesModal(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 border border-slate-600 flex items-center justify-center transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center transition cursor-pointer shadow-xs"
             title="Kurallar"
           >
             <HelpCircle size={16} />
@@ -712,33 +718,33 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto no-scrollbar">
         {playerMode === 1 ? (
           /* 1 OYUNCU (TEK KİŞİLİK) ARENA */
-          <div className="flex flex-col items-center justify-center gap-2 max-w-lg w-full my-auto">
+          <div className="flex flex-col items-center justify-center gap-2.5 max-w-lg w-full my-auto rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-3 sm:p-4">
             {/* Top Info pill with student details */}
-            <div className="flex items-center justify-between w-full max-w-md px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 shadow-md text-xs font-bold gap-2">
+            <div className="flex items-center justify-between w-full px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] shadow-xs text-xs font-bold gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 {p1Student ? (
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className={`w-6 h-6 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-amber-500 to-yellow-600'} text-slate-950 font-black text-xs flex items-center justify-center border border-amber-400 shrink-0`}>
+                    <div className={`w-6 h-6 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-blue-500 to-sky-600'} text-white font-black text-xs flex items-center justify-center border border-[#93C5FD] shrink-0`}>
                       {p1Student.avatar}
                     </div>
-                    <span className="text-amber-300 font-black truncate max-w-[130px] sm:max-w-[160px]">
+                    <span className="text-[#1D4ED8] font-black truncate max-w-[130px] sm:max-w-[160px]">
                       {p1Student.name}
                     </span>
                   </div>
                 ) : (
-                  <span className="text-slate-400 text-[11px] font-semibold flex items-center gap-1">
-                    <User size={13} className="text-slate-400" />
+                  <span className="text-slate-600 text-[11px] font-bold flex items-center gap-1">
+                    <User size={13} className="text-[#1A73F8]" />
                     <span>Öğrenci Seçin</span>
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <span className="text-emerald-300 flex items-center gap-1 text-[11px]">
+                <span className="text-emerald-700 flex items-center gap-1 text-[11px] font-bold">
                   <span>Kalan:</span>
-                  <b className="text-white font-mono text-xs">{totalEmptyCells - countFilledCorrect(board1)}</b>
+                  <b className="text-[#14213D] font-mono text-xs">{totalEmptyCells - countFilledCorrect(board1)}</b>
                 </span>
-                <span className="text-blue-300 font-mono text-xs">
-                  Skor: <b className="text-white">{score1}</b> P
+                <span className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] text-[#1D4ED8] font-mono font-black text-xs">
+                  {score1} P
                 </span>
               </div>
             </div>
@@ -753,25 +759,25 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
           /* 2 OYUNCU KAPIŞMA YARIŞI ARENA */
           <div className="flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6 w-full max-w-5xl my-auto">
             {/* PLAYER 1 (SOL: MAVİ - 1. GRUP) */}
-            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3 rounded-3xl bg-[#091224]/85 border-2 border-blue-500/80 shadow-[0_0_25px_rgba(59,130,246,0.25)] w-full max-w-md">
-              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-blue-500/30">
+            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-3xl bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full max-w-md">
+              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-[#BFDBFE]">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xs shadow border border-white/20">
+                  <div className="w-8 h-8 rounded-full bg-[#1A73F8] text-white font-black flex items-center justify-center text-xs shadow-sm">
                     1
                   </div>
                   <div>
-                    <h3 className="font-black text-xs sm:text-sm text-blue-200 uppercase tracking-wide">
+                    <h3 className="font-black text-xs sm:text-sm text-[#1D4ED8] uppercase tracking-wide">
                       {p1Student ? p1Student.name : '1. GRUP'}
                     </h3>
-                    <p className="text-[10px] text-blue-300/70 font-semibold">Mavi Takım</p>
+                    <p className="text-[10px] text-slate-600 font-bold">Mavi Takım</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-blue-950 border border-blue-400 text-blue-300 font-mono font-black text-xs">
+                  <span className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] text-[#1D4ED8] font-mono font-black text-xs">
                     {score1} Puan
                   </span>
-                  <span className="text-[11px] font-bold text-slate-300">
+                  <span className="text-[11px] font-black text-slate-600">
                     {countFilledCorrect(board1)}/{totalEmptyCells}
                   </span>
                 </div>
@@ -783,34 +789,34 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
 
             {/* VS CENTER BADGE */}
             <div className="shrink-0 flex lg:flex-col items-center justify-center gap-1">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 text-slate-950 font-black text-xs flex items-center justify-center shadow-lg border-2 border-white">
+              <div className="w-10 h-10 rounded-full bg-[#FF6B00] text-white font-black text-xs flex items-center justify-center shadow-md border-2 border-white">
                 VS
               </div>
-              <span className="text-[10px] text-amber-300 font-bold uppercase tracking-wider hidden lg:block">
+              <span className="text-[10px] text-[#14213D] bg-white/90 px-2 py-0.5 rounded-full border border-[#93C5FD] font-black uppercase tracking-wider hidden lg:block">
                 Yarış
               </span>
             </div>
 
-            {/* PLAYER 2 (SAĞ: KIRMIZI - 2. GRUP) */}
-            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3 rounded-3xl bg-[#1c0b1a]/85 border-2 border-rose-500/80 shadow-[0_0_25px_rgba(244,63,94,0.25)] w-full max-w-md">
-              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-rose-500/30">
+            {/* PLAYER 2 (SAĞ: TURUNCU - 2. GRUP) */}
+            <div className="flex-1 flex flex-col items-center p-2.5 sm:p-3.5 rounded-3xl bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full max-w-md">
+              <div className="flex items-center justify-between w-full mb-2 pb-1.5 border-b border-[#FED7AA]">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-rose-600 text-white font-black flex items-center justify-center text-xs shadow border border-white/20">
+                  <div className="w-8 h-8 rounded-full bg-[#FF6B00] text-white font-black flex items-center justify-center text-xs shadow-sm">
                     2
                   </div>
                   <div>
-                    <h3 className="font-black text-xs sm:text-sm text-rose-200 uppercase tracking-wide">
+                    <h3 className="font-black text-xs sm:text-sm text-[#C2410C] uppercase tracking-wide">
                       {p2Student ? p2Student.name : '2. GRUP'}
                     </h3>
-                    <p className="text-[10px] text-rose-300/70 font-semibold">Kırmızı Takım</p>
+                    <p className="text-[10px] text-slate-600 font-bold">Turuncu Takım</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-rose-950 border border-rose-400 text-rose-300 font-mono font-black text-xs">
+                  <span className="px-2 py-0.5 rounded-lg bg-white border-2 border-[#1E293B] text-[#C2410C] font-mono font-black text-xs">
                     {score2} Puan
                   </span>
-                  <span className="text-[11px] font-bold text-slate-300">
+                  <span className="text-[11px] font-black text-slate-600">
                     {countFilledCorrect(board2)}/{totalEmptyCells}
                   </span>
                 </div>
@@ -824,11 +830,11 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
       </main>
 
       {/* 4. ALT TARAFTA SINIF VE ÖĞRENCİ LİSTESİ DOCK */}
-      <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-1 pt-0.5 mt-auto bg-[#0a1120]/95 border-t border-slate-700/80 shadow-lg">
+      <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-1 pt-0.5 mt-auto">
         {/* Sınıf Seçim Çubuğu (1, 2, 3, 4. Sınıf) */}
-        <div className="flex items-center justify-between px-2 pt-0.5 pb-1 max-w-7xl mx-auto flex-wrap gap-1">
+        <div className="flex items-center justify-between px-2.5 py-1 mb-1 max-w-7xl mx-auto flex-wrap gap-1 rounded-xl bg-white/90 border border-[#93C5FD] shadow-xs">
           <div className="flex items-center gap-1 sm:gap-1.5">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1 hidden xs:inline">Sınıf Listesi:</span>
+            <span className="text-[10px] font-black text-slate-600 uppercase tracking-wider mr-1 hidden xs:inline">Sınıf Listesi:</span>
             {[1, 2, 3, 4].map((g) => {
               const count = students.filter(s => s.grade === g).length;
               const isSelected = selectedDockGrade === g;
@@ -842,14 +848,14 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
                   }}
                   className={`px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 border ${
                     isSelected
-                      ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 border-amber-300 shadow-sm font-black scale-102'
-                      : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500'
+                      ? 'bg-[#1A73F8] text-white border-[#1A73F8] shadow-sm'
+                      : 'bg-[#F3F8FF] text-[#14213D] border-[#BFDBFE] hover:bg-[#DBEAFE]'
                   }`}
                   title={`${g}. Sınıf Öğrenci Listesini Göster`}
                 >
                   <span>{g}. Sınıf</span>
                   {count > 0 && (
-                    <span className={`text-[9px] px-1 py-0.1 rounded-full ${isSelected ? 'bg-slate-950/20 text-slate-950 font-black' : 'bg-slate-800 text-amber-300'}`}>
+                    <span className={`text-[9px] px-1 py-0.1 rounded-full ${isSelected ? 'bg-white/25 text-white font-black' : 'bg-white text-[#1D4ED8] border border-[#BFDBFE]'}`}>
                       {count}
                     </span>
                   )}
@@ -865,7 +871,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
                 triggerSound('/op.mp3');
                 onOpenRosterModal(selectedDockGrade);
               }}
-              className="text-[10px] text-amber-300 hover:text-amber-200 font-bold flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 transition cursor-pointer"
+              className="text-[10px] text-[#1D4ED8] hover:text-white font-black flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F3F8FF] hover:bg-[#1A73F8] border border-[#93C5FD] transition cursor-pointer"
               title="Öğrenci Listesini Düzenle"
             >
               <span>⚙️ {selectedDockGrade}. Sınıf Listesini Düzenle</span>
@@ -886,36 +892,36 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
 
       {/* 5. GAME OVER & VICTORY MODAL */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#131f38] to-[#0c1424] border-2 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.4)] p-6 flex flex-col items-center text-center">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-3xl sm:text-4xl shadow-xl border-2 border-white mb-3 animate-bounce">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-md rounded-3xl bg-white border-[2.5px] border-[#3B82F6] shadow-[0_18px_48px_rgba(15,23,42,0.28)] p-6 flex flex-col items-center text-center text-[#14213D]">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FF6B00] flex items-center justify-center text-3xl sm:text-4xl shadow-md border-4 border-[#FED7AA] mb-3 animate-bounce">
               🏆
             </div>
 
             {/* Winning student badge */}
             {playerMode === 1 && p1Student && isCompleted1 && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50">
+              <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-[#F3F8FF] border border-[#93C5FD]">
                 <span className="text-base">{p1Student.avatar}</span>
-                <span className="text-xs sm:text-sm font-black text-amber-300">{p1Student.name}</span>
+                <span className="text-xs sm:text-sm font-black text-[#1D4ED8]">{p1Student.name}</span>
               </div>
             )}
 
             {playerMode === 2 && winner !== 'draw' && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50">
+              <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-[#FFF8EE] border border-[#FDBA74]">
                 <span className="text-base">{winner === 0 ? p1Student?.avatar || '🥇' : p2Student?.avatar || '🥈'}</span>
-                <span className="text-xs sm:text-sm font-black text-amber-300">
-                  {winner === 0 ? (p1Student?.name || '1. GRUP (Mavi)') : (p2Student?.name || '2. GRUP (Kırmızı)')}
+                <span className="text-xs sm:text-sm font-black text-[#C2410C]">
+                  {winner === 0 ? (p1Student?.name || '1. GRUP (Mavi)') : (p2Student?.name || '2. GRUP (Turuncu)')}
                 </span>
               </div>
             )}
 
-            <h3 className="text-xl sm:text-2xl font-black text-amber-300 tracking-wide uppercase">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] tracking-wide uppercase">
               {playerMode === 1
                 ? (isCompleted1 ? 'Tebrikler! Sudoku Tamamlandı!' : 'Süre Doldu!')
                 : (winner === 'draw' ? 'Berabere!' : `${winner === 0 ? (p1Student ? p1Student.name : '1. GRUP') : (p2Student ? p2Student.name : '2. GRUP')} Kazandı!`)}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-300 font-semibold mt-1 mb-4">
+            <p className="text-xs sm:text-sm text-slate-600 font-bold mt-1 mb-4">
               {playerMode === 1
                 ? `Toplam Skor: ${score1} Puan • ${100 - timeLeft} saniyede çözüldü`
                 : `${p1Student ? p1Student.name : '1. Grup'}: ${score1} Puan • ${p2Student ? p2Student.name : '2. Grup'}: ${score2} Puan`}
@@ -925,7 +931,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               <button
                 type="button"
                 onClick={() => startNewGame(size, difficulty)}
-                className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 rounded-2xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-sm uppercase tracking-wider shadow-md transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={16} />
                 <span>Tekrar Oyna</span>
@@ -934,7 +940,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm uppercase tracking-wider border border-slate-600 transition active:scale-95 cursor-pointer"
+                className="px-5 py-3 rounded-2xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] font-black text-sm uppercase tracking-wider border border-[#BFDBFE] transition active:scale-95 cursor-pointer"
               >
                 Kapat
               </button>
@@ -945,13 +951,13 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
 
       {/* 5. RULES MODAL */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-          <div className="relative w-full max-w-md rounded-3xl bg-[#0f172a] border-2 border-amber-400/80 p-5 sm:p-6 shadow-2xl text-left">
-            <h3 className="text-lg font-black text-amber-300 mb-2 flex items-center gap-2">
-              <HelpCircle size={20} className="text-amber-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-md rounded-3xl bg-white border-[2.5px] border-[#3B82F6] p-5 sm:p-6 shadow-2xl text-left text-[#14213D]">
+            <h3 className="text-lg font-black text-[#1D4ED8] mb-2 flex items-center gap-2">
+              <HelpCircle size={20} className="text-[#1A73F8]" />
               <span>Sudoku Nasıl Oynanır?</span>
             </h3>
-            <ul className="text-xs sm:text-sm text-slate-300 space-y-2 mb-5 list-disc pl-5">
+            <ul className="text-xs sm:text-sm text-slate-700 space-y-2 mb-5 list-disc pl-5 font-medium">
               <li><b>4x4 Modu:</b> Her satır, sütun ve 2x2'lik kutuda <b>1, 2, 3 ve 4</b> sayıları tam birer kez bulunmalıdır.</li>
               <li><b>6x6 Modu:</b> Her satır, sütun ve 2x3'lük kutuda <b>1, 2, 3, 4, 5 ve 6</b> sayıları tam birer kez bulunmalıdır.</li>
               <li><b>2 Kişilik Kapışma:</b> İki oyuncu aynı bulmaca üzerinde eş zamanlı yarışır! Doğru hücreler +10 puan, bulmacayı ilk bitiren +50 puan bonus alır.</li>
@@ -960,7 +966,7 @@ export const SudokuGame: React.FC<SudokuGameProps> = ({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
-              className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow cursor-pointer transition active:scale-95"
+              className="w-full py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs uppercase tracking-wider shadow cursor-pointer transition active:scale-95"
             >
               Anladım
             </button>

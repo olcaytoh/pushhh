@@ -14,6 +14,8 @@ interface ActivityQuestionFrameProps {
   className?: string;
   /** Soru içeriği çerçeveyi daha çok doldursun (5N1K gibi uzun metinli etkinlikler) */
   fillWide?: boolean;
+  /** Göz yormayan açık sınıf tahtası ('light') veya mat koyu arduvaz ('slate') */
+  theme?: 'slate' | 'light';
   children: React.ReactNode;
 }
 
@@ -22,24 +24,34 @@ export const ActivityQuestionFrame: React.FC<ActivityQuestionFrameProps> = ({
   contentKey,
   className = '',
   fillWide = false,
+  theme = 'light',
   children,
-}) => (
-  <div
-    className={`relative flex-1 min-h-0 w-full rounded-2xl sm:rounded-3xl bg-[#080e1d]/90 border-2 ${
-      mode === 1 ? 'sm:border-3 border-amber-300/90' : 'border-amber-300/80'
-    } shadow-[0_8px_32px_rgba(0,0,0,0.85),inset_0_1px_3px_rgba(255,255,255,0.2)] overflow-hidden ${className}`}
-  >
-    <div className={`relative z-10 w-full h-full flex items-center justify-center min-h-0 max-h-full overflow-hidden ${fillWide ? 'px-0.5' : 'px-1 sm:px-2'}`}>
-      <AutoFitQuestionBox mode={mode} notebookTheme={false} contentKey={contentKey} fillWide={fillWide}>
-        {children}
-      </AutoFitQuestionBox>
+}) => {
+  const isLight = theme === 'light';
+  const frameClasses = isLight
+    ? `bg-white/65 border ${
+        mode === 1 ? 'border-[#BFDBFE]/80' : 'border-[#BFDBFE]/70'
+      }`
+    : `bg-gradient-to-b from-[#233f5b] to-[#1b334b] border-2 ${
+        mode === 1 ? 'sm:border-[2.5px] border-sky-300/80' : 'border-sky-300/75'
+      } shadow-[0_8px_26px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.14)]`;
+
+  return (
+    <div
+      className={`relative flex-1 min-h-0 w-full rounded-2xl sm:rounded-3xl ${frameClasses} overflow-hidden ${className}`}
+    >
+      <div className={`relative z-10 w-full h-full flex items-center justify-center min-h-0 max-h-full overflow-hidden ${fillWide ? 'px-1 sm:px-2' : 'px-1.5 sm:px-3'}`}>
+        <AutoFitQuestionBox mode={mode} notebookTheme={isLight} contentKey={contentKey} fillWide={fillWide}>
+          {children}
+        </AutoFitQuestionBox>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** Küçük etiket rozeti (ör. "BİLEŞİK SÖZCÜKLER • SORU") - tüm etkinliklerde aynı boyut */
 export const QuestionBadge: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="inline-block px-3 py-0.5 mb-1 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-wider border border-amber-300/80 [text-shadow:none] drop-shadow-none">
+  <span className="inline-block px-3 py-0.5 mb-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] font-black text-[11px] sm:text-xs uppercase tracking-wider border border-[#93C5FD] [text-shadow:none] drop-shadow-none">
     {children}
   </span>
 );

@@ -18,6 +18,7 @@ import {
 import { useAppLanguage } from '../utils/appLanguage';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 interface HafizaMelodisiGameProps {
   onClose: () => void;
@@ -431,21 +432,17 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      {/* Subtle Ambient Stage Glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-fuchsia-600/15 blur-3xl" />
-        <div className="absolute -bottom-24 right-1/4 w-96 h-96 rounded-full bg-cyan-500/15 blur-3xl" />
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* Top Bar */}
-      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-slate-950/90 border-b border-indigo-400/25 flex items-center justify-between gap-2 shrink-0 shadow-md">
+      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm text-[#14213D]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={18} />
@@ -453,7 +450,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title={isEn ? 'Back' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -461,7 +458,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shrink-0"
               title={isEn ? 'Home' : 'Ana Sayfaya Dön'}
             >
               <Home size={16} />
@@ -470,7 +467,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={18} />
@@ -478,10 +475,10 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           )}
 
           <div className="flex flex-col min-w-0 ml-1">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-fuchsia-300 uppercase whitespace-nowrap">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
               {isEn ? 'Memory Melody' : 'Hafıza Melodisi'}
             </h1>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden md:inline truncate">
               {isEn
                 ? 'Watch the glowing colors, listen to the notes, and repeat the pattern'
                 : 'Işıkları izle, notaları dinle ve renk dizisini sırayla tekrar et'}
@@ -491,7 +488,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
 
         {/* Mode, Pad Count & Speed Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => {
                 if (mode !== 'solo') {
@@ -500,7 +497,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                 }
               }}
               className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition ${
-                mode === 'solo' ? 'bg-fuchsia-500 text-white font-black' : 'text-slate-300 hover:text-white'
+                mode === 'solo' ? 'bg-[#1A73F8] text-white font-black shadow-xs' : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <User size={14} />
@@ -514,7 +511,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                 }
               }}
               className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition ${
-                mode === 'duel' ? 'bg-fuchsia-500 text-white font-black' : 'text-slate-300 hover:text-white'
+                mode === 'duel' ? 'bg-[#FF6B00] text-white font-black shadow-xs' : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Users size={14} />
@@ -522,7 +519,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             {([4, 6] as PadCount[]).map((cnt) => (
               <button
                 key={cnt}
@@ -533,7 +530,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                   }
                 }}
                 className={`px-2 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
-                  padCount === cnt ? 'bg-cyan-500 text-slate-950 font-black' : 'text-slate-300 hover:text-white'
+                  padCount === cnt ? 'bg-[#1A73F8] text-white font-black shadow-xs' : 'text-[#475569] hover:text-[#1D4ED8]'
                 }`}
               >
                 {cnt} {isEn ? 'Pads' : 'Renk'}
@@ -541,7 +538,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
             ))}
           </div>
 
-          <div className="hidden md:flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="hidden md:flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             {(['relaxed', 'normal', 'fast'] as SpeedMode[]).map((sp) => (
               <button
                 key={sp}
@@ -552,7 +549,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                   }
                 }}
                 className={`px-2 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
-                  speed === sp ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-300 hover:text-white'
+                  speed === sp ? 'bg-[#FF6B00] text-white font-black shadow-xs' : 'text-[#475569] hover:text-[#1D4ED8]'
                 }`}
               >
                 {sp === 'relaxed'
@@ -576,7 +573,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           {phase === 'input' && replaysLeft > 0 && (
             <button
               onClick={handleReplay}
-              className="h-8 sm:h-9 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow transition cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               title={isEn ? 'Watch sequence again' : 'Diziyi tekrar izle'}
             >
               <Eye size={15} />
@@ -585,14 +582,14 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           )}
           <button
             onClick={() => startNewGame()}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 border border-indigo-400/50 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title={isEn ? 'Restart' : 'Yeniden Başlat'}
           >
             <RotateCcw size={15} />
           </button>
           <button
             onClick={() => setSoundEnabled((s) => !s)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600 transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -605,28 +602,28 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
         <div className="w-full max-w-[580px] flex items-center justify-between gap-3">
           {mode === 'solo' ? (
             <>
-              <div className="flex-1 rounded-2xl bg-white/8 border border-white/15 px-4 py-2.5 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-300 uppercase">
+              <div className="flex-1 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-sm px-4 py-2.5 flex items-center justify-between">
+                <span className="text-xs font-black text-[#475569] uppercase">
                   {isEn ? 'Round' : 'Seviye'}
                 </span>
-                <span className="text-2xl font-black text-cyan-300 tabular-nums">
+                <span className="text-2xl font-black text-[#1D4ED8] tabular-nums">
                   {sequence.length}
                 </span>
               </div>
-              <div className="flex-1 rounded-2xl bg-white/8 border border-white/15 px-4 py-2.5 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-300 uppercase">
+              <div className="flex-1 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-sm px-4 py-2.5 flex items-center justify-between">
+                <span className="text-xs font-black text-[#475569] uppercase">
                   {isEn ? 'Progress' : 'İlerleme'}
                 </span>
-                <span className="text-2xl font-black text-white tabular-nums">
+                <span className="text-2xl font-black text-[#14213D] tabular-nums">
                   {phase === 'input' ? `${inputIndex}/${sequence.length}` : `${completedCount}`}
                 </span>
               </div>
-              <div className="flex-1 rounded-2xl bg-amber-500/15 border border-amber-400/35 px-4 py-2.5 flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-200 uppercase flex items-center gap-1">
-                  <Trophy size={14} />
+              <div className="flex-1 rounded-2xl bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] shadow-sm px-4 py-2.5 flex items-center justify-between">
+                <span className="text-xs font-black text-[#C2410C] uppercase flex items-center gap-1">
+                  <Trophy size={14} className="text-[#FF6B00]" />
                   {isEn ? 'Best' : 'Rekor'}
                 </span>
-                <span className="text-2xl font-black text-amber-300 tabular-nums">
+                <span className="text-2xl font-black text-[#C2410C] tabular-nums">
                   {currentBest}
                 </span>
               </div>
@@ -634,52 +631,52 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
           ) : (
             <>
               <div
-                className={`flex-1 rounded-2xl px-4 py-2.5 border-2 flex items-center justify-between transition ${
+                className={`flex-1 rounded-2xl px-4 py-2.5 border-[2.5px] flex items-center justify-between transition shadow-sm ${
                   currentPlayer === 1 && phase !== 'idle'
-                    ? 'bg-rose-500/25 border-rose-400 shadow-lg'
-                    : 'bg-white/8 border-white/15 opacity-75'
+                    ? 'bg-[#F3F8FF]/95 border-[#3B82F6] ring-4 ring-blue-300/40'
+                    : 'bg-white/90 border-[#BFDBFE] opacity-85'
                 }`}
               >
-                <span className="text-xs sm:text-sm font-black text-rose-200">
+                <span className="text-xs sm:text-sm font-black text-[#1D4ED8]">
                   {isEn ? 'Player 1' : '1. Oyuncu'}
                 </span>
-                <span className="text-2xl font-black text-white tabular-nums">{duelScores.p1}</span>
+                <span className="text-2xl font-black text-[#14213D] tabular-nums">{duelScores.p1}</span>
               </div>
-              <div className="px-3 py-2 rounded-2xl bg-white/10 border border-white/20 text-center">
-                <div className="text-[10px] font-bold text-slate-300 uppercase">
+              <div className="px-3.5 py-2 rounded-2xl bg-white/95 border-2 border-[#93C5FD] shadow-sm text-center">
+                <div className="text-[10px] font-black text-[#475569] uppercase">
                   {isEn ? 'Melody' : 'Dizi'}
                 </div>
-                <div className="text-xl font-black text-amber-300 tabular-nums">{sequence.length}</div>
+                <div className="text-xl font-black text-[#1D4ED8] tabular-nums">{sequence.length}</div>
               </div>
               <div
-                className={`flex-1 rounded-2xl px-4 py-2.5 border-2 flex items-center justify-between transition ${
+                className={`flex-1 rounded-2xl px-4 py-2.5 border-[2.5px] flex items-center justify-between transition shadow-sm ${
                   currentPlayer === 2 && phase !== 'idle'
-                    ? 'bg-sky-500/25 border-sky-400 shadow-lg'
-                    : 'bg-white/8 border-white/15 opacity-75'
+                    ? 'bg-[#FFF8EE]/95 border-[#F97316] ring-4 ring-orange-300/40'
+                    : 'bg-white/90 border-[#FED7AA] opacity-85'
                 }`}
               >
-                <span className="text-xs sm:text-sm font-black text-sky-200">
+                <span className="text-xs sm:text-sm font-black text-[#C2410C]">
                   {isEn ? 'Player 2' : '2. Oyuncu'}
                 </span>
-                <span className="text-2xl font-black text-white tabular-nums">{duelScores.p2}</span>
+                <span className="text-2xl font-black text-[#14213D] tabular-nums">{duelScores.p2}</span>
               </div>
             </>
           )}
         </div>
 
         {/* Status Pill / Prompt */}
-        <div className="flex items-center justify-center min-h-[40px]">
+        <div className="flex items-center justify-center min-h-[44px]">
           {phase === 'idle' && (
             <button
               onClick={() => startNewGame()}
-              className="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-base sm:text-lg shadow-[0_0_28px_rgba(45,212,191,0.5)] flex items-center gap-2 transition cursor-pointer"
+              className="px-7 py-2.5 rounded-2xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white font-black text-base sm:text-lg shadow-lg flex items-center gap-2 transition cursor-pointer"
             >
-              <Play size={20} className="fill-slate-950" />
+              <Play size={20} className="fill-white" />
               {isEn ? 'Start Melody!' : 'Melodiyi Başlat!'}
             </button>
           )}
           {phase === 'watching' && (
-            <div className="px-5 py-2 rounded-2xl bg-amber-400/20 border border-amber-300/50 text-amber-200 font-black text-sm sm:text-base flex items-center gap-2">
+            <div className="px-5 py-2 rounded-2xl bg-[#FFF8EE]/95 border-2 border-[#F97316] text-[#C2410C] font-black text-sm sm:text-base shadow-sm flex items-center gap-2">
               <Music size={18} className="animate-bounce" />
               {mode === 'duel'
                 ? isEn
@@ -691,7 +688,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
             </div>
           )}
           {phase === 'input' && (
-            <div className="px-5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-sm sm:text-base flex items-center gap-2">
+            <div className="px-5 py-2 rounded-2xl bg-[#F2FDF6]/95 border-2 border-[#16A34A] text-[#15803D] font-black text-sm sm:text-base shadow-sm flex items-center gap-2">
               <Sparkles size={18} />
               {mode === 'duel'
                 ? isEn
@@ -703,13 +700,13 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
             </div>
           )}
           {phase === 'round_clear' && (
-            <div className="px-5 py-2 rounded-2xl bg-cyan-500/25 border border-cyan-300/60 text-cyan-100 font-black text-sm sm:text-base">
+            <div className="px-5 py-2 rounded-2xl bg-[#F3F8FF]/95 border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-sm sm:text-base shadow-sm">
               {isEn ? 'Awesome! Next note added...' : 'Harika! Yeni nota ekleniyor...'}
             </div>
           )}
           {phase === 'gameover' && (
-            <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-rose-500/20 border border-rose-400/50">
-              <span className="font-black text-sm sm:text-base text-rose-100">
+            <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-white/95 border-[2.5px] border-[#F97316] shadow-md">
+              <span className="font-black text-sm sm:text-base text-[#14213D]">
                 {mode === 'duel' && duelWinner
                   ? isEn
                     ? `Player ${duelWinner} Wins the Duel!`
@@ -720,7 +717,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
               </span>
               <button
                 onClick={() => startNewGame()}
-                className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow active:scale-95 transition cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow active:scale-95 transition cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw size={14} />
                 {isEn ? 'Play Again' : 'Tekrar Oyna'}
@@ -735,7 +732,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
             padCount === 4
               ? 'max-w-[440px] grid-cols-2'
               : 'max-w-[580px] grid-cols-3'
-          } grid gap-3.5 sm:gap-5 p-4 sm:p-6 rounded-[32px] bg-slate-900/85 border-2 border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.55)]`}
+          } grid gap-3.5 sm:gap-5 p-4 sm:p-6 rounded-[32px] bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)]`}
         >
           {pads.map((pad) => {
             const isLit = activePad === pad.id;
@@ -746,7 +743,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                 key={pad.id}
                 onClick={() => handlePadPress(pad.id)}
                 disabled={!canClick}
-                className={`relative aspect-square rounded-[24px] sm:rounded-[28px] bg-gradient-to-br border-4 transition-all duration-100 flex flex-col items-center justify-center gap-1.5 shadow-xl focus:outline-none ${
+                className={`relative aspect-square rounded-[24px] sm:rounded-[28px] bg-gradient-to-br border-4 transition-all duration-100 flex flex-col items-center justify-center gap-1.5 shadow-xl text-white focus:outline-none ${
                   isLit ? pad.activeClass : pad.baseClass
                 } ${
                   canClick
@@ -763,7 +760,7 @@ export const HafizaMelodisiGame: React.FC<HafizaMelodisiGameProps> = ({
                 <span className="text-lg sm:text-xl font-black tracking-wider drop-shadow-sm">
                   {isEn ? pad.noteEn : pad.noteTr}
                 </span>
-                <span className="absolute bottom-2 right-3 text-[11px] font-black text-white/65 tabular-nums">
+                <span className="absolute bottom-2 right-3 text-[11px] font-black text-white/75 tabular-nums">
                   {pad.keyHint}
                 </span>
               </button>

@@ -17,6 +17,7 @@ import {
 import { useAppLanguage } from '../utils/appLanguage';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 interface PentagoGameProps {
   onClose: () => void;
@@ -630,15 +631,17 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-slate-100 via-stone-50 to-rose-50 text-slate-900"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
+      <ActivityBackground theme="doga" />
+
       {/* Top Control Bar */}
-      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-slate-950/95 border-b border-rose-500/40 flex items-center justify-between gap-2 shrink-0 shadow-md text-white">
+      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm text-[#14213D]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={18} />
@@ -646,7 +649,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title={isEn ? 'Back' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -654,7 +657,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shrink-0"
               title={isEn ? 'Home' : 'Ana Sayfaya Dön'}
             >
               <Home size={16} />
@@ -663,7 +666,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={18} />
@@ -671,10 +674,10 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           )}
 
           <div className="flex flex-col min-w-0 ml-1">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-rose-400 uppercase whitespace-nowrap">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
               PENTAGO
             </h1>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden md:inline truncate">
               {isEn
                 ? 'Place a marble, then twist any 3×3 block 90° · First to 5 in a row wins!'
                 : 'Bir taş koy, ardından istediğin 3×3 bloğu 90° döndür · 5 taşı sıralayan kazanır!'}
@@ -684,7 +687,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
 
         {/* Center Mode & Difficulty */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => {
                 if (gameMode !== 'pve') {
@@ -694,8 +697,8 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 gameMode === 'pve'
-                  ? 'bg-rose-500 text-white font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Bot size={14} />
@@ -710,8 +713,8 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 gameMode === 'pvp'
-                  ? 'bg-rose-500 text-white font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white font-black shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Users size={14} />
@@ -720,7 +723,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           </div>
 
           {gameMode === 'pve' && (
-            <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+            <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
               {(['easy', 'medium', 'hard'] as Difficulty[]).map((level) => (
                 <button
                   key={level}
@@ -732,8 +735,8 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                     difficulty === level
-                      ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                      : 'text-[#475569] hover:text-[#1D4ED8]'
                   }`}
                 >
                   {level === 'easy'
@@ -758,7 +761,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0 || isBotBusy || !!rotatingQuad}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-40 text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Undo' : 'Geri Al'}
           >
             <Undo2 size={15} />
@@ -766,7 +769,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           </button>
           <button
             onClick={() => resetGame(false)}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 border border-rose-400/50 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title={isEn ? 'New Game' : 'Yeni Oyun'}
           >
             <RotateCcw size={15} />
@@ -774,7 +777,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           </button>
           <button
             onClick={() => setSoundEnabled((s) => !s)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600 transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -787,18 +790,18 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
         <aside className="w-full max-w-[480px] lg:w-64 shrink-0 flex lg:flex-col items-stretch gap-2.5 sm:gap-3">
           {/* Player 1 — White Marbles */}
           <div
-            className={`flex-1 rounded-2xl p-3 sm:p-4 border-2 transition-all bg-white shadow-md ${
+            className={`flex-1 rounded-2xl p-3 sm:p-4 border-[2.5px] transition-all bg-[#F3F8FF]/95 shadow-[0_10px_28px_rgba(15,23,42,0.14)] ${
               winner === 1 || (winner === 0 && currentPlayer === 1)
-                ? 'border-rose-500 ring-4 ring-rose-500/20 scale-[1.02]'
-                : 'border-slate-200 opacity-80'
+                ? 'border-[#3B82F6] ring-4 ring-blue-300/40 scale-[1.02]'
+                : 'border-[#BFDBFE] opacity-90'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-8 h-8 rounded-full bg-[radial-gradient(circle_at_30%_28%,#ffffff_0%,#e2e8f0_65%,#94a3b8_100%)] border border-slate-300 shadow-md shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-slate-900 truncate">{p1Name}</div>
-                  <div className="text-[11px] font-bold text-rose-600">
+                  <div className="text-xs sm:text-sm font-black text-[#14213D] truncate">{p1Name}</div>
+                  <div className="text-[11px] font-bold text-[#1D4ED8]">
                     {winner === 1
                       ? isEn
                         ? 'Winner!'
@@ -817,7 +820,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-slate-800 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[#1D4ED8] tabular-nums">
                 {scores.p1}
               </span>
             </div>
@@ -825,10 +828,10 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
 
           {/* Player 2 / Bot — Black Marbles */}
           <div
-            className={`flex-1 rounded-2xl p-3 sm:p-4 border-2 transition-all bg-white shadow-md ${
+            className={`flex-1 rounded-2xl p-3 sm:p-4 border-[2.5px] transition-all bg-[#FFF8EE]/95 shadow-[0_10px_28px_rgba(15,23,42,0.14)] ${
               winner === 2 || (winner === 0 && currentPlayer === 2)
-                ? 'border-slate-900 ring-4 ring-slate-900/15 scale-[1.02]'
-                : 'border-slate-200 opacity-80'
+                ? 'border-[#F97316] ring-4 ring-orange-300/40 scale-[1.02]'
+                : 'border-[#FED7AA] opacity-90'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -837,8 +840,8 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
                   <span className="absolute top-1.5 left-2 w-2 h-1.5 rounded-full bg-white/45 rotate-[-25deg]" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-slate-900 truncate">{p2Name}</div>
-                  <div className="text-[11px] font-bold text-slate-600">
+                  <div className="text-xs sm:text-sm font-black text-[#14213D] truncate">{p2Name}</div>
+                  <div className="text-[11px] font-bold text-[#C2410C]">
                     {winner === 2
                       ? isEn
                         ? 'Winner!'
@@ -861,31 +864,31 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[#C2410C] tabular-nums">
                 {scores.p2}
               </span>
             </div>
           </div>
 
           {/* Rules Card (Desktop) */}
-          <div className="hidden lg:flex flex-col gap-1.5 p-3.5 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-md text-xs">
-            <div className="font-black uppercase tracking-wider text-rose-400">
+          <div className="hidden lg:flex flex-col gap-1.5 p-3.5 rounded-2xl bg-white/95 text-[#14213D] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.14)] text-xs">
+            <div className="font-black uppercase tracking-wider text-[#1D4ED8]">
               {isEn ? 'How to Play' : 'Nasıl Oynanır?'}
             </div>
-            <p className="text-slate-300 leading-snug">
-              <strong className="text-white">1.</strong>{' '}
+            <p className="text-[#334155] leading-snug font-medium">
+              <strong className="text-[#1D4ED8]">1.</strong>{' '}
               {isEn
                 ? 'Place one marble into any empty red dimple.'
                 : 'Boş bir kırmızı yuvaya kendi taşını yerleştir.'}
             </p>
-            <p className="text-slate-300 leading-snug">
-              <strong className="text-white">2.</strong>{' '}
+            <p className="text-[#334155] leading-snug font-medium">
+              <strong className="text-[#1D4ED8]">2.</strong>{' '}
               {isEn
                 ? 'Twist ANY of the 4 blocks 90° left or right.'
                 : '4 kırmızı bloktan istediğini sola veya sağa 90° döndür.'}
             </p>
-            <p className="text-slate-300 leading-snug">
-              <strong className="text-amber-300">★</strong>{' '}
+            <p className="text-[#334155] leading-snug font-medium">
+              <strong className="text-[#FF6B00]">★</strong>{' '}
               {isEn
                 ? 'First player to align 5 marbles in a row wins!'
                 : 'Yatay, dikey veya çapraz 5 taş sıralayan kazanır!'}
@@ -898,9 +901,9 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
           {/* Active Phase Prompt or Winner Banner */}
           <div className="mb-3 w-full max-w-[460px] flex justify-center">
             {winner !== 0 ? (
-              <div className="w-full rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white px-4 py-2.5 shadow-xl border-2 border-white/50 flex items-center justify-between gap-3">
+              <div className="w-full rounded-2xl bg-[#00B84B] text-white px-4 py-2.5 shadow-lg border-2 border-[#86EFAC] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Trophy className="w-6 h-6 text-yellow-200 shrink-0" />
+                  <Trophy className="w-6 h-6 text-amber-200 shrink-0" />
                   <span className="font-black text-sm sm:text-base truncate">
                     {winner === 'draw'
                       ? isEn
@@ -921,7 +924,7 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
                 </div>
                 <button
                   onClick={() => resetGame(false)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-rose-700 font-black text-xs sm:text-sm shadow active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1"
                 >
                   <Sparkles size={14} />
                   {isEn ? 'Play Again' : 'Tekrar Oyna'}
@@ -929,10 +932,10 @@ export const PentagoGame: React.FC<PentagoGameProps> = ({
               </div>
             ) : (
               <div
-                className={`px-4 py-2 rounded-2xl border-2 font-black text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all ${
+                className={`px-4 py-2 rounded-2xl border-[2.5px] font-black text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all ${
                   phase === 'rotate'
-                    ? 'bg-amber-400 border-amber-500 text-slate-950 animate-pulse'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#FF6B00] border-[#EA580C] text-white animate-pulse'
+                    : 'bg-white/95 border-[#3B82F6] text-[#14213D]'
                 }`}
               >
                 <span

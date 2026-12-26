@@ -9,6 +9,7 @@ import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { AutoFitOptionContent } from './AutoFitOptionContent';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 // Helper function for automatic max font size matching single player standard design
 const getWordOptionFontSize = (options: string[], mode: 1 | 2 | 3 = 1) => {
@@ -409,9 +410,8 @@ export const YazimDedektifiGame: React.FC<YazimDedektifiGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] flex flex-col bg-slate-950 text-white select-none overflow-hidden font-sans"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] flex flex-col bg-sky-100 text-[#14213D] select-none overflow-hidden font-sans"
     >
-      {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* 2. MAIN BATTLE ARENA */}
@@ -423,69 +423,57 @@ export const YazimDedektifiGame: React.FC<YazimDedektifiGameProps> = ({
             ? students?.find(s => s.id === effectiveSelectedStudentIds[0])
             : null;
           const options = [currentQ.correctWord, currentQ.distractorWord].sort();
+          const theme = getCleanArithmeticTheme(0);
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              {/* MERKEZ: SORU ÇERÇEVESİ (ŞIKLARIN GENİŞLİĞİ KADAR, ŞIKLAR ÇERÇEVENİN İÇİNDE) */}
-              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+              <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink">
+                <div className={`flex-1 flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    {/* LEFT: GROUP BADGE & TOPIC */}
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* FLUSH WHITE HEADER */}
+                  <div className={`bg-white border-b-2 ${theme.headerBorder} px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {sStudent ? (
                         <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
+                          className={`w-8 h-8 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-400 to-yellow-500'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0`}
                           title={`Aktif Öğrenci: ${sStudent.name}`}
                         >
                           {sStudent.avatar}
                         </div>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
                           1
                         </div>
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {sStudent ? sStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • Yazım Dedektifi
-                          </span>
-                        </div>
-                        <img
-                          src="/MENUIKON/grid_icon_21.webp"
-                          alt="Oyun İkonu"
-                          className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1"
-                        />
+                      <div className="flex items-center min-w-0 gap-1.5">
+                        <span className={`font-black text-sm sm:text-base ${theme.headerAccent} truncate`}>
+                          {sStudent ? sStudent.name : '1. Öğrenci'}
+                        </span>
+                        <span className="text-slate-400 font-bold">•</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-[#14213D] truncate">
+                          {sPlayer.questionIndex + 1}/10 • Yazım Dedektifi
+                        </span>
                       </div>
                     </div>
 
-                    {/* RIGHT: SCORE & LIVES / QUESTION PROGRESS & SKIP */}
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      {/* 100-Second Countdown Timer Capsule */}
-                      <div className={`h-full border rounded-xl px-2 py-0.5 flex items-center gap-1 font-mono font-black text-xs shrink-0 transition-all ${
-                        singleTimeLeft <= 3 
-                          ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                          : 'bg-[#080e1d] border-slate-700 text-slate-200'
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <div className={`rounded-full px-2.5 py-1 flex items-center gap-1 font-mono font-black text-xs shrink-0 ${
+                        singleTimeLeft <= 3
+                          ? 'bg-[#E11D48] text-white ring-2 ring-rose-300 animate-pulse'
+                          : 'bg-[#1E293B] text-white'
                       }`}>
-                        <span className="text-xs">⏱️</span>
+                        <span>⏱️</span>
                         <span>{singleTimeLeft}s</span>
                       </div>
 
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {sPlayer.questionIndex + 1} / 10
-                        </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {sPlayer.score} P
-                        </span>
+                      <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center justify-center leading-none min-w-[52px]">
+                        <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">PUAN</span>
+                        <span className={`text-sm font-black ${theme.headerAccent}`}>{sPlayer.score}</span>
                       </div>
+
                       <button
                         onClick={() => handleSkipQuestion(0)}
-                        className="h-full px-2 sm:px-2.5 rounded-xl bg-[#0e172a] hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer active:scale-95 shadow-xs"
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[#14213D] flex items-center gap-1 text-xs font-bold transition-all cursor-pointer active:scale-95"
                         title="Soruyu Geç"
                       >
                         <span className="hidden sm:inline">Geç</span>
@@ -494,322 +482,260 @@ export const YazimDedektifiGame: React.FC<YazimDedektifiGameProps> = ({
                     </div>
                   </div>
 
-                  {/* CENTER: ÇİZGİLİ DEFTER SAYFASI SORU ÇERÇEVESİ */}
-                  <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                    <div 
-                      className="relative flex-1 rounded-2xl sm:rounded-3xl border-3 border-amber-300/90 shadow-[0_16px_50px_rgba(0,0,0,0.95),inset_0_2px_4px_rgba(255,255,255,0.5)] p-2.5 sm:p-4 flex flex-col items-center justify-center text-center overflow-hidden min-h-0 w-full"
-                      style={{
-                        backgroundColor: '#ffffff',
-                        backgroundImage: `
-                          /* Kırmızı dikey marjin çizgisi */
-                          linear-gradient(to right, transparent 56px, rgba(239, 68, 68, 0.75) 56px, rgba(239, 68, 68, 0.75) 58px, transparent 58px),
-                          /* Yatay açık mavi çizgili defter satırları */
-                          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(147, 197, 253, 0.65) 31px, rgba(147, 197, 253, 0.65) 32px),
-                          /* Beyaz temiz defter kağıdı dokusu */
-                          linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
-                        `
-                      }}
-                    >
-                      {/* Sol kenar spiralli defter delikleri */}
-                      <div className="absolute left-1.5 top-0 bottom-0 w-8 flex flex-col justify-around py-3 pointer-events-none z-10 opacity-70">
-                        {Array.from({ length: 8 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-1">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#1e293b] shadow-inner border border-slate-400/50" />
-                            <div className="w-2 h-1 bg-gradient-to-r from-slate-400 to-slate-200 rounded-xs shadow-xs -ml-1 transform -rotate-12" />
-                          </div>
-                        ))}
+                  {/* CENTER: BRIGHT CANVAS */}
+                  <div className="flex-1 flex items-stretch justify-center p-2.5 sm:p-4 min-h-0 w-full overflow-hidden">
+                    <div className="relative flex-1 rounded-2xl bg-white border border-[#BFDBFE] shadow-xs p-3 sm:p-5 flex flex-col items-center justify-center text-center overflow-hidden min-h-0 w-full gap-3">
+                      <span className="text-xs sm:text-sm font-black text-[#1D4ED8] uppercase tracking-wider px-3.5 py-1 rounded-full bg-[#DBEAFE] border border-[#93C5FD]">
+                        {sPlayer.step === 'find_wrong'
+                          ? `🔍 ${currentQ.category} • YANLIŞ YAZILAN KELİMEYE TIKLA:`
+                          : sPlayer.step === 'choose_correct'
+                          ? `🔍 ${currentQ.category} • DOĞRU YAZILIŞI HANGİSİDİR?`
+                          : '🎉 TEBRİKLER! İPUCU ÇÖZÜLDÜ!'}
+                      </span>
+
+                      <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-center my-1 max-w-full">
+                        {currentQ.words.map((word, wIdx) => {
+                          const isWrongTarget = wIdx === currentQ.wrongWordIndex;
+                          const isFound = sPlayer.step !== 'find_wrong' && isWrongTarget;
+                          const isShaking = sPlayer.wrongClickedWordIndex === wIdx;
+
+                          return (
+                            <button
+                              key={wIdx}
+                              onClick={() => handleWordClick(0, wIdx)}
+                              disabled={sPlayer.step !== 'find_wrong'}
+                              className={`px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl font-black text-base sm:text-xl md:text-2xl transition-all cursor-pointer border-2 shadow-xs ${
+                                isShaking
+                                  ? 'bg-[#E11D48] border-rose-300 text-white animate-shake'
+                                  : isFound
+                                  ? sPlayer.step === 'solved'
+                                    ? 'bg-[#00B84B] border-emerald-300 text-white scale-105'
+                                    : 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] animate-pulse scale-105'
+                                  : sPlayer.step === 'find_wrong'
+                                  ? 'bg-[#F3F8FF] hover:bg-[#DBEAFE] border-[#93C5FD] hover:border-[#3B82F6] text-[#14213D] hover:scale-105 active:scale-95'
+                                  : 'bg-slate-100 border-slate-200 text-slate-400'
+                              }`}
+                            >
+                              {sPlayer.step === 'solved' && isWrongTarget ? currentQ.correctWord : word}
+                            </button>
+                          );
+                        })}
                       </div>
 
-                      <div className="relative z-10 flex flex-col items-center justify-center w-full h-full min-h-0 max-h-full overflow-hidden px-2 pl-8">
-                        <span className="text-[11px] sm:text-xs font-black text-rose-700 uppercase tracking-widest mb-1.5 px-3 py-0.5 rounded-full bg-white/90 border border-rose-300 shadow-xs">
-                          {sPlayer.step === 'find_wrong'
-                            ? `🔍 ${currentQ.category} • YANLIŞ YAZILAN KELİMEYE TIKLA:`
-                            : sPlayer.step === 'choose_correct'
-                            ? `🔍 ${currentQ.category} • DOĞRU YAZILIŞI HANGİSİDİR?`
-                            : '🎉 TEBRİKLER! İPUCU ÇÖZÜLDÜ!'}
-                        </span>
-
-                        {/* SENTENCE BOARD - WORD BUTTONS */}
-                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center my-1 sm:my-2 max-w-full z-10">
-                          {currentQ.words.map((word, wIdx) => {
-                            const isWrongTarget = wIdx === currentQ.wrongWordIndex;
-                            const isFound = sPlayer.step !== 'find_wrong' && isWrongTarget;
-                            const isShaking = sPlayer.wrongClickedWordIndex === wIdx;
-
-                            return (
-                              <button
-                                key={wIdx}
-                                onClick={() => handleWordClick(0, wIdx)}
-                                disabled={sPlayer.step !== 'find_wrong'}
-                                className={`px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base md:text-lg transition-all cursor-pointer border-2 shadow-md ${
-                                  isShaking
-                                    ? 'bg-rose-600 border-white text-white animate-shake'
-                                    : isFound
-                                    ? sPlayer.step === 'solved'
-                                      ? 'bg-emerald-500 border-white text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.8)] scale-105'
-                                      : 'bg-amber-400 border-white text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.8)] animate-pulse scale-105'
-                                    : sPlayer.step === 'find_wrong'
-                                    ? 'bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:to-[#101c2f] border-blue-400/60 hover:border-blue-300 text-blue-50 hover:scale-105 active:scale-95'
-                                    : 'bg-slate-900/60 border-slate-700/60 text-slate-400'
-                                }`}
-                              >
-                                {sPlayer.step === 'solved' && isWrongTarget ? currentQ.correctWord : word}
-                              </button>
-                            );
-                          })}
+                      {sPlayer.step === 'choose_correct' && (
+                        <div className="px-4 py-2 rounded-2xl bg-[#FEF3C7] text-[#92400E] font-black border-2 border-[#F59E0B] flex items-center justify-center gap-2 max-w-full animate-fadeIn">
+                          <span className="text-xs sm:text-sm">Hatalı Yazım:</span>
+                          <span className="line-through decoration-rose-600 decoration-2 text-rose-700 text-base sm:text-lg font-black uppercase">
+                            "{currentQ.wrongWord}"
+                          </span>
                         </div>
+                      )}
 
-                        {/* Step 2 indicator: Identified misspelled word in amber card */}
-                        {sPlayer.step === 'choose_correct' && (
-                          <div className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black shadow-[0_6px_20px_rgba(245,158,11,0.5)] border-2 border-white flex items-center justify-center gap-2 my-1 max-w-full animate-fadeIn">
-                            <span className="text-xs sm:text-sm">Hatalı Yazım:</span>
-                            <span className="line-through decoration-red-600 decoration-2 text-red-950 text-sm sm:text-base md:text-lg font-black uppercase">
-                              "{currentQ.wrongWord}"
+                      {sPlayer.step === 'solved' && (
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-[#F2FDF6] border-2 border-[#16A34A] text-[#14213D] flex items-center justify-center gap-2 max-w-full text-center animate-in zoom-in duration-200">
+                          <CheckCircle2 size={20} className="text-[#059669] shrink-0" />
+                          <div className="text-left">
+                            <span className="font-black text-xs sm:text-sm text-[#059669] block">
+                              Doğrusu: "{currentQ.correctWord}" (+10 Puan)
+                            </span>
+                            <span className="text-xs text-slate-700 font-semibold">
+                              💡 Kural: {currentQ.explanation}
                             </span>
                           </div>
-                        )}
-
-                        {/* Step 3: Solved banner with rule explanation */}
-                        {sPlayer.step === 'solved' && (
-                          <div className="mt-1 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center justify-center gap-2 max-w-full text-center animate-in zoom-in duration-200">
-                            <CheckCircle2 size={20} className="text-emerald-400 shrink-0" />
-                            <div className="text-left">
-                              <span className="font-black text-xs sm:text-sm text-emerald-300 block">
-                                Doğrusu: "{currentQ.correctWord}" (+10 Puan)
-                              </span>
-                              <span className="text-[10px] sm:text-xs text-slate-200">
-                                💡 Kural: {currentQ.explanation}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* BOTTOM: ŞIKLAR (ÇERÇEVENİN İÇİNDE, 2x2 GRID / ZIT ANLAM ŞIKLARIYLA TAM AYNI) */}
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full shrink-0 mt-1">
-                    {sPlayer.step === 'find_wrong' ? (
-                      <div className="col-span-2 py-2 px-3 rounded-2xl bg-[#0e172a] border border-slate-700/80 flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-bold text-amber-300 shadow-sm">
-                        <span>🔍</span>
-                        <span>1. Adım: Cümlede hatalı yazılmış kelimeye dokunun!</span>
-                      </div>
-                    ) : (
-                      options.map((opt, oIdx) => {
-                        const isSelected = sPlayer.chosenOption === opt;
-                        const isCorrect = opt === currentQ.correctWord;
-                        const optFontClass = getWordOptionFontSize(options, 1);
+                  {/* FLUSH WHITE BOTTOM DOCK */}
+                  <div className={`bg-white border-t ${theme.footerBorder} p-2.5 sm:p-3.5 shrink-0`}>
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
+                      {sPlayer.step === 'find_wrong' ? (
+                        <div className="col-span-2 py-2.5 px-3 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-black text-[#1D4ED8]">
+                          <span>🔍</span>
+                          <span>1. Adım: Cümlede hatalı yazılmış kelimeye dokunun!</span>
+                        </div>
+                      ) : (
+                        options.map((opt, oIdx) => {
+                          const isSelected = sPlayer.chosenOption === opt;
+                          const isCorrect = opt === currentQ.correctWord;
+                          const optFontClass = getWordOptionFontSize(options, 1);
 
-                        let btnClass = "border-2 border-blue-500/35 bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] hover:border-blue-400/70 active:from-[#0e1726] active:to-[#090f1a] text-blue-50 shadow-md active:shadow-xs";
-                        if (sPlayer.chosenOption) {
-                          if (isCorrect) {
-                            btnClass = "ring-4 ring-inset ring-emerald-500/80 border-emerald-400/80 bg-emerald-800 shadow-md text-white";
-                          } else if (isSelected) {
-                            btnClass = "ring-4 ring-inset ring-rose-600/80 border-rose-400/80 bg-rose-900 shadow-md text-white";
-                          } else {
-                            btnClass = "opacity-35 border-slate-700/60 bg-slate-900/60 text-slate-400";
+                          let btnClass = `${theme.btnBg} ${theme.btnBorder} text-white shadow-sm`;
+                          if (sPlayer.chosenOption) {
+                            if (isCorrect) {
+                              btnClass = "bg-[#00B84B] border-emerald-400 text-white ring-4 ring-emerald-300/60";
+                            } else if (isSelected) {
+                              btnClass = "bg-[#E11D48] border-rose-400 text-white ring-4 ring-rose-300/60";
+                            } else {
+                              btnClass = "opacity-35 border-slate-200 bg-slate-200 text-slate-500";
+                            }
                           }
-                        }
 
-                        return (
-                          <button
-                            key={oIdx}
-                            disabled={sPlayer.step === 'solved'}
-                            onClick={() => handleChooseOption(0, opt)}
-                            className={`fast-quiz-btn relative w-full py-1.5 sm:py-2 px-1.5 sm:px-3 min-h-[38px] sm:min-h-[44px] md:min-h-[50px] sm:max-h-[58px] rounded-2xl border-2 transition-colors duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wider overflow-hidden active:scale-98 ${btnClass}`}
-                          >
-                            <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-blue-300/10 to-transparent pointer-events-none rounded-t-2xl" />
-                            <AutoFitOptionContent
-                              opt={opt}
-                              displayOpt={opt}
-                              mode={1}
-                              fallbackFontClass={optFontClass}
-                            />
-                            {sPlayer.chosenOption && isCorrect && (
-                              <CheckCircle2 size={18} className="absolute right-2.5 text-emerald-300 shrink-0 filter drop-shadow-md z-20" />
-                            )}
-                            {sPlayer.chosenOption && isSelected && !isCorrect && (
-                              <XCircle size={18} className="absolute right-2.5 text-rose-300 shrink-0 filter drop-shadow-md z-20" />
-                            )}
-                          </button>
-                        );
-                      })
-                    )}
+                          return (
+                            <button
+                              key={oIdx}
+                              disabled={sPlayer.step === 'solved'}
+                              onClick={() => handleChooseOption(0, opt)}
+                              className={`fast-quiz-btn relative w-full py-2 sm:py-2.5 px-3 min-h-[48px] sm:min-h-[56px] rounded-2xl border-2 transition-all duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wider overflow-hidden active:scale-98 ${btnClass}`}
+                            >
+                              <AutoFitOptionContent
+                                opt={opt}
+                                displayOpt={opt}
+                                mode={1}
+                                fallbackFontClass={optFontClass}
+                                tone="dark"
+                              />
+                              {sPlayer.chosenOption && isCorrect && (
+                                <CheckCircle2 size={20} className="absolute right-3 text-white shrink-0 z-20" />
+                              )}
+                              {sPlayer.chosenOption && isSelected && !isCorrect && (
+                                <XCircle size={20} className="absolute right-3 text-white shrink-0 z-20" />
+                              )}
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           );
         })() : (
-          <div className="flex-1 flex flex-row relative min-h-0 h-full w-full overflow-hidden rounded-2xl border border-slate-800/80 shadow-2xl bg-[#080d1a]">
+          <div className={`flex-1 grid gap-2 sm:gap-2.5 min-h-0 h-full w-full ${playerMode === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
             {players.map((player, pIdx) => {
-              const theme = getPlayerTheme(player.colorName);
+              const theme = getCleanArithmeticTheme(pIdx);
               const currentQ = questions[player.questionIndex % questions.length];
               const assignedStudent = effectiveSelectedStudentIds[pIdx]
                 ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
                 : null;
 
               if (!currentQ) return null;
-
-              // Options for Step 2
               const options = [currentQ.correctWord, currentQ.distractorWord].sort();
 
               return (
-                <React.Fragment key={player.id}>
-                  <div
-                    className={`flex-1 flex flex-col relative bg-gradient-to-b ${theme.bgGrad} min-h-0 overflow-y-auto no-scrollbar ${
-                      playerMode === 3 ? 'px-1 sm:px-2 py-1' : 'px-2 sm:px-3 py-1.5 sm:py-2'
-                    } transition-all`}
-                  >
-                    {/* Top Bar for Player */}
-                    <div className="relative z-10 flex items-center justify-between gap-1 pb-1 border-b border-white/10 shrink-0">
-                      <div className="flex items-center gap-2">
-                        {assignedStudent && (
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-slate-900 border border-white/40 flex items-center justify-center text-xs sm:text-base shadow">
-                            <span>{assignedStudent.avatar}</span>
-                          </div>
-                        )}
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className={`w-2.5 h-2.5 rounded-full ${theme.badgeBg}`} />
-                            <h4 className="font-black text-xs sm:text-sm text-white tracking-wide">
-                              {assignedStudent ? assignedStudent.name : player.name}
-                            </h4>
-                          </div>
-                          <span className="text-[10px] text-slate-400">
-                            Soru {player.questionIndex + 1} / 10
-                          </span>
+                <div
+                  key={player.id}
+                  className={`flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden`}
+                >
+                  {/* FLUSH WHITE HEADER */}
+                  <div className={`bg-white border-b-2 ${theme.headerBorder} px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 shrink-0`}>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {assignedStudent && (
+                        <div className="w-6 h-6 rounded-full bg-[#EFF6FF] border border-[#3B82F6] flex items-center justify-center text-xs shrink-0">
+                          <span>{assignedStudent.avatar}</span>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-xl bg-slate-950/80 border border-amber-400/40 shadow-inner">
-                        <Trophy size={14} className="text-amber-400" />
-                        <span className="font-black text-xs sm:text-sm text-amber-300">
-                          {player.score} Puan
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Category Pill */}
-                    <div className="flex items-center justify-between gap-2 mt-1 sm:mt-1.5 px-1 shrink-0">
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/30 text-[10px] sm:text-xs font-bold text-amber-300">
-                        🔍 {currentQ.category}
+                      )}
+                      <span className={`font-black text-xs sm:text-sm ${theme.headerAccent} truncate`}>
+                        {assignedStudent ? assignedStudent.name : player.name}
                       </span>
-                      <span className="text-[10px] sm:text-xs font-semibold text-slate-300">
-                        {player.step === 'find_wrong' 
-                          ? '1. Adım: Yanlış yazılan kelimeye tıkla!' 
-                          : player.step === 'choose_correct' 
-                          ? '2. Adım: Kelimenin doğrusunu seç!' 
-                          : 'Harika Dedektif! İpucu Çözüldü! 🎉'}
+                      <span className="text-[10px] sm:text-xs font-extrabold text-slate-500 shrink-0">
+                        • {player.questionIndex + 1}/10
                       </span>
                     </div>
-
-                    {/* Detective Workspace */}
-                    <div className="flex-1 flex flex-col items-center justify-center my-1 sm:my-2 min-h-0">
-                      {/* Sentence Board - Çizgili Defter Sayfası */}
-                      <div 
-                        className="w-full max-w-2xl p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-amber-300/80 shadow-2xl flex flex-col items-center gap-2 sm:gap-3 relative overflow-hidden"
-                        style={{
-                          backgroundColor: '#ffffff',
-                          backgroundImage: `
-                            linear-gradient(to right, transparent 36px, rgba(239, 68, 68, 0.7) 36px, rgba(239, 68, 68, 0.7) 38px, transparent 38px),
-                            repeating-linear-gradient(to bottom, transparent 0px, transparent 23px, rgba(147, 197, 253, 0.6) 23px, rgba(147, 197, 253, 0.6) 24px),
-                            linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
-                          `
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
-                          {currentQ.words.map((word, wIdx) => {
-                            const isWrongTarget = wIdx === currentQ.wrongWordIndex;
-                            const isFound = player.step !== 'find_wrong' && isWrongTarget;
-                            const isShaking = player.wrongClickedWordIndex === wIdx;
-
-                            return (
-                              <button
-                                key={wIdx}
-                                onClick={() => handleWordClick(pIdx, wIdx)}
-                                disabled={player.step !== 'find_wrong'}
-                                className={`px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl font-black text-sm sm:text-lg md:text-xl transition-all cursor-pointer border-2 ${
-                                  isShaking
-                                    ? 'bg-rose-600 border-white text-white animate-shake'
-                                    : isFound
-                                    ? player.step === 'solved'
-                                      ? 'bg-emerald-500 border-white text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.8)] scale-110'
-                                      : 'bg-amber-400 border-white text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.8)] animate-pulse scale-105'
-                                    : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-amber-400 text-white hover:scale-105'
-                                }`}
-                              >
-                                {player.step === 'solved' && isWrongTarget ? currentQ.correctWord : word}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Step 2: Options Selection Area */}
-                        {player.step === 'choose_correct' && (
-                          <div className="w-full mt-1 pt-2 sm:pt-2.5 border-t border-white/20 flex flex-col items-center animate-in zoom-in duration-300">
-                            <span className="text-[11px] sm:text-xs md:text-sm font-bold text-amber-200 mb-1.5 text-center">
-                              "{currentQ.wrongWord}" sözcüğünün doğru yazılışı hangisidir?
-                            </span>
-                            <div className="flex items-center gap-2 sm:gap-3 w-full justify-center">
-                              {options.map((opt, oIdx) => (
-                                <button
-                                  key={oIdx}
-                                  onClick={() => handleChooseOption(pIdx, opt)}
-                                  className={`flex-1 max-w-[190px] py-1.5 sm:py-2 px-3 rounded-xl sm:rounded-2xl bg-slate-950 border-2 font-black text-xs sm:text-base transition-all cursor-pointer shadow-lg active:scale-95 ${
-                                    player.chosenOption === opt
-                                      ? player.isCorrectOption
-                                      ? 'bg-emerald-600 border-white text-white'
-                                      : 'bg-rose-600 border-white text-white animate-shake'
-                                    : 'border-amber-400/60 hover:border-amber-300 hover:bg-amber-400/20 text-white hover:scale-105'
-                                  }`}
-                                >
-                                  {opt}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Step 3: Solved banner with rule explanation */}
-                        {player.step === 'solved' && (
-                          <div className="w-full mt-1 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center gap-2 sm:gap-3 animate-in zoom-in duration-200">
-                            <ShieldCheck size={20} className="text-emerald-400 shrink-0" />
-                            <div className="text-left">
-                              <span className="font-black text-[11px] sm:text-xs md:text-sm text-emerald-300 block">
-                                Doğrusu: "{currentQ.correctWord}" (+10 Puan)
-                              </span>
-                              <span className="text-[10px] sm:text-[11px] text-slate-200">
-                                💡 Kural: {currentQ.explanation}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Player Footer */}
-                    <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/10">
-                      <button
-                        onClick={() => handleSkipQuestion(pIdx)}
-                        className="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-600 text-xs font-bold transition cursor-pointer flex items-center gap-1"
-                      >
-                        <span>Soruyu Geç</span>
-                        <ArrowRight size={13} />
-                      </button>
+                    <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2 py-0.5 flex flex-col items-center leading-none min-w-[44px] shrink-0">
+                      <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                      <span className={`text-xs font-black ${theme.headerAccent}`}>{player.score}</span>
                     </div>
                   </div>
 
-                  {/* VS Divider */}
-                  {pIdx < players.length - 1 && (
-                    <div className="relative z-20 flex flex-col items-center justify-center shrink-0 w-0">
-                      <div className="w-[2px] sm:w-[3px] h-full bg-white/40 shadow-sm" />
-                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-2 py-1 rounded-xl bg-slate-950 text-white font-black text-[10px] sm:text-xs tracking-widest border-2 border-white shadow-[0_0_15px_rgba(0,0,0,0.8)] z-30">
-                        VS
+                  {/* Category Pill */}
+                  <div className="flex items-center justify-between gap-2 px-2.5 pt-2 shrink-0">
+                    <span className="px-2 py-0.5 rounded-lg bg-[#DBEAFE] border border-[#93C5FD] text-[10px] sm:text-xs font-black text-[#1D4ED8]">
+                      🔍 {currentQ.category}
+                    </span>
+                    <span className="text-[10px] sm:text-xs font-bold text-slate-600 truncate">
+                      {player.step === 'find_wrong'
+                        ? 'Yanlış kelimeye tıkla!'
+                        : player.step === 'choose_correct'
+                        ? 'Doğrusunu seç!'
+                        : 'Çözüldü! 🎉'}
+                    </span>
+                  </div>
+
+                  {/* Detective Workspace */}
+                  <div className="flex-1 flex flex-col items-center justify-center p-2 min-h-0 overflow-y-auto">
+                    <div className="w-full p-2.5 sm:p-3.5 rounded-2xl bg-white border border-[#BFDBFE] shadow-xs flex flex-col items-center gap-2.5">
+                      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
+                        {currentQ.words.map((word, wIdx) => {
+                          const isWrongTarget = wIdx === currentQ.wrongWordIndex;
+                          const isFound = player.step !== 'find_wrong' && isWrongTarget;
+                          const isShaking = player.wrongClickedWordIndex === wIdx;
+
+                          return (
+                            <button
+                              key={wIdx}
+                              onClick={() => handleWordClick(pIdx, wIdx)}
+                              disabled={player.step !== 'find_wrong'}
+                              className={`px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl font-black text-sm sm:text-base md:text-lg transition-all cursor-pointer border-2 ${
+                                isShaking
+                                  ? 'bg-[#E11D48] border-rose-300 text-white animate-shake'
+                                  : isFound
+                                  ? player.step === 'solved'
+                                    ? 'bg-[#00B84B] border-emerald-300 text-white scale-105'
+                                    : 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] animate-pulse scale-105'
+                                  : 'bg-[#F3F8FF] hover:bg-[#DBEAFE] border-[#93C5FD] text-[#14213D] hover:scale-105'
+                              }`}
+                            >
+                              {player.step === 'solved' && isWrongTarget ? currentQ.correctWord : word}
+                            </button>
+                          );
+                        })}
                       </div>
+
+                      {player.step === 'choose_correct' && (
+                        <div className="w-full pt-2 border-t border-slate-200 flex flex-col items-center animate-in zoom-in duration-300">
+                          <span className="text-[11px] sm:text-xs font-black text-[#14213D] mb-1.5 text-center">
+                            "{currentQ.wrongWord}" sözcüğünün doğrusu hangisidir?
+                          </span>
+                          <div className="flex items-center gap-2 w-full justify-center">
+                            {options.map((opt, oIdx) => (
+                              <button
+                                key={oIdx}
+                                onClick={() => handleChooseOption(pIdx, opt)}
+                                className={`flex-1 max-w-[190px] py-2 px-3 rounded-xl border-2 font-black text-xs sm:text-sm transition-all cursor-pointer active:scale-95 ${
+                                  player.chosenOption === opt
+                                    ? player.isCorrectOption
+                                      ? 'bg-[#00B84B] border-emerald-400 text-white'
+                                      : 'bg-[#E11D48] border-rose-400 text-white animate-shake'
+                                    : `${theme.btnBg} ${theme.btnBorder} text-white`
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {player.step === 'solved' && (
+                        <div className="w-full p-2 rounded-xl bg-[#F2FDF6] border border-[#16A34A] text-[#14213D] flex items-center gap-2 animate-in zoom-in duration-200">
+                          <ShieldCheck size={18} className="text-[#059669] shrink-0" />
+                          <div className="text-left">
+                            <span className="font-black text-xs text-[#059669] block">
+                              Doğrusu: "{currentQ.correctWord}" (+10 Puan)
+                            </span>
+                            <span className="text-[10px] sm:text-xs text-slate-700 font-semibold">
+                              💡 {currentQ.explanation}
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </React.Fragment>
+                  </div>
+
+                  {/* FLUSH WHITE FOOTER */}
+                  <div className={`bg-white border-t ${theme.footerBorder} px-2.5 py-1.5 flex items-center justify-end shrink-0`}>
+                    <button
+                      onClick={() => handleSkipQuestion(pIdx)}
+                      className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] border border-slate-300 text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                    >
+                      <span>Soruyu Geç</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -833,13 +759,13 @@ export const YazimDedektifiGame: React.FC<YazimDedektifiGameProps> = ({
 
       {/* 4. GAME OVER MODAL */}
       {gameOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-300">
-          <div className="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.5)] flex flex-col items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center shadow-lg">
-              <Trophy size={36} className="text-amber-400" />
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-[0_20px_50px_rgba(15,23,42,0.28)] flex flex-col items-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] flex items-center justify-center shadow-sm">
+              <Trophy size={32} className="text-[#1D4ED8]" />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-wider">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] uppercase tracking-wider">
               DEDEKTİF SINAVI BİTTİ!
             </h2>
 
@@ -849,43 +775,43 @@ export const YazimDedektifiGame: React.FC<YazimDedektifiGameProps> = ({
 
               if (winners.length === 1) {
                 return (
-                  <div className="px-5 py-2.5 rounded-2xl bg-amber-400/15 border border-amber-400 text-amber-300 font-bold text-base sm:text-lg">
-                    🏆 Baş Dedektif: <span className="font-black text-white">{winners[0].name}</span>
+                  <div className="px-5 py-2.5 rounded-2xl bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] font-bold text-base sm:text-lg">
+                    🏆 Baş Dedektif: <span className="font-black text-[#14213D]">{winners[0].name}</span>
                   </div>
                 );
               } else {
                 return (
-                  <div className="px-5 py-2.5 rounded-2xl bg-cyan-400/15 border border-cyan-400 text-cyan-300 font-bold text-base sm:text-lg">
+                  <div className="px-5 py-2.5 rounded-2xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-bold text-base sm:text-lg">
                     🤝 Berabere Bitti! Tebrikler!
                   </div>
                 );
               }
             })()}
 
-            <div className="w-full flex items-center justify-center gap-3 my-2">
+            <div className="w-full flex items-center justify-center gap-3 my-1">
               {players.map(p => (
-                <div 
+                <div
                   key={p.id}
-                  className="flex-1 p-3 rounded-2xl border flex flex-col items-center gap-1 bg-slate-950/80 border-slate-700 text-slate-200"
+                  className="flex-1 p-3 rounded-2xl border flex flex-col items-center gap-1 bg-[#F3F8FF] border-[#BFDBFE] text-[#14213D]"
                 >
-                  <span className="font-bold text-xs">{p.name}</span>
-                  <span className="font-black text-2xl text-amber-300">{p.score}</span>
-                  <span className="text-[10px] text-slate-400 uppercase">Puan</span>
+                  <span className="font-bold text-xs text-slate-600">{p.name}</span>
+                  <span className="font-black text-2xl text-[#1D4ED8]">{p.score}</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-bold">Puan</span>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center gap-3 w-full mt-2">
+            <div className="flex items-center gap-3 w-full mt-1">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 py-3 px-4 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" /> Tekrar Oyna
               </button>
 
               <button
                 onClick={onClose}
-                className="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all cursor-pointer"
+                className="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold text-sm transition-all cursor-pointer"
               >
                 Menüye Dön
               </button>

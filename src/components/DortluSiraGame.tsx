@@ -524,17 +524,17 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-100 text-slate-900"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-40 flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      <ActivityBackground theme="oyun" />
+      <ActivityBackground theme="doga" />
 
       {/* Top Control Bar */}
-      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-slate-950/95 border-b border-blue-400/30 flex items-center justify-between gap-2 shrink-0 shadow-md text-white">
+      <header className="relative z-20 px-2.5 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shrink-0 shadow-sm text-[#14213D]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Previous Activity' : 'Önceki Etkinlik'}
             >
               <ChevronLeft size={18} />
@@ -542,7 +542,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center border border-white/20 transition cursor-pointer shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
             title={isEn ? 'Back' : 'Geri Dön'}
           >
             <ArrowLeft size={18} />
@@ -550,7 +550,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shrink-0"
               title={isEn ? 'Home' : 'Ana Sayfaya Dön'}
             >
               <Home size={16} />
@@ -559,7 +559,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer shrink-0"
               title={isEn ? 'Next Activity' : 'Sonraki Etkinlik'}
             >
               <ChevronRight size={18} />
@@ -567,10 +567,10 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           )}
 
           <div className="flex flex-col min-w-0 ml-1">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-amber-300 uppercase whitespace-nowrap">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-[#1D4ED8] uppercase whitespace-nowrap">
               {isEn ? 'Connect Four' : 'Dörtlü Sıra'}
             </h1>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden md:inline truncate">
+            <span className="text-[10px] sm:text-[11px] text-[#475569] font-semibold hidden md:inline truncate">
               {isEn
                 ? 'Drop 4 discs in a row horizontally, vertically, or diagonally'
                 : 'Yatay, dikey veya çapraz 4 pulu ilk sıralayan kazanır'}
@@ -580,7 +580,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
 
         {/* Center Mode & Difficulty */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+          <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
             <button
               onClick={() => {
                 if (gameMode !== 'pve') {
@@ -590,8 +590,8 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 gameMode === 'pve'
-                  ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Bot size={14} />
@@ -606,8 +606,8 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 gameMode === 'pvp'
-                  ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-[#FF6B00] text-white font-black shadow-sm'
+                  : 'text-[#475569] hover:text-[#1D4ED8]'
               }`}
             >
               <Users size={14} />
@@ -616,7 +616,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           </div>
 
           {gameMode === 'pve' && (
-            <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700">
+            <div className="flex items-center bg-[#F3F8FF] p-0.5 rounded-xl border border-[#BFDBFE]">
               {(['easy', 'medium', 'hard'] as Difficulty[]).map((level) => (
                 <button
                   key={level}
@@ -628,8 +628,8 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                     difficulty === level
-                      ? 'bg-blue-500 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#1A73F8] text-white font-black shadow-sm'
+                      : 'text-[#475569] hover:text-[#1D4ED8]'
                   }`}
                 >
                   {level === 'easy'
@@ -654,7 +654,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           <button
             onClick={handleUndo}
             disabled={history.length === 0 || isBotThinking}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] disabled:opacity-40 disabled:cursor-not-allowed text-[#1D4ED8] text-xs font-bold flex items-center gap-1.5 border border-[#BFDBFE] transition cursor-pointer"
             title={isEn ? 'Undo' : 'Geri Al'}
           >
             <Undo2 size={15} />
@@ -662,7 +662,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           </button>
           <button
             onClick={() => resetBoard(false)}
-            className="h-8 sm:h-9 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 border border-blue-400/50 transition cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title={isEn ? 'New Game' : 'Yeni Oyun'}
           >
             <RotateCcw size={15} />
@@ -670,7 +670,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
           </button>
           <button
             onClick={() => setSoundEnabled((s) => !s)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600 transition cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center border border-[#BFDBFE] transition cursor-pointer"
             title={soundEnabled ? (isEn ? 'Mute' : 'Sesi Kapat') : isEn ? 'Unmute' : 'Sesi Aç'}
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
@@ -684,18 +684,18 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
         <aside className="w-full max-w-[520px] lg:w-64 shrink-0 flex lg:flex-col items-stretch justify-between gap-2.5 sm:gap-3">
           {/* Player 1 Card */}
           <div
-            className={`flex-1 rounded-2xl p-3 sm:p-4 border-2 transition-all bg-white/90 backdrop-blur-sm shadow-md ${
+            className={`flex-1 rounded-2xl p-3 sm:p-4 border-[2.5px] transition-all bg-[#F3F8FF]/95 shadow-[0_10px_28px_rgba(15,23,42,0.14)] ${
               winner === 1 || (winner === 0 && currentPlayer === 1)
-                ? 'border-rose-500 ring-4 ring-rose-500/20 scale-[1.02]'
-                : 'border-slate-200/90 opacity-85'
+                ? 'border-[#3B82F6] ring-4 ring-blue-300/40 scale-[1.02]'
+                : 'border-[#BFDBFE] opacity-90'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-rose-400 via-red-500 to-rose-700 border-2 border-red-200 shadow-inner shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-slate-800 truncate">{p1Label}</div>
-                  <div className="text-[11px] font-bold text-rose-600">
+                  <div className="text-xs sm:text-sm font-black text-[#14213D] truncate">{p1Label}</div>
+                  <div className="text-[11px] font-bold text-[#1D4ED8]">
                     {winner === 1
                       ? isEn
                         ? 'Winner!'
@@ -710,7 +710,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-rose-600 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[#1D4ED8] tabular-nums">
                 {scores.p1}
               </span>
             </div>
@@ -718,18 +718,18 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
 
           {/* Player 2 / Bot Card */}
           <div
-            className={`flex-1 rounded-2xl p-3 sm:p-4 border-2 transition-all bg-white/90 backdrop-blur-sm shadow-md ${
+            className={`flex-1 rounded-2xl p-3 sm:p-4 border-[2.5px] transition-all bg-[#FFF8EE]/95 shadow-[0_10px_28px_rgba(15,23,42,0.14)] ${
               winner === 2 || (winner === 0 && currentPlayer === 2)
-                ? 'border-amber-500 ring-4 ring-amber-400/25 scale-[1.02]'
-                : 'border-slate-200/90 opacity-85'
+                ? 'border-[#F97316] ring-4 ring-orange-300/40 scale-[1.02]'
+                : 'border-[#FED7AA] opacity-90'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-600 border-2 border-yellow-100 shadow-inner shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-slate-800 truncate">{p2Label}</div>
-                  <div className="text-[11px] font-bold text-amber-600">
+                  <div className="text-xs sm:text-sm font-black text-[#14213D] truncate">{p2Label}</div>
+                  <div className="text-[11px] font-bold text-[#C2410C]">
                     {winner === 2
                       ? isEn
                         ? 'Winner!'
@@ -748,21 +748,21 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-amber-600 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[#C2410C] tabular-nums">
                 {scores.p2}
               </span>
             </div>
           </div>
 
           {/* Draws & Move Count (Desktop) */}
-          <div className="hidden lg:flex items-center justify-between px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white border border-slate-700 shadow-md">
-            <div className="text-xs font-bold text-slate-300">
+          <div className="hidden lg:flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/95 text-[#14213D] border-[2.5px] border-[#3B82F6] shadow-sm">
+            <div className="text-xs font-bold text-[#475569]">
               {isEn ? 'Moves' : 'Hamle'}:{' '}
-              <span className="text-white font-black tabular-nums">{history.length}</span>
+              <span className="text-[#1D4ED8] font-black tabular-nums">{history.length}</span>
             </div>
-            <div className="text-xs font-bold text-slate-300">
+            <div className="text-xs font-bold text-[#475569]">
               {isEn ? 'Draws' : 'Berabere'}:{' '}
-              <span className="text-amber-300 font-black tabular-nums">{scores.draws}</span>
+              <span className="text-[#C2410C] font-black tabular-nums">{scores.draws}</span>
             </div>
           </div>
         </aside>
@@ -771,9 +771,9 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
         <section className="flex flex-col items-center justify-center min-h-0 w-full max-w-[560px]">
           {/* Winner / Status Banner */}
           {winner !== 0 && (
-            <div className="mb-2.5 w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white px-4 py-2.5 shadow-xl border-2 border-white/40 flex items-center justify-between gap-3 animate-bounce-once">
+            <div className="mb-2.5 w-full rounded-2xl bg-[#00B84B] text-white px-4 py-2.5 shadow-lg border-2 border-[#86EFAC] flex items-center justify-between gap-3 animate-bounce-once">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Trophy className="w-6 h-6 text-amber-300 shrink-0" />
+                <Trophy className="w-6 h-6 text-amber-200 shrink-0" />
                 <span className="font-black text-sm sm:text-base truncate">
                   {winner === 'draw'
                     ? isEn
@@ -794,7 +794,7 @@ export const DortluSiraGame: React.FC<DortluSiraGameProps> = ({
               </div>
               <button
                 onClick={() => resetBoard(false)}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 cursor-pointer flex items-center gap-1.5"
               >
                 <Sparkles size={15} />
                 {isEn ? 'Play Again' : 'Tekrar Oyna'}

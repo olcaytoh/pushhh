@@ -11,8 +11,14 @@
   }
 
   body {
-    font-family: 'Nunito', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Lexend', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+}
+
+.font-reading {
+  font-family: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 @media (max-width: 639px) {

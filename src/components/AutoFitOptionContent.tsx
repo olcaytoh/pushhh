@@ -7,6 +7,7 @@ interface AutoFitOptionContentProps {
   mode?: 1 | 2 | 3;
   fallbackFontClass?: string;
   isLarge?: boolean;
+  tone?: 'dark' | 'light';
 }
 
 function formatOptionText(
@@ -60,6 +61,7 @@ export const AutoFitOptionContent: React.FC<AutoFitOptionContentProps> = ({
   mode = 1,
   fallbackFontClass = '',
   isLarge = false,
+  tone = 'dark',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -217,14 +219,20 @@ export const AutoFitOptionContent: React.FC<AutoFitOptionContentProps> = ({
           transform: scale !== 1 ? `scale(${scale})` : undefined,
           transformOrigin: 'center center',
         }}
-        className={`inline-flex flex-col items-center justify-center text-center font-black text-white ${
+        className={`inline-flex flex-col items-center justify-center text-center font-black ${
+          tone === 'light' ? 'text-slate-900' : 'text-white'
+        } ${
           hasLineBreak
-            ? 'whitespace-pre-line leading-[1.12] break-words'
+            ? 'whitespace-pre-line leading-[1.14] break-words'
             : isNarrowContainer
-            ? 'whitespace-normal leading-[1.12] break-words'
+            ? 'whitespace-normal leading-[1.14] break-words'
             : 'whitespace-nowrap leading-tight'
         } px-0.5 shrink-0 ${
-          isHTML ? '' : `${baseFontClass} [text-shadow:_0_1px_3px_#000]`
+          isHTML
+            ? ''
+            : tone === 'light'
+            ? baseFontClass
+            : `${baseFontClass}`
         }`}
         {...(isHTML
           ? { dangerouslySetInnerHTML: { __html: formattedDisplayOpt as string } }

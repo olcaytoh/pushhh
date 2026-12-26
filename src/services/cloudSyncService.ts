@@ -196,7 +196,7 @@ export function setLocalLastSyncedAt(timestamp: string, userId?: string | null):
 }
 
 const QUOTA_EXCEEDED_STORAGE_KEY = 'olcico_firestore_quota_exceeded_until';
-const MIN_ROUTINE_WRITE_INTERVAL_MS = 30000;
+const MIN_ROUTINE_WRITE_INTERVAL_MS = 90000; // 90 sn: rutin sınıf etkinliklerini tek yazmada birleştirir
 const MAX_SAFE_PAYLOAD_BYTES = 750000;
 const MAX_CLOUD_DAILY_HISTORY_DAYS = 45;
 
@@ -381,7 +381,7 @@ export async function safeSetDocWithQuotaGuard(
 
 let isSignInInProgress = false;
 
-async function recordUserProfile(user: User): Promise<void> {
+export async function recordUserProfile(user: User): Promise<void> {
   if (!user || isFirestoreQuotaExceeded()) return;
   const profileSig = `${user.email || ''}|${user.displayName || 'Öğretmen'}|${user.photoURL || ''}`;
   const sigStorageKey = `olcico_profile_sig_${user.uid}`;
@@ -421,7 +421,6 @@ export async function checkRedirectResult(): Promise<User | null> {
     const result = await getRedirectResult(auth);
     if (result && result.user) {
       await clearFirestoreQuotaExceeded();
-      await recordUserProfile(result.user);
       return result.user;
     }
     return null;
@@ -456,7 +455,6 @@ export async function signInWithGoogle(): Promise<User> {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
     await clearFirestoreQuotaExceeded();
-    await recordUserProfile(user);
     return user;
   } catch (error: any) {
     console.error('Google Girişi Hatası:', error);
@@ -548,6 +546,40 @@ const pendingRoutineArgsByUser = new Map<
   }
 >();
 
+let classroomUnloadFlushRegistered = false;
+
+export function flushPendingClassroomCloudSync(): void {
+  if (isFirestoreQuotaExceeded()) {
+    clearPendingRoutineSyncs();
+    return;
+  }
+  const entries = Array.from(pendingRoutineArgsByUser.entries());
+  clearPendingRoutineSyncs();
+  for (const [, latest] of entries) {
+    void saveUserDataToCloud(
+      latest.userId,
+      latest.students,
+      latest.counters,
+      latest.selectedStudentIds,
+      latest.userEmail,
+      latest.homeworkData,
+      true,
+      latest.extraStats
+    ).catch(() => {});
+  }
+}
+
+function ensureClassroomUnloadFlushRegistered(): void {
+  if (classroomUnloadFlushRegistered || typeof window === 'undefined') return;
+  classroomUnloadFlushRegistered = true;
+  window.addEventListener('pagehide', flushPendingClassroomCloudSync);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingClassroomCloudSync();
+    }
+  });
+}
+
 function clearPendingRoutineSyncs(userId?: string): void {
   if (userId) {
     const t = pendingRoutineTimersByUser.get(userId);
@@ -616,8 +648,9 @@ export async function saveUserDataToCloud(
     return timestamp;
   }
 
-  // Coalesce rapid non-forced saves so routine classroom gameplay writes at most once every 30s
+  // Coalesce rapid non-forced saves so routine classroom gameplay writes at most once every 90s
   if (!force) {
+    ensureClassroomUnloadFlushRegistered();
     const lastWriteAt = lastCloudWriteAtByUser.get(userId) || 0;
     const elapsed = Date.now() - lastWriteAt;
     if (elapsed < MIN_ROUTINE_WRITE_INTERVAL_MS) {
@@ -685,7 +718,8 @@ export async function saveUserDataToCloud(
   }
 
   // Dirty-Checking (Alan Bazlı Fark Kontrolü - Kota & Bant Genişliği Tasarrufu)
-  const currentSignature = `${userId}::${candidateFields.studentsJson}::${candidateFields.singleStatsJson}::${candidateFields.statsJson}::${candidateFields.groupStatsJson}::${candidateFields.selectedStudentIdsJson}::${candidateFields.homeworkJson || ''}`;
+  // Not: selectedStudentIdsJson yalnızca bu cihaza özgü UI seçimidir, buluta yazma tetiklemez.
+  const currentSignature = `${userId}::${candidateFields.studentsJson}::${candidateFields.singleStatsJson}::${candidateFields.statsJson}::${candidateFields.groupStatsJson}::${candidateFields.homeworkJson || ''}`;
   const prevFields = lastSyncedFieldsByUser.get(userId);
 
   const diffPayload: Record<string, any> = {
@@ -708,8 +742,12 @@ export async function saveUserDataToCloud(
     return getLocalLastSyncedAt(userId) || timestamp;
   }
 
-  if (!force && lastSyncedDataSignature && currentSignature === lastSyncedDataSignature && changedKeys.length === 1 && changedKeys[0] === 'countersJson') {
-    // Allow tiny countersJson update only when cooldown elapsed, otherwise skip no-ops
+  // Rutin kayıtlarda sadece aktif öğrenci seçimi veya sayaçlar değiştiyse tüm dev belgeyi yeniden yazma
+  const onlyLowPriorityFields = changedKeys.every(
+    (k) => k === 'selectedStudentIdsJson' || k === 'countersJson'
+  );
+  if (!force && onlyLowPriorityFields) {
+    return getLocalLastSyncedAt(userId) || timestamp;
   }
 
   try {

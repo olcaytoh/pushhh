@@ -7,6 +7,8 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { speakEnglish } from '../utils/turkishSpeech';
+import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 export interface SchoolLifeItem {
   id: string;
@@ -981,27 +983,18 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      {/* 1. CINEMATIC BACKGROUND IMAGE */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <img 
-          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
-          alt="Arka Plan Görseli"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center pointer-events-none select-none filter brightness-95" 
-        />
-        <div className="absolute inset-0 bg-slate-950/35 pointer-events-none" />
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* 2. TOP UNIFIED NAVIGATION & ACTION BAR */}
-      <header className="relative z-20 shrink-0 bg-[#080e1d]/90 border-b border-amber-400/40 shadow-md px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+      <header className="relative z-20 shrink-0 bg-white/95 border-b-2 border-[#93C5FD] shadow-sm px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2">
         {/* Left: Go Back & Home */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onGoHome && (
             <button
               onClick={() => { triggerAudio('/op.mp3'); onGoHome(); }}
-              className="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-400/50 shadow-sm transition-all cursor-pointer flex items-center gap-1"
+              className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] shadow-xs transition-all cursor-pointer flex items-center gap-1"
               title="Ana Sayfa"
             >
               <Home className="w-4 h-4" />
@@ -1009,7 +1002,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
           )}
           <button
             onClick={() => { triggerAudio('/op.mp3'); onClose(); }}
-            className="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 shadow-sm transition-all cursor-pointer flex items-center gap-1 text-xs font-bold"
+            className="px-2.5 py-1 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] border border-[#BFDBFE] shadow-xs transition-all cursor-pointer flex items-center gap-1 text-xs font-bold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Geri</span>
@@ -1017,14 +1010,14 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
         </div>
 
         {/* Center: Title Capsule Matching Worksheet */}
-        <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border border-amber-400/60 shadow-inner">
-          <div className="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shadow-xs">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#F3F8FF] border-2 border-[#3B82F6] shadow-xs">
+          <div className="w-5 h-5 rounded-full bg-[#1A73F8] text-white font-black text-xs flex items-center justify-center shadow-xs">
             1
           </div>
-          <span className="font-black text-xs sm:text-sm md:text-base text-amber-300 uppercase tracking-wide flex items-center gap-1">
+          <span className="font-black text-xs sm:text-sm md:text-base text-[#1D4ED8] uppercase tracking-wide flex items-center gap-1">
             <span>School Life</span>
-            <span className="text-white/60">•</span>
-            <span className="text-white text-[11px] sm:text-xs">Choose and</span>
+            <span className="text-slate-400">•</span>
+            <span className="text-[#14213D] text-[11px] sm:text-xs">Choose and</span>
             <span className="w-4 h-4 rounded bg-emerald-500 text-white flex items-center justify-center text-[10px] shadow-xs">✓</span>
           </span>
         </div>
@@ -1039,8 +1032,8 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
             }}
             className={`px-2.5 py-1 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               showTurkishHints 
-                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm' 
-                : 'bg-slate-800/90 text-amber-300 border-amber-400/40 hover:bg-slate-700'
+                ? 'bg-[#1A73F8] text-white border-[#155FE0] shadow-xs' 
+                : 'bg-[#F3F8FF] text-[#1D4ED8] border-[#93C5FD] hover:bg-[#DBEAFE]'
             }`}
             title="Türkçe Anlam İpucu"
           >
@@ -1052,7 +1045,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
           {onNextActivity && (
             <button
               onClick={() => { triggerAudio('/op.mp3'); onNextActivity(); }}
-              className="px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 shadow-sm transition-all cursor-pointer flex items-center gap-1 text-xs font-bold"
+              className="px-2.5 py-1 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white border border-[#155FE0] shadow-xs transition-all cursor-pointer flex items-center gap-1 text-xs font-bold"
               title="Sonraki Etkinlik"
             >
               <span className="hidden sm:inline">İleri</span>
@@ -1069,63 +1062,63 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
           const currentItem = SCHOOL_LIFE_ITEMS[pState.questionIndex % SCHOOL_LIFE_ITEMS.length];
           const assignedStudentId = selectedStudentIds[pIdx];
           const studentObj = students.find(s => s.id === assignedStudentId);
+          const cleanTheme = getCleanArithmeticTheme(pIdx);
 
           return (
             <div 
               key={pIdx}
-              className={`flex-1 flex flex-col justify-between p-2 sm:p-3 bg-[#0b1328]/95 border-2 ${
-                pIdx === 0 ? 'border-amber-400/80' : pIdx === 1 ? 'border-cyan-400/80' : 'border-purple-400/80'
-              } shadow-[0_12px_36px_rgba(0,0,0,0.85)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0 relative`}
+              className={`flex-1 flex flex-col justify-between ${cleanTheme.cardBg} border-[2.5px] ${cleanTheme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0 relative`}
             >
               {/* PLAYER TOP CAPSULE */}
-              <div className="flex items-center justify-between gap-1 mb-1.5 shrink-0 h-8">
+              <div className={`flex items-center justify-between gap-2 px-3 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0`}>
                 {/* Avatar & Student Name */}
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   {studentObj ? (
-                    <div className="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shadow-xs">
+                    <div className="w-7 h-7 rounded-full bg-[#1A73F8] text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
                       {studentObj.avatar}
                     </div>
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-slate-800 border border-slate-600 text-slate-200 font-black text-xs flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-black text-xs flex items-center justify-center shrink-0">
                       {pIdx + 1}
                     </div>
                   )}
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-black text-xs text-white truncate">
-                      {studentObj ? studentObj.name : `${pIdx + 1}. Oyuncu`}
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className={`font-black text-xs sm:text-sm ${cleanTheme.headerAccent} truncate`}>
+                      {studentObj ? studentObj.name : `${pIdx + 1}. Öğrenci`}
                     </span>
-                    <span className="text-[10px] text-amber-300 font-bold">
-                      Skor: {pState.score}
+                    <span className="text-xs font-bold text-slate-500 shrink-0">
+                      • {Math.min(SCHOOL_LIFE_ITEMS.length, pState.questionIndex + 1)}/{SCHOOL_LIFE_ITEMS.length}
                     </span>
                   </div>
                 </div>
 
-                {/* Question Badge & Audio speaker */}
-                <div className="flex items-center gap-1">
+                {/* Audio speaker & PUAN box */}
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => speakEnglishWord(currentItem.targetWord)}
-                    className="p-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-400/50 text-sky-300 transition-all cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8] transition-all cursor-pointer"
                     title="Sesli Dinle"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
-                  <span className="text-xs font-bold text-slate-400 px-1.5 py-0.5 rounded bg-black/40">
-                    {Math.min(SCHOOL_LIFE_ITEMS.length, pState.questionIndex + 1)} / {SCHOOL_LIFE_ITEMS.length}
-                  </span>
+                  <div className="px-2.5 py-0.5 rounded-xl bg-white border-2 border-[#1E293B] flex flex-col items-center leading-none">
+                    <span className="text-[8px] font-black text-slate-500 uppercase tracking-wider">PUAN</span>
+                    <span className={`text-xs sm:text-sm font-black ${cleanTheme.headerAccent} tabular-nums`}>{pState.score}</span>
+                  </div>
                 </div>
               </div>
 
               {/* CARD CONTAINER MATCHING THE TEXTBOOK WORKSHEET */}
-              <div className="flex-1 w-full flex flex-col items-center justify-between min-h-0 bg-[#fffdfa] rounded-2xl p-2 sm:p-3 border-2 border-amber-200/80 shadow-md overflow-hidden text-slate-900">
+              <div className="flex-1 w-full flex flex-col items-center justify-between min-h-0 p-2 sm:p-3 overflow-hidden text-[#14213D]">
                 {/* 1. Illustration Header & Scene Frame */}
                 <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center relative">
                   {/* Number Circle Badge top-left */}
-                  <div className="absolute top-1 left-1 z-20 w-6 h-6 rounded-full bg-pink-100 border-2 border-pink-500 text-pink-600 font-black text-xs flex items-center justify-center shadow-xs">
+                  <div className="absolute top-1 left-1 z-20 w-7 h-7 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs flex items-center justify-center shadow-xs">
                     {currentItem.number}
                   </div>
 
                   {/* Scene Frame with Cropped Worksheet Images from /kartlar/ */}
-                  <div className="w-full max-w-[290px] sm:max-w-[340px] md:max-w-[370px] h-[135px] sm:h-[160px] md:h-[185px] rounded-2xl border-4 border-amber-300 shadow-md overflow-hidden relative bg-white flex items-center justify-center p-0.5">
+                  <div className="w-full max-w-[290px] sm:max-w-[340px] md:max-w-[370px] h-[135px] sm:h-[160px] md:h-[185px] rounded-2xl border-2 border-[#BFDBFE] shadow-sm overflow-hidden relative bg-white flex items-center justify-center p-1">
                     <img
                       src={currentItem.imageSrc}
                       alt={currentItem.targetWord}
@@ -1145,14 +1138,15 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
 
                   {/* Turkish Hint (if enabled) */}
                   {showTurkishHints && (
-                    <div className="mt-1 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold shadow-xs animate-in fade-in">
+                    <div className="mt-1.5 px-3 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-xs font-bold shadow-xs animate-in fade-in">
                       🇹🇷 {currentItem.turkishMeaning}
                     </div>
                   )}
                 </div>
 
                 {/* 2. Options with Checkboxes & Pills */}
-                <div className="w-full max-w-sm flex flex-col gap-1.5 sm:gap-2 mt-2 shrink-0">
+                <div className={`w-full bg-white border-t ${cleanTheme.footerBorder} -mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2.5 sm:px-3.5 py-2.5 mt-2 shrink-0 flex flex-col items-center`}>
+                  <div className="w-full max-w-sm flex flex-col gap-1.5 sm:gap-2">
                   {currentItem.options.map((opt, optIdx) => {
                     const isSelected = pState.selectedOption === opt;
                     const isCorrect = isSelected && pState.feedback === 'correct';
@@ -1204,6 +1198,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
                       </button>
                     );
                   })}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1228,13 +1223,13 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
 
       {/* 5. GAME OVER SUMMARY MODAL */}
       {isGameOver && (
-        <div className="absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-3 animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#131d33] to-[#090e1d] border-2 border-amber-400 rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center">
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
             <div className="text-4xl mb-1 animate-bounce">🏆</div>
-            <h3 className="font-black text-xl sm:text-2xl text-amber-300 uppercase tracking-wide">
+            <h3 className="font-black text-xl sm:text-2xl text-[#1D4ED8] uppercase tracking-wide">
               Great Job! • Harika!
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
               "School Life" İngilizce kelime çalışmasındaki 15 soruyu başarıyla tamamladın!
             </p>
 
@@ -1243,12 +1238,12 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
               {playerStates.slice(0, activePlayerCount).map((p, idx) => (
                 <div 
                   key={idx}
-                  className="flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900/90 border border-amber-400/30"
+                  className="flex items-center justify-between px-4 py-2 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE]"
                 >
-                  <span className="font-black text-sm text-white">
+                  <span className="font-black text-sm text-[#14213D]">
                     {students.find(s => s.id === selectedStudentIds[idx])?.name || `${idx + 1}. Oyuncu`}
                   </span>
-                  <span className="font-extrabold text-sm text-amber-300">
+                  <span className="font-extrabold text-sm text-[#1D4ED8]">
                     {p.score} Puan
                   </span>
                 </div>
@@ -1259,7 +1254,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
             <div className="flex items-center justify-center gap-3 w-full">
               <button
                 onClick={handleRestart}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 font-black text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Tekrar Oyna</span>
@@ -1267,7 +1262,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
 
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600 shadow-md transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] font-bold text-sm border border-[#93C5FD] shadow-xs transition-all cursor-pointer"
               >
                 Menü
               </button>

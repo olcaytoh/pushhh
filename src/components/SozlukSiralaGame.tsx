@@ -13,6 +13,7 @@ import {
 } from '../data/sozlukSiralaData';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 import { ActivityBackground } from './ActivityBackground';
 
 interface SozlukSiralaGameProps {
@@ -550,21 +551,20 @@ export const SozlukSiralaGame: React.FC<SozlukSiralaGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] flex flex-col bg-slate-950 font-sans select-none overflow-hidden text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] flex flex-col bg-sky-100 font-sans select-none overflow-hidden text-[#14213D]"
     >
-      {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ SÖZLÜK SIRALAMA ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* 2. ALPHABET QUICK GUIDE POPUP STRIP (A-Z) */}
       {showAlphabetGuide && (
-        <div className="relative z-20 bg-slate-900/95 border-b border-amber-400/40 px-2 py-1.5 flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap text-center shadow-lg animate-in slide-in-from-top duration-200">
-          <span className="text-amber-400 font-black text-xs sm:text-sm mr-2 flex items-center gap-1">
+        <div className="relative z-20 bg-white border-b-2 border-[#93C5FD] px-2 py-1.5 flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap text-center shadow-sm">
+          <span className="text-[#1D4ED8] font-black text-xs sm:text-sm mr-2 flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5" /> TÜRK ALFABESİ (29 HARF):
           </span>
-          {TURKISH_ALPHABET.map((l, i) => (
+          {TURKISH_ALPHABET.map((l) => (
             <span 
               key={l} 
-              className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-800 text-slate-100 font-black text-xs sm:text-sm border border-slate-700 shadow-sm"
+              className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#EFF6FF] text-[#14213D] font-black text-xs sm:text-sm border border-[#BFDBFE]"
             >
               {l}
             </span>
@@ -572,7 +572,7 @@ export const SozlukSiralaGame: React.FC<SozlukSiralaGameProps> = ({
         </div>
       )}
 
-      {/* 3. MAIN WORKSPACE WITH BATTLE ARENA */}
+      {/* 3. MAIN WORKSPACE */}
       <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden min-h-0">
         {playerMode === 1 && players[0] ? (() => {
           const player = players[0];
@@ -580,358 +580,281 @@ export const SozlukSiralaGame: React.FC<SozlukSiralaGameProps> = ({
           const assignedPlayerStudent = effectiveSelectedStudentIds[0]
             ? students?.find(s => s.id === effectiveSelectedStudentIds[0])
             : null;
+          const theme = getCleanArithmeticTheme(0);
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              {/* MERKEZ: TEK KİŞİLİK STANDART KART ÇERÇEVESİ */}
-              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+              <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink">
+                <div className={`flex-1 flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    {/* LEFT: GROUP BADGE & TOPIC */}
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* FLUSH WHITE HEADER */}
+                  <div className={`bg-white border-b-2 ${theme.headerBorder} px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {assignedPlayerStudent ? (
                         <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${assignedPlayerStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
+                          className={`w-8 h-8 rounded-full bg-gradient-to-br ${assignedPlayerStudent.avatarBg || 'from-amber-400 to-yellow-500'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0`}
                           title={`Aktif Öğrenci: ${assignedPlayerStudent.name}`}
                         >
                           {assignedPlayerStudent.avatar}
                         </div>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
                           1
                         </div>
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {assignedPlayerStudent ? assignedPlayerStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • Sözlük Sıralama
-                          </span>
-                        </div>
-                        <img
-                          src="/MENUIKON/grid_icon_24.webp"
-                          alt="Sözlük Sıralama"
-                          className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1"
-                        />
-                      </div>
-                    </div>
-
-                    {/* RIGHT: SCORE & ROUND */}
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {currentRound} / {totalRounds}
+                      <div className="flex items-center min-w-0 gap-1.5">
+                        <span className={`font-black text-sm sm:text-base ${theme.headerAccent} truncate`}>
+                          {assignedPlayerStudent ? assignedPlayerStudent.name : '1. Öğrenci'}
                         </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {player.score} P
+                        <span className="text-slate-400 font-bold">•</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-[#14213D] truncate">
+                          {currentRound}/{totalRounds} • Sözlük Sıralama
                         </span>
                       </div>
                     </div>
+                    <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center justify-center leading-none min-w-[54px] shrink-0">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">PUAN</span>
+                      <span className={`text-sm font-black ${theme.headerAccent}`}>{player.score}</span>
+                    </div>
                   </div>
 
-                  {/* CENTER: 100% OPAQUE SOLID QUESTION CONTAINER */}
-                  <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                    <div className="relative flex-1 rounded-2xl sm:rounded-3xl bg-[#060a14] border-2 border-slate-700/70 shadow-[0_12px_40px_rgba(0,0,0,0.95),inset_0_1px_2px_rgba(255,255,255,0.08)] p-2.5 sm:p-3.5 flex flex-col items-center justify-between text-center overflow-hidden min-h-0 w-full">
-                      <div className="absolute top-0 left-0 right-0 h-1/4 bg-gradient-to-b from-white/5 to-transparent pointer-events-none rounded-t-2xl sm:rounded-t-3xl" />
-
-                      {/* Header Notification Badge */}
-                      <div className="relative z-10 h-6 sm:h-7 flex items-center justify-center shrink-0">
-                        {isWinnerThisRound ? (
-                          <div className="px-3 py-0.5 rounded-full bg-emerald-500/90 text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1.5 animate-bounce">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                            <span>HARİKA! DOĞRU SIRALAMA</span>
-                          </div>
-                        ) : player.status === 'wrong' ? (
-                          <div className="px-3 py-0.5 rounded-full bg-rose-600/90 text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1.5 animate-shake">
-                            <XCircle className="w-3.5 h-3.5 text-white" />
-                            <span>SIRALAMA YANLIŞ, TEKRAR DENE!</span>
-                          </div>
-                        ) : (
-                          <div className="px-3 py-0.5 rounded-full bg-indigo-950/70 border border-indigo-500/40 text-indigo-200 font-bold text-xs uppercase tracking-wider">
-                            🔤 HARFLERİ ALFABETİK SIRAYA DİZ
-                          </div>
-                        )}
-                      </div>
-
-                      {/* UPPER TARGET ROW: SLOTS */}
-                      <div className="relative z-10 w-full my-auto flex flex-col items-center gap-2 sm:gap-3">
-                        <div className="flex items-center justify-center gap-2 sm:gap-3 w-full">
-                          {player.upperSlots.map((letter, slotIdx) => (
-                            <div
-                              key={`single_upper_${slotIdx}`}
-                              onClick={() => handleTapUpperSlot(0, slotIdx)}
-                              className={`flex-1 max-w-[75px] sm:max-w-[90px] min-h-[75px] sm:min-h-[90px] rounded-2xl border-2 sm:border-3 aspect-square flex items-center justify-center transition-all cursor-pointer font-black text-3xl sm:text-4xl select-none ${
-                                letter
-                                  ? 'bg-gradient-to-b from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-xl scale-105'
-                                  : 'bg-white/5 border-dashed border-white/30 text-white/30 hover:border-white/60'
-                              }`}
-                            >
-                              {letter ? (
-                                <span className="drop-shadow-sm">{letter}</span>
-                              ) : (
-                                <span className="text-white/40 text-base font-black">
-                                  {slotIdx + 1}
-                                </span>
-                              )}
-                            </div>
-                          ))}
+                  {/* CENTER CANVAS */}
+                  <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-4 min-h-0 overflow-hidden">
+                    <div className="h-7 flex items-center justify-center shrink-0">
+                      {isWinnerThisRound ? (
+                        <div className="px-3.5 py-1 rounded-full bg-[#00B84B] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center gap-1.5 animate-bounce">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                          <span>HARİKA! DOĞRU SIRALAMA</span>
                         </div>
-
-                        {/* Helper Hint */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-semibold text-slate-400">
-                          <span>Harflere dokunarak boş kutulara yerleştir:</span>
-                          {player.upperSlots.some(s => s !== null) && (
-                            <button
-                              onClick={() => handleResetPlayerSlots(0)}
-                              className="text-amber-400 hover:text-amber-300 underline font-bold transition-colors cursor-pointer"
-                            >
-                              Sıfırla
-                            </button>
-                          )}
+                      ) : player.status === 'wrong' ? (
+                        <div className="px-3.5 py-1 rounded-full bg-[#E11D48] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center gap-1.5 animate-shake">
+                          <XCircle className="w-3.5 h-3.5 text-white" />
+                          <span>SIRALAMA YANLIŞ, TEKRAR DENE!</span>
                         </div>
-
-                        {/* LOWER SOURCE ROW: AVAILABLE LETTERS */}
-                        <div className="flex items-center justify-center gap-2 sm:gap-3 w-full">
-                          {Array.from({ length: letterCount }).map((_, letterIdx) => {
-                            const letter = player.availableLetters[letterIdx];
-                            return (
-                              <div
-                                key={`single_source_${letterIdx}`}
-                                className="flex-1 max-w-[75px] sm:max-w-[90px] aspect-square flex items-center justify-center"
-                              >
-                                {letter ? (
-                                  <div
-                                    onClick={() => handleTapSourceLetter(0, letter, letterIdx)}
-                                    className="w-full h-full rounded-2xl bg-white text-slate-900 border-2 sm:border-3 border-slate-100 shadow-[0_6px_14px_rgba(0,0,0,0.35)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center font-black text-3xl sm:text-4xl cursor-pointer select-none"
-                                  >
-                                    {letter}
-                                  </div>
-                                ) : (
-                                  <div className="w-full h-full rounded-2xl bg-black/25 border border-white/10" />
-                                )}
-                              </div>
-                            );
-                          })}
+                      ) : (
+                        <div className="px-3.5 py-1 rounded-full bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8] font-black text-xs sm:text-sm uppercase tracking-wider">
+                          🔤 HARFLERİ ALFABETİK SIRAYA DİZ
                         </div>
-                      </div>
-
-                      {/* BOTTOM: CONTROLS */}
-                      <div className="relative z-10 w-full shrink-0 flex items-center justify-center gap-3 pt-2 pb-0.5">
-                        <button
-                          onClick={() => handleExecuteCheck(0)}
-                          disabled={roundWinner !== null}
-                          className="px-8 py-2.5 sm:py-3 rounded-full font-black text-sm sm:text-base tracking-wider uppercase transition-all cursor-pointer bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_4px_16px_rgba(16,185,129,0.5)] border-2 border-emerald-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                        >
-                          <CheckCircle2 className="w-5 h-5 text-white" />
-                          <span>KONTROL ET</span>
-                        </button>
-                        <button
-                          onClick={() => handleResetPlayerSlots(0)}
-                          className="px-4 py-2.5 sm:py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition border border-slate-700 cursor-pointer active:scale-95 flex items-center gap-1.5"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                          <span>Temizle</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })() : (
-          <div className="flex-1 flex flex-row relative min-h-0 h-full w-full overflow-hidden rounded-2xl border border-slate-800 shadow-2xl">
-          {players.map((player, pIdx) => {
-            const theme = getPlayerTheme(player.colorName);
-            const isWinnerThisRound = roundWinner === pIdx;
-            const assignedPlayerStudent = effectiveSelectedStudentIds[pIdx]
-              ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
-              : null;
-
-            return (
-              <React.Fragment key={player.id}>
-                {/* Individual Player Screen Panel */}
-                <div 
-                  className={`flex-1 flex flex-col relative bg-gradient-to-b ${theme.bgGrad} min-h-0 overflow-y-auto no-scrollbar ${playerMode === 3 ? 'px-1 sm:px-2 py-1' : 'px-2 sm:px-3 py-1.5'} transition-transform ${
-                    player.shake ? 'animate-shake' : ''
-                  }`}
-                >
-                  {/* Subtle Grid Ambient Texture */}
-                  <div className="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40" />
-
-                  {/* Player Header Info & Score */}
-                  <div className="relative z-10 flex items-center justify-between w-full max-w-lg mx-auto mb-1 shrink-0">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 sm:px-3 py-1 rounded-xl bg-black/60 text-white font-black text-xs sm:text-sm border border-white/30 shadow-sm flex items-center gap-1.5">
-                        {assignedPlayerStudent ? (
-                          <>
-                            <span className="text-sm sm:text-base">{assignedPlayerStudent.avatar}</span>
-                            <span className="font-extrabold text-amber-200">{assignedPlayerStudent.name}</span>
-                          </>
-                        ) : (
-                          player.name
-                        )}
-                      </span>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-black/50 border border-amber-400/70 shadow-md">
-                      <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
-                      <span className="text-xs sm:text-sm font-black text-amber-300">
-                        {player.score} Puan
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 3.1 STATUS NOTIFICATION BADGE (NO LAG / NO ROTATING HEAVY CANVAS) */}
-                  <div className="h-6 sm:h-7 flex items-center justify-center shrink-0 my-0.5">
-                    {isWinnerThisRound ? (
-                      <div className="px-3 py-0.5 rounded-full bg-emerald-500/90 text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1.5 animate-bounce">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                        <span>HARİKA! DOĞRU SIRALAMA</span>
-                      </div>
-                    ) : player.status === 'wrong' ? (
-                      <div className="px-3 py-0.5 rounded-full bg-rose-600/90 text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-1.5 animate-shake">
-                        <XCircle className="w-3.5 h-3.5 text-white" />
-                        <span>SIRALAMA YANLIŞ, TEKRAR DENE!</span>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {/* 3.2 MAIN INTERACTIVE LETTER CONSOLE CONTAINER */}
-                  <div className={`relative z-10 w-full ${playerMode === 1 ? 'max-w-xl' : playerMode === 2 ? 'max-w-lg' : 'max-w-md'} mx-auto flex flex-col items-center justify-center flex-1 min-h-0 ${playerMode === 3 ? 'gap-1' : 'gap-1.5'}`}>
-                    {/* Console Header Pill Badge */}
-                    <div className={`px-3 py-0.5 rounded-full font-black ${playerMode === 3 ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm'} uppercase tracking-wider border shadow-md shrink-0 ${theme.pillHeader}`}>
-                      HARFLERİ SIRALA
-                    </div>
-
-                    {/* Glassy Card holding Upper Target Slots and Lower Tray */}
-                    <div className={`w-full rounded-2xl border shadow-2xl flex flex-col ${playerMode === 3 ? 'p-1.5 gap-1' : 'p-2 sm:p-2.5 gap-1.5'} ${theme.cardBg}`}>
-                      {/* UPPER TARGET ROW: BLANK / PLACED SLOTS FOR ALPHABETICAL ORDER */}
-                      <div className={`flex items-center justify-center w-full ${playerMode === 3 ? 'gap-1 sm:gap-1.5' : 'gap-1.5 sm:gap-2'}`}>
+                    <div className="w-full max-w-xl bg-white border border-[#BFDBFE] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col items-center gap-4">
+                      {/* UPPER TARGET ROW */}
+                      <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 w-full">
                         {player.upperSlots.map((letter, slotIdx) => (
                           <div
-                            key={`upper_${slotIdx}`}
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => handleDropOnTarget(e, pIdx, slotIdx)}
-                            onClick={() => handleTapUpperSlot(pIdx, slotIdx)}
-                            draggable={letter !== null}
-                            onDragStart={(e) => letter && handleDragStartTarget(e, pIdx, letter, slotIdx)}
-                            className={`flex-1 ${
-                              playerMode === 3 
-                                ? 'max-w-[62px] sm:max-w-[72px] min-h-[62px] sm:min-h-[72px] rounded-xl text-xl sm:text-2xl' 
-                                : playerMode === 1 
-                                ? 'max-w-[85px] sm:max-w-[110px] min-h-[85px] sm:min-h-[110px] rounded-2xl text-4xl sm:text-5xl' 
-                                : 'max-w-[75px] sm:max-w-[92px] min-h-[75px] sm:min-h-[92px] rounded-xl text-3xl sm:text-4xl'
-                            } aspect-square border-2 sm:border-3 flex items-center justify-center transition-all cursor-pointer font-black select-none ${
-                              letter 
-                                ? `${theme.slotFilled} hover:scale-105 active:scale-95 shadow-xl` 
-                                : `${theme.slotEmpty} border-dashed hover:border-white/80`
+                            key={`single_upper_${slotIdx}`}
+                            onClick={() => handleTapUpperSlot(0, slotIdx)}
+                            className={`flex-1 max-w-[82px] sm:max-w-[96px] min-h-[76px] sm:min-h-[92px] rounded-2xl border-2 sm:border-3 aspect-square flex items-center justify-center transition-all cursor-pointer font-black text-3xl sm:text-5xl select-none ${
+                              letter
+                                ? 'bg-[#00B84B] text-white border-emerald-400 shadow-md scale-105'
+                                : 'bg-[#F3F8FF] border-dashed border-[#93C5FD] text-slate-400 hover:border-[#3B82F6]'
                             }`}
                           >
                             {letter ? (
-                              <span className="drop-shadow-sm">{letter}</span>
+                              <span>{letter}</span>
                             ) : (
-                              <span className="text-white/40 text-sm sm:text-base font-black">
-                                {slotIdx + 1}
-                              </span>
+                              <span className="text-slate-400 text-base font-black">{slotIdx + 1}</span>
                             )}
                           </div>
                         ))}
                       </div>
 
-                      {/* DIVIDER LINE WITH HELPFUL TIP */}
-                      <div className={`w-full flex items-center justify-between px-1 font-semibold text-white/70 ${playerMode === 3 ? 'text-[8.5px] sm:text-[9.5px]' : 'text-[9.5px] sm:text-xs'}`}>
-                        <span>Harflere dokunarak sıraya koy:</span>
+                      <div className="w-full flex items-center justify-between px-1 text-xs font-bold text-slate-500">
+                        <span>Harflere dokunarak boş kutulara yerleştir:</span>
                         {player.upperSlots.some(s => s !== null) && (
                           <button
-                            onClick={() => handleResetPlayerSlots(pIdx)}
-                            className="text-white/90 hover:text-white underline font-bold transition-colors cursor-pointer"
+                            onClick={() => handleResetPlayerSlots(0)}
+                            className="text-[#1D4ED8] hover:underline font-black cursor-pointer"
                           >
                             Sıfırla
                           </button>
                         )}
                       </div>
 
-                      {/* LOWER SOURCE ROW: SCRAMBLED LETTERS AVAILABLE */}
-                      <div className={`flex items-center justify-center w-full ${playerMode === 3 ? 'gap-1 sm:gap-1.5 min-h-[50px] sm:min-h-[62px]' : 'gap-1.5 sm:gap-2 min-h-[70px] sm:min-h-[85px]'}`}>
+                      {/* LOWER SOURCE ROW */}
+                      <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 w-full">
                         {Array.from({ length: letterCount }).map((_, letterIdx) => {
                           const letter = player.availableLetters[letterIdx];
                           return (
                             <div
-                              key={`source_slot_${letterIdx}`}
-                              className={`flex-1 ${
-                                playerMode === 3 
-                                  ? 'max-w-[62px] sm:max-w-[72px]' 
-                                  : playerMode === 1 
-                                  ? 'max-w-[85px] sm:max-w-[110px]' 
-                                  : 'max-w-[75px] sm:max-w-[92px]'
-                              } aspect-square flex items-center justify-center`}
+                              key={`single_source_${letterIdx}`}
+                              className="flex-1 max-w-[82px] sm:max-w-[96px] aspect-square flex items-center justify-center"
                             >
                               {letter ? (
                                 <div
-                                  draggable
-                                  onDragStart={(e) => handleDragStartSource(e, pIdx, letter, letterIdx)}
-                                  onClick={() => handleTapSourceLetter(pIdx, letter, letterIdx)}
-                                  className={`w-full h-full ${
-                                    playerMode === 3 
-                                      ? 'rounded-xl text-xl sm:text-2xl' 
-                                      : playerMode === 1 
-                                      ? 'rounded-2xl text-4xl sm:text-5xl' 
-                                      : 'rounded-xl text-3xl sm:text-4xl'
-                                  } bg-white text-slate-900 border-2 sm:border-3 border-slate-100 shadow-[0_6px_14px_rgba(0,0,0,0.35)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center font-black cursor-pointer select-none`}
+                                  onClick={() => handleTapSourceLetter(0, letter, letterIdx)}
+                                  className="w-full h-full rounded-2xl bg-[#1A73F8] hover:bg-[#155FE0] text-white border-2 border-[#155FE0] shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center font-black text-3xl sm:text-5xl cursor-pointer select-none"
                                 >
                                   {letter}
                                 </div>
                               ) : (
-                                <div className="w-full h-full rounded-xl bg-black/25 border border-white/10" />
+                                <div className="w-full h-full rounded-2xl bg-slate-100 border border-slate-200" />
                               )}
                             </div>
                           );
                         })}
                       </div>
                     </div>
+                  </div>
 
-                    {/* 3.3 BOTTOM ACTION BUTTON: "KONTROL ET" */}
+                  {/* FLUSH WHITE BOTTOM DOCK */}
+                  <div className={`bg-white border-t ${theme.footerBorder} p-2.5 sm:p-3.5 flex items-center justify-center gap-3 shrink-0`}>
                     <button
-                      onClick={() => handleExecuteCheck(pIdx)}
+                      onClick={() => handleExecuteCheck(0)}
                       disabled={roundWinner !== null}
-                      className={`w-full ${playerMode === 1 ? 'max-w-sm' : 'max-w-xs'} ${
-                        playerMode === 3 
-                          ? 'py-1.5 sm:py-2 px-3 text-xs sm:text-sm' 
-                          : 'py-2 sm:py-2.5 px-5 text-sm sm:text-base'
-                      } rounded-full font-black tracking-wider uppercase transition-all cursor-pointer border-2 shrink-0 shadow-lg flex items-center justify-center gap-1.5 active:scale-95 ${
-                        theme.runBtn
-                      } ${
-                        roundWinner !== null ? 'opacity-60 cursor-not-allowed' : ''
-                      }`}
+                      className="px-8 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base tracking-wider uppercase transition-all cursor-pointer bg-[#00B84B] hover:bg-[#009E3F] text-white shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-white" />
                       <span>KONTROL ET</span>
+                    </button>
+                    <button
+                      onClick={() => handleResetPlayerSlots(0)}
+                      className="px-4 py-2.5 sm:py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold transition border border-slate-300 cursor-pointer active:scale-95 flex items-center gap-1.5"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      <span>Temizle</span>
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+          );
+        })() : (
+          <div className={`flex-1 grid gap-2 sm:gap-2.5 min-h-0 h-full w-full ${playerMode === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          {players.map((player, pIdx) => {
+            const theme = getCleanArithmeticTheme(pIdx);
+            const isWinnerThisRound = roundWinner === pIdx;
+            const assignedPlayerStudent = effectiveSelectedStudentIds[pIdx]
+              ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
+              : null;
 
-                {/* VS DIVIDER BADGE BETWEEN PLAYERS */}
-                {pIdx < players.length - 1 && (
-                  <div className="relative z-20 flex flex-col items-center justify-center shrink-0 w-0">
-                    <div className="w-[2px] sm:w-[3px] h-full bg-white/40 shadow-sm" />
-                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-2 py-1 rounded-xl bg-slate-950 text-white font-black text-[10px] sm:text-xs tracking-widest border-2 border-white shadow-[0_0_15px_rgba(0,0,0,0.8)] z-30">
-                      VS
+            return (
+              <div
+                key={player.id}
+                className={`flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden transition-transform ${
+                  player.shake ? 'animate-shake' : ''
+                }`}
+              >
+                {/* FLUSH WHITE HEADER */}
+                <div className={`bg-white border-b-2 ${theme.headerBorder} px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 shrink-0`}>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {assignedPlayerStudent && <span className="text-sm shrink-0">{assignedPlayerStudent.avatar}</span>}
+                    <span className={`font-black text-xs sm:text-sm ${theme.headerAccent} truncate`}>
+                      {assignedPlayerStudent ? assignedPlayerStudent.name : player.name}
+                    </span>
+                  </div>
+                  <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2 py-0.5 flex flex-col items-center leading-none min-w-[44px] shrink-0">
+                    <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                    <span className={`text-xs font-black ${theme.headerAccent}`}>{player.score}</span>
+                  </div>
+                </div>
+
+                {/* CENTER */}
+                <div className="flex-1 flex flex-col items-center justify-center p-2 sm:p-3 gap-2 min-h-0 overflow-y-auto">
+                  <div className="h-6 flex items-center justify-center shrink-0">
+                    {isWinnerThisRound ? (
+                      <div className="px-3 py-0.5 rounded-full bg-[#00B84B] text-white font-black text-xs uppercase flex items-center gap-1 animate-bounce">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>HARİKA! DOĞRU</span>
+                      </div>
+                    ) : player.status === 'wrong' ? (
+                      <div className="px-3 py-0.5 rounded-full bg-[#E11D48] text-white font-black text-xs uppercase flex items-center gap-1 animate-shake">
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>TEKRAR DENE!</span>
+                      </div>
+                    ) : (
+                      <span className="px-3 py-0.5 rounded-full bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8] font-black text-[10px] sm:text-xs uppercase">
+                        HARFLERİ SIRALA
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="w-full rounded-2xl bg-white border border-[#BFDBFE] p-2 sm:p-3 shadow-xs flex flex-col gap-2">
+                    <div className={`flex items-center justify-center w-full ${playerMode === 3 ? 'gap-1' : 'gap-1.5 sm:gap-2'}`}>
+                      {player.upperSlots.map((letter, slotIdx) => (
+                        <div
+                          key={`upper_${slotIdx}`}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => handleDropOnTarget(e, pIdx, slotIdx)}
+                          onClick={() => handleTapUpperSlot(pIdx, slotIdx)}
+                          draggable={letter !== null}
+                          onDragStart={(e) => letter && handleDragStartTarget(e, pIdx, letter, slotIdx)}
+                          className={`flex-1 ${
+                            playerMode === 3
+                              ? 'max-w-[60px] min-h-[56px] rounded-xl text-xl sm:text-2xl'
+                              : 'max-w-[84px] min-h-[72px] rounded-xl text-3xl sm:text-4xl'
+                          } aspect-square border-2 flex items-center justify-center transition-all cursor-pointer font-black select-none ${
+                            letter
+                              ? 'bg-[#00B84B] text-white border-emerald-400 shadow-sm'
+                              : 'bg-[#F3F8FF] border-dashed border-[#93C5FD] text-slate-400'
+                          }`}
+                        >
+                          {letter || <span className="text-slate-400 text-xs sm:text-sm font-black">{slotIdx + 1}</span>}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="w-full flex items-center justify-between px-1 font-bold text-slate-500 text-[9.5px] sm:text-xs">
+                      <span>Harflere dokunarak sıraya koy:</span>
+                      {player.upperSlots.some(s => s !== null) && (
+                        <button
+                          onClick={() => handleResetPlayerSlots(pIdx)}
+                          className="text-[#1D4ED8] hover:underline font-black cursor-pointer"
+                        >
+                          Sıfırla
+                        </button>
+                      )}
+                    </div>
+
+                    <div className={`flex items-center justify-center w-full ${playerMode === 3 ? 'gap-1 min-h-[48px]' : 'gap-1.5 sm:gap-2 min-h-[68px]'}`}>
+                      {Array.from({ length: letterCount }).map((_, letterIdx) => {
+                        const letter = player.availableLetters[letterIdx];
+                        return (
+                          <div
+                            key={`source_slot_${letterIdx}`}
+                            className={`flex-1 ${playerMode === 3 ? 'max-w-[60px]' : 'max-w-[84px]'} aspect-square flex items-center justify-center`}
+                          >
+                            {letter ? (
+                              <div
+                                draggable
+                                onDragStart={(e) => handleDragStartSource(e, pIdx, letter, letterIdx)}
+                                onClick={() => handleTapSourceLetter(pIdx, letter, letterIdx)}
+                                className={`w-full h-full ${playerMode === 3 ? 'rounded-xl text-xl sm:text-2xl' : 'rounded-xl text-3xl sm:text-4xl'} ${theme.btnBg} ${theme.btnBorder} text-white border-2 shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center font-black cursor-pointer select-none`}
+                              >
+                                {letter}
+                              </div>
+                            ) : (
+                              <div className="w-full h-full rounded-xl bg-slate-100 border border-slate-200" />
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
-                )}
-              </React.Fragment>
+                </div>
+
+                {/* FLUSH WHITE BOTTOM DOCK */}
+                <div className={`bg-white border-t ${theme.footerBorder} p-2 shrink-0 flex justify-center`}>
+                  <button
+                    onClick={() => handleExecuteCheck(pIdx)}
+                    disabled={roundWinner !== null}
+                    className={`w-full max-w-xs py-2 px-4 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase transition-all cursor-pointer bg-[#00B84B] hover:bg-[#009E3F] text-white shadow-sm flex items-center justify-center gap-1.5 active:scale-95 ${
+                      roundWinner !== null ? 'opacity-60 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>KONTROL ET</span>
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
         )}
       </main>
 
-      {/* ÖĞRENCİ LİSTESİ DOCK'U - EN ALTTA TEK SIRA (1, 2 VE 3 KİŞİLİK MODLAR İÇİN) */}
+      {/* ÖĞRENCİ LİSTESİ DOCK'U */}
       {students && onOpenRosterModal && (
         <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
@@ -949,80 +872,69 @@ export const SozlukSiralaGame: React.FC<SozlukSiralaGameProps> = ({
       {/* 4. ROUND VICTORY OVERLAY BANNER */}
       {roundWinner !== null && !gameOver && (
         <div className="absolute inset-x-0 bottom-16 sm:bottom-20 z-40 flex items-center justify-center pointer-events-none animate-in slide-in-from-bottom-6 duration-300">
-          <div className="px-6 py-2.5 rounded-2xl bg-black/90 border-2 border-amber-400 text-white font-black text-sm sm:text-lg md:text-xl shadow-[0_0_30px_rgba(245,158,11,0.6)] flex items-center gap-3">
+          <div className="px-6 py-2.5 rounded-2xl bg-white border-2 border-[#00B84B] text-[#14213D] font-black text-sm sm:text-lg shadow-xl flex items-center gap-3">
             <span className="text-xl sm:text-2xl">🎉</span>
-            <span>
-              {players[roundWinner]?.name} Bildi! Sıradaki Eşleşmeye Geçiliyor...
-            </span>
-            <span className="text-amber-400">({sortedRoundLetters.join(' - ')})</span>
+            <span>{players[roundWinner]?.name} Bildi! Sıradaki Eşleşmeye Geçiliyor...</span>
+            <span className="text-[#1D4ED8]">({sortedRoundLetters.join(' - ')})</span>
           </div>
         </div>
       )}
 
       {/* 5. MATCH COMPLETE GAME-OVER MODAL */}
       {gameOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 p-4 animate-in fade-in duration-300">
-          <div className="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.5)] flex flex-col items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center shadow-lg">
-              <Trophy className="w-9 h-9 sm:w-11 sm:h-11 text-amber-400 animate-bounce" />
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-[0_20px_50px_rgba(15,23,42,0.28)] flex flex-col items-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] flex items-center justify-center shadow-sm">
+              <Trophy className="w-9 h-9 text-[#1D4ED8]" />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-wider">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] uppercase tracking-wider">
               YARIŞMA TAMAMLANDI!
             </h2>
 
-            {/* Winner announcement */}
             {(() => {
               const maxScore = Math.max(...players.map(p => p.score));
               const winners = players.filter(p => p.score === maxScore);
 
               if (winners.length === 1) {
                 return (
-                  <div className="px-5 py-2.5 rounded-2xl bg-amber-400/15 border border-amber-400 text-amber-300 font-bold text-base sm:text-lg">
-                    🏆 Şampiyon: <span className="font-black text-white">{winners[0].name}</span>
+                  <div className="px-5 py-2.5 rounded-2xl bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] font-bold text-base sm:text-lg">
+                    🏆 Şampiyon: <span className="font-black text-[#14213D]">{winners[0].name}</span>
                   </div>
                 );
               } else {
                 return (
-                  <div className="px-5 py-2.5 rounded-2xl bg-cyan-400/15 border border-cyan-400 text-cyan-300 font-bold text-base sm:text-lg">
+                  <div className="px-5 py-2.5 rounded-2xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-bold text-base sm:text-lg">
                     🤝 Berabere Bitti! Tebrikler!
                   </div>
                 );
               }
             })()}
 
-            {/* Final Scores Breakdown */}
-            <div className="w-full flex items-center justify-center gap-3 my-2">
+            <div className="w-full flex items-center justify-center gap-3 my-1">
               {players.map(p => (
-                <div 
+                <div
                   key={p.id}
-                  className={`flex-1 p-3 rounded-2xl border flex flex-col items-center gap-1 ${
-                    p.colorName === 'blue' 
-                      ? 'bg-blue-950/60 border-cyan-400/60 text-cyan-200' 
-                      : p.colorName === 'orange'
-                      ? 'bg-orange-950/60 border-amber-400/60 text-amber-200'
-                      : 'bg-pink-950/60 border-pink-400/60 text-pink-200'
-                  }`}
+                  className="flex-1 p-3 rounded-2xl border flex flex-col items-center gap-1 bg-[#F3F8FF] border-[#BFDBFE] text-[#14213D]"
                 >
-                  <span className="font-bold text-xs">{p.name}</span>
-                  <span className="font-black text-2xl text-white">{p.score}</span>
-                  <span className="text-[10px] text-slate-400 uppercase">Doğru</span>
+                  <span className="font-bold text-xs text-slate-600">{p.name}</span>
+                  <span className="font-black text-2xl text-[#1D4ED8]">{p.score}</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-bold">Doğru</span>
                 </div>
               ))}
             </div>
 
-            {/* Buttons */}
-            <div className="flex items-center gap-3 w-full mt-2">
+            <div className="flex items-center gap-3 w-full mt-1">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 py-3 px-4 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" /> Tekrar Oyna
               </button>
 
               <button
                 onClick={onClose}
-                className="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all cursor-pointer"
+                className="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold text-sm transition-all cursor-pointer"
               >
                 Menüye Dön
               </button>

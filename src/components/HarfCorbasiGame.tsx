@@ -7,6 +7,7 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 export interface HarfCorbasiWord {
   id: string;
@@ -374,9 +375,8 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-900 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
-      {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
       {/* Main Game Area */}
@@ -387,99 +387,61 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
           const sStudent = effectiveSelectedStudentIds[0]
             ? students?.find(s => s.id === effectiveSelectedStudentIds[0])
             : null;
+          const theme = getCleanArithmeticTheme(0);
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
               <div className="flex-1 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2.5 sm:p-4 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+                <div className={`flex-1 flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* FLUSH WHITE HEADER */}
+                  <div className={`bg-white border-b-2 ${theme.headerBorder} px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {sStudent ? (
                         <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
+                          className={`w-8 h-8 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-400 to-yellow-500'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0`}
                           title={`Aktif Öğrenci: ${sStudent.name}`}
                         >
                           {sStudent.avatar}
                         </div>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
                           1
                         </div>
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {sStudent ? sStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • Harf Çorbası
-                          </span>
-                        </div>
-                        <img src="/MENUIKON/grid_icon_26.webp" alt="Etkinlik" className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1" />
+                      <div className="flex items-center min-w-0 gap-1.5">
+                        <span className={`font-black text-sm sm:text-base ${theme.headerAccent} truncate`}>
+                          {sStudent ? sStudent.name : '1. Öğrenci'}
+                        </span>
+                        <span className="text-slate-400 font-bold">•</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-[#14213D] truncate">
+                          {sPlayer.wordIndex + 1}/4 • Harf Çorbası
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {sPlayer.wordIndex + 1}/4
-                        </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {sPlayer.score} P
-                        </span>
-                      </div>
+                    <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center justify-center leading-none min-w-[54px] shrink-0">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">PUAN</span>
+                      <span className={`text-sm font-black ${theme.headerAccent}`}>{sPlayer.score}</span>
                     </div>
                   </div>
 
-                  {/* CENTER: ÇİZGİLİ DEFTER SAYFASI SORU ÇERÇEVESİ */}
-                  <div className="flex-1 flex items-stretch justify-center my-1 sm:my-2 min-h-0 w-full overflow-hidden">
-                    <div 
-                      className={`relative flex-1 rounded-2xl sm:rounded-3xl border-3 ${
-                        sPlayer.showError ? 'border-rose-500 animate-shake' : sPlayer.isSuccess ? 'border-emerald-400' : 'border-amber-300/90'
-                      } shadow-[0_16px_50px_rgba(0,0,0,0.95),inset_0_2px_4px_rgba(255,255,255,0.5)] p-3 sm:p-5 flex flex-col items-center justify-between text-center overflow-hidden min-h-0 w-full`}
-                      style={{
-                        backgroundColor: '#ffffff',
-                        backgroundImage: `
-                          /* Kırmızı dikey marjin çizgisi */
-                          linear-gradient(to right, transparent 52px, rgba(239, 68, 68, 0.75) 52px, rgba(239, 68, 68, 0.75) 54px, transparent 54px),
-                          /* Yatay açık mavi çizgili defter satırları */
-                          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(147, 197, 253, 0.65) 31px, rgba(147, 197, 253, 0.65) 32px),
-                          /* Beyaz temiz defter kağıdı dokusu */
-                          linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
-                        `
-                      }}
+                  {/* CENTER CANVAS */}
+                  <div className="flex-1 flex items-stretch justify-center p-2.5 sm:p-4 min-h-0 w-full overflow-hidden">
+                    <div
+                      className={`relative flex-1 rounded-2xl bg-white border-2 ${
+                        sPlayer.showError ? 'border-[#E11D48] animate-shake' : sPlayer.isSuccess ? 'border-[#00B84B]' : 'border-[#BFDBFE]'
+                      } shadow-xs p-3 sm:p-5 flex flex-col items-center justify-between text-center overflow-hidden min-h-0 w-full gap-3`}
                     >
-                      {/* Sol kenar spiralli defter delikleri */}
-                      <div className="absolute left-1 sm:left-1.5 top-0 bottom-0 w-8 flex flex-col justify-around py-3 pointer-events-none z-10 opacity-70">
-                        {Array.from({ length: 8 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-1">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#1e293b] shadow-inner border border-slate-400/50" />
-                            <div className="w-2 h-1 bg-gradient-to-r from-slate-400 to-slate-200 rounded-xs shadow-xs -ml-1 transform -rotate-12" />
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Defter üst başlık çizgisi */}
-                      <div className="relative z-10 flex items-center justify-between w-full pl-8 pr-1 shrink-0 pb-1 border-b border-sky-300/80">
-                        <span className="text-[10px] sm:text-xs font-black text-rose-600/90 uppercase tracking-wider flex items-center gap-1">
-                          ✏️ TÜRKÇE DEFTERİ • HARF ÇORBASI
-                        </span>
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-600 font-mono">
-                          Kelime: {sPlayer.wordIndex + 1}/4
-                        </span>
-                      </div>
-
                       {/* İpucu Rozeti */}
-                      <div className="relative z-10 ml-6 flex items-center gap-2.5 px-4 py-1.5 sm:px-6 sm:py-2 rounded-2xl bg-orange-100 border-2 border-orange-400 shadow-sm shrink-0">
+                      <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#FFF8EE] border-2 border-[#F97316] shadow-xs shrink-0">
                         <span className="text-2xl sm:text-3xl shrink-0">{currentW.emoji}</span>
-                        <span className="text-sm sm:text-base md:text-lg font-black text-orange-950">{currentW.hint}</span>
+                        <span className="text-sm sm:text-base md:text-lg font-black text-[#14213D]">{currentW.hint}</span>
                       </div>
 
                       {/* Oluşturulan Kelime Yuvaları */}
-                      <div className="relative z-10 ml-6 flex flex-col items-center justify-center my-auto gap-2 sm:gap-3 py-1">
-                        <div className="text-xs sm:text-sm md:text-base font-extrabold text-slate-900 tracking-wide">
-                          🍲 Harfleri tıkla, doğru kelimeyi deftere yaz:
+                      <div className="flex flex-col items-center justify-center my-auto gap-2.5">
+                        <div className="text-xs sm:text-sm md:text-base font-extrabold text-[#14213D]">
+                          🍲 Harfleri tıkla, doğru kelimeyi oluştur:
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                           {Array.from({ length: currentW.word.length }).map((_, idx) => {
@@ -488,12 +450,12 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                               <button
                                 key={idx}
                                 onClick={() => placed && handleRemoveLetter(0, idx)}
-                                className={`w-11 sm:w-14 md:w-16 h-13 sm:h-16 md:h-18 rounded-2xl font-black text-2xl sm:text-3xl md:text-4xl border-2 sm:border-3 flex items-center justify-center transition-all cursor-pointer ${
+                                className={`w-12 sm:w-14 md:w-16 h-14 sm:h-16 md:h-18 rounded-2xl font-black text-2xl sm:text-3xl md:text-4xl border-2 flex items-center justify-center transition-all cursor-pointer ${
                                   sPlayer.isSuccess
-                                    ? 'bg-emerald-500 text-white border-emerald-300 shadow-xl scale-105'
+                                    ? 'bg-[#00B84B] text-white border-emerald-400 shadow-md scale-105'
                                     : placed
-                                    ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-lg hover:scale-105 active:scale-95'
-                                    : 'bg-white/10 border-dashed border-white/40 text-transparent hover:bg-white/15'
+                                    ? 'bg-[#1A73F8] text-white border-[#155FE0] shadow-sm hover:scale-105 active:scale-95'
+                                    : 'bg-[#F3F8FF] border-dashed border-[#93C5FD] text-transparent hover:border-[#3B82F6]'
                                 }`}
                               >
                                 {placed ? placed.char : ''}
@@ -504,8 +466,8 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                       </div>
 
                       {/* Çorbadaki Harfler */}
-                      <div className="relative z-10 w-full shrink-0 flex flex-col items-center gap-1.5 sm:gap-2">
-                        <div className="text-xs sm:text-sm font-black text-center text-amber-300 uppercase tracking-widest">
+                      <div className="w-full shrink-0 flex flex-col items-center gap-2">
+                        <div className="text-xs sm:text-sm font-black text-center text-[#1D4ED8] uppercase tracking-widest">
                           ÇORBADAKİ HARFLER
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
@@ -516,10 +478,10 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                                 key={poolIdx}
                                 disabled={isUsed || sPlayer.isSuccess !== null}
                                 onClick={() => handlePickLetter(0, char, poolIdx)}
-                                className={`w-11 sm:w-13 md:w-15 h-13 sm:h-15 md:h-17 rounded-2xl font-black text-xl sm:text-2xl md:text-3xl transition-all shadow-md cursor-pointer active:scale-95 ${
+                                className={`w-11 sm:w-13 md:w-15 h-13 sm:h-15 md:h-17 rounded-2xl font-black text-xl sm:text-2xl md:text-3xl transition-all shadow-sm cursor-pointer active:scale-95 ${
                                   isUsed
-                                    ? 'opacity-20 bg-slate-800 border border-slate-700 pointer-events-none'
-                                    : 'bg-gradient-to-b from-amber-400 via-orange-400 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 border-2 border-amber-200 hover:scale-105'
+                                    ? 'opacity-25 bg-slate-200 border border-slate-300 text-slate-400 pointer-events-none'
+                                    : 'bg-[#FF6B00] hover:bg-[#E05E00] text-white border-2 border-[#E05E00] hover:scale-105'
                                 }`}
                               >
                                 {char}
@@ -531,12 +493,12 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                     </div>
                   </div>
 
-                  {/* BOTTOM: ACTIONS (TEMİZLE & KONTROL ET) */}
-                  <div className="flex items-center gap-2 sm:gap-3 pt-1 shrink-0 w-full mt-1">
+                  {/* FLUSH WHITE BOTTOM DOCK */}
+                  <div className={`bg-white border-t ${theme.footerBorder} p-2.5 sm:p-3.5 flex items-center gap-2.5 shrink-0 w-full`}>
                     <button
                       onClick={() => handleClearLetters(0)}
                       disabled={sPlayer.placedLetters.length === 0 || sPlayer.isSuccess !== null}
-                      className="px-4 py-2.5 sm:py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 border border-slate-700 shadow-md active:scale-95"
+                      className="px-4 py-2.5 sm:py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 border border-slate-300 active:scale-95"
                       title="Harfleri Temizle"
                     >
                       <RotateCcw size={16} />
@@ -545,12 +507,11 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                     <button
                       onClick={() => handleCheckWord(0)}
                       disabled={sPlayer.placedLetters.length !== currentW.word.length || sPlayer.isSuccess !== null}
-                      className="flex-1 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-sm sm:text-base md:text-lg shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 uppercase tracking-wider active:scale-95"
+                      className="flex-1 py-2.5 sm:py-3 rounded-2xl bg-[#00B84B] hover:bg-[#009E3F] text-white font-black text-sm sm:text-base md:text-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 uppercase tracking-wider active:scale-95"
                     >
                       <Check size={20} /> KONTROL ET
                     </button>
                   </div>
-
                 </div>
               </div>
             </div>
@@ -565,124 +526,106 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
               ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
               : null;
             const displayName = pStudent ? pStudent.name : player.name;
-
-            const cardBorder = player.colorName === 'rose'
-              ? 'border-rose-500/80 bg-[#250d18]/90'
-              : player.colorName === 'blue'
-              ? 'border-sky-500/80 bg-[#0d1c31]/90'
-              : 'border-emerald-500/80 bg-[#0b2419]/90';
+            const theme = getCleanArithmeticTheme(pIdx);
 
             return (
               <div
                 key={player.id}
-                className={`rounded-2xl border-2 ${cardBorder} p-2 sm:p-2.5 flex flex-col justify-between shadow-xl min-h-0 overflow-y-auto no-scrollbar`}
+                className={`rounded-2xl sm:rounded-3xl border-[2.5px] ${theme.cardBg} ${theme.cardBorder} flex flex-col justify-between shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden`}
               >
-                {/* 1. BÖLÜM: Header */}
-                <div className="flex items-center justify-between border-b border-white/15 pb-1 mb-1 shrink-0 h-7 sm:h-8">
+                {/* FLUSH WHITE HEADER */}
+                <div className={`bg-white border-b-2 ${theme.headerBorder} px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 shrink-0`}>
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm sm:text-base shrink-0">
-                      {player.colorName === 'rose' ? '🔴' : player.colorName === 'blue' ? '🔵' : '🟢'}
-                    </span>
-                    <span className="font-black text-xs sm:text-sm text-slate-100 truncate">
+                    <span className={`font-black text-xs sm:text-sm ${theme.headerAccent} truncate`}>
                       {displayName}
                     </span>
+                    <span className="text-[10px] sm:text-xs font-extrabold text-slate-500 shrink-0">
+                      • {player.wordIndex + 1}/4
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                      Kelime: {player.wordIndex + 1}/4
-                    </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-orange-400 text-slate-950 font-black text-xs">
-                      {player.score} P
-                    </span>
+                  <div className="bg-white border-2 border-[#1E293B] rounded-lg px-2 py-0.5 flex flex-col items-center leading-none min-w-[44px] shrink-0">
+                    <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                    <span className={`text-xs font-black ${theme.headerAccent}`}>{player.score}</span>
                   </div>
                 </div>
 
-                {/* İpucu Kutusu */}
-                <div className="bg-black/50 border border-orange-500/30 rounded-xl p-1.5 mb-1 flex items-center gap-2 shrink-0">
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-xl shrink-0">
-                    {currentW.emoji}
+                {/* CENTER */}
+                <div className="flex-1 flex flex-col justify-between p-2 gap-2 min-h-0 overflow-y-auto">
+                  <div className="bg-white border border-[#FED7AA] rounded-xl p-1.5 flex items-center gap-2 shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#FFF8EE] border border-[#FDBA74] flex items-center justify-center text-xl shrink-0">
+                      {currentW.emoji}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[9px] uppercase font-black text-[#EA580C] tracking-wider">İpucu</div>
+                      <div className="text-xs sm:text-sm text-[#14213D] font-bold leading-tight truncate">
+                        {currentW.hint}
+                      </div>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[9px] uppercase font-bold text-orange-300 tracking-wider">İpucu</div>
-                    <div className="text-xs sm:text-sm text-slate-200 font-semibold leading-tight truncate">
-                      {currentW.hint}
+
+                  <div
+                    className={`p-2 sm:p-2.5 rounded-2xl bg-white border-2 ${
+                      player.showError ? 'border-[#E11D48] animate-shake' : player.isSuccess ? 'border-[#00B84B]' : 'border-[#BFDBFE]'
+                    } flex-1 min-h-0 flex flex-col items-center justify-center gap-2`}
+                  >
+                    <div className="text-[11px] font-bold text-[#14213D]">
+                      🍲 Harfleri tıkla, doğru kelimeyi yaz:
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      {Array.from({ length: currentW.word.length }).map((_, idx) => {
+                        const placed = player.placedLetters[idx];
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => placed && handleRemoveLetter(pIdx, idx)}
+                            className={`w-8 sm:w-10 h-9 sm:h-11 rounded-xl font-black text-base sm:text-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
+                              player.isSuccess
+                                ? 'bg-[#00B84B] text-white border-emerald-400 scale-105'
+                                : placed
+                                ? `${theme.btnBg} ${theme.btnBorder} text-white hover:scale-105`
+                                : 'bg-[#F3F8FF] border-dashed border-[#93C5FD] text-transparent'
+                            }`}
+                          >
+                            {placed ? placed.char : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    <div className="text-[10px] text-center font-black text-[#1D4ED8] mb-1 uppercase">
+                      Çorbadaki Harfler
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+                      {currentW.scrambled.map((char, poolIdx) => {
+                        const isUsed = player.usedPoolIndices.includes(poolIdx);
+                        return (
+                          <button
+                            key={poolIdx}
+                            disabled={isUsed || player.isSuccess !== null}
+                            onClick={() => handlePickLetter(pIdx, char, poolIdx)}
+                            className={`w-8 sm:w-9 h-9 sm:h-10 rounded-xl font-black text-sm sm:text-lg transition-all shadow-xs cursor-pointer active:scale-95 ${
+                              isUsed
+                                ? 'opacity-25 bg-slate-200 border border-slate-300 text-slate-400 pointer-events-none'
+                                : 'bg-[#FF6B00] hover:bg-[#E05E00] text-white border border-[#E05E00]'
+                            }`}
+                          >
+                            {char}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                {/* 2. BÖLÜM: Çorba Tenceresi & Oluşturulan Kelime Yuvaları (Çizgili Defter Alanı) */}
-                <div 
-                  className={`p-2 sm:p-2.5 rounded-2xl border-2 ${
-                    player.showError ? 'border-rose-500 animate-shake' : player.isSuccess ? 'border-emerald-400' : 'border-amber-300/80'
-                  } flex-1 min-h-0 my-1 flex flex-col items-center justify-center gap-1.5 shadow-md`}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    backgroundImage: `
-                      linear-gradient(to right, transparent 32px, rgba(239, 68, 68, 0.7) 32px, rgba(239, 68, 68, 0.7) 34px, transparent 34px),
-                      repeating-linear-gradient(to bottom, transparent 0px, transparent 23px, rgba(147, 197, 253, 0.6) 23px, rgba(147, 197, 253, 0.6) 24px),
-                      linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
-                    `
-                  }}
-                >
-                  <div className="text-[10.5px] font-bold text-slate-800">
-                    🍲 Harfleri tıkla, doğru kelimeyi deftere yaz:
-                  </div>
-
-                  {/* Kelime Yuvaları */}
-                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-                    {Array.from({ length: currentW.word.length }).map((_, idx) => {
-                      const placed = player.placedLetters[idx];
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => placed && handleRemoveLetter(pIdx, idx)}
-                          className={`w-8 sm:w-10 h-9 sm:h-11 rounded-xl font-black text-base sm:text-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
-                            player.isSuccess
-                              ? 'bg-emerald-500 text-white border-emerald-300 shadow-lg scale-105'
-                              : placed
-                              ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-md hover:scale-105'
-                              : 'bg-white/10 border-dashed border-white/30 text-transparent'
-                          }`}
-                        >
-                          {placed ? placed.char : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Karışık Harfler Havuzu */}
-                <div className="my-1 shrink-0">
-                  <div className="text-[9.5px] text-center font-bold text-amber-300/80 mb-1 uppercase">
-                    Çorbadaki Harfler
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
-                    {currentW.scrambled.map((char, poolIdx) => {
-                      const isUsed = player.usedPoolIndices.includes(poolIdx);
-                      return (
-                        <button
-                          key={poolIdx}
-                          disabled={isUsed || player.isSuccess !== null}
-                          onClick={() => handlePickLetter(pIdx, char, poolIdx)}
-                          className={`w-7 sm:w-9 h-8 sm:h-10 rounded-xl font-black text-sm sm:text-lg transition-all shadow cursor-pointer active:scale-95 ${
-                            isUsed
-                              ? 'opacity-20 bg-slate-800 border border-slate-700 pointer-events-none'
-                              : 'bg-gradient-to-b from-orange-400 to-amber-500 hover:from-orange-300 hover:to-amber-400 text-slate-950 border border-orange-300'
-                          }`}
-                        >
-                          {char}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 3. BÖLÜM: Butonlar: Temizle & Kontrol Et */}
-                <div className="flex items-center gap-2 pt-1 border-t border-white/15 shrink-0">
+                {/* FLUSH WHITE BOTTOM DOCK */}
+                <div className={`bg-white border-t ${theme.footerBorder} p-2 flex items-center gap-2 shrink-0`}>
                   <button
                     onClick={() => handleClearLetters(pIdx)}
                     disabled={player.placedLetters.length === 0 || player.isSuccess !== null}
-                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40"
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] border border-slate-300 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40"
                     title="Harfleri Temizle"
                   >
                     <RotateCcw size={13} />
@@ -691,7 +634,7 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                   <button
                     onClick={() => handleCheckWord(pIdx)}
                     disabled={player.placedLetters.length !== currentW.word.length || player.isSuccess !== null}
-                    className="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                    className="flex-1 py-1.5 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] text-white font-black text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
                   >
                     <Check size={16} /> KONTROL ET
                   </button>
@@ -720,15 +663,15 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
 
       {/* Victory Modal */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 animate-fade-in">
-          <div className="bg-gradient-to-b from-[#2e1d0f] to-[#120b05] border-2 border-orange-400 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-orange-400 text-slate-950 flex items-center justify-center text-3xl shadow-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-[0_20px_50px_rgba(15,23,42,0.28)] text-center flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#FFF8EE] border-2 border-[#F97316] flex items-center justify-center text-3xl shadow-sm">
               🍲
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-orange-300 uppercase">
+            <h2 className="text-xl sm:text-2xl font-black text-[#EA580C] uppercase">
               Harf Çorbası Hazır!
             </h2>
-            <p className="text-xs sm:text-sm text-slate-200">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold">
               Kelimeleri ustalıkla çözdün ve lezzetli harf çorbalarını afiyetle pişirdin!
             </p>
 
@@ -738,11 +681,11 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
                   ? students?.find(s => s.id === effectiveSelectedStudentIds[idx])
                   : null;
                 return (
-                  <div key={p.id} className="flex-1 bg-black/40 border border-white/15 rounded-xl p-2">
-                    <span className="text-[11px] block font-bold text-slate-300 truncate">
+                  <div key={p.id} className="flex-1 bg-[#F3F8FF] border border-[#BFDBFE] rounded-xl p-2">
+                    <span className="text-[11px] block font-bold text-slate-600 truncate">
                       {st ? st.name : p.name}
                     </span>
-                    <span className="text-base font-black text-orange-300">{p.score} P</span>
+                    <span className="text-base font-black text-[#1D4ED8]">{p.score} P</span>
                   </div>
                 );
               })}
@@ -751,13 +694,13 @@ export const HarfCorbasiGame: React.FC<HarfCorbasiGameProps> = ({
             <div className="flex items-center gap-2 w-full mt-1">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={15} /> Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold text-xs sm:text-sm transition cursor-pointer"
               >
                 Menüye Dön
               </button>

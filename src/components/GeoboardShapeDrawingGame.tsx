@@ -7,6 +7,7 @@ import {
 import { Cute3DStarMascotSVG } from './ModernStatsView';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 import { speakTurkish } from '../utils/turkishSpeech';
 
 // ==========================================
@@ -672,34 +673,25 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] isolate bg-slate-950 flex flex-col items-center justify-between p-2 sm:p-3 text-white select-none overflow-hidden"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] isolate bg-sky-100 flex flex-col items-center justify-between p-2 sm:p-3 text-[#14213D] select-none overflow-hidden"
     >
-      {/* Background Image */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <img 
-          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png" 
-          alt="Arka Plan Görseli"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* ÜST BAŞLIK VE SKOR ÇUBUĞU */}
-      <div className="relative z-10 w-full max-w-2xl flex items-center justify-between gap-2 shrink-0 px-2 py-1.5 rounded-2xl bg-slate-950/80 border-2 border-amber-400/80 shadow-[0_0_18px_rgba(245,158,11,0.25)]">
+      <div className="relative z-10 w-full max-w-2xl flex items-center justify-between gap-2 shrink-0 px-3 py-1.5 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-[0_8px_20px_rgba(15,23,42,0.14)]">
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-bold transition-transform active:scale-95"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8] text-xs sm:text-sm font-black transition-transform active:scale-95 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Geri</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-300 via-orange-300 to-yellow-200 bg-clip-text text-transparent flex items-center gap-1.5">
+          <span className="text-lg sm:text-2xl font-black text-[#1D4ED8] flex items-center gap-1.5">
             📐 Geometri Tahtası
           </span>
-          <span className="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          <span className="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#93C5FD]">
             {grade}. Sınıf
           </span>
         </div>
@@ -707,33 +699,33 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
         <div className="flex items-center gap-2">
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`p-2 rounded-xl border transition-colors ${
+            className={`p-2 rounded-xl border-2 transition-colors cursor-pointer ${
               soundEnabled 
-                ? 'bg-amber-500/20 border-amber-400/40 text-amber-300' 
-                : 'bg-white/5 border-white/10 text-slate-400'
+                ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]' 
+                : 'bg-slate-100 border-slate-300 text-slate-400'
             }`}
             title={soundEnabled ? 'Sesleri Kapat' : 'Sesleri Aç'}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
-          <div className="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center gap-1 text-xs font-black text-amber-300">
-            <Award className="w-3.5 h-3.5" />
+          <div className="px-3 py-1 rounded-xl bg-white border-2 border-[#1E293B] flex items-center gap-1 text-xs font-black text-[#14213D]">
+            <Award className="w-3.5 h-3.5 text-[#FF6B00]" />
             <span>{score} Puan</span>
           </div>
         </div>
       </div>
 
       {/* ORTA OYUN ALANI */}
-      <div className="relative z-10 w-full flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-between gap-1 py-1">
+      <div className="relative z-10 w-full flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-between gap-1.5 py-1">
       {/* SADE GÖREV ADI */}
-      <div className="relative z-20 w-full max-w-sm my-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-amber-400/90 shadow-[0_0_16px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2 shrink-0">
-        <h2 className="text-base sm:text-lg font-black text-white leading-tight truncate">
+      <div className="relative z-20 w-full max-w-md my-0.5 px-4 py-2 rounded-2xl bg-white/95 border-2 border-[#3B82F6] shadow-sm flex items-center justify-center gap-2 shrink-0">
+        <h2 className="text-base sm:text-xl font-black text-[#14213D] leading-tight truncate">
           {currentMission.title}
         </h2>
         {onClose && (
           <button
             onClick={onClose}
-            className="ml-auto p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/40 text-rose-300 hover:text-white transition-all active:scale-95 flex items-center justify-center shrink-0 cursor-pointer"
+            className="ml-auto p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-600 transition-all active:scale-95 flex items-center justify-center shrink-0 cursor-pointer"
             title="Kapat"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
@@ -745,14 +737,14 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
       <div className="relative w-full flex items-center justify-center my-auto p-1">
         <div
           ref={boardRef}
-          className="relative w-full aspect-square max-w-[340px] xs:max-w-[380px] sm:max-w-[420px] bg-gradient-to-br from-[#2a1b12] via-[#1c120c] to-[#120b08] rounded-3xl border-4 border-amber-700/60 shadow-[0_15px_40px_rgba(0,0,0,0.8),inset_0_2px_10px_rgba(255,255,255,0.1)] p-4 select-none touch-none overflow-hidden"
+          className="relative w-full aspect-square max-w-[340px] xs:max-w-[380px] sm:max-w-[420px] bg-[#F3F8FF] rounded-3xl border-[3px] border-[#3B82F6] shadow-[0_12px_32px_rgba(15,23,42,0.18)] p-4 select-none touch-none overflow-hidden"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
         >
           {/* Tahta Dokusu & Izgara Çizgileri */}
-          <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fbbf24_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+          <div className="absolute inset-0 opacity-35 bg-[radial-gradient(#3B82F6_1px,transparent_1px)] [background-size:18px_18px] pointer-events-none" />
 
           {/* SVG Filtresi (Glow & 3D Rubber Band) */}
           <svg className="absolute w-0 h-0">
@@ -915,20 +907,20 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
 
                     {/* Dış Pin Gövdesi */}
                     <div
-                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center transition-all duration-150 ${
+                      className={`w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full flex items-center justify-center transition-all duration-150 ${
                         canCloseHover
-                          ? 'bg-emerald-300 ring-4 ring-emerald-400 shadow-[0_0_16px_rgba(52,211,153,1)] scale-130 animate-pulse'
+                          ? 'bg-[#00B84B] ring-4 ring-emerald-300 shadow-md scale-130 animate-pulse'
                           : isHovered && !isLast
-                          ? 'bg-amber-200 ring-4 ring-cyan-400 shadow-[0_0_16px_rgba(34,211,238,1)] scale-130 animate-pulse'
+                          ? 'bg-[#FF6B00] ring-4 ring-orange-300 shadow-md scale-130 animate-pulse'
                           : isSelected 
-                          ? 'bg-white ring-4 ring-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] scale-110' 
-                          : 'bg-gradient-to-br from-amber-300 via-amber-600 to-amber-900 shadow-[0_2px_4px_rgba(0,0,0,0.8)]'
+                          ? 'bg-[#1A73F8] ring-4 ring-[#93C5FD] shadow-md scale-110' 
+                          : 'bg-[#1E293B] border-2 border-[#64748B] shadow-xs'
                       }`}
                     >
                       {/* İç Metalik Çekirdek */}
                       <div
                         className={`w-1.5 h-1.5 rounded-full ${
-                          canCloseHover ? 'bg-emerald-700' : isHovered ? 'bg-cyan-700' : isSelected ? 'bg-amber-600' : 'bg-slate-950/80'
+                          canCloseHover || isHovered || isSelected ? 'bg-white' : 'bg-sky-200'
                         }`}
                       />
                     </div>
@@ -942,12 +934,12 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
 
       {/* GERİ BİLDİRİM VE DURUM MESAJI */}
       {statusMessage && (
-        <div className={`w-full max-w-md px-3 py-1.5 rounded-xl text-center text-xs font-bold shrink-0 animate-in fade-in slide-in-from-bottom-2 ${
+        <div className={`w-full max-w-md px-3.5 py-2 rounded-xl text-center text-xs sm:text-sm font-black shrink-0 shadow-xs animate-in fade-in slide-in-from-bottom-2 ${
           statusMessage.type === 'success' 
-            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' 
+            ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-400' 
             : statusMessage.type === 'error'
-            ? 'bg-rose-500/20 text-rose-300 border border-rose-400/40'
-            : 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
+            ? 'bg-rose-50 text-rose-700 border-2 border-rose-400'
+            : 'bg-white text-[#1D4ED8] border-2 border-[#93C5FD]'
         }`}>
           {statusMessage.text}
         </div>
@@ -956,19 +948,19 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
       {/* ALT KONTROL PANELİ (Renk Paleti, İpucu, Geri Al, Temizle, Kontrol Et) */}
       <div className="w-full max-w-md flex flex-col gap-2 shrink-0 py-1">
         {/* Renk Seçimi ve İpucu Butonu */}
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-white/95 border-2 border-[#93C5FD] shadow-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold text-slate-300">Lastik:</span>
-            <div className="flex items-center gap-1">
+            <span className="text-xs font-black text-[#14213D]">Lastik:</span>
+            <div className="flex items-center gap-1.5">
               {COLOR_PALETTE.map((c, idx) => (
                 <button
                   key={c.name}
                   onClick={() => setSelectedColorIndex(idx)}
                   style={{ backgroundColor: c.hex }}
-                  className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full transition-transform ${
+                  className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full transition-transform cursor-pointer border border-slate-300 ${
                     selectedColorIndex === idx 
-                      ? 'ring-2 ring-white scale-125 shadow-lg' 
-                      : 'opacity-70 hover:opacity-100 hover:scale-110'
+                      ? 'ring-2 ring-[#14213D] scale-120 shadow-sm' 
+                      : 'opacity-80 hover:opacity-100 hover:scale-110'
                   }`}
                   title={c.name}
                 />
@@ -978,10 +970,10 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
 
           <button
             onClick={() => setShowGhostHint(!showGhostHint)}
-            className={`px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1 border transition-colors ${
+            className={`px-3 py-1 rounded-xl text-xs font-black flex items-center gap-1 border-2 transition-colors cursor-pointer ${
               showGhostHint 
-                ? 'bg-amber-400 text-slate-950 border-white' 
-                : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-300'
+                ? 'bg-[#FF6B00] text-white border-[#FF6B00]' 
+                : 'bg-[#FFF8EE] hover:bg-[#FFEDD5] border-[#FDBA74] text-[#C2410C]'
             }`}
           >
             <Lightbulb className="w-3.5 h-3.5" />
@@ -990,29 +982,29 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
         </div>
 
         {/* Aksiyon Butonları (Geri Al, Temizle, Kontrol Et) */}
-        <div className="z-30 w-full max-w-2xl p-2 sm:p-2.5 rounded-2xl bg-slate-950/95 border-2 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.45)] shrink-0">
+        <div className="z-30 w-full max-w-2xl p-2 sm:p-2.5 rounded-2xl bg-white/95 border-[2.5px] border-[#3B82F6] shadow-[0_8px_20px_rgba(15,23,42,0.14)] shrink-0">
           <div className="grid grid-cols-3 gap-2">
           <button
             onClick={handleUndo}
             disabled={drawnPoints.length === 0}
-            className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:pointer-events-none border border-white/20 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-transform active:scale-95"
+            className="py-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] disabled:opacity-40 disabled:pointer-events-none border-2 border-[#93C5FD] text-[#1D4ED8] text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4 text-slate-300" />
+            <RotateCcw className="w-4 h-4" />
             <span>Geri Al</span>
           </button>
 
           <button
             onClick={handleClear}
             disabled={drawnPoints.length === 0}
-            className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:pointer-events-none border border-white/20 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-transform active:scale-95"
+            className="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-40 disabled:pointer-events-none border-2 border-rose-300 text-rose-700 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
           >
-            <Trash2 className="w-4 h-4 text-rose-400" />
+            <Trash2 className="w-4 h-4 text-rose-600" />
             <span>Temizle</span>
           </button>
 
           <button
             onClick={handleVerify}
-            className="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 border border-emerald-300/40 text-xs sm:text-sm font-black text-white shadow-lg flex items-center justify-center gap-1.5 transition-transform active:scale-95"
+            className="py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-xs sm:text-sm font-black text-white shadow-sm flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4 text-white" />
             <span>Kontrol Et</span>
@@ -1038,16 +1030,16 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
 
       {/* TÜM GÖREVLER BİTTİĞİNDE TEBRİK MODALI */}
       {isGameCompleted && (
-        <div className="fixed inset-0 z-50 bg-slate-950/95 flex flex-col items-center justify-center p-4 text-center">
-          <div className="w-full max-w-sm p-6 rounded-3xl bg-gradient-to-b from-amber-500/20 to-orange-600/20 border-2 border-amber-400/50 shadow-2xl backdrop-blur-xl flex flex-col items-center gap-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center">
+          <div className="w-full max-w-sm p-6 rounded-3xl bg-white border-[2.5px] border-[#3B82F6] shadow-[0_16px_44px_rgba(15,23,42,0.25)] text-[#14213D] flex flex-col items-center gap-4">
             <span className="text-6xl animate-bounce">🏆</span>
-            <div className="w-full px-4 py-2 rounded-2xl bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-amber-400/90 shadow-[0_0_20px_rgba(245,158,11,0.3)] border-l-4 border-l-amber-400">
-              <h2 className="text-xl font-black text-amber-300">
+            <div className="w-full px-4 py-2 rounded-2xl bg-[#EFF6FF] border-2 border-[#93C5FD]">
+              <h2 className="text-xl font-black text-[#1D4ED8]">
                 Tebrikler Şekil Ustası!
               </h2>
             </div>
-            <p className="text-sm text-slate-200">
-              Geometri tahtasındaki tüm görevleri başarıyla tamamladın ve <b>{score}</b> puan kazandın!
+            <p className="text-sm text-slate-600 font-semibold">
+              Geometri tahtasındaki tüm görevleri başarıyla tamamladın ve <b className="text-[#FF6B00]">{score}</b> puan kazandın!
             </p>
             <div className="flex gap-2 w-full pt-2">
               <button
@@ -1057,13 +1049,13 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
                   setDrawnPoints([]);
                   setScore(0);
                 }}
-                className="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition-transform active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm transition-transform active:scale-95 cursor-pointer"
               >
                 Yeniden Oyna
               </button>
               <button
                 onClick={onClose}
-                className="flex-1 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition-transform active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border-2 border-slate-300 text-[#14213D] font-bold text-sm transition-transform active:scale-95 cursor-pointer"
               >
                 Kapat
               </button>

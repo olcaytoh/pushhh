@@ -344,7 +344,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-900 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ MATEMATİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
@@ -367,23 +367,12 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
         }
       `}</style>
 
-      {/* Arka plan (diğer etkinliklerle aynı) */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <img
-          src="/assets/aistudio/Nes_eli_Go_kyu_zu__Eg_itim_Adalar__0557e8e4.png"
-          alt="Arka Plan Görseli"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center pointer-events-none select-none"
-        />
-        <div className="absolute inset-0 bg-slate-950/10 pointer-events-none" />
-      </div>
-
-      <main className="relative z-10 flex-1 w-full max-w-[1850px] mx-auto p-1 sm:p-2 flex flex-col items-center min-h-0 overflow-hidden">
+      <main className="relative z-10 flex-1 w-full max-w-[1850px] mx-auto p-1.5 sm:p-2.5 flex flex-col items-center min-h-0 overflow-hidden">
         <div className="flex-1 w-full max-w-5xl 2xl:max-w-6xl flex flex-col min-h-0">
-          <div className="flex-1 flex flex-col p-2.5 sm:p-4 bg-gradient-to-b from-sky-400 via-indigo-500 to-violet-600 border-4 border-yellow-300 shadow-[0_12px_36px_rgba(0,0,0,0.6)] rounded-3xl w-full overflow-hidden min-h-0 relative gap-1.5 sm:gap-2">
+          <div className="flex-1 flex flex-col p-2.5 sm:p-4 bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full overflow-hidden min-h-0 relative gap-2">
 
             {/* ÜST ÇUBUK */}
-            <div className="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 w-full h-9 sm:h-10">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 -mx-2.5 sm:-mx-4 -mt-2.5 sm:-mt-4 px-3 sm:px-4 py-2 bg-white/95 border-b-2 border-[#93C5FD]">
               <button
                 type="button"
                 onClick={() => {
@@ -392,41 +381,41 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   setPickerGradeTab(sStudent?.grade || 2);
                   playMp3?.('/op.mp3');
                 }}
-                className="flex items-center gap-1.5 min-w-0 h-full cursor-pointer hover:opacity-90 active:scale-95 transition-all text-left"
+                className="flex items-center gap-1.5 min-w-0 cursor-pointer hover:opacity-90 active:scale-95 transition-all text-left"
                 title={`${sStudent ? sStudent.name : 'Öğrenci Seç'} - Tıkla ve Değiştir`}
               >
                 {sStudent ? (
                   <div
-                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-[3px] border-white text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-md`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs`}
                   >
                     {sStudent.avatar}
                   </div>
                 ) : (
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 border-[3px] border-white text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1A73F8] border-2 border-[#93C5FD] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
                     👤
                   </div>
                 )}
-                <div className="h-full bg-white/95 border-2 border-yellow-300 rounded-2xl px-2.5 sm:px-3 flex items-center min-w-0 shadow-md gap-1">
-                  <span className="font-black text-xs sm:text-sm text-indigo-700 uppercase tracking-wide truncate max-w-[120px] sm:max-w-[180px]">
+                <div className="bg-[#EFF6FF] border-2 border-[#93C5FD] rounded-xl px-2.5 py-1 flex items-center min-w-0 gap-1.5">
+                  <span className="font-black text-xs sm:text-sm text-[#1D4ED8] uppercase tracking-wide truncate max-w-[120px] sm:max-w-[180px]">
                     {sStudent ? sStudent.name : 'Öğrenci Seç'}
                   </span>
-                  <span className="text-[10px] sm:text-xs font-bold text-amber-600 bg-amber-100 rounded px-1.5 py-0.5">
+                  <span className="text-[10px] sm:text-xs font-bold text-[#1D4ED8] bg-white rounded px-1.5 py-0.5 border border-[#BFDBFE]">
                     {sStudent ? '✏️' : '+'}
                   </span>
                 </div>
               </button>
 
               {/* Kademe seçimi */}
-              <div className="flex items-center gap-1.5 h-full">
+              <div className="flex items-center gap-1.5">
                 {([50, 100] as Level[]).map(lv => (
                   <button
                     key={lv}
                     type="button"
                     onClick={() => handleLevelChange(lv)}
-                    className={`h-full px-3 sm:px-5 rounded-2xl font-black text-sm sm:text-base border-[3px] transition cursor-pointer active:scale-95 shadow-md ${
+                    className={`px-3 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base border-2 transition cursor-pointer active:scale-95 ${
                       level === lv
-                        ? 'bg-gradient-to-b from-lime-300 to-green-500 text-green-950 border-white scale-105 shadow-[0_0_14px_rgba(190,242,100,0.9)]'
-                        : 'bg-white/90 text-indigo-700 border-indigo-200 hover:bg-yellow-100 hover:border-yellow-300'
+                        ? 'bg-[#1A73F8] text-white border-[#1A73F8] shadow-xs'
+                        : 'bg-[#EFF6FF] text-[#1D4ED8] border-[#93C5FD] hover:bg-[#DBEAFE]'
                     }`}
                   >
                     10 - {lv}
@@ -434,10 +423,10 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                 ))}
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0 h-full">
-                <div className="h-full bg-white/95 border-2 border-yellow-300 rounded-2xl px-2 sm:px-3 flex items-center gap-1.5 shadow-md">
-                  <span className="text-[11px] sm:text-sm font-black text-indigo-700">{questionNo}/{TOTAL_QUESTIONS}</span>
-                  <span className="bg-gradient-to-b from-yellow-300 to-orange-400 text-orange-950 font-black text-xs sm:text-sm px-2 py-0.5 rounded-xl border border-white tracking-wider">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 sm:px-3 py-1 flex items-center gap-2">
+                  <span className="text-[11px] sm:text-sm font-black text-[#1D4ED8]">{questionNo}/{TOTAL_QUESTIONS}</span>
+                  <span className="bg-[#FFF8EE] text-[#C2410C] font-black text-xs sm:text-sm px-2 py-0.5 rounded-lg border border-[#FDBA74] tracking-wider">
                     ⭐ {score}
                   </span>
                 </div>
@@ -445,37 +434,37 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   type="button"
                   onClick={() => { playMp3?.('/op.mp3'); resetGame(level); }}
                   title="Yeniden başla"
-                  className="h-full px-2.5 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-500 border-2 border-white text-white cursor-pointer active:scale-95 shadow-md"
+                  className="p-2 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white cursor-pointer active:scale-95 shadow-xs transition"
                 >
                   <RotateCcw size={16} />
                 </button>
               </div>
             </div>
 
-            {/* SAYI GÖSTERGESİ: onlar mavi, birler turuncu balon */}
-            <div className="shrink-0 w-full rounded-3xl bg-white/95 border-4 border-yellow-300 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex items-center justify-center gap-3 sm:gap-5 py-1 sm:py-1.5">
-              <span className="text-[clamp(14px,2.6vh,28px)] font-black text-fuchsia-600 uppercase tracking-wider">
+            {/* SAYI GÖSTERGESİ: onlar mavi, birler turuncu */}
+            <div className="shrink-0 w-full rounded-2xl bg-white border-2 border-[#BFDBFE] shadow-xs flex items-center justify-center gap-3 sm:gap-5 py-1.5 sm:py-2">
+              <span className="text-[clamp(14px,2.6vh,28px)] font-black text-[#14213D] uppercase tracking-wider">
                 Bu sayıyı yap:
               </span>
               <div key={target} className="flex items-center gap-2 sm:gap-3" style={{ animation: 'ob-pop 0.35s ease-out' }}>
                 {tensDigit === null ? (
                   <span
-                    className="px-4 rounded-3xl font-black text-white leading-none bg-gradient-to-br from-fuchsia-500 via-purple-500 to-indigo-500 border-4 border-white shadow-lg"
-                    style={{ fontSize: 'clamp(44px, 10vh, 108px)' }}
+                    className="px-4 rounded-2xl font-black text-white leading-none bg-[#1A73F8] border-2 border-[#93C5FD] shadow-sm"
+                    style={{ fontSize: 'clamp(44px, 10vh, 104px)' }}
                   >
                     {target}
                   </span>
                 ) : (
                   <>
                     <span
-                      className="px-3 sm:px-5 rounded-3xl font-black text-white leading-none bg-gradient-to-b from-cyan-400 to-blue-600 border-4 border-white shadow-[0_6px_0_rgba(30,64,175,0.5)]"
-                      style={{ fontSize: 'clamp(44px, 10vh, 108px)' }}
+                      className="px-3 sm:px-5 rounded-2xl font-black text-white leading-none bg-[#1A73F8] border-2 border-[#93C5FD] shadow-sm"
+                      style={{ fontSize: 'clamp(44px, 10vh, 104px)' }}
                     >
                       {tensDigit}
                     </span>
                     <span
-                      className="px-3 sm:px-5 rounded-3xl font-black text-white leading-none bg-gradient-to-b from-yellow-300 to-orange-500 border-4 border-white shadow-[0_6px_0_rgba(194,65,12,0.5)]"
-                      style={{ fontSize: 'clamp(44px, 10vh, 108px)' }}
+                      className="px-3 sm:px-5 rounded-2xl font-black text-white leading-none bg-[#FF6B00] border-2 border-[#FDBA74] shadow-sm"
+                      style={{ fontSize: 'clamp(44px, 10vh, 104px)' }}
                     >
                       {onesDigit}
                     </span>
@@ -488,8 +477,8 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
             <div className="flex-1 min-h-0 w-full flex items-stretch gap-1.5 sm:gap-3">
 
               {/* SOL: ONLUK deposu */}
-              <div className="w-[17%] sm:w-[16%] shrink-0 rounded-3xl bg-gradient-to-b from-cyan-300 via-sky-400 to-blue-500 border-4 border-white shadow-lg flex flex-col items-center justify-between py-2 px-1 min-h-0 overflow-hidden">
-                <span className="text-[11px] sm:text-sm font-black text-white uppercase tracking-wider text-center leading-tight drop-shadow-[0_2px_2px_rgba(30,64,175,0.8)]">
+              <div className="w-[17%] sm:w-[16%] shrink-0 rounded-2xl bg-white border-2 border-[#3B82F6] shadow-xs flex flex-col items-center justify-between py-2.5 px-1.5 min-h-0 overflow-hidden">
+                <span className="text-[11px] sm:text-sm font-black text-[#1D4ED8] uppercase tracking-wider text-center leading-tight">
                   Onluk<br />Çubuğu
                 </span>
                 <div
@@ -499,12 +488,12 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   tabIndex={0}
                   aria-label="Onluk çubuğu ekle"
                   style={{ touchAction: 'none', animation: 'ob-bounce 1.6s ease-in-out infinite' }}
-                  className="cursor-pointer active:cursor-grabbing hover:scale-110 transition-transform p-1.5 rounded-2xl bg-white/50 border-[3px] border-dashed border-white"
+                  className="cursor-pointer active:cursor-grabbing hover:scale-110 transition-transform p-1.5 rounded-2xl bg-[#EFF6FF] border-2 border-dashed border-[#3B82F6]"
                   title="Sürükle ya da tıkla: 1 onluk = 10 birlik"
                 >
                   <TenRod />
                 </div>
-                <span className="text-[10px] sm:text-xs font-black text-blue-900 text-center leading-tight bg-white/80 rounded-lg px-1.5 py-0.5">
+                <span className="text-[10px] sm:text-xs font-black text-[#1D4ED8] text-center leading-tight bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-2 py-0.5">
                   1 onluk<br />= 10 birlik
                 </span>
               </div>
@@ -512,20 +501,20 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
               {/* ORTA: ONLUK | BİRLİK KUTUSU */}
               <div
                 ref={boxRef}
-                className={`flex-1 min-w-0 min-h-0 flex flex-col rounded-3xl bg-white border-4 border-white shadow-[0_8px_24px_rgba(0,0,0,0.4)] overflow-hidden ${shakeCls('box')}`}
+                className={`flex-1 min-w-0 min-h-0 flex flex-col rounded-2xl bg-white border-2 border-[#93C5FD] shadow-xs overflow-hidden ${shakeCls('box')}`}
               >
                 <div className="flex-1 min-h-0 grid grid-cols-2">
                   {/* ONLUK sütunu: Onluklar yan yana sıralanır */}
                   <div
                     ref={tensColRef}
-                    className={`relative flex flex-col items-center min-h-0 border-r-4 border-white bg-gradient-to-b from-cyan-100 to-sky-300 ${tensGlow} ${shakeCls('tens')}`}
+                    className={`relative flex flex-col items-center min-h-0 border-r-2 border-[#BFDBFE] bg-[#F3F8FF] ${tensGlow} ${shakeCls('tens')}`}
                   >
-                    <div className="w-full shrink-0 text-center py-1 bg-gradient-to-b from-sky-400 to-blue-600 text-white font-black text-sm sm:text-lg uppercase tracking-widest border-b-4 border-white">
+                    <div className="w-full shrink-0 text-center py-1 bg-[#1A73F8] text-white font-black text-sm sm:text-lg uppercase tracking-widest border-b-2 border-[#93C5FD]">
                       Onluk
                     </div>
                     <div className="flex-1 min-h-0 flex flex-row flex-wrap content-center justify-center gap-2 p-2 overflow-y-auto w-full" style={{ fontSize: UNIT }}>
                       {tens === 0 && (
-                        <span className="text-blue-700/70 font-black text-center px-2 my-auto" style={{ fontSize: 'clamp(12px, 2vh, 18px)' }}>
+                        <span className="text-[#1D4ED8]/70 font-black text-center px-2 my-auto" style={{ fontSize: 'clamp(12px, 2vh, 18px)' }}>
                           🟦 Onluk çubuklarını buraya bırak
                         </span>
                       )}
@@ -542,7 +531,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                         </button>
                       ))}
                     </div>
-                    <div className="w-full shrink-0 text-center py-0.5 bg-blue-600 font-black text-white text-sm sm:text-lg border-t-4 border-white">
+                    <div className="w-full shrink-0 text-center py-0.5 bg-[#1D4ED8] font-black text-white text-sm sm:text-lg border-t-2 border-[#93C5FD]">
                       {tens} onluk
                     </div>
                   </div>
@@ -550,14 +539,14 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   {/* BİRLİK sütunu: Birlikler dikey, alttan üste doğru sıralanır */}
                   <div
                     ref={onesColRef}
-                    className={`relative flex flex-col items-center min-h-0 bg-gradient-to-b from-yellow-100 to-orange-300 ${onesGlow} ${shakeCls('ones')}`}
+                    className={`relative flex flex-col items-center min-h-0 bg-[#FFF8EE] ${onesGlow} ${shakeCls('ones')}`}
                   >
-                    <div className="w-full shrink-0 text-center py-1 bg-gradient-to-b from-orange-400 to-pink-500 text-white font-black text-sm sm:text-lg uppercase tracking-widest border-b-4 border-white">
+                    <div className="w-full shrink-0 text-center py-1 bg-[#FF6B00] text-white font-black text-sm sm:text-lg uppercase tracking-widest border-b-2 border-[#FDBA74]">
                       Birlik
                     </div>
                     <div className="flex-1 min-h-0 flex flex-col-reverse items-center justify-start gap-[0.3em] p-2 overflow-y-auto w-full" style={{ fontSize: UNIT }}>
                       {ones === 0 && (
-                        <span className="text-orange-700/70 font-black text-center px-2 my-auto" style={{ fontSize: 'clamp(12px, 2vh, 18px)' }}>
+                        <span className="text-[#C2410C]/70 font-black text-center px-2 my-auto" style={{ fontSize: 'clamp(12px, 2vh, 18px)' }}>
                           🟧 Birlik küplerini buraya bırak
                         </span>
                       )}
@@ -574,19 +563,19 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                         </button>
                       ))}
                     </div>
-                    <div className="w-full shrink-0 text-center py-0.5 bg-orange-500 font-black text-white text-sm sm:text-lg border-t-4 border-white">
+                    <div className="w-full shrink-0 text-center py-0.5 bg-[#EA580C] font-black text-white text-sm sm:text-lg border-t-2 border-[#FDBA74]">
                       {ones} birlik
                     </div>
                   </div>
                 </div>
 
                 {/* Mesaj + kontrol */}
-                <div className="shrink-0 flex items-center justify-between gap-2 px-2 py-1.5 bg-gradient-to-r from-fuchsia-100 via-yellow-50 to-sky-100 border-t-4 border-white min-h-[48px]">
+                <div className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-2 bg-white border-t-2 border-[#BFDBFE] min-h-[52px]">
                   <button
                     type="button"
                     onClick={clearAll}
                     disabled={locked || (tens === 0 && ones === 0)}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-b from-rose-400 to-red-500 border-2 border-white disabled:opacity-40 text-white font-black text-xs sm:text-sm flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 shadow-md"
+                    className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-black text-xs sm:text-sm flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 shadow-xs"
                   >
                     <Eraser size={15} /> Temizle
                   </button>
@@ -597,7 +586,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                     type="button"
                     onClick={checkAnswer}
                     disabled={locked}
-                    className="px-3 sm:px-5 py-1.5 rounded-xl bg-gradient-to-b from-lime-400 to-green-600 border-2 border-white disabled:opacity-50 text-white font-black text-sm sm:text-base flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_4px_0_rgba(21,128,61,0.6)] shrink-0"
+                    className="px-4 sm:px-5 py-1.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] disabled:opacity-50 text-white font-black text-sm sm:text-base flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs shrink-0"
                   >
                     <CheckCircle2 size={18} /> Kontrol Et
                   </button>
@@ -605,8 +594,8 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
               </div>
 
               {/* SAĞ: BİRLİK deposu */}
-              <div className="w-[17%] sm:w-[16%] shrink-0 rounded-3xl bg-gradient-to-b from-yellow-300 via-orange-400 to-pink-500 border-4 border-white shadow-lg flex flex-col items-center justify-between py-2 px-1 min-h-0 overflow-hidden">
-                <span className="text-[11px] sm:text-sm font-black text-white uppercase tracking-wider text-center leading-tight drop-shadow-[0_2px_2px_rgba(190,24,93,0.8)]">
+              <div className="w-[17%] sm:w-[16%] shrink-0 rounded-2xl bg-white border-2 border-[#F97316] shadow-xs flex flex-col items-center justify-between py-2.5 px-1.5 min-h-0 overflow-hidden">
+                <span className="text-[11px] sm:text-sm font-black text-[#C2410C] uppercase tracking-wider text-center leading-tight">
                   Birlik<br />Küpü
                 </span>
                 <div
@@ -616,12 +605,12 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   tabIndex={0}
                   aria-label="Birlik küpü ekle"
                   style={{ touchAction: 'none', animation: 'ob-bounce 1.6s ease-in-out infinite' }}
-                  className="cursor-pointer active:cursor-grabbing hover:scale-110 transition-transform p-2 rounded-2xl bg-white/50 border-[3px] border-dashed border-white"
+                  className="cursor-pointer active:cursor-grabbing hover:scale-110 transition-transform p-2 rounded-2xl bg-[#FFF8EE] border-2 border-dashed border-[#F97316]"
                   title="Sürükle ya da tıkla: 1 birlik"
                 >
                   <OneCube size={UNIT} />
                 </div>
-                <span className="text-[10px] sm:text-xs font-black text-pink-700 text-center leading-tight bg-white/80 rounded-lg px-1.5 py-0.5">
+                <span className="text-[10px] sm:text-xs font-black text-[#C2410C] text-center leading-tight bg-[#FFF8EE] border border-[#FDBA74] rounded-lg px-2 py-0.5">
                   1 birlik
                 </span>
               </div>
@@ -657,23 +646,23 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
 
       {/* Bitiş penceresi */}
       {gameOver && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-3 bg-black/70">
-          <div className="bg-gradient-to-b from-sky-400 via-indigo-500 to-fuchsia-600 border-4 border-yellow-300 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3">
+        <div className="fixed inset-0 z-[300] flex items-center justify-center p-3 bg-slate-900/55 backdrop-blur-xs">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-[0_16px_40px_rgba(15,23,42,0.22)] text-center text-[#14213D] flex flex-col items-center gap-3">
             <div className="text-6xl" style={{ animation: 'ob-bounce 1s ease-in-out infinite' }}>🏆</div>
-            <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 uppercase drop-shadow-[0_3px_0_rgba(88,28,135,0.8)]">Tebrikler!</h2>
-            <p className="text-sm sm:text-base font-bold text-white">
-              Onluk ve birlikleri ustalıkla kullandın. Puanın: <b className="text-yellow-300 text-lg">⭐ {score}</b> / {TOTAL_QUESTIONS * 10}
+            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] uppercase">Tebrikler!</h2>
+            <p className="text-sm sm:text-base font-bold text-slate-600">
+              Onluk ve birlikleri ustalıkla kullandın. Puanın: <b className="text-[#FF6B00] text-lg">⭐ {score}</b> / {TOTAL_QUESTIONS * 10}
             </p>
             <div className="flex items-center gap-2 w-full mt-1">
               <button
                 onClick={() => { playMp3?.('/op.mp3'); resetGame(level); }}
-                className="flex-1 py-2.5 rounded-2xl bg-gradient-to-b from-lime-400 to-green-600 border-2 border-white text-white font-black text-sm sm:text-base shadow-[0_4px_0_rgba(21,128,61,0.6)] cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-sm sm:text-base shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={16} /> Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-indigo-700 font-black text-sm cursor-pointer border-2 border-indigo-200"
+                className="px-4 py-2.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] font-black text-sm cursor-pointer border-2 border-[#93C5FD]"
               >
                 Kapat
               </button>
@@ -684,25 +673,25 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
 
       {/* ÖĞRENCİ SEÇİM MODALİ */}
       {showStudentPicker && (
-        <div className="fixed inset-0 z-[350] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-[#0b1329] border-2 border-slate-700 rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[90vh] flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.85)] text-white">
+        <div className="fixed inset-0 z-[350] flex items-center justify-center p-3 sm:p-4 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[90vh] flex flex-col shadow-[0_16px_48px_rgba(15,23,42,0.25)] text-[#14213D]">
             {/* Modal Başlığı */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-[#BFDBFE] shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-sm font-black text-slate-950 shrink-0 shadow-sm">
+                <span className="w-8 h-8 rounded-xl bg-[#1A73F8] flex items-center justify-center text-sm font-black text-white shrink-0 shadow-xs">
                   👤
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black text-white truncate">
+                  <h3 className="text-base sm:text-lg font-black text-[#14213D] truncate">
                     Öğrenci Seç
                   </h3>
-                  <p className="text-xs text-slate-400">Bu etkinlik için öğrenci seçin (istatistiklere kaydedilir)</p>
+                  <p className="text-xs text-slate-500">Bu etkinlik için öğrenci seçin (istatistiklere kaydedilir)</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowStudentPicker(false)}
-                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
+                className="w-8 h-8 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center cursor-pointer transition"
               >
                 <X size={18} />
               </button>
@@ -715,10 +704,10 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => setPickerGradeTab(tab)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap border ${
                     pickerGradeTab === tab
-                      ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
-                      : 'bg-white/5 hover:bg-white/10 text-slate-300'
+                      ? 'bg-[#1A73F8] text-white border-[#1A73F8] font-black shadow-xs'
+                      : 'bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border-[#BFDBFE]'
                   }`}
                 >
                   {tab === 'ALL' ? 'Tüm Sınıflar' : `${tab}. Sınıf`}
@@ -734,13 +723,13 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 placeholder="Öğrenci adı ile ara..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#F8FAFC] border-2 border-[#BFDBFE] text-xs sm:text-sm text-[#14213D] placeholder-slate-400 focus:outline-none focus:border-[#3B82F6] transition"
               />
               {pickerSearch && (
                 <button
                   type="button"
                   onClick={() => setPickerSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-[#14213D]"
                 >
                   ✕
                 </button>
@@ -759,7 +748,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
 
                 if (availableStudents.length === 0) {
                   return (
-                    <div className="p-6 text-center text-slate-400 text-xs sm:text-sm bg-white/5 rounded-2xl border border-dashed border-white/10">
+                    <div className="p-6 text-center text-slate-500 text-xs sm:text-sm bg-[#F3F8FF] rounded-2xl border border-dashed border-[#93C5FD]">
                       Öğrenci bulunamadı.
                     </div>
                   );
@@ -776,25 +765,25 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                         handleSelectStudentForPlayer(0, st.id);
                         setShowStudentPicker(false);
                       }}
-                      className={`w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2.5 transition-all cursor-pointer text-left ${
+                      className={`w-full p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2.5 transition-all cursor-pointer text-left ${
                         isSelected
-                          ? 'bg-amber-400/20 border-amber-400 ring-2 ring-amber-400/50'
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-slate-500'
+                          ? 'bg-[#EFF6FF] border-[#3B82F6] ring-2 ring-[#93C5FD]'
+                          : 'bg-white border-slate-200 hover:bg-[#F3F8FF] hover:border-[#93C5FD]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-full bg-gradient-to-br ${
                             st.avatarBg || 'from-indigo-500 to-purple-600'
-                          } flex items-center justify-center text-base shadow-sm shrink-0 border border-white/20`}
+                          } flex items-center justify-center text-base shadow-xs shrink-0 border border-slate-200`}
                         >
                           <span>{st.avatar}</span>
                         </div>
                         <div className="min-w-0">
-                          <span className="font-bold text-sm text-white block truncate">
+                          <span className="font-bold text-sm text-[#14213D] block truncate">
                             {st.name}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-medium">
+                          <span className="text-[11px] text-slate-500 font-medium">
                             {st.grade}. Sınıf {st.className ? `• ${st.className}` : ''}
                           </span>
                         </div>
@@ -802,11 +791,11 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
 
                       <div className="shrink-0 flex items-center gap-1.5">
                         {isSelected ? (
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
+                          <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-[#1A73F8] text-white flex items-center gap-1 shadow-xs">
                             <Check size={12} /> Seçili
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200">
+                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8]">
                             Seç
                           </span>
                         )}
@@ -818,14 +807,14 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
             </div>
 
             {/* Alt İşlemler */}
-            <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t-2 border-[#BFDBFE] shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   handleSelectStudentForPlayer(0, null);
                   setShowStudentPicker(false);
                 }}
-                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-600 hover:text-[#14213D] transition cursor-pointer"
               >
                 İsimsiz Oyna
               </button>
@@ -838,7 +827,7 @@ export const OnlukBirlikGame: React.FC<OnlukBirlikGameProps> = ({
                     setShowStudentPicker(false);
                     onOpenRosterModal(targetG);
                   }}
-                  className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-black text-amber-300 transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-2 rounded-xl bg-[#FFF8EE] hover:bg-[#FFEDD5] border border-[#FDBA74] text-xs font-black text-[#C2410C] transition cursor-pointer flex items-center gap-1.5"
                 >
                   <UserPlus size={13} />
                   <span>Sınıf Listesini Yönet</span>

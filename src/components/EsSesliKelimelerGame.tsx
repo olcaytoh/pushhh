@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
+import { ActivityBackground } from './ActivityBackground';
 import {
   Search,
   CheckCircle2,
@@ -326,141 +327,272 @@ export const EsSesliKelimelerGame: React.FC<EsSesliKelimelerGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-gradient-to-br from-[#4338ca] via-[#6366f1] to-[#a855f7] text-white flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-sky-100 text-[#14213D] flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
     >
-      {/* ÇOCUKLAR İÇİN DEDEKTİF VE MERAK EMOJİLERİ */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20 flex justify-between items-center text-3xl sm:text-4xl select-none px-4">
-        <div className="flex flex-col gap-12 sm:gap-16">
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>🔍</span>
-          <span className="animate-bounce" style={{ animationDuration: '7s' }}>🕵️</span>
-          <span className="animate-bounce" style={{ animationDuration: '6s' }}>💡</span>
-          <span className="animate-bounce" style={{ animationDuration: '4.5s' }}>⭐</span>
-        </div>
-        <div className="flex flex-col gap-14 sm:gap-20">
-          <span className="animate-bounce" style={{ animationDuration: '6.5s' }}>👣</span>
-          <span className="animate-bounce" style={{ animationDuration: '5.5s' }}>📚</span>
-          <span className="animate-bounce" style={{ animationDuration: '7.5s' }}>🗝️</span>
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>🎯</span>
-        </div>
-      </div>
+      <ActivityBackground theme="doga" />
 
-      {/* ÜST DEDEKTİF ŞERİDİ & SKOR */}
-      <div className="w-full flex items-center justify-between px-2 sm:px-5 py-2 bg-[#312e81]/95 border-b-2 border-amber-300/40 backdrop-blur-md z-20 shrink-0 shadow-md">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {onPrevActivity && (
-            <button
-              onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-amber-200 hover:text-white flex items-center justify-center border border-amber-400/40 transition cursor-pointer shadow-sm"
-              title="Önceki Etkinlik"
-            >
-              <ChevronLeft size={18} />
-            </button>
-          )}
-          <button
-            onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-white flex items-center justify-center border border-amber-400/40 transition cursor-pointer shadow-sm"
-            title="Geri Dön"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          {onGoHome && (
-            <button
-              onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400/60 transition cursor-pointer shadow-sm"
-              title="Ana Sayfaya Dön"
-            >
-              <Home size={16} />
-            </button>
-          )}
-          {onNextActivity && (
-            <button
-              onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-amber-200 hover:text-white flex items-center justify-center border border-amber-400/40 transition cursor-pointer shadow-sm"
-              title="Sonraki Etkinlik"
-            >
-              <ChevronRight size={18} />
-            </button>
-          )}
-          <div className="px-3 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 border-2 border-white text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
-            <Search size={15} />
-            <span>Sesteş Kelimeler Dedektifi</span>
-          </div>
-        </div>
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto p-1.5 sm:p-2.5 flex flex-col overflow-hidden min-h-0">
+        <div className="flex-1 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0">
+          {/* FLUSH WHITE HEADER */}
+          <div className="w-full flex items-center justify-between px-3 sm:px-4 py-2 bg-white border-b-2 border-[#93C5FD] shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {onPrevActivity && (
+                <button
+                  onClick={onPrevActivity}
+                  className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-[#14213D] flex items-center justify-center border border-slate-300 transition cursor-pointer"
+                  title="Önceki Etkinlik"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+              <button
+                onClick={onClose}
+                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-[#14213D] flex items-center justify-center border border-slate-300 transition cursor-pointer"
+                title="Geri Dön"
+              >
+                <ArrowLeft size={18} />
+              </button>
+              {onGoHome && (
+                <button
+                  onClick={onGoHome}
+                  className="w-8 h-8 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] active:scale-95 text-white flex items-center justify-center transition cursor-pointer"
+                  title="Ana Sayfaya Dön"
+                >
+                  <Home size={16} />
+                </button>
+              )}
+              {onNextActivity && (
+                <button
+                  onClick={onNextActivity}
+                  className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-[#14213D] flex items-center justify-center border border-slate-300 transition cursor-pointer"
+                  title="Sonraki Etkinlik"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              )}
+              <div className="px-3 py-1 rounded-xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center gap-1.5">
+                <Search size={15} />
+                <span>Sesteş Kelimeler Dedektifi</span>
+              </div>
+            </div>
 
-        {/* Soru Sayacı (10 Soru), Kalan Can (3 Hata) ve Puan */}
-        <div className="flex items-center gap-2">
-          {/* Soru Sayacı */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-400/25 border border-cyan-300 text-cyan-200 text-xs font-black shadow">
-            <span>Soru:</span>
-            <span className="font-mono text-sm text-white">{questionCount}/10</span>
-          </div>
+            <div className="flex items-center gap-2">
+              <div className="px-2.5 py-1 rounded-xl bg-[#F3F8FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-black">
+                {questionCount}/10
+              </div>
 
-          {/* Kalan Can (3 Hata Sınırı) */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/25 border border-rose-300 text-xs font-black shadow" title="3 Hata Hakkı">
-            <span className="text-rose-200 text-[10px] hidden sm:inline">Can:</span>
-            <div className="flex items-center gap-0.5">
-              {[0, 1, 2].map(idx => (
-                <Heart
-                  key={idx}
-                  size={14}
-                  className={idx < 3 - mistakes ? 'text-rose-400 fill-rose-500' : 'text-slate-600'}
-                />
-              ))}
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-black" title="3 Hata Hakkı">
+                <div className="flex items-center gap-0.5">
+                  {[0, 1, 2].map(idx => (
+                    <Heart
+                      key={idx}
+                      size={14}
+                      className={idx < 3 - mistakes ? 'text-rose-500 fill-rose-500' : 'text-slate-300'}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center leading-none min-w-[52px]">
+                <span className="text-[8px] font-black text-slate-500 uppercase">PUAN</span>
+                <span className="text-sm font-black text-[#1D4ED8]">{score}</span>
+              </div>
             </div>
           </div>
 
-          {/* Skor */}
-          <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-300/25 border border-amber-300 text-amber-200 text-xs font-black shadow">
-            <Trophy size={14} />
-            <span>{score} P</span>
-          </div>
-        </div>
-      </div>
-
-      {/* OYUN BİTTİ / 10 SORU VEYA 3 HATA ÖZET MODALI */}
-      {isGameOver && (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#0f172a] via-[#1a2c4e] to-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
-            {mistakes >= 3 ? (
-              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3 animate-bounce">
-                💔
+          {/* DEDEKTİF ANA ALANI */}
+          <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3 sm:gap-4 min-h-0 overflow-y-auto w-full">
+            {/* SESTEŞ KELİME ROZETİ */}
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black uppercase text-[#1D4ED8] tracking-widest mb-1 flex items-center gap-1">
+                <Sparkles size={14} className="text-[#1D4ED8]" />
+                GİZEMLİ SESTEŞ KELİME
+              </span>
+              <div className="px-8 py-2.5 rounded-2xl bg-white border-[2.5px] border-[#3B82F6] shadow-sm">
+                <h2 className="text-3xl sm:text-5xl font-black text-[#14213D] tracking-wider">
+                  "{selectedWord.word}"
+                </h2>
               </div>
-            ) : (
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
-                🏆
+              <p className="text-xs sm:text-sm text-slate-600 font-bold mt-1.5">
+                Aşağıdaki 2 farklı cümleyi okuyup uygun olan görseli seçin!
+              </p>
+            </div>
+
+            {/* 2 CÜMLE VE EŞLEŞTİRME KARTLARI */}
+            <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              {/* CÜMLE 1 KUTUSU */}
+              <div className="bg-white border-2 border-[#3B82F6] rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between pb-2 border-b border-[#BFDBFE]">
+                    <span className="text-xs font-black text-[#1D4ED8] uppercase">1. KULLANIM ALANI</span>
+                    <span className="text-[10px] text-[#1D4ED8] font-black bg-[#EFF6FF] px-2 py-0.5 rounded-full border border-[#93C5FD]">Anlam A</span>
+                  </div>
+                  <p className="mt-2.5 text-base sm:text-lg font-extrabold text-[#14213D] leading-relaxed">
+                    "{selectedWord.meaning1.sentence}"
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-[#F3F8FF] border-2 border-dashed border-[#93C5FD] flex items-center justify-between">
+                  <span className="text-xs text-slate-600 font-bold">Bu cümlenin anlamı:</span>
+                  {matchedBox1 ? (
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#1A73F8] text-white font-black text-xs shadow-xs">
+                      <span className="text-xl">
+                        {matchedBox1 === 1 ? selectedWord.meaning1.icon : selectedWord.meaning2.icon}
+                      </span>
+                      <span>
+                        {matchedBox1 === 1 ? selectedWord.meaning1.targetWord : selectedWord.meaning2.targetWord}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-[#1D4ED8] font-black animate-pulse">👇 Görsel Seçiniz</span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    onClick={() => assignIconToBox(1, 1)}
+                    className={`p-2.5 rounded-xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                      matchedBox1 === 1
+                        ? 'bg-[#1A73F8] text-white border-[#155FE0] font-black scale-[1.02] shadow-sm'
+                        : 'bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] border-[#BFDBFE]'
+                    }`}
+                  >
+                    <span className="text-2xl">{selectedWord.meaning1.icon}</span>
+                    <span className="text-xs sm:text-sm font-black truncate">{selectedWord.meaning1.targetWord}</span>
+                  </button>
+                  <button
+                    onClick={() => assignIconToBox(1, 2)}
+                    className={`p-2.5 rounded-xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                      matchedBox1 === 2
+                        ? 'bg-[#1A73F8] text-white border-[#155FE0] font-black scale-[1.02] shadow-sm'
+                        : 'bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] border-[#BFDBFE]'
+                    }`}
+                  >
+                    <span className="text-2xl">{selectedWord.meaning2.icon}</span>
+                    <span className="text-xs sm:text-sm font-black truncate">{selectedWord.meaning2.targetWord}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* CÜMLE 2 KUTUSU */}
+              <div className="bg-white border-2 border-[#F97316] rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between pb-2 border-b border-[#FED7AA]">
+                    <span className="text-xs font-black text-[#EA580C] uppercase">2. KULLANIM ALANI</span>
+                    <span className="text-[10px] text-[#EA580C] font-black bg-[#FFF8EE] px-2 py-0.5 rounded-full border border-[#FDBA74]">Anlam B</span>
+                  </div>
+                  <p className="mt-2.5 text-base sm:text-lg font-extrabold text-[#14213D] leading-relaxed">
+                    "{selectedWord.meaning2.sentence}"
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-[#FFF8EE] border-2 border-dashed border-[#FDBA74] flex items-center justify-between">
+                  <span className="text-xs text-slate-600 font-bold">Bu cümlenin anlamı:</span>
+                  {matchedBox2 ? (
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FF6B00] text-white font-black text-xs shadow-xs">
+                      <span className="text-xl">
+                        {matchedBox2 === 1 ? selectedWord.meaning1.icon : selectedWord.meaning2.icon}
+                      </span>
+                      <span>
+                        {matchedBox2 === 1 ? selectedWord.meaning1.targetWord : selectedWord.meaning2.targetWord}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-[#EA580C] font-black animate-pulse">👇 Görsel Seçiniz</span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    onClick={() => assignIconToBox(2, 1)}
+                    className={`p-2.5 rounded-xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                      matchedBox2 === 1
+                        ? 'bg-[#FF6B00] text-white border-[#E05E00] font-black scale-[1.02] shadow-sm'
+                        : 'bg-[#FFF8EE] hover:bg-orange-100 text-[#14213D] border-[#FED7AA]'
+                    }`}
+                  >
+                    <span className="text-2xl">{selectedWord.meaning1.icon}</span>
+                    <span className="text-xs sm:text-sm font-black truncate">{selectedWord.meaning1.targetWord}</span>
+                  </button>
+                  <button
+                    onClick={() => assignIconToBox(2, 2)}
+                    className={`p-2.5 rounded-xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                      matchedBox2 === 2
+                        ? 'bg-[#FF6B00] text-white border-[#E05E00] font-black scale-[1.02] shadow-sm'
+                        : 'bg-[#FFF8EE] hover:bg-orange-100 text-[#14213D] border-[#FED7AA]'
+                    }`}
+                  >
+                    <span className="text-2xl">{selectedWord.meaning2.icon}</span>
+                    <span className="text-xs sm:text-sm font-black truncate">{selectedWord.meaning2.targetWord}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {feedback === 'correct' && (
+              <div className="w-full max-w-md py-2 rounded-2xl bg-[#F2FDF6] border-2 border-[#16A34A] text-[#059669] text-center font-black text-sm animate-bounce">
+                🎉 HARİKA BİR DEDEKTİFSİN! Her iki anlamı da tam doğru buldun! (+15 Puan)
               </div>
             )}
+            {feedback === 'wrong' && (
+              <div className="w-full max-w-md py-2 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-700 text-center font-bold text-xs sm:text-sm">
+                ❌ Bazı eşleştirmeler doğru değil. Cümleleri tekrar okuyarak dene!
+              </div>
+            )}
+          </div>
 
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1">
+          {/* FLUSH WHITE BOTTOM DOCK */}
+          <div className="bg-white border-t border-[#BFDBFE] p-2.5 sm:p-3 flex items-center justify-center shrink-0">
+            <button
+              onClick={handleCheck}
+              disabled={!matchedBox1 || !matchedBox2}
+              className={`w-full max-w-md py-3 rounded-2xl font-black text-base text-white bg-[#00B84B] hover:bg-[#009E3F] shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                !matchedBox1 || !matchedBox2 ? 'opacity-45 cursor-not-allowed' : 'active:scale-98'
+              }`}
+            >
+              <CheckCircle2 size={20} />
+              <span>ANLAMLARI KONTROL ET</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      {/* OYUN BİTTİ MODALI */}
+      {isGameOver && (
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 shadow-[0_20px_50px_rgba(15,23,42,0.28)] flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] flex items-center justify-center text-3xl mb-3">
+              {mistakes >= 3 ? '💔' : '🏆'}
+            </div>
+
+            <h3 className="text-xl sm:text-2xl font-black text-[#1D4ED8] mb-1">
               {mistakes >= 3 ? '3 Hata Hakkı Doldu!' : 'Tebrikler! 10 Soru Tamamlandı!'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mb-5">
-              {mistakes >= 3 
-                ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.' 
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mb-4">
+              {mistakes >= 3
+                ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.'
                 : 'Sesteş kelimelerin farklı anlamlarını başarıyla buldun!'}
             </p>
 
-            {/* İstatistik Kutusu */}
-            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-900/90 border border-slate-700 mb-5">
+            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE] mb-5">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-emerald-400 font-bold uppercase">Doğru</span>
-                <span className="font-mono text-xl font-black text-emerald-300">{correctCount}</span>
+                <span className="text-[10px] text-[#059669] font-bold uppercase">Doğru</span>
+                <span className="font-mono text-xl font-black text-[#059669]">{correctCount}</span>
               </div>
-              <div className="flex flex-col items-center border-x border-slate-700">
-                <span className="text-[10px] text-rose-400 font-bold uppercase">Hata</span>
-                <span className="font-mono text-xl font-black text-rose-400">{mistakes}</span>
+              <div className="flex flex-col items-center border-x border-[#BFDBFE]">
+                <span className="text-[10px] text-rose-600 font-bold uppercase">Hata</span>
+                <span className="font-mono text-xl font-black text-rose-600">{mistakes}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-amber-400 font-bold uppercase">Toplam Puan</span>
-                <span className="font-mono text-xl font-black text-amber-300">{score}</span>
+                <span className="text-[10px] text-[#1D4ED8] font-bold uppercase">Toplam Puan</span>
+                <span className="font-mono text-xl font-black text-[#1D4ED8]">{score}</span>
               </div>
             </div>
 
-            {/* Aksiyon Butonları */}
             <div className="w-full flex items-center gap-3">
               <button
                 onClick={handleRestartGame}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <RotateCcw size={16} />
                 <span>Yeniden Başla</span>
@@ -468,7 +600,7 @@ export const EsSesliKelimelerGame: React.FC<EsSesliKelimelerGameProps> = ({
               {onNextActivity && (
                 <button
                   onClick={onNextActivity}
-                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 rounded-xl bg-[#00B84B] hover:bg-[#009E3F] text-white font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <ArrowRight size={16} />
                   <span>Sonraki Etkinlik</span>
@@ -479,170 +611,9 @@ export const EsSesliKelimelerGame: React.FC<EsSesliKelimelerGameProps> = ({
         </div>
       )}
 
-      {/* DEDEKTİF ANA ALANI */}
-      <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-4 min-h-0 overflow-y-auto max-w-4xl mx-auto w-full">
-        {/* SESTEŞ KELİME BÜYÜK ROZETİ */}
-        <div className="flex flex-col items-center animate-bounce">
-          <span className="text-xs font-black uppercase text-yellow-300 tracking-widest mb-1 flex items-center gap-1">
-            <Sparkles size={14} className="text-yellow-300" />
-            GİZEMLİ SESTEŞ KELİME
-          </span>
-          <div className="px-8 py-3 rounded-3xl bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border-4 border-white shadow-[0_0_35px_rgba(251,191,36,0.6)]">
-            <h2 className="text-4xl sm:text-5xl font-black text-slate-950 tracking-wider">
-              "{selectedWord.word}"
-            </h2>
-          </div>
-          <p className="text-xs text-yellow-200 font-black mt-2 bg-[#312e81]/80 px-3 py-1 rounded-full border border-amber-300/40">
-            Aşağıdaki 2 farklı cümleyi okuyup uygun olan görseli seçin!
-          </p>
-        </div>
-
-        {/* 2 CÜMLE VE EŞLEŞTİRME KARTLARI */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* CÜMLE 1 KUTUSU */}
-          <div className="bg-[#1e1b4b]/95 border-3 border-cyan-400 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-3 backdrop-blur-md">
-            <div>
-              <div className="flex items-center justify-between pb-2 border-b border-cyan-400/40">
-                <span className="text-xs font-black text-cyan-300 uppercase">1. KULLANIM ALANI</span>
-                <span className="text-[10px] text-cyan-200 font-bold bg-cyan-900/60 px-2 py-0.5 rounded-full border border-cyan-400/40">Anlam A</span>
-              </div>
-              <p className="mt-3 text-sm sm:text-base font-bold text-white leading-relaxed">
-                "{selectedWord.meaning1.sentence}"
-              </p>
-            </div>
-
-            {/* Seçilen Görsel Yuvası */}
-            <div className="p-3 rounded-2xl bg-[#0f0e26] border-2 border-dashed border-cyan-400/60 flex items-center justify-between">
-              <span className="text-xs text-cyan-200 font-medium">Bu cümlenin anlamı:</span>
-              {matchedBox1 ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs shadow">
-                  <span className="text-xl">
-                    {matchedBox1 === 1 ? selectedWord.meaning1.icon : selectedWord.meaning2.icon}
-                  </span>
-                  <span>
-                    {matchedBox1 === 1 ? selectedWord.meaning1.targetWord : selectedWord.meaning2.targetWord}
-                  </span>
-                </div>
-              ) : (
-                <span className="text-xs text-yellow-300 font-black animate-pulse">👇 Görsel Seçiniz</span>
-              )}
-            </div>
-
-            {/* Seçim Butonları */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                onClick={() => assignIconToBox(1, 1)}
-                className={`p-2 rounded-2xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all shadow ${
-                  matchedBox1 === 1
-                    ? 'bg-cyan-500 text-slate-950 border-white shadow-lg font-black scale-102'
-                    : 'bg-[#2e2a72] hover:bg-[#3d3896] text-white border-cyan-400/50 hover:border-white'
-                }`}
-              >
-                <span className="text-2xl drop-shadow">{selectedWord.meaning1.icon}</span>
-                <span className="text-xs font-bold truncate">{selectedWord.meaning1.targetWord}</span>
-              </button>
-              <button
-                onClick={() => assignIconToBox(1, 2)}
-                className={`p-2 rounded-2xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all shadow ${
-                  matchedBox1 === 2
-                    ? 'bg-cyan-500 text-slate-950 border-white shadow-lg font-black scale-102'
-                    : 'bg-[#2e2a72] hover:bg-[#3d3896] text-white border-cyan-400/50 hover:border-white'
-                }`}
-              >
-                <span className="text-2xl drop-shadow">{selectedWord.meaning2.icon}</span>
-                <span className="text-xs font-bold truncate">{selectedWord.meaning2.targetWord}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* CÜMLE 2 KUTUSU */}
-          <div className="bg-[#1e1b4b]/95 border-3 border-pink-400 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-3 backdrop-blur-md">
-            <div>
-              <div className="flex items-center justify-between pb-2 border-b border-pink-400/40">
-                <span className="text-xs font-black text-pink-300 uppercase">2. KULLANIM ALANI</span>
-                <span className="text-[10px] text-pink-200 font-bold bg-pink-900/60 px-2 py-0.5 rounded-full border border-pink-400/40">Anlam B</span>
-              </div>
-              <p className="mt-3 text-sm sm:text-base font-bold text-white leading-relaxed">
-                "{selectedWord.meaning2.sentence}"
-              </p>
-            </div>
-
-            {/* Seçilen Görsel Yuvası */}
-            <div className="p-3 rounded-2xl bg-[#0f0e26] border-2 border-dashed border-pink-400/60 flex items-center justify-between">
-              <span className="text-xs text-pink-200 font-medium">Bu cümlenin anlamı:</span>
-              {matchedBox2 ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-black text-xs shadow">
-                  <span className="text-xl">
-                    {matchedBox2 === 1 ? selectedWord.meaning1.icon : selectedWord.meaning2.icon}
-                  </span>
-                  <span>
-                    {matchedBox2 === 1 ? selectedWord.meaning1.targetWord : selectedWord.meaning2.targetWord}
-                  </span>
-                </div>
-              ) : (
-                <span className="text-xs text-yellow-300 font-black animate-pulse">👇 Görsel Seçiniz</span>
-              )}
-            </div>
-
-            {/* Seçim Butonları */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                onClick={() => assignIconToBox(2, 1)}
-                className={`p-2 rounded-2xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all shadow ${
-                  matchedBox2 === 1
-                    ? 'bg-pink-500 text-white border-white shadow-lg font-black scale-102'
-                    : 'bg-[#2e2a72] hover:bg-[#3d3896] text-white border-pink-400/50 hover:border-white'
-                }`}
-              >
-                <span className="text-2xl drop-shadow">{selectedWord.meaning1.icon}</span>
-                <span className="text-xs font-bold truncate">{selectedWord.meaning1.targetWord}</span>
-              </button>
-              <button
-                onClick={() => assignIconToBox(2, 2)}
-                className={`p-2 rounded-2xl border-2 flex items-center justify-center gap-2 cursor-pointer transition-all shadow ${
-                  matchedBox2 === 2
-                    ? 'bg-pink-500 text-white border-white shadow-lg font-black scale-102'
-                    : 'bg-[#2e2a72] hover:bg-[#3d3896] text-white border-pink-400/50 hover:border-white'
-                }`}
-              >
-                <span className="text-2xl drop-shadow">{selectedWord.meaning2.icon}</span>
-                <span className="text-xs font-bold truncate">{selectedWord.meaning2.targetWord}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* KONTROL BUTONU */}
-        <div className="w-full flex flex-col items-center gap-2 pt-2">
-          <button
-            onClick={handleCheck}
-            disabled={!matchedBox1 || !matchedBox2}
-            className={`w-full max-w-md py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 border-2 border-white shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              !matchedBox1 || !matchedBox2
-                ? 'opacity-50 cursor-not-allowed'
-                : 'hover:brightness-110 active:scale-98'
-            }`}
-          >
-            <CheckCircle2 size={20} />
-            <span>ANLAMLARI KONTROL ET</span>
-          </button>
-
-          {feedback === 'correct' && (
-            <div className="w-full max-w-md py-2.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 text-center font-black text-sm animate-bounce">
-              🎉 HARİKA BİR DEDEKTİFSİN! Her iki anlamı da tam doğru buldun! (+15 Puan)
-            </div>
-          )}
-          {feedback === 'wrong' && (
-            <div className="w-full max-w-md py-2 rounded-2xl bg-red-500/20 border border-red-400 text-red-300 text-center font-bold text-xs">
-              ❌ Bazı eşleştirmeler doğru değil. Cümleleri tekrar okuyarak dene!
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-20 px-2 sm:px-4 py-1 bg-slate-950/95 border-t border-slate-800">
+        <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
             students={students}
             currentGrade={grade || 2}

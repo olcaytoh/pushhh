@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActivityBackground } from './ActivityBackground';
 
 export interface TurkishActivityBackgroundProps {
   className?: string;
@@ -18,13 +19,13 @@ export const TurkishActivityBackground: React.FC<TurkishActivityBackgroundProps>
   showFloatingAlphabet = true,
 }) => {
   return (
-    <div className={`absolute inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#091122] ${className}`}>
-      {/* 1. MASA VE ÇEVRESEL KOYU AHŞAP/LACİVERT ÇERÇEVE DERİNLİĞİ */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#060b17] via-[#091326] to-[#040813]" />
+    <div className={`absolute inset-0 pointer-events-none z-0 overflow-hidden select-none bg-sky-100 ${className}`}>
+      {/* 1. GÜNEŞLİ DOĞA ARKA PLANI (Zihinden Toplama ile uyumlu) */}
+      <ActivityBackground theme="doga" />
 
-      {/* 2. ANA ÇİZGİLİ DEFTER SAYFASI KATMANI (Büyük açık okul defteri sayfası) */}
+      {/* 2. ANA ÇİZGİLİ DEFTER SAYFASI KATMANI */}
       <div 
-        className="absolute inset-1 sm:inset-2 md:inset-3 rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_3px_rgba(255,255,255,0.4)] overflow-hidden"
+        className="absolute inset-1.5 sm:inset-2.5 md:inset-3 rounded-2xl sm:rounded-3xl border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden"
         style={{
           backgroundColor: '#ffffff',
           backgroundImage: `

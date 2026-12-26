@@ -384,17 +384,17 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden touch-none bg-slate-950"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden touch-none bg-sky-100 text-[#14213D]"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
       {/* 1. ÜST ORTA: BEYAZ HAP SKOR VE 60 SANİYE GERİ SAYIM SAYACI */}
       <div className="absolute top-2 sm:top-3.5 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center pointer-events-auto">
-        <div className="bg-white/95 backdrop-blur-md px-4 sm:px-6 py-1 sm:py-1.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.35)] border-2 border-slate-900 flex items-center gap-3 sm:gap-5 text-slate-900">
+        <div className="bg-white/95 backdrop-blur-md px-4 sm:px-6 py-1 sm:py-1.5 rounded-full shadow-[0_8px_20px_rgba(15,23,42,0.16)] border-2 border-[#3B82F6] flex items-center gap-3 sm:gap-5 text-[#14213D]">
           
-          {/* Sol Oyuncu (Kırmızı): Bulunan Çift Sayısı */}
+          {/* Sol Oyuncu (Mavi): Bulunan Çift Sayısı */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="font-black text-xl sm:text-2xl md:text-3xl text-[#df4a42] min-w-[22px] text-right drop-shadow-xs">
+            <span className="font-black text-xl sm:text-2xl md:text-3xl text-[#1D4ED8] min-w-[22px] text-right">
               {p1PairsFound}
             </span>
             <span className="text-[11px] sm:text-xs font-bold text-slate-500 whitespace-nowrap">
@@ -403,44 +403,44 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
           </div>
 
           {/* Ayraç ve 60sn Geri Sayım Rozeti */}
-          <div className="flex items-center gap-1 px-2.5 sm:px-3 py-0.5 rounded-full bg-slate-100 border border-slate-300 shadow-inner">
+          <div className="flex items-center gap-1 px-2.5 sm:px-3 py-0.5 rounded-full bg-[#1E293B] text-white shadow-xs">
             <Clock
               size={15}
-              className={`shrink-0 ${timeLeft <= 10 ? 'text-red-500 animate-spin' : 'text-slate-700'}`}
+              className={`shrink-0 ${timeLeft <= 10 ? 'text-rose-400 animate-spin' : 'text-sky-300'}`}
             />
             <span
               className={`font-black text-base sm:text-xl font-mono min-w-[36px] text-center ${
-                timeLeft <= 10 ? 'text-red-600 animate-pulse font-extrabold' : 'text-slate-800'
+                timeLeft <= 10 ? 'text-rose-300 animate-pulse font-extrabold' : 'text-white'
               }`}
             >
               {timeLeft}s
             </span>
           </div>
 
-          {/* Sağ Oyuncu (Mavi): Bulunan Çift Sayısı */}
+          {/* Sağ Oyuncu (Turuncu): Bulunan Çift Sayısı */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="text-[11px] sm:text-xs font-bold text-slate-500 whitespace-nowrap">
               5 /
             </span>
-            <span className="font-black text-xl sm:text-2xl md:text-3xl text-[#399ae2] min-w-[22px] text-left drop-shadow-xs">
+            <span className="font-black text-xl sm:text-2xl md:text-3xl text-[#EA580C] min-w-[22px] text-left">
               {p2PairsFound}
             </span>
           </div>
         </div>
 
         {/* Kural İpucu Rozeti */}
-        <div className="mt-1 px-3 py-0.5 rounded-full bg-black/60 backdrop-blur-xs border border-white/20 text-[10px] sm:text-xs font-bold text-white shadow-md tracking-wide flex items-center gap-1.5">
-          <Sparkles size={11} className="text-amber-300" />
+        <div className="mt-1 px-3 py-0.5 rounded-full bg-white/95 border border-[#93C5FD] text-[10px] sm:text-xs font-black text-[#1D4ED8] shadow-xs tracking-wide flex items-center gap-1.5">
+          <Sparkles size={11} className="text-[#FF6B00]" />
           <span>Toplamı 10 Yapan Çiftleri Bul • 60 Saniye</span>
         </div>
       </div>
 
-      {/* 2. ALT ORTA: BEYAZ HAP EXIT / ÇIKIŞ VE KONTROL BUTONLARI */}
+      {/* 2. ALT ORTA: KONTROL BUTONLARI */}
       <div className="absolute bottom-2 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto max-w-[96vw] overflow-x-auto px-1 py-0.5 scrollbar-none">
         {/* Yeniden Başlat Butonu */}
         <button
           onClick={handleRestart}
-          className="bg-black/75 hover:bg-black/90 active:scale-95 text-amber-300 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full font-bold text-xs shadow-lg border border-amber-400/40 cursor-pointer transition-all flex items-center gap-1.5 shrink-0"
+          className="bg-[#FF6B00] hover:bg-[#EA580C] active:scale-95 text-white px-3 sm:px-4 py-1 sm:py-1.5 rounded-full font-black text-xs shadow-md cursor-pointer transition-all flex items-center gap-1.5 shrink-0"
         >
           <RotateCcw size={13} />
           <span>Yeniden</span>
@@ -455,7 +455,7 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
                 onPrevActivity();
               }}
               title="Önceki Etkinliğe Geç"
-              className="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold text-xs shadow-md border border-slate-600 cursor-pointer transition-all flex items-center gap-1"
+              className="bg-white/95 hover:bg-[#EFF6FF] active:scale-95 text-[#1D4ED8] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold text-xs shadow-sm border-2 border-[#93C5FD] cursor-pointer transition-all flex items-center gap-1"
             >
               <SkipBack size={13} />
               <span className="hidden md:inline">Önceki</span>
@@ -468,7 +468,7 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
               triggerSound('click');
               onClose();
             }}
-            className="bg-white hover:bg-slate-100 active:scale-95 text-slate-900 px-3 sm:px-5 py-1 sm:py-1.5 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase shadow-[0_4px_16px_rgba(0,0,0,0.35)] border-2 border-slate-900 cursor-pointer transition-all flex items-center gap-1"
+            className="bg-white hover:bg-slate-100 active:scale-95 text-[#14213D] px-3 sm:px-5 py-1 sm:py-1.5 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase shadow-md border-2 border-[#1E293B] cursor-pointer transition-all flex items-center gap-1"
           >
             <X size={14} className="stroke-[3]" />
             <span>EXIT</span>
@@ -481,7 +481,7 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
                 onNextActivity();
               }}
               title="Sonraki Etkinliğe Geç"
-              className="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold text-xs shadow-md border border-slate-600 cursor-pointer transition-all flex items-center gap-1"
+              className="bg-white/95 hover:bg-[#EFF6FF] active:scale-95 text-[#1D4ED8] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold text-xs shadow-sm border-2 border-[#93C5FD] cursor-pointer transition-all flex items-center gap-1"
             >
               <span className="hidden md:inline">Sonraki</span>
               <SkipForward size={13} />
@@ -490,22 +490,22 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
         </div>
       </div>
 
-      {/* 3. OYUN ARENASI (SOL KIRMIZI - SAĞ MAVİ) */}
-      <div className="flex-1 min-h-0 w-full flex flex-row relative overflow-hidden">
+      {/* 3. OYUN ARENASI (SOL 1. OYUNCU MAVİ - SAĞ 2. OYUNCU TURUNCU) */}
+      <div className="relative z-10 flex-1 min-h-0 w-full flex flex-row gap-2 sm:gap-3 p-2 sm:p-3 overflow-hidden">
         
-        {/* SOL YARI: KIRMIZI ALAN (1. OYUNCU) */}
-        <div className="w-1/2 h-full bg-[#df4a42] flex items-center justify-center p-2 sm:p-4 md:p-8 border-r-2 border-black/30 relative overflow-hidden">
+        {/* SOL YARI: 1. OYUNCU */}
+        <div className="w-1/2 h-full bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex items-center justify-center p-2 sm:p-4 md:p-8 relative overflow-hidden">
           {/* Oyuncu Etiketi */}
           <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-black/30 text-white font-black text-[11px] sm:text-xs tracking-wider uppercase border border-white/20">
-              {p1Student ? `🔴 ${p1Student.name}` : '1. Oyuncu'}
+            <span className="px-3 py-1 rounded-xl bg-white/95 text-[#1D4ED8] font-black text-xs sm:text-sm tracking-wider uppercase border-2 border-[#93C5FD] shadow-xs">
+              {p1Student ? `🔵 ${p1Student.name}` : '1. Oyuncu'}
             </span>
           </div>
 
           {/* Anlık Doğru Eşleşme Bildirimi */}
           {p1RecentMatchSum && (
             <div className="absolute top-12 left-3 sm:top-14 sm:left-4 z-30 pointer-events-none animate-bounce">
-              <span className="px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-xl border-2 border-white">
+              <span className="px-3 py-1 rounded-full bg-[#00B84B] text-white font-black text-xs sm:text-sm shadow-md border-2 border-white">
                 {p1RecentMatchSum}
               </span>
             </div>
@@ -513,8 +513,8 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
 
           {/* SOL BEYAZ DAİRE */}
           <div
-            className={`relative w-[92vw] max-w-[min(46vw,72vh)] aspect-square bg-white rounded-full border-[3px] sm:border-[5px] border-slate-900 shadow-[0_10px_35px_rgba(0,0,0,0.4)] overflow-hidden transition-all duration-300 ${
-              winner === 'p1' ? 'ring-8 ring-emerald-400 scale-[1.02]' : ''
+            className={`relative w-[92vw] max-w-[min(45vw,70vh)] aspect-square bg-white rounded-full border-[3px] sm:border-[5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(37,99,235,0.18)] overflow-hidden transition-all duration-300 ${
+              winner === 'p1' ? 'ring-8 ring-[#00B84B] scale-[1.02]' : ''
             }`}
           >
             {p1Tiles.map((tile) => {
@@ -561,19 +561,19 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
           </div>
         </div>
 
-        {/* SAĞ YARI: MAVİ ALAN (2. OYUNCU) */}
-        <div className="w-1/2 h-full bg-[#399ae2] flex items-center justify-center p-2 sm:p-4 md:p-8 relative overflow-hidden">
+        {/* SAĞ YARI: 2. OYUNCU */}
+        <div className="w-1/2 h-full bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex items-center justify-center p-2 sm:p-4 md:p-8 relative overflow-hidden">
           {/* Oyuncu Etiketi */}
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-black/30 text-white font-black text-[11px] sm:text-xs tracking-wider uppercase border border-white/20">
-              {p2Student ? `🔵 ${p2Student.name}` : '2. Oyuncu'}
+            <span className="px-3 py-1 rounded-xl bg-white/95 text-[#C2410C] font-black text-xs sm:text-sm tracking-wider uppercase border-2 border-[#FDBA74] shadow-xs">
+              {p2Student ? `🟠 ${p2Student.name}` : '2. Oyuncu'}
             </span>
           </div>
 
           {/* Anlık Doğru Eşleşme Bildirimi */}
           {p2RecentMatchSum && (
             <div className="absolute top-12 right-3 sm:top-14 sm:right-4 z-30 pointer-events-none animate-bounce">
-              <span className="px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-xl border-2 border-white">
+              <span className="px-3 py-1 rounded-full bg-[#00B84B] text-white font-black text-xs sm:text-sm shadow-md border-2 border-white">
                 {p2RecentMatchSum}
               </span>
             </div>
@@ -581,8 +581,8 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
 
           {/* SAĞ BEYAZ DAİRE */}
           <div
-            className={`relative w-[92vw] max-w-[min(46vw,72vh)] aspect-square bg-white rounded-full border-[3px] sm:border-[5px] border-slate-900 shadow-[0_10px_35px_rgba(0,0,0,0.4)] overflow-hidden transition-all duration-300 ${
-              winner === 'p2' ? 'ring-8 ring-emerald-400 scale-[1.02]' : ''
+            className={`relative w-[92vw] max-w-[min(45vw,70vh)] aspect-square bg-white rounded-full border-[3px] sm:border-[5px] border-[#F97316] shadow-[0_10px_28px_rgba(234,88,12,0.18)] overflow-hidden transition-all duration-300 ${
+              winner === 'p2' ? 'ring-8 ring-[#00B84B] scale-[1.02]' : ''
             }`}
           >
             {p2Tiles.map((tile) => {
@@ -647,49 +647,49 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
 
       {/* 5. ZAFER / SÜRE BİTİMİ SONUÇ MODALI */}
       {winner && (
-        <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md bg-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 text-center text-white shadow-2xl animate-scale-up">
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="relative w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 text-center text-[#14213D] shadow-[0_16px_44px_rgba(15,23,42,0.25)] animate-scale-up">
             
-            <div className="w-18 h-18 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow-lg border-2 border-amber-300">
-              <Trophy size={40} className="text-slate-950" />
+            <div className="w-18 h-18 mx-auto mb-3 rounded-2xl bg-[#FFF8EE] border-2 border-[#FDBA74] flex items-center justify-center shadow-xs">
+              <Trophy size={40} className="text-[#FF6B00]" />
             </div>
 
-            <div className="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-bold text-xs uppercase tracking-wider mb-2">
+            <div className="inline-block px-3.5 py-1 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-bold text-xs uppercase tracking-wider mb-2">
               {winReason === 'all_pairs' ? 'Tüm 10 Yapan Çiftler Bulundu!' : '60 Saniye Süre Doldu!'}
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#14213D] mb-2">
               {winner === 'p1'
-                ? '🔴 1. OYUNCU KAZANDI!'
+                ? '🔵 1. OYUNCU KAZANDI!'
                 : winner === 'p2'
-                ? '🔵 2. OYUNCU KAZANDI!'
+                ? '🟠 2. OYUNCU KAZANDI!'
                 : '🤝 DOSTLUK KAZANDI (BERABERE)!'}
             </h2>
 
-            <p className="text-sm text-slate-300 mb-5 leading-relaxed">
+            <p className="text-sm text-slate-600 mb-5 leading-relaxed font-medium">
               {winner === 'tie' ? (
                 <>Her iki oyuncu da eşit sayıda çift bularak mücadeleyi tamamladı!</>
               ) : winReason === 'all_pairs' ? (
                 <>
-                  <span className="text-emerald-400 font-bold">5 çiftin tamamını</span> ilk bulan oyuncu şampiyon oldu!
+                  <span className="text-[#00B84B] font-black">5 çiftin tamamını</span> ilk bulan oyuncu şampiyon oldu!
                 </>
               ) : (
                 <>
-                  60 saniyelik süre sonunda <span className="text-amber-400 font-bold">en çok 10 ikilisi bulan</span> oyuncu galip geldi!
+                  60 saniyelik süre sonunda <span className="text-[#FF6B00] font-black">en çok 10 ikilisi bulan</span> oyuncu galip geldi!
                 </>
               )}
             </p>
 
             {/* Skor Tablosu */}
-            <div className="bg-slate-900/80 border border-slate-700 rounded-2xl p-3.5 mb-6 flex items-center justify-around">
+            <div className="bg-[#F3F8FF] border-2 border-[#BFDBFE] rounded-2xl p-3.5 mb-6 flex items-center justify-around">
               <div className="text-center">
-                <div className="text-xs text-rose-400 font-bold uppercase">1. Oyuncu (Kırmızı)</div>
-                <div className="text-2xl font-black text-white mt-0.5">{p1PairsFound} / 5 Çift</div>
+                <div className="text-xs text-[#1D4ED8] font-black uppercase">1. Oyuncu (Mavi)</div>
+                <div className="text-2xl font-black text-[#14213D] mt-0.5">{p1PairsFound} / 5 Çift</div>
               </div>
-              <div className="w-px h-10 bg-slate-700" />
+              <div className="w-px h-10 bg-[#BFDBFE]" />
               <div className="text-center">
-                <div className="text-xs text-sky-400 font-bold uppercase">2. Oyuncu (Mavi)</div>
-                <div className="text-2xl font-black text-white mt-0.5">{p2PairsFound} / 5 Çift</div>
+                <div className="text-xs text-[#EA580C] font-black uppercase">2. Oyuncu (Turuncu)</div>
+                <div className="text-2xl font-black text-[#14213D] mt-0.5">{p2PairsFound} / 5 Çift</div>
               </div>
             </div>
 
@@ -698,14 +698,14 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
               <div className="flex items-center justify-center gap-3">
                 <button
                   onClick={handleRestart}
-                  className="flex-1 py-3 px-4 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black rounded-xl shadow-lg border border-amber-300 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 px-4 bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <RotateCcw size={18} />
                   <span>Tekrar Oyna</span>
                 </button>
                 <button
                   onClick={onClose}
-                  className="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                  className="py-3 px-5 bg-[#F8FAFC] hover:bg-slate-100 text-[#14213D] font-bold rounded-xl border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
                 >
                   <X size={18} />
                   <span>Kapat</span>
@@ -713,11 +713,11 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
               </div>
 
               {(onPrevActivity || onNextActivity) && (
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#BFDBFE]">
                   {onPrevActivity && (
                     <button
                       onClick={onPrevActivity}
-                      className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                      className="flex-1 py-2 px-3 bg-[#F3F8FF] hover:bg-[#DBEAFE] text-xs text-[#1D4ED8] font-bold rounded-lg border border-[#BFDBFE] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <SkipBack size={14} />
                       <span>Önceki Etkinlik</span>
@@ -726,7 +726,7 @@ export const OnuBulGame: React.FC<OnuBulGameProps> = ({
                   {onNextActivity && (
                     <button
                       onClick={onNextActivity}
-                      className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                      className="flex-1 py-2 px-3 bg-[#FFF8EE] hover:bg-[#FFEDD5] text-xs text-[#C2410C] font-black rounded-lg border border-[#FDBA74] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <span>Sonraki Etkinlik</span>
                       <SkipForward size={14} />

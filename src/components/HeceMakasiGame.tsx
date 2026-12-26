@@ -16,6 +16,7 @@ import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { playScissorCutSound } from '../utils/scissorSound';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 export const TARGET_QUESTIONS = 30;
 
@@ -455,115 +456,115 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
     setRoundWinner(null);
   };
 
-  // Helper theme
+  // Helper theme — Zihinden Toplama renk paleti (Mavi / Turuncu / Yeşil)
   const getPlayerTheme = (color: 'blue' | 'rose' | 'emerald') => {
     switch (color) {
       case 'rose':
         return {
-          border: 'border-rose-500/80',
-          badgeBg: 'bg-rose-500',
-          textColor: 'text-rose-400',
-          glow: 'shadow-[0_0_25px_rgba(244,63,94,0.3)]',
-          bgGrad: 'from-[#2b0d19] via-[#1a080f] to-[#0c0407]',
-          ribbonBg: 'bg-gradient-to-r from-rose-900/60 via-rose-950/80 to-rose-900/60',
-          letterBox: 'bg-gradient-to-b from-rose-500/30 to-rose-950/80 border-rose-400/50 text-white',
-          cutPointHover: 'hover:bg-rose-400/30 hover:border-rose-400',
-          cutPointActive: 'bg-rose-500 text-white border-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.8)]'
+          border: 'border-[#F97316]',
+          badgeBg: 'bg-[#FF6B00]',
+          textColor: 'text-[#EA580C]',
+          glow: 'shadow-[0_10px_28px_rgba(15,23,42,0.16)]',
+          bgGrad: 'from-[#FFF8EE] via-[#FFF8EE] to-[#FFF3E2]',
+          ribbonBg: 'bg-white',
+          letterBox: 'bg-[#FF6B00] border-[#FDBA74] text-white shadow-[0_4px_0_rgba(234,88,12,0.55)]',
+          cutPointHover: 'hover:bg-orange-100 hover:border-[#F97316]',
+          cutPointActive: 'bg-[#FF6B00] text-white border-white shadow-md'
         };
       case 'emerald':
         return {
-          border: 'border-emerald-500/80',
-          badgeBg: 'bg-emerald-500',
-          textColor: 'text-emerald-400',
-          glow: 'shadow-[0_0_25px_rgba(16,185,129,0.3)]',
-          bgGrad: 'from-[#0b281f] via-[#071913] to-[#030d0a]',
-          ribbonBg: 'bg-gradient-to-r from-emerald-900/60 via-emerald-950/80 to-emerald-900/60',
-          letterBox: 'bg-gradient-to-b from-emerald-500/30 to-emerald-950/80 border-emerald-400/50 text-white',
-          cutPointHover: 'hover:bg-emerald-400/30 hover:border-emerald-400',
-          cutPointActive: 'bg-emerald-500 text-white border-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.8)]'
+          border: 'border-[#16A34A]',
+          badgeBg: 'bg-[#00B84B]',
+          textColor: 'text-[#059669]',
+          glow: 'shadow-[0_10px_28px_rgba(15,23,42,0.16)]',
+          bgGrad: 'from-[#F2FDF6] via-[#F2FDF6] to-[#E6FAEE]',
+          ribbonBg: 'bg-white',
+          letterBox: 'bg-[#00B84B] border-[#86EFAC] text-white shadow-[0_4px_0_rgba(5,150,105,0.55)]',
+          cutPointHover: 'hover:bg-emerald-100 hover:border-[#16A34A]',
+          cutPointActive: 'bg-[#00B84B] text-white border-white shadow-md'
         };
       case 'blue':
       default:
         return {
-          border: 'border-cyan-500/80',
-          badgeBg: 'bg-cyan-500',
-          textColor: 'text-cyan-400',
-          glow: 'shadow-[0_0_25px_rgba(6,182,212,0.3)]',
-          bgGrad: 'from-[#0d2238] via-[#071524] to-[#040a12]',
-          ribbonBg: 'bg-gradient-to-r from-cyan-900/60 via-cyan-950/80 to-cyan-900/60',
-          letterBox: 'bg-gradient-to-b from-cyan-500/30 to-cyan-950/80 border-cyan-400/50 text-white',
-          cutPointHover: 'hover:bg-cyan-400/30 hover:border-cyan-400',
-          cutPointActive: 'bg-cyan-500 text-white border-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.8)]'
+          border: 'border-[#3B82F6]',
+          badgeBg: 'bg-[#1A73F8]',
+          textColor: 'text-[#1D4ED8]',
+          glow: 'shadow-[0_10px_28px_rgba(15,23,42,0.16)]',
+          bgGrad: 'from-[#F3F8FF] via-[#F3F8FF] to-[#EBF3FF]',
+          ribbonBg: 'bg-white',
+          letterBox: 'bg-[#1A73F8] border-[#93C5FD] text-white shadow-[0_4px_0_rgba(29,78,216,0.55)]',
+          cutPointHover: 'hover:bg-[#DBEAFE] hover:border-[#3B82F6]',
+          cutPointActive: 'bg-[#1A73F8] text-white border-white shadow-md'
         };
     }
   };
 
-  // Helper for responsive dynamic tile & slot sizing across 1, 2, and 3 player modes
+  // Harf kutuları aradaki makaslara göre en az %60-%80 daha yüksek ve belirgin olacak şekilde orantılandı
   const getAdaptiveSizing = (mode: PlayerMode, wordLength: number) => {
     if (mode === 1) {
       if (wordLength >= 10) {
         return {
-          ribbonPadding: 'p-2 sm:p-3',
-          letterTile: 'w-11 h-15 xs:w-13 xs:h-18 sm:w-16 sm:h-22 md:w-19 md:h-26 rounded-2xl border-2 sm:border-3 text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black',
-          cutSlot: 'w-2.5 sm:w-3.5 h-15 sm:h-22 md:h-26',
-          cutLineHeight: 'h-15 sm:h-22 md:h-26',
-          doneCircle: 'w-6 h-6 sm:w-7 sm:h-7 text-xs',
-          triggerCircle: 'w-5.5 h-5.5 sm:w-6.5 sm:h-6.5',
-          scissorIconSize: 13,
+          ribbonPadding: 'px-3 py-3 sm:px-5 sm:py-4',
+          letterTile: 'w-11 h-16 xs:w-13 xs:h-20 sm:w-16 sm:h-24 md:w-18 md:h-28 rounded-2xl border-2 sm:border-3 text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black font-reading',
+          cutSlot: 'w-5 sm:w-6 h-10 sm:h-13 md:h-15',
+          cutLineHeight: 'h-9 sm:h-12 md:h-14',
+          doneCircle: 'w-5.5 h-5.5 sm:w-6 sm:h-6 text-[11px]',
+          triggerCircle: 'w-5.5 h-5.5 sm:w-6 sm:h-6',
+          scissorIconSize: 12,
         };
       }
       return {
-        ribbonPadding: 'p-2.5 sm:p-4',
-        letterTile: 'w-13 h-17 xs:w-16 xs:h-22 sm:w-20 sm:h-26 md:w-24 md:h-30 rounded-2xl sm:rounded-3xl border-3 sm:border-4 text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black',
-        cutSlot: 'w-3 sm:w-4 h-17 sm:h-26 md:h-30',
-        cutLineHeight: 'h-17 sm:h-26 md:h-30',
-        doneCircle: 'w-7 h-7 sm:w-8 sm:h-8 text-sm',
-        triggerCircle: 'w-6 h-6 sm:w-7 sm:h-7',
-        scissorIconSize: 15,
+        ribbonPadding: 'px-4 py-3.5 sm:px-6 sm:py-5',
+        letterTile: 'w-13 h-20 xs:w-15 xs:h-22 sm:w-20 sm:h-28 md:w-22 md:h-32 rounded-2xl sm:rounded-3xl border-3 text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black font-reading',
+        cutSlot: 'w-5.5 sm:w-7 h-11 sm:h-14 md:h-16',
+        cutLineHeight: 'h-10 sm:h-13 md:h-15',
+        doneCircle: 'w-6 h-6 sm:w-6.5 sm:h-6.5 text-xs',
+        triggerCircle: 'w-6 h-6 sm:w-6.5 sm:h-6.5',
+        scissorIconSize: 13,
       };
     }
 
     if (mode === 2) {
       if (wordLength >= 10) {
         return {
-          ribbonPadding: 'p-1 sm:p-2',
-          letterTile: 'w-7.5 h-10 xs:w-9 xs:h-12 sm:w-11 sm:h-15 md:w-13 md:h-18 rounded-xl sm:rounded-2xl border-2 text-base sm:text-xl md:text-2xl font-black',
-          cutSlot: 'w-2 xs:w-2.5 sm:w-3 h-10 sm:h-15 md:h-18',
-          cutLineHeight: 'h-10 sm:h-15 md:h-18',
-          doneCircle: 'w-4 h-4 sm:w-5 sm:h-5 text-[9px] sm:text-[10px]',
-          triggerCircle: 'w-4 h-4 sm:w-5 sm:h-5',
-          scissorIconSize: 11,
+          ribbonPadding: 'px-2 py-2 sm:px-3 sm:py-3',
+          letterTile: 'w-8.5 h-14 xs:w-9.5 xs:h-16 sm:w-11 sm:h-18 md:w-13 md:h-22 rounded-xl sm:rounded-2xl border-2 text-lg sm:text-2xl md:text-3xl font-black font-reading',
+          cutSlot: 'w-3.5 sm:w-4 h-8 sm:h-10 md:h-12',
+          cutLineHeight: 'h-7 sm:h-9 md:h-11',
+          doneCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5 text-[9px]',
+          triggerCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5',
+          scissorIconSize: 10,
         };
       }
       if (wordLength >= 7) {
         return {
-          ribbonPadding: 'p-1.5 sm:p-2.5',
-          letterTile: 'w-9 h-12 xs:w-11 xs:h-15 sm:w-13 sm:h-18 md:w-16 md:h-22 rounded-xl sm:rounded-2xl border-2 sm:border-3 text-xl sm:text-2xl md:text-3xl font-black',
-          cutSlot: 'w-2.5 xs:w-3 sm:w-3.5 h-12 sm:h-18 md:h-22',
-          cutLineHeight: 'h-12 sm:h-18 md:h-22',
-          doneCircle: 'w-5 h-5 sm:w-6 sm:h-6 text-xs',
-          triggerCircle: 'w-5 h-5 sm:w-6 sm:h-6',
-          scissorIconSize: 12,
+          ribbonPadding: 'px-2.5 py-2.5 sm:px-3.5 sm:py-3.5',
+          letterTile: 'w-10 h-16 xs:w-11 xs:h-18 sm:w-13 sm:h-22 md:w-16 md:h-26 rounded-xl sm:rounded-2xl border-2 sm:border-3 text-2xl sm:text-3xl md:text-4xl font-black font-reading',
+          cutSlot: 'w-4 sm:w-5 h-9 sm:h-12 md:h-14',
+          cutLineHeight: 'h-8 sm:h-11 md:h-13',
+          doneCircle: 'w-4.5 h-4.5 sm:w-5 sm:h-5 text-[10px]',
+          triggerCircle: 'w-4.5 h-4.5 sm:w-5 sm:h-5',
+          scissorIconSize: 11,
         };
       }
       return {
-        ribbonPadding: 'p-2 sm:p-3',
-        letterTile: 'w-11 h-14 xs:w-13 xs:h-18 sm:w-16 sm:h-22 md:w-20 md:h-26 rounded-2xl sm:rounded-3xl border-2 sm:border-3 text-2xl sm:text-3xl md:text-4xl font-black',
-        cutSlot: 'w-2.5 xs:w-3 sm:w-4 h-14 sm:h-22 md:h-26',
-        cutLineHeight: 'h-14 sm:h-22 md:h-26',
-        doneCircle: 'w-6 h-6 sm:w-7 sm:h-7 text-xs',
-        triggerCircle: 'w-5.5 h-5.5 sm:w-6.5 sm:h-6.5',
-        scissorIconSize: 13,
+        ribbonPadding: 'px-3 py-3 sm:px-4 sm:py-4',
+        letterTile: 'w-12 h-18 xs:w-14 xs:h-22 sm:w-16 sm:h-26 md:w-20 md:h-30 rounded-2xl sm:rounded-3xl border-2 sm:border-3 text-3xl sm:text-4xl md:text-5xl font-black font-reading',
+        cutSlot: 'w-4.5 sm:w-5.5 h-10 sm:h-13 md:h-16',
+        cutLineHeight: 'h-9 sm:h-12 md:h-14',
+        doneCircle: 'w-5 h-5 sm:w-5.5 sm:h-5.5 text-[11px]',
+        triggerCircle: 'w-5 h-5 sm:w-5.5 sm:h-5.5',
+        scissorIconSize: 12,
       };
     }
 
-    // 3 Players Mode - Compact & Streamlined
+    // 3 Players Mode - Harfler makaslardan en az %60 daha yüksek
     if (wordLength >= 10) {
       return {
-        ribbonPadding: 'p-0.5 sm:p-1',
-        letterTile: 'w-5.5 h-8 xs:w-6.5 xs:h-9.5 sm:w-8 sm:h-12 md:w-9.5 md:h-14 rounded-lg sm:rounded-xl border-[1.5px] text-xs sm:text-sm md:text-base font-black',
-        cutSlot: 'w-1.5 xs:w-2 sm:w-2.5 h-8 sm:h-12 md:h-14',
-        cutLineHeight: 'h-8 sm:h-12 md:h-14',
+        ribbonPadding: 'px-1 py-1.5 sm:px-1.5 sm:py-2',
+        letterTile: 'w-6 h-11 xs:w-7 xs:h-13 sm:w-8 sm:h-15 md:w-9.5 md:h-18 rounded-lg sm:rounded-xl border-[1.5px] text-sm sm:text-lg md:text-xl font-black font-reading',
+        cutSlot: 'w-2.5 sm:w-3 h-6 sm:h-8 md:h-9.5',
+        cutLineHeight: 'h-5.5 sm:h-7 md:h-8.5',
         doneCircle: 'w-3 h-3 sm:w-3.5 sm:h-3.5 text-[7px]',
         triggerCircle: 'w-3 h-3 sm:w-3.5 sm:h-3.5',
         scissorIconSize: 8,
@@ -571,22 +572,22 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
     }
     if (wordLength >= 7) {
       return {
-        ribbonPadding: 'p-1 sm:p-1.5',
-        letterTile: 'w-7 h-10 xs:w-8 xs:h-12 sm:w-10 sm:h-15 md:w-12 md:h-17 rounded-xl border-2 text-sm sm:text-base md:text-xl font-black',
-        cutSlot: 'w-2 xs:w-2.5 sm:w-3 h-10 sm:h-15 md:h-17',
-        cutLineHeight: 'h-10 sm:h-15 md:h-17',
-        doneCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5 text-[8px] sm:text-[9px]',
-        triggerCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5',
+        ribbonPadding: 'px-1.5 py-2 sm:px-2 sm:py-2.5',
+        letterTile: 'w-7.5 h-13 xs:w-8.5 xs:h-15 sm:w-10 sm:h-18 md:w-12 md:h-22 rounded-xl border-2 text-base sm:text-xl md:text-2xl font-black font-reading',
+        cutSlot: 'w-3 sm:w-3.5 h-7 sm:h-9.5 md:h-11',
+        cutLineHeight: 'h-6.5 sm:h-8.5 md:h-10',
+        doneCircle: 'w-3.5 h-3.5 sm:w-4 sm:h-4 text-[8px]',
+        triggerCircle: 'w-3.5 h-3.5 sm:w-4 sm:h-4',
         scissorIconSize: 9,
       };
     }
     return {
-      ribbonPadding: 'p-1.5 sm:p-2',
-      letterTile: 'w-8.5 h-12 xs:w-10 xs:h-14 sm:w-12 sm:h-17 md:w-14 md:h-20 rounded-xl sm:rounded-2xl border-2 text-base sm:text-xl md:text-2xl font-black',
-      cutSlot: 'w-2 xs:w-2.5 sm:w-3.5 h-12 sm:h-17 md:h-20',
-      cutLineHeight: 'h-12 sm:h-17 md:h-20',
-      doneCircle: 'w-4.5 h-4.5 sm:w-5 sm:h-5 text-[9px] sm:text-xs',
-      triggerCircle: 'w-4.5 h-4.5 sm:w-5 sm:h-5',
+      ribbonPadding: 'px-2 py-2.5 sm:px-2.5 sm:py-3',
+      letterTile: 'w-9 h-15 xs:w-10 xs:h-17 sm:w-12 sm:h-20 md:w-14 md:h-24 rounded-xl sm:rounded-2xl border-2 text-xl sm:text-2xl md:text-3xl font-black font-reading',
+      cutSlot: 'w-3.5 sm:w-4 h-8 sm:h-10.5 md:h-12.5',
+      cutLineHeight: 'h-7.5 sm:h-9.5 md:h-11.5',
+      doneCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5 text-[9px]',
+      triggerCircle: 'w-4 h-4 sm:w-4.5 sm:h-4.5',
       scissorIconSize: 10,
     };
   };
@@ -623,241 +624,188 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
           }
           parts.push(currentWord.word.substring(lastIdx));
 
+          const singleSizing = getAdaptiveSizing(1, letters.length);
+
+          const cleanTheme = getCleanArithmeticTheme(0);
+
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              {/* MERKEZ: TEK KİŞİLİK STANDART KART ÇERÇEVESİ */}
-              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+              {/* MERKEZ: ZİHİNDEN TOPLAMA STANDART KART ÇERÇEVESİ */}
+              <div className="flex-1 w-full max-w-3xl lg:max-w-4xl flex flex-col justify-center min-h-0 z-10 shrink">
+                <div className={`flex-1 flex flex-col ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    {/* LEFT: GROUP BADGE & TOPIC */}
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* BEYAZ ÜST ŞERİT */}
+                  <div className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 w-full`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {sStudent ? (
-                        <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
-                          title={`Aktif Öğrenci: ${sStudent.name}`}
-                        >
+                        <span className="text-lg sm:text-xl leading-none shrink-0" title={`Aktif Öğrenci: ${sStudent.name}`}>
                           {sStudent.avatar}
-                        </div>
+                        </span>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
-                          1
-                        </div>
+                        <Scissors size={18} className={`${cleanTheme.headerText} shrink-0`} />
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {sStudent ? sStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • Hece Makası
-                          </span>
-                        </div>
-                        <img
-                          src="/MENUIKON/grid_icon_20.webp"
-                          alt="Hece Makası"
-                          className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1"
-                        />
-                      </div>
+                      <span className={`font-black text-sm sm:text-base ${cleanTheme.headerText} truncate`}>
+                        {sStudent ? sStudent.name : '1. Öğrenci'} · {Math.min(TARGET_QUESTIONS, player.currentWordIndex + 1)}/{TARGET_QUESTIONS}
+                      </span>
                     </div>
 
-                    {/* RIGHT: SCORE & PROGRESS */}
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {Math.min(TARGET_QUESTIONS, player.currentWordIndex + 1)} / {TARGET_QUESTIONS}
-                        </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {player.score} P
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       <button
                         onClick={() => handleReplaceCurrentWord(0)}
-                        className="h-full px-2 sm:px-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/40 text-amber-200 flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer active:scale-95 shadow-xs"
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8] flex items-center gap-1 text-xs font-black transition-all cursor-pointer active:scale-95"
                         title="Farklı Kelime Getir"
                       >
-                        <RotateCcw size={12} className="text-amber-300" />
+                        <RotateCcw size={13} />
                         <span className="hidden sm:inline">Değiştir</span>
                       </button>
                       <button
                         onClick={() => handleNextWordManually(0)}
-                        className="h-full px-2 sm:px-2.5 rounded-xl bg-[#0e172a] hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer active:scale-95 shadow-xs"
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 flex items-center gap-1 text-xs font-black transition-all cursor-pointer active:scale-95"
                         title="Kelimeyi Geç"
                       >
                         <span className="hidden sm:inline">Geç</span>
-                        <ArrowRight size={13} />
+                        <ArrowRight size={14} />
                       </button>
+                      <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2.5 py-0.5 flex flex-col items-center justify-center min-w-[46px] shadow-xs`}>
+                        <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                        <span className={`text-sm sm:text-base font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                          {player.score}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* CENTER: ÇİZGİLİ DEFTER SAYFASI KART ÇERÇEVESİ */}
-                  <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                    <div 
-                      className="relative flex-1 rounded-2xl sm:rounded-3xl border-3 border-amber-300/90 shadow-[0_16px_50px_rgba(0,0,0,0.95),inset_0_2px_4px_rgba(255,255,255,0.5)] p-2.5 sm:p-4 flex flex-col items-center justify-between text-center overflow-hidden min-h-0 w-full"
-                      style={{
-                        backgroundColor: '#ffffff',
-                        backgroundImage: `
-                          /* Kırmızı dikey marjin çizgisi */
-                          linear-gradient(to right, transparent 56px, rgba(239, 68, 68, 0.75) 56px, rgba(239, 68, 68, 0.75) 58px, transparent 58px),
-                          /* Yatay açık mavi çizgili defter satırları (32px aralıklı Türkçe ilkokul defteri satırları) */
-                          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(147, 197, 253, 0.65) 31px, rgba(147, 197, 253, 0.65) 32px),
-                          /* Beyaz temiz defter kağıdı dokusu */
-                          linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
-                        `
-                      }}
-                    >
-                      {/* Sol kenar spiralli defter delikleri */}
-                      <div className="absolute left-1 sm:left-1.5 top-0 bottom-0 w-8 flex flex-col justify-around py-3 pointer-events-none z-10 opacity-70">
-                        {Array.from({ length: 9 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-1">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#1e293b] shadow-inner border border-slate-400/50" />
-                            <div className="w-2 h-1 bg-gradient-to-r from-slate-400 to-slate-200 rounded-xs shadow-xs -ml-1 transform -rotate-12" />
-                          </div>
-                        ))}
-                      </div>
+                  {/* CENTER: FERAH AÇIK ÇALIŞMA ALANI */}
+                  <div className="flex-1 flex flex-col items-center justify-between text-center p-3 sm:p-5 overflow-hidden min-h-0 w-full">
+                    {/* Word Hint & Category Badge */}
+                    <div className="relative z-10 flex items-center justify-between gap-2 w-full shrink-0">
+                      <span className="rounded-lg bg-white border border-[#BFDBFE] font-black text-[#1D4ED8] px-3 py-1 text-xs sm:text-sm shrink-0">
+                        🏷️ {currentWord.category}
+                      </span>
+                      <span className="font-extrabold text-[#14213D] italic truncate text-center px-1 text-sm sm:text-base md:text-lg">
+                        {currentWord.hint}
+                      </span>
+                      <span className="rounded-lg bg-[#1A73F8] text-white font-black px-3 py-1 text-xs sm:text-sm shrink-0">
+                        {currentWord.syllableCount} Hece
+                      </span>
+                    </div>
 
-                      {/* Defter üst başlık çizgisi */}
-                      <div className="relative z-10 flex items-center justify-between w-full pl-7 sm:pl-8 pr-1 shrink-0 pb-1 border-b border-sky-300/80">
-                        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-rose-600/90 uppercase tracking-wider">
-                          <span>✏️ TÜRKÇE DEFTERİ</span>
-                          <span className="text-slate-500 font-bold hidden xs:inline">• Hece Makası</span>
-                        </div>
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-600 font-mono">
-                          Sayfa: {player.currentWordIndex + 1}/{TARGET_QUESTIONS}
-                        </span>
-                      </div>
+                    {/* Instructions */}
+                    <div className="relative z-10 flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#BFDBFE] text-[#1D4ED8] my-1 shrink-0">
+                      <Scissors size={15} className="text-[#1A73F8] animate-pulse" />
+                      <span className="text-xs sm:text-sm md:text-base font-black">
+                        Hecelerin ayrıldığı harf aralarına makasla tıkla!
+                      </span>
+                    </div>
 
-                      {/* Word Hint & Category Badge */}
-                      <div className="relative z-10 flex items-center justify-between gap-1 w-full pl-7 sm:pl-8 pr-1 shrink-0 mt-0.5">
-                        <span className="rounded-lg bg-slate-900 border border-slate-700 font-bold text-amber-300 px-2.5 py-0.5 text-xs shadow-xs shrink-0">
-                          🏷️ {currentWord.category}
-                        </span>
-                        <span className="font-extrabold text-slate-900 italic truncate text-center px-1 text-xs sm:text-sm md:text-base drop-shadow-xs">
-                          {currentWord.hint}
-                        </span>
-                        <span className="rounded-lg bg-sky-600 text-white font-black px-2.5 py-0.5 text-xs shadow-xs shrink-0">
-                          {currentWord.syllableCount} Hece
-                        </span>
-                      </div>
+                    {/* Word Ribbon - Harfler makaslara göre en az %60-%80 daha büyük ve yüksek */}
+                    <div className={`relative z-10 my-auto flex items-center justify-center ${singleSizing.ribbonPadding} rounded-2xl bg-white border-2 border-[#3B82F6] shadow-[0_6px_20px_rgba(59,130,246,0.12)] max-w-full overflow-x-auto shrink-0`}>
+                      {letters.map((letter, letterIdx) => {
+                        const isCutSlot = letterIdx < letters.length - 1;
+                        const isCutDone = isCutSlot && player.selectedCuts.includes(letterIdx);
+                        const isCutShaking = isCutSlot && player.shakeSlot === letterIdx;
 
-                      {/* Instructions */}
-                      <div className="relative z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border-2 border-sky-400/80 text-sky-950 my-1 shadow-sm shrink-0">
-                        <Scissors size={14} className="text-sky-600 animate-pulse" />
-                        <span className="text-xs sm:text-sm font-black">
-                          Hecelerin ayrıldığı harf aralarına makasla tıkla!
-                        </span>
-                      </div>
+                        return (
+                          <React.Fragment key={letterIdx}>
+                            <div className={`${singleSizing.letterTile} flex items-center justify-center shadow-[0_4px_0_rgba(29,78,216,0.55)] bg-[#1A73F8] text-white border-[#93C5FD] shrink-0`}>
+                              {letter}
+                            </div>
 
-                      {/* Word Ribbon - Defter çizgileri üzerinde parlayan harf şeridi */}
-                      <div className="relative z-10 my-auto flex items-center justify-center p-3 rounded-2xl bg-white/90 border-2 border-sky-400/80 shadow-xl max-w-full overflow-x-auto shrink-0 backdrop-blur-xs">
-                        {letters.map((letter, letterIdx) => {
-                          const isCutSlot = letterIdx < letters.length - 1;
-                          const isCutDone = isCutSlot && player.selectedCuts.includes(letterIdx);
-                          const isCutShaking = isCutSlot && player.shakeSlot === letterIdx;
+                            {isCutSlot && (
+                              <div
+                                onClick={() => handleCutSlot(0, letterIdx)}
+                                className={`relative group mx-0.5 sm:mx-1 py-2 flex flex-col items-center justify-center cursor-pointer transition-all shrink-0 ${
+                                  isCutShaking ? 'animate-shake' : ''
+                                }`}
+                                title={isCutDone ? 'Hece buradan kesildi ✂️' : 'Makasla kes'}
+                              >
+                                {isCutDone ? (
+                                  <div className={`${singleSizing.cutSlot} flex flex-col items-center justify-center`}>
+                                    <div className={`w-0.5 ${singleSizing.cutLineHeight} bg-emerald-500`} />
+                                    <div className={`absolute ${singleSizing.doneCircle} rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center shadow-md text-white`}>
+                                      ✂️
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className={`${singleSizing.cutSlot} flex flex-col items-center justify-center rounded-md border border-dashed border-[#93C5FD] hover:border-[#1A73F8] bg-[#EFF6FF] hover:bg-[#DBEAFE] transition-all`}>
+                                    <div className={`w-px ${singleSizing.cutLineHeight} border-r border-dashed border-[#93C5FD] group-hover:border-[#1A73F8]`} />
+                                    <div className={`absolute ${singleSizing.triggerCircle} rounded-full bg-white group-hover:bg-[#1A73F8] border-2 border-[#3B82F6] group-hover:border-white flex items-center justify-center shadow-sm transition-transform group-hover:scale-120`}>
+                                      <Scissors size={singleSizing.scissorIconSize} className="text-[#1D4ED8] group-hover:text-white transform -rotate-45" />
+                                    </div>
+                                  </div>
+                                )}
 
-                          return (
-                            <React.Fragment key={letterIdx}>
-                              <div className="w-10 h-12 sm:w-12 sm:h-14 rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl shadow-lg bg-gradient-to-b from-sky-500 to-blue-700 text-white border-2 border-white/60">
-                                {letter}
+                                {isCutShaking && (
+                                  <div className="absolute -top-6 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black whitespace-nowrap shadow-lg border border-white/50 animate-bounce z-40">
+                                    Buradan kesilmez! 🚫
+                                  </div>
+                                )}
                               </div>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
 
-                              {isCutSlot && (
-                                <div
-                                  onClick={() => handleCutSlot(0, letterIdx)}
-                                  className={`relative group mx-0.5 sm:mx-1 flex flex-col items-center justify-center cursor-pointer transition-all ${
-                                    isCutShaking ? 'animate-shake' : ''
-                                  }`}
-                                  title={isCutDone ? 'Hece buradan kesildi ✂️' : 'Makasla kes'}
-                                >
-                                  {isCutDone ? (
-                                    <div className="w-6 sm:w-8 h-12 sm:h-14 flex flex-col items-center justify-center">
-                                      <div className="w-0.5 h-10 sm:h-12 bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]" />
-                                      <div className="absolute w-6 h-6 rounded-full bg-sky-600 border border-white flex items-center justify-center shadow-lg text-white text-xs">
-                                        ✂️
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <div className="w-6 sm:w-8 h-12 sm:h-14 flex flex-col items-center justify-center rounded-md border-2 border-dashed border-sky-400 hover:border-sky-600 bg-sky-50/80 hover:bg-sky-100 transition-all">
-                                      <div className="w-px h-10 sm:h-12 border-r border-dashed border-sky-400 group-hover:border-sky-600" />
-                                      <div className="absolute w-6 h-6 rounded-full bg-white group-hover:bg-sky-500 border border-sky-400 group-hover:border-white flex items-center justify-center shadow transition-transform group-hover:scale-125">
-                                        <Scissors size={13} className="text-sky-600 group-hover:text-white transform -rotate-45" />
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {isCutShaking && (
-                                    <div className="absolute -top-7 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[8px] sm:text-[9px] font-black whitespace-nowrap shadow-lg border border-white/50 animate-bounce z-40">
-                                      Buradan kesilmez! 🚫
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </React.Fragment>
-                          );
-                        })}
-                      </div>
-
-                      {/* Oluşan Heceler Strip */}
-                      <div className="relative z-10 w-full shrink-0 flex flex-col items-center gap-1">
-                        <span className="uppercase tracking-wider text-slate-700 font-black text-[11px]">
+                    {/* Oluşan Heceler & Kesim Barı */}
+                    <div className={`relative z-10 w-full shrink-0 flex flex-col items-center gap-1.5 bg-white border-t ${cleanTheme.divider} -mx-3 sm:-mx-5 -mb-3 sm:-mb-5 px-3 sm:px-5 py-2.5 sm:py-3`}>
+                      <div className="flex items-center justify-between w-full max-w-xl">
+                        <span className="uppercase tracking-wider text-slate-600 font-black text-xs">
                           Oluşan Heceler
                         </span>
-                        {player.isCompleted ? (
-                          <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/30 to-emerald-500/20 border-2 border-emerald-500 text-emerald-950 p-2 shadow-lg animate-in zoom-in duration-300">
-                            <Sparkles size={16} className="text-amber-500 animate-spin" />
-                            <div className="flex items-center gap-1 sm:gap-1.5">
-                              {currentWord.syllables.map((syl, sIdx) => (
-                                <React.Fragment key={sIdx}>
-                                  <span className="rounded-lg bg-emerald-600 text-white font-black shadow px-3 py-1 text-sm sm:text-base">
-                                    {syl}
-                                  </span>
-                                  {sIdx < currentWord.syllables.length - 1 && (
-                                    <span className="font-black text-emerald-700 text-sm sm:text-base">-</span>
-                                  )}
-                                </React.Fragment>
-                              ))}
-                            </div>
-                            <span className="rounded-md bg-emerald-600 text-white font-black px-2 py-0.5 text-xs shadow-xs">
-                              TEBRİKLER! 🎉
-                            </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[#14213D] font-black text-xs">
+                            Kesim: {madeCutsCount} / {neededCutsCount}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {Array.from({ length: neededCutsCount }).map((_, cIdx) => (
+                              <div
+                                key={cIdx}
+                                className={`rounded-full border-2 flex items-center justify-center transition-all w-4 h-4 text-[9px] font-black ${
+                                  cIdx < madeCutsCount
+                                    ? 'bg-emerald-500 border-emerald-600 text-white'
+                                    : 'bg-white border-slate-300 text-transparent'
+                                }`}
+                              >
+                                ✓
+                              </div>
+                            ))}
                           </div>
-                        ) : (
-                          <div className="flex items-center justify-center gap-1.5 flex-wrap min-h-[38px]">
-                            {parts.map((part, pPartIdx) => (
-                              <React.Fragment key={pPartIdx}>
-                                <div className="rounded-xl bg-slate-900 border-2 border-sky-400 text-white font-black shadow-md tracking-wider px-3.5 py-1 text-sm sm:text-base">
-                                  {part}
-                                </div>
-                                {pPartIdx < parts.length - 1 && (
-                                  <span className="text-sky-600 font-black text-base">-</span>
+                        </div>
+                      </div>
+                      {player.isCompleted ? (
+                        <div className="w-full max-w-xl flex items-center justify-center gap-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-950 p-2 shadow-xs animate-in zoom-in duration-300">
+                          <Sparkles size={18} className="text-amber-500 animate-spin" />
+                          <div className="flex items-center gap-1.5">
+                            {currentWord.syllables.map((syl, sIdx) => (
+                              <React.Fragment key={sIdx}>
+                                <span className="rounded-lg bg-emerald-600 text-white font-black font-reading px-3 py-0.5 text-base sm:text-lg">
+                                  {syl}
+                                </span>
+                                {sIdx < currentWord.syllables.length - 1 && (
+                                  <span className="font-black text-emerald-700 text-base">-</span>
                                 )}
                               </React.Fragment>
                             ))}
                           </div>
-                        )}
-                      </div>
-
-                      {/* Progress: cuts made */}
-                      <div className="relative z-10 flex items-center gap-1.5 shrink-0 mt-1">
-                        <span className="text-slate-800 font-black text-xs">
-                          Kesim: {madeCutsCount} / {neededCutsCount}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          {Array.from({ length: neededCutsCount }).map((_, cIdx) => (
-                            <div
-                              key={cIdx}
-                              className={`rounded-full border-2 flex items-center justify-center transition-all w-4 h-4 text-[9px] font-black ${
-                                cIdx < madeCutsCount
-                                  ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
-                                  : 'bg-white border-slate-400 text-transparent'
-                              }`}
-                            >
-                              ✓
-                            </div>
+                          <span className="rounded-md bg-emerald-600 text-white font-black px-2 py-0.5 text-xs">
+                            TEBRİKLER! 🎉
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center gap-1.5 flex-wrap min-h-[38px]">
+                          {parts.map((part, pPartIdx) => (
+                            <React.Fragment key={pPartIdx}>
+                              <div className="rounded-xl bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#14213D] font-black font-reading tracking-wider px-4 py-1 text-base sm:text-lg md:text-xl">
+                                {part}
+                              </div>
+                              {pPartIdx < parts.length - 1 && (
+                                <span className="text-[#1A73F8] font-black text-lg">-</span>
+                              )}
+                            </React.Fragment>
                           ))}
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -867,22 +815,22 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
         })() : (
         <div className="flex-1 flex flex-col justify-between w-full h-full min-h-0 overflow-hidden">
           {/* ÜST ORTAK BİLGİ VE YENİLEME ÇUBUĞU */}
-          <div className="w-full flex items-center justify-between bg-black/60 border border-teal-500/40 rounded-xl px-3 py-1 mb-1 shrink-0">
-            <div className="flex items-center gap-2 font-black text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">
+          <div className="w-full flex items-center justify-between bg-white/95 border-2 border-sky-200 rounded-xl px-3 py-1.5 mb-1.5 shrink-0 shadow-sm">
+            <div className="flex items-center gap-2 font-black text-xs sm:text-sm text-sky-900 uppercase tracking-wider">
               <span>✂️ {playerMode} KİŞİLİK HECE DÜELLOSU</span>
-              <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline">• Her oyuncuya özel farklı kelimeler</span>
+              <span className="text-xs font-bold text-slate-500 hidden sm:inline">• Her oyuncuya özel farklı kelimeler</span>
             </div>
             <button
               onClick={handleShuffleAllDecks}
-              className="px-2.5 py-0.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 flex items-center gap-1 text-xs font-bold transition cursor-pointer active:scale-95"
+              className="px-3 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-900 flex items-center gap-1 text-xs font-black transition cursor-pointer active:scale-95"
               title="Tüm Oyuncuların Kelimelerini Yenile"
             >
-              <RotateCcw size={12} className="text-teal-300" />
+              <RotateCcw size={12} className="text-sky-700" />
               <span>Tüm Kelimeleri Yenile</span>
             </button>
           </div>
 
-          <div className="flex-1 flex flex-row relative min-h-0 min-w-0 h-full w-full overflow-hidden rounded-2xl border border-slate-800/80 shadow-2xl bg-[#080d1a]">
+          <div className="flex-1 flex flex-row relative min-h-0 min-w-0 h-full w-full overflow-hidden rounded-2xl border-2 border-sky-300/90 shadow-xl bg-[#eef4fb]">
           {players.map((player, pIdx) => {
             const theme = getPlayerTheme(player.colorName);
             const currentWord = getPlayerCurrentWord(pIdx, player.currentWordIndex);
@@ -912,11 +860,11 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                   } transition-all`}
                 >
                   {/* Top Bar for Player: Name, Avatar, Score */}
-                  <div className="relative z-10 flex items-center justify-between gap-1 pb-1 border-b border-white/10 shrink-0">
+                  <div className="relative z-10 flex items-center justify-between gap-1 pb-1.5 border-b border-slate-300/70 shrink-0">
                     <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                       {assignedStudent && (
-                        <div className={`rounded-full bg-slate-900 border border-white/40 flex items-center justify-center shadow shrink-0 ${
-                          playerMode === 3 ? 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 text-xs sm:text-base'
+                        <div className={`rounded-full bg-white border-2 border-amber-400 flex items-center justify-center shadow-xs shrink-0 ${
+                          playerMode === 3 ? 'w-6 h-6 text-xs' : 'w-8 h-8 text-sm sm:text-base'
                         }`}>
                           <span>{assignedStudent.avatar}</span>
                         </div>
@@ -926,25 +874,23 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                           <span className={`rounded-full shrink-0 ${
                             playerMode === 3 ? 'w-2 h-2' : 'w-2.5 h-2.5'
                           } ${theme.badgeBg}`} />
-                          <h4 className={`font-black text-white tracking-wide truncate ${
+                          <h4 className={`font-black text-slate-900 tracking-wide truncate ${
                             playerMode === 3
-                              ? 'text-[11px] sm:text-xs max-w-[70px] xs:max-w-[90px] sm:max-w-[130px]'
-                              : playerMode === 2
-                              ? 'text-xs sm:text-sm max-w-[110px] xs:max-w-[140px] sm:max-w-[180px]'
-                              : 'text-xs sm:text-sm'
+                              ? 'text-xs sm:text-sm max-w-[85px] sm:max-w-[135px]'
+                              : 'text-sm sm:text-base max-w-[140px] sm:max-w-[200px]'
                           }`}>
                             {assignedStudent ? assignedStudent.name : player.name}
                           </h4>
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className={`text-cyan-300 font-extrabold block leading-tight ${
-                            playerMode === 3 ? 'text-[8.5px] sm:text-[9px]' : 'text-[10px] sm:text-[11px]'
+                          <span className={`text-sky-800 font-extrabold block leading-tight ${
+                            playerMode === 3 ? 'text-[10px]' : 'text-xs'
                           }`}>
                             Soru {Math.min(TARGET_QUESTIONS, player.currentWordIndex + 1)} / {TARGET_QUESTIONS}
                           </span>
-                          <div className="flex items-center gap-1 w-14 sm:w-20 md:w-24 h-1.5 sm:h-2 rounded-full bg-slate-800/90 border border-slate-700/80 overflow-hidden shadow-inner">
+                          <div className="flex items-center gap-1 w-14 sm:w-20 md:w-24 h-2 rounded-full bg-slate-200 border border-slate-300 overflow-hidden shadow-inner">
                             <div
-                              className="h-full bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 rounded-full transition-all duration-300"
+                              className="h-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 rounded-full transition-all duration-300"
                               style={{ width: `${Math.min(100, (player.completedCount / TARGET_QUESTIONS) * 100)}%` }}
                             />
                           </div>
@@ -956,18 +902,18 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                     <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button
                         onClick={() => handleReplaceCurrentWord(pIdx)}
-                        className="px-1.5 sm:px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 flex items-center gap-1 text-[10px] font-bold cursor-pointer active:scale-95 transition"
+                        className="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 flex items-center gap-1 text-[11px] font-black cursor-pointer active:scale-95 transition"
                         title="Farklı Kelime Getir"
                       >
-                        <RotateCcw size={11} className="text-amber-300" />
+                        <RotateCcw size={11} className="text-amber-700" />
                         <span className="hidden sm:inline">Değiştir</span>
                       </button>
-                      <div className={`flex items-center gap-1 rounded-xl bg-slate-950/80 border border-amber-400/40 shadow-inner shrink-0 ${
-                        playerMode === 3 ? 'px-1.5 sm:px-2 py-0.5' : 'px-2.5 sm:px-3 py-1'
+                      <div className={`flex items-center gap-1 rounded-xl bg-amber-100 border border-amber-300 shadow-xs shrink-0 ${
+                        playerMode === 3 ? 'px-2 py-0.5' : 'px-2.5 sm:px-3 py-1'
                       }`}>
-                        <Trophy size={playerMode === 3 ? 12 : 14} className="text-amber-400" />
-                        <span className={`font-black text-amber-300 ${
-                          playerMode === 3 ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm'
+                        <Trophy size={playerMode === 3 ? 13 : 15} className="text-amber-600" />
+                        <span className={`font-black text-amber-950 ${
+                          playerMode === 3 ? 'text-xs' : 'text-xs sm:text-sm'
                         }`}>
                           {player.score} P
                         </span>
@@ -977,53 +923,44 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
 
                   {/* Word Hint & Category Badge */}
                   <div className={`flex items-center justify-between gap-1 px-1 shrink-0 ${
-                    playerMode === 3 ? 'mt-0.5 sm:mt-1' : 'mt-1.5 sm:mt-2'
+                    playerMode === 3 ? 'mt-1' : 'mt-1.5 sm:mt-2'
                   }`}>
-                    <span className={`rounded-lg bg-black/40 border border-white/10 font-semibold text-slate-300 shrink-0 ${
-                      playerMode === 3 ? 'px-1.5 py-0.2 text-[8.5px] sm:text-[9px]' : 'px-2 py-0.5 text-[10px] sm:text-xs'
+                    <span className={`rounded-lg bg-slate-800 font-bold text-amber-300 shrink-0 ${
+                      playerMode === 3 ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs'
                     }`}>
                       🏷️ {currentWord.category}
                     </span>
-                    <span className={`font-medium text-amber-200/90 italic truncate text-center px-1 ${
-                      playerMode === 3 ? 'text-[9.5px] sm:text-[10px]' : 'text-[11px] sm:text-xs'
+                    <span className={`font-extrabold text-slate-800 italic truncate text-center px-1 ${
+                      playerMode === 3 ? 'text-xs' : 'text-xs sm:text-sm md:text-base'
                     }`}>
                       {currentWord.hint}
                     </span>
-                    <span className={`rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-bold shrink-0 ${
-                      playerMode === 3 ? 'px-1.5 py-0.2 text-[8.5px] sm:text-[9px]' : 'px-2 py-0.5 text-[10px] sm:text-xs'
+                    <span className={`rounded-lg bg-sky-600 text-white font-black shrink-0 ${
+                      playerMode === 3 ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs'
                     }`}>
                       {currentWord.syllableCount} Hece
                     </span>
                   </div>
 
-                  {/* Interactive Cutting Ribbon Workspace - Positioned closer to bottom (near student list) */}
-                  <div className="flex-1 flex flex-col items-center justify-end pb-1.5 sm:pb-3.5 my-0.5 min-h-0 min-w-0 overflow-y-auto">
+                  {/* Interactive Cutting Ribbon Workspace */}
+                  <div className="flex-1 flex flex-col items-center justify-center pb-1.5 sm:pb-3 my-0.5 min-h-0 min-w-0 overflow-y-auto">
                     {/* Instructions Banner */}
-                    {playerMode === 1 ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 border border-cyan-400/30 mb-2 sm:mb-3 shadow shrink-0">
-                        <Scissors size={13} className="text-cyan-400 animate-pulse" />
-                        <span className="text-[11px] sm:text-xs font-bold text-cyan-200">
-                          Hecelerin ayrıldığı harf aralarına makasla tıkla!
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 border border-cyan-400/30 mb-1 sm:mb-1.5 shadow shrink-0">
-                        <Scissors size={playerMode === 3 ? 10 : 11} className="text-cyan-400" />
-                        <span className={`font-bold text-cyan-200 ${playerMode === 3 ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-xs'}`}>
-                          Hecelerin ayrıldığı aralardan makasla kes!
-                        </span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/95 border border-sky-300 mb-1.5 sm:mb-2 shadow-xs shrink-0">
+                      <Scissors size={playerMode === 3 ? 11 : 13} className="text-sky-600" />
+                      <span className={`font-black text-sky-900 ${playerMode === 3 ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm'}`}>
+                        Hecelerin ayrıldığı aralardan makasla kes!
+                      </span>
+                    </div>
 
-                    {/* Word Ribbon - Çizgili Defter Sayfası Modeli */}
+                    {/* Word Ribbon - Çizgili Defter Sayfası Modeli (Harfler makaslardan en az %60 daha büyük) */}
                     <div 
-                      className={`relative flex items-center justify-center ${sizing.ribbonPadding} rounded-2xl sm:rounded-3xl border-3 border-amber-300/80 shadow-2xl max-w-full overflow-x-auto shrink-0`}
+                      className={`relative flex items-center justify-center ${sizing.ribbonPadding} rounded-2xl sm:rounded-3xl border-2 border-amber-300 shadow-md max-w-full overflow-x-auto shrink-0`}
                       style={{
                         backgroundColor: '#ffffff',
                         backgroundImage: `
-                          linear-gradient(to right, transparent 36px, rgba(239, 68, 68, 0.7) 36px, rgba(239, 68, 68, 0.7) 38px, transparent 38px),
-                          repeating-linear-gradient(to bottom, transparent 0px, transparent 23px, rgba(147, 197, 253, 0.6) 23px, rgba(147, 197, 253, 0.6) 24px),
-                          linear-gradient(135deg, #ffffff 0%, #ffffff 100%)
+                          linear-gradient(to right, transparent 36px, rgba(239, 68, 68, 0.5) 36px, rgba(239, 68, 68, 0.5) 38px, transparent 38px),
+                          repeating-linear-gradient(to bottom, transparent 0px, transparent 23px, rgba(147, 197, 253, 0.45) 23px, rgba(147, 197, 253, 0.45) 24px),
+                          linear-gradient(135deg, #ffffff 0%, #fafcff 100%)
                         `
                       }}
                     >
@@ -1035,7 +972,7 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                         return (
                           <React.Fragment key={letterIdx}>
                             {/* Letter Tile */}
-                            <div className={`${sizing.letterTile} flex items-center justify-center font-black shadow-lg transition-transform ${theme.letterBox}`}>
+                            <div className={`${sizing.letterTile} flex items-center justify-center font-black transition-transform shrink-0 ${theme.letterBox}`}>
                               {letter}
                             </div>
 
@@ -1043,7 +980,7 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                             {isCutSlot && (
                               <div
                                 onClick={() => handleCutSlot(pIdx, letterIdx)}
-                                className={`relative group mx-0.5 flex flex-col items-center justify-center cursor-pointer transition-all ${
+                                className={`relative group mx-0.5 py-1.5 flex flex-col items-center justify-center cursor-pointer transition-all shrink-0 ${
                                   isCutShaking ? 'animate-shake' : ''
                                 }`}
                                 title={isCutDone ? 'Hece buradan kesildi ✂️' : 'Makasla kes'}
@@ -1051,24 +988,24 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                                 {isCutDone ? (
                                   /* Already Cut Separator */
                                   <div className={`flex flex-col items-center justify-center ${sizing.cutSlot}`}>
-                                    <div className={`w-0.5 ${sizing.cutLineHeight} bg-cyan-400/80 shadow-[0_0_8px_rgba(6,182,212,0.8)]`} />
-                                    <div className={`absolute ${sizing.doneCircle} rounded-full bg-cyan-500 border border-white flex items-center justify-center shadow-lg text-white animate-in zoom-in duration-200`}>
+                                    <div className={`w-0.5 ${sizing.cutLineHeight} bg-emerald-500`} />
+                                    <div className={`absolute ${sizing.doneCircle} rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center shadow-md text-white animate-in zoom-in duration-200`}>
                                       ✂️
                                     </div>
                                   </div>
                                 ) : (
                                   /* Clickable Scissors Cut Trigger */
-                                  <div className={`flex flex-col items-center justify-center ${sizing.cutSlot} rounded-md sm:rounded-lg border border-dashed border-white/30 hover:border-cyan-400/80 bg-black/20 hover:bg-cyan-500/20 transition-all`}>
-                                    <div className={`w-px ${sizing.cutLineHeight} border-r border-dashed border-white/40 group-hover:border-cyan-300`} />
-                                    <div className={`absolute ${sizing.triggerCircle} rounded-full bg-slate-900 group-hover:bg-cyan-500 border border-white/40 group-hover:border-white flex items-center justify-center shadow transition-transform group-hover:scale-125`}>
-                                      <Scissors size={sizing.scissorIconSize} className="text-slate-300 group-hover:text-white transform -rotate-45" />
+                                  <div className={`flex flex-col items-center justify-center ${sizing.cutSlot} rounded-md border border-dashed border-sky-300 hover:border-sky-600 bg-sky-50/70 hover:bg-sky-100 transition-all`}>
+                                    <div className={`w-px ${sizing.cutLineHeight} border-r border-dashed border-sky-300 group-hover:border-sky-600`} />
+                                    <div className={`absolute ${sizing.triggerCircle} rounded-full bg-white group-hover:bg-sky-600 border border-sky-400 group-hover:border-white flex items-center justify-center shadow-xs transition-transform group-hover:scale-120`}>
+                                      <Scissors size={sizing.scissorIconSize} className="text-sky-700 group-hover:text-white transform -rotate-45" />
                                     </div>
                                   </div>
                                 )}
 
                                 {/* Error tooltip when clicked wrong */}
                                 {isCutShaking && (
-                                  <div className="absolute -top-7 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[8px] sm:text-[9px] font-black whitespace-nowrap shadow-lg border border-white/50 animate-bounce z-40">
+                                  <div className="absolute -top-6 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black whitespace-nowrap shadow-lg border border-white/50 animate-bounce z-40">
                                     Buradan kesilmez! 🚫
                                   </div>
                                 )}
@@ -1081,10 +1018,10 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
 
                     {/* Progress: cuts made */}
                     <div className={`flex items-center gap-1.5 shrink-0 ${
-                      playerMode === 3 ? 'mt-1 sm:mt-1.5' : playerMode === 2 ? 'mt-1.5 sm:mt-2' : 'mt-3'
+                      playerMode === 3 ? 'mt-1 sm:mt-1.5' : 'mt-2'
                     }`}>
-                      <span className={`text-slate-300 font-bold ${
-                        playerMode === 3 ? 'text-[9.5px] sm:text-[10px]' : 'text-xs'
+                      <span className={`text-slate-700 font-black ${
+                        playerMode === 3 ? 'text-[11px]' : 'text-xs sm:text-sm'
                       }`}>
                         Kesim: {madeCutsCount} / {neededCutsCount}
                       </span>
@@ -1092,12 +1029,12 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                         {Array.from({ length: neededCutsCount }).map((_, cIdx) => (
                           <div
                             key={cIdx}
-                            className={`rounded-full border flex items-center justify-center transition-all ${
-                              playerMode === 3 ? 'w-2.5 h-2.5 text-[6px]' : 'w-3.5 h-3.5 text-[8px]'
+                            className={`rounded-full border-2 flex items-center justify-center transition-all ${
+                              playerMode === 3 ? 'w-3.5 h-3.5 text-[8px]' : 'w-4 h-4 text-[9px]'
                             } ${
                               cIdx < madeCutsCount
-                                ? 'bg-cyan-500 border-cyan-300 text-white shadow-[0_0_8px_rgba(6,182,212,0.8)]'
-                                : 'bg-slate-800 border-slate-600 text-transparent'
+                                ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
+                                : 'bg-white border-slate-400 text-transparent'
                             }`}
                           >
                             ✓
@@ -1108,40 +1045,38 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
 
                     {/* Bottom Syllable Boxes Result Area */}
                     <div className={`w-full max-w-xl flex flex-col items-center shrink-0 ${
-                      playerMode === 3 ? 'mt-1 sm:mt-1.5' : playerMode === 2 ? 'mt-1.5 sm:mt-2' : 'mt-3'
+                      playerMode === 3 ? 'mt-1.5' : 'mt-2'
                     }`}>
-                      <span className={`uppercase tracking-wider text-slate-400 font-bold mb-0.5 ${
-                        playerMode === 3 ? 'text-[8px] sm:text-[9px]' : 'text-[10px]'
+                      <span className={`uppercase tracking-wider text-slate-600 font-black mb-0.5 ${
+                        playerMode === 3 ? 'text-[9px]' : 'text-[11px]'
                       }`}>
                         Oluşan Heceler
                       </span>
 
                       {player.isCompleted ? (
                         /* Complete Celebration Banner */
-                        <div className={`w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/30 to-emerald-500/20 border-2 border-emerald-400 text-emerald-200 shadow-[0_0_25px_rgba(16,185,129,0.3)] animate-in zoom-in duration-300 ${
-                          playerMode === 3 ? 'p-1 sm:p-1.5' : playerMode === 2 ? 'p-1.5 sm:p-2' : 'p-2.5'
+                        <div className={`w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-950 shadow-sm animate-in zoom-in duration-300 ${
+                          playerMode === 3 ? 'p-1 sm:p-1.5' : 'p-2'
                         }`}>
-                          <Sparkles size={playerMode === 3 ? 12 : 16} className="text-amber-300 animate-spin" />
+                          <Sparkles size={playerMode === 3 ? 13 : 16} className="text-amber-500 animate-spin" />
                           <div className="flex items-center gap-1 sm:gap-1.5">
                             {currentWord.syllables.map((syl, sIdx) => (
                               <React.Fragment key={sIdx}>
-                                <span className={`rounded-lg bg-emerald-500 text-slate-950 font-black shadow ${
+                                <span className={`rounded-lg bg-emerald-600 text-white font-black font-reading shadow-xs ${
                                   playerMode === 3
-                                    ? 'px-1.5 py-0.5 text-xs'
-                                    : playerMode === 2
                                     ? 'px-2 py-0.5 text-xs sm:text-sm'
-                                    : 'px-3 py-1 text-sm sm:text-base md:text-lg'
+                                    : 'px-2.5 py-0.5 text-sm sm:text-base'
                                 }`}>
                                   {syl}
                                 </span>
                                 {sIdx < currentWord.syllables.length - 1 && (
-                                  <span className={`font-black text-emerald-300 ${playerMode === 3 ? 'text-xs' : 'text-sm sm:text-base'}`}>-</span>
+                                  <span className={`font-black text-emerald-700 ${playerMode === 3 ? 'text-xs' : 'text-sm sm:text-base'}`}>-</span>
                                 )}
                               </React.Fragment>
                             ))}
                           </div>
-                          <span className={`rounded-md bg-emerald-400/30 text-emerald-200 font-black ${
-                            playerMode === 3 ? 'px-1 py-0.2 text-[9px]' : 'px-2 py-0.5 text-xs'
+                          <span className={`rounded-md bg-emerald-600 text-white font-black ${
+                            playerMode === 3 ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs'
                           }`}>
                             TEBRİKLER! 🎉
                           </span>
@@ -1149,10 +1084,9 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                       ) : (
                         /* In-progress syllable segments */
                         <div className={`flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap ${
-                          playerMode === 3 ? 'min-h-[26px]' : playerMode === 2 ? 'min-h-[32px]' : 'min-h-[44px]'
+                          playerMode === 3 ? 'min-h-[30px]' : 'min-h-[36px]'
                         }`}>
                           {(() => {
-                            // Compute separated parts based on player.selectedCuts
                             const cuts = [...player.selectedCuts].sort((a, b) => a - b);
                             const parts: string[] = [];
                             let lastIdx = 0;
@@ -1164,17 +1098,15 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
 
                             return parts.map((part, pPartIdx) => (
                               <React.Fragment key={pPartIdx}>
-                                <div className={`rounded-lg bg-slate-900/90 border border-cyan-400/40 text-cyan-200 font-black shadow tracking-wider ${
+                                <div className={`rounded-lg bg-slate-800 border border-sky-400 text-white font-black font-reading shadow-xs tracking-wider ${
                                   playerMode === 3
-                                    ? 'px-1.5 py-0.5 text-[10.5px] sm:text-xs'
-                                    : playerMode === 2
-                                    ? 'px-2 py-0.5 sm:py-1 text-xs sm:text-sm'
-                                    : 'px-3 py-1.5 text-sm sm:text-base'
+                                    ? 'px-2 py-0.5 text-xs sm:text-sm'
+                                    : 'px-3 py-1 text-sm sm:text-base'
                                 }`}>
                                   {part}
                                 </div>
                                 {pPartIdx < parts.length - 1 && (
-                                  <span className={`text-cyan-400 font-black ${playerMode === 3 ? 'text-xs' : 'text-base'}`}>-</span>
+                                  <span className={`text-sky-600 font-black ${playerMode === 3 ? 'text-xs' : 'text-base'}`}>-</span>
                                 )}
                               </React.Fragment>
                             ));
@@ -1185,15 +1117,15 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                   </div>
 
                   {/* Player Footer Actions */}
-                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/10 shrink-0">
+                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-300/70 shrink-0">
                     <button
                       onClick={() => handleNextWordManually(pIdx)}
-                      className={`rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-600 font-bold transition cursor-pointer flex items-center gap-1 active:scale-95 ${
-                        playerMode === 3 ? 'px-2 py-1 text-[10px] sm:text-[11px]' : 'px-3 py-1.5 text-xs'
+                      className={`rounded-xl bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-900 border border-slate-300 font-black transition cursor-pointer flex items-center gap-1 active:scale-95 shadow-xs ${
+                        playerMode === 3 ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
                       }`}
                     >
                       <span>{playerMode === 3 ? 'Geç' : 'Kelimeyi Geç'}</span>
-                      <ArrowRight size={playerMode === 3 ? 11 : 13} />
+                      <ArrowRight size={playerMode === 3 ? 12 : 13} />
                     </button>
                   </div>
                 </div>
@@ -1201,8 +1133,8 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
                 {/* VS Divider in Multiplayer */}
                 {pIdx < players.length - 1 && (
                   <div className="relative z-20 flex flex-col items-center justify-center shrink-0 w-0 pointer-events-none">
-                    <div className="w-[1.5px] sm:w-[2px] h-full bg-white/25 shadow-xs" />
-                    <div className="absolute top-2 sm:top-2.5 -translate-x-1/2 px-1.5 py-0.5 rounded-lg bg-slate-950 text-white font-black text-[8.5px] sm:text-[10px] tracking-widest border border-white/60 shadow-lg z-30">
+                    <div className="w-[2px] h-full bg-sky-300/80" />
+                    <div className="absolute top-2 sm:top-2.5 -translate-x-1/2 px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[9px] sm:text-[10px] tracking-widest border border-white shadow-md z-30">
                       VS
                     </div>
                   </div>

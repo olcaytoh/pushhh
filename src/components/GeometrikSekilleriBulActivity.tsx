@@ -601,7 +601,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden touch-none bg-slate-950 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden touch-none bg-sky-100 text-[#14213D]"
     >
       
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ GEOMETRİK ŞEKİLLER ARKA PLANI (DOĞA GÖRSELİMİZ) */}
@@ -612,12 +612,12 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
     {/* ===================================================================== */}
       {/* 1. ÜST HEADER: SKOR, CANLAR VE MOD DETAYLARI */}
       {/* ===================================================================== */}
-      <div className="shrink-0 w-full bg-slate-900/95 border-b border-white/10 px-3 py-1.5 sm:py-2 z-30 flex items-center justify-between shadow-md">
+      <div className="relative shrink-0 w-full bg-white/95 border-b-2 border-[#93C5FD] px-3 py-1.5 sm:py-2 z-30 flex items-center justify-between shadow-xs">
         
         {/* Sol Bilgi: 1. Oyuncu Canlar & Skor */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 bg-black/40 px-2.5 py-1 rounded-xl border border-white/15">
-            <span className="text-[11px] font-bold text-rose-300 mr-1 hidden sm:inline">1. Oyuncu:</span>
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div className="flex items-center gap-1 bg-[#EFF6FF] px-2.5 py-1 rounded-xl border border-[#93C5FD]">
+            <span className="text-[11px] font-black text-[#1D4ED8] mr-1 hidden sm:inline">1. Oyuncu:</span>
             {[0, 1, 2].map((idx) => {
               const isAlive = idx < (MAX_MISTAKES - player1Mistakes);
               return (
@@ -634,13 +634,13 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
             })}
           </div>
 
-          <div className="bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-3 py-1 rounded-xl shadow-sm border border-amber-300 flex items-center gap-1.5">
+          <div className="bg-white text-[#1D4ED8] font-black text-xs sm:text-sm px-3 py-1 rounded-xl shadow-xs border-2 border-[#1E293B] flex items-center gap-1.5">
             <span>🎯 {player1Score} / {TARGET_WIN_SCORE}</span>
-            <span className="hidden md:inline text-[11px] opacity-80 font-bold">Puan</span>
+            <span className="hidden md:inline text-[11px] text-slate-600 font-bold">Puan</span>
           </div>
 
-          <div className="flex items-center gap-2 bg-blue-950/60 px-2.5 py-1 rounded-xl border border-blue-400/40 text-blue-200 text-xs font-bold">
-            <span>🔵 2. Oyuncu: {player2Score}</span>
+          <div className="flex items-center gap-2 bg-[#FFF8EE] px-2.5 py-1 rounded-xl border border-[#F97316]/60 text-[#C2410C] text-xs font-black">
+            <span>🟠 2. Oyuncu: {player2Score}</span>
             <div className="flex items-center gap-0.5">
               {[0, 1, 2].map((idx) => {
                 const isAlive = idx < (MAX_MISTAKES - player2Mistakes);
@@ -654,7 +654,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
           </div>
 
           {activePlayerMode === 3 && (
-            <div className="flex items-center gap-2 bg-emerald-950/60 px-2.5 py-1 rounded-xl border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+            <div className="flex items-center gap-2 bg-[#F2FDF6] px-2.5 py-1 rounded-xl border border-[#16A34A]/60 text-[#15803D] text-xs font-black">
               <span>🟢 3. Oyuncu: {player3Score}</span>
               <div className="flex items-center gap-0.5">
                 {[0, 1, 2].map((idx) => {
@@ -673,12 +673,12 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
         {/* Sağ: Seçili Öğrenci Rozeti */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {p1Student ? (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/80 border border-indigo-400/50 text-indigo-200 text-xs font-bold shadow-xs">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] text-xs font-black shadow-xs">
               <span>👤</span>
               <span className="truncate max-w-[120px]">{p1Student.name}</span>
             </div>
           ) : (
-            <span className="text-[11px] text-slate-400 hidden md:inline">
+            <span className="text-[11px] text-slate-600 font-bold hidden md:inline">
               {`${activePlayerMode} Oyuncu Kapışma`}
             </span>
           )}
@@ -688,30 +688,30 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
       {/* ===================================================================== */}
       {/* 2. ORTAK SORU BANDI (HEM 1 HEM 2 HEM 3 KİŞİLİKTE ŞEKİL İSMİYLE DEV GÖZÜKÜR!) */}
       {/* ===================================================================== */}
-      <div className="shrink-0 w-full bg-slate-900/90 border-b border-amber-400/40 px-3 py-1.5 sm:py-2 flex items-center justify-center shadow-md">
-        <div className="flex items-center justify-center gap-2.5 sm:gap-4 bg-black/60 border border-amber-400/80 px-3 sm:px-6 py-1 rounded-2xl shadow-[0_0_16px_rgba(245,158,11,0.2)]">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-amber-500/30 to-yellow-400/20 border-2 border-amber-400 flex items-center justify-center p-1 shrink-0 shadow-inner">
+      <div className="relative z-20 shrink-0 w-full bg-[#F3F8FF]/95 border-b-2 border-[#BFDBFE] px-3 py-1.5 sm:py-2 flex items-center justify-center shadow-xs">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-4 bg-white border-2 border-[#3B82F6] px-3 sm:px-6 py-1.5 rounded-2xl shadow-sm">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#EFF6FF] border-2 border-[#93C5FD] flex items-center justify-center p-1 shrink-0">
             <Solid3DIcon 
               solidType={targetSolidType} 
-              className="w-full h-full max-w-[36px] max-h-[36px] object-contain filter drop-shadow-md" 
+              className="w-full h-full max-w-[36px] max-h-[36px] object-contain filter drop-shadow-sm" 
               size={34} 
             />
           </div>
           
           <div className="text-center sm:text-left">
-            <div className="text-[9px] sm:text-[11px] font-black uppercase text-amber-300 tracking-wider flex items-center gap-1 justify-center sm:justify-start">
+            <div className="text-[9px] sm:text-[11px] font-black uppercase text-[#1D4ED8] tracking-wider flex items-center gap-1.5 justify-center sm:justify-start">
               <span>🎯 SORULAN GEOMETRİK ŞEKİL:</span>
-              <span className="bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded font-black text-[9px]">
+              <span className="bg-[#1A73F8] text-white px-1.5 py-0.5 rounded font-black text-[9px]">
                 İLK BULAN KAZANIR
               </span>
             </div>
             
             <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <span className="text-base sm:text-2xl font-black text-white uppercase tracking-wide drop-shadow-sm">
+              <span className="text-base sm:text-2xl font-black text-[#14213D] uppercase tracking-wide">
                 {targetSolidDef?.name || 'Geometrik Cisim'}
               </span>
-              <span className="hidden sm:inline text-xs text-slate-300 font-semibold">
-                — Kartındaki <b className="text-amber-300">{targetSolidDef?.name}</b> modeline benzeyen nesneye tıkla!
+              <span className="hidden sm:inline text-xs text-slate-600 font-semibold">
+                — Kartındaki <b className="text-[#1D4ED8]">{targetSolidDef?.name}</b> modeline benzeyen nesneye tıkla!
               </span>
             </div>
           </div>
@@ -723,117 +723,111 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
       {/* ===================================================================== */}
       {/* 3. OYUN ALANI (ORTA ALAN) */}
       {/* ===================================================================== */}
-      <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden">
+      <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
         
         {/* =================================================================== */}
         {/* A) 1 OYUNCU (TEK KİŞİLİK) MERKEZİ OYUN DÜZENİ - STANDART FORMAT */}
         {/* =================================================================== */}
         {activePlayerMode === 1 ? (
-          <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
+          <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-1 sm:py-2 px-1.5 sm:px-3 md:px-4 max-w-[1850px] mx-auto">
             <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-              <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+              <div className="flex-1 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
 
-                {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                  <div className="flex items-center gap-1.5 min-w-0 h-full">
+                {/* FLUSH WHITE TOP BAR */}
+                <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-white/95 border-b-2 border-[#93C5FD] shrink-0 w-full">
+                  <div className="flex items-center gap-2 min-w-0">
                     {p1Student ? (
                       <div
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${p1Student.avatarBg || 'from-amber-400 to-yellow-500'} border-2 border-[#3B82F6] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
                         title={`Aktif Öğrenci: ${p1Student.name}`}
                       >
                         {p1Student.avatar}
                       </div>
                     ) : (
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EFF6FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
                         1
                       </div>
                     )}
-                    <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                      <div className="flex items-center min-w-0">
-                        <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                          {p1Student ? p1Student.name : '1. GRUP'}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                          • Geometrik Cisimleri Bul
-                        </span>
-                      </div>
-                      <img src="/MENUIKON/grid_icon_24.webp" alt="Etkinlik" className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1" />
+                    <div className="flex items-center min-w-0 gap-1.5">
+                      <span className="font-black text-sm sm:text-base text-[#1D4ED8] truncate">
+                        {p1Student ? p1Student.name : '1. Öğrenci'}
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold text-slate-500 truncate">
+                        • Geometrik Cisimleri Bul
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0 h-full">
-                    <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                      <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-0.5 px-2 py-1 rounded-xl bg-rose-50 border border-rose-200">
+                      {[0, 1, 2].map((idx) => (
+                        <span key={idx} className={`text-xs sm:text-sm transition-all ${idx < (MAX_MISTAKES - player1Mistakes) ? 'scale-100' : 'opacity-30 grayscale'}`}>
+                          ❤️
+                        </span>
+                      ))}
+                    </div>
+                    <div className="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-0.5 flex flex-col items-center leading-tight">
+                      <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider">PUAN</span>
+                      <span className="font-black text-xs sm:text-sm text-[#1D4ED8] tabular-nums">
                         {player1Score} / {TARGET_WIN_SCORE}
                       </span>
-                      <div className="flex items-center gap-1 px-1">
-                        {[0, 1, 2].map((idx) => (
-                          <span key={idx} className={`text-xs sm:text-sm transition-all ${idx < (MAX_MISTAKES - player1Mistakes) ? 'text-rose-500 scale-100' : 'text-slate-600 opacity-30 grayscale'}`}>
-                            ❤️
-                          </span>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* CENTER: 100% OPAQUE SOLID QUESTION CONTAINER */}
-                <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                  <div className="relative flex-1 rounded-2xl sm:rounded-3xl bg-[#060a14] border-2 border-slate-700/70 shadow-[0_12px_40px_rgba(0,0,0,0.95),inset_0_1px_2px_rgba(255,255,255,0.08)] p-2 sm:p-2.5 flex flex-col items-center justify-between text-center overflow-hidden min-h-0 w-full">
-                    <div className="absolute top-0 left-0 right-0 h-1/4 bg-gradient-to-b from-white/5 to-transparent pointer-events-none rounded-t-2xl sm:rounded-t-3xl" />
-
-                    {/* Soru Başlığı Bandı */}
-                    <div className="relative z-10 flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-950/70 border border-amber-400/50 shadow-sm shrink-0">
-                      <div className="w-6 h-6 rounded-lg bg-amber-400/20 border border-amber-400/40 flex items-center justify-center p-0.5">
-                        <Solid3DIcon solidType={targetSolidType} className="w-full h-full object-contain" size={20} />
-                      </div>
-                      <span className="text-xs sm:text-sm font-black text-amber-200 uppercase tracking-wide">
-                        🎯 Hangisi bir <span className="text-amber-400 underline">{targetSolidDef?.name || 'Geometrik Cisim'}</span> modelidir?
-                      </span>
+                {/* CENTER: AIRY BRIGHT QUESTION CANVAS */}
+                <div className="flex-1 flex flex-col items-center justify-between p-2.5 sm:p-4 text-center overflow-hidden min-h-0 w-full gap-2">
+                  {/* Soru Başlığı Bandı */}
+                  <div className="relative z-10 flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-white border-2 border-[#93C5FD] shadow-xs shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#EFF6FF] border border-[#93C5FD] flex items-center justify-center p-0.5">
+                      <Solid3DIcon solidType={targetSolidType} className="w-full h-full object-contain" size={22} />
                     </div>
+                    <span className="text-sm sm:text-base font-black text-[#14213D] uppercase tracking-wide">
+                      🎯 Hangisi bir <span className="text-[#1D4ED8] underline decoration-2">{targetSolidDef?.name || 'Geometrik Cisim'}</span> modelidir?
+                    </span>
+                  </div>
 
-                    {/* Geri Bildirim Mesajı (varsa) */}
-                    {singleFeedback.message && (
-                      <div className={`relative z-10 shrink-0 px-3 py-0.5 rounded-full text-xs font-black animate-fadeIn ${
-                        singleFeedback.status === 'correct' 
-                          ? 'bg-emerald-500 text-white shadow-lg ring-2 ring-emerald-300' 
-                          : 'bg-rose-500 text-white shadow-lg ring-2 ring-rose-300 animate-shake'
-                      }`}>
-                        {singleFeedback.message}
-                      </div>
-                    )}
+                  {/* Geri Bildirim Mesajı (varsa) */}
+                  {singleFeedback.message && (
+                    <div className={`relative z-10 shrink-0 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black animate-fadeIn ${
+                      singleFeedback.status === 'correct' 
+                        ? 'bg-[#00B84B] text-white shadow-md' 
+                        : 'bg-rose-500 text-white shadow-md animate-shake'
+                    }`}>
+                      {singleFeedback.message}
+                    </div>
+                  )}
 
-                    {/* 3x3 KARE KART (ŞIKLAR ALANI) */}
-                    <div className="relative z-10 w-full max-w-[min(88vw,44vh,340px)] aspect-square bg-white rounded-2xl border-4 border-slate-900 shadow-xl overflow-hidden p-1.5 sm:p-2 my-auto">
-                      <div className="grid grid-cols-3 grid-rows-3 gap-1 sm:gap-1.5 w-full h-full">
-                        {singleCardItems.map((item, idx) => {
-                          const isSelectedCorrect = singleFeedback.status === 'correct' && singleFeedback.itemId === item.id;
-                          const isSelectedWrong = singleFeedback.status === 'wrong' && singleFeedback.itemId === item.id;
+                  {/* 3x3 KARE KART (ŞIKLAR ALANI) */}
+                  <div className="relative z-10 w-full max-w-[min(88vw,46vh,360px)] aspect-square bg-white rounded-2xl border-[2.5px] border-[#3B82F6] shadow-md overflow-hidden p-1.5 sm:p-2 my-auto">
+                    <div className="grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full">
+                      {singleCardItems.map((item, idx) => {
+                        const isSelectedCorrect = singleFeedback.status === 'correct' && singleFeedback.itemId === item.id;
+                        const isSelectedWrong = singleFeedback.status === 'wrong' && singleFeedback.itemId === item.id;
 
-                          return (
-                            <button
-                              key={`single-${item.id}-${idx}`}
-                              onClick={() => handleSingleItemClick(item)}
-                              className={`relative aspect-square rounded-xl border-2 transition-all active:scale-95 hover:scale-102 flex flex-col items-center justify-center p-1 cursor-pointer select-none group shadow-xs ${
-                                isSelectedCorrect
-                                  ? 'bg-emerald-100 border-emerald-500 ring-4 ring-emerald-400 animate-bounce z-20 shadow-xl'
-                                  : isSelectedWrong
-                                  ? 'bg-rose-100 border-rose-500 ring-4 ring-rose-400 animate-shake z-20'
-                                  : 'bg-slate-50 hover:bg-amber-50/90 border-slate-200 hover:border-amber-400 hover:shadow-md'
-                              }`}
-                              title={item.name}
-                            >
-                              <div className="w-full flex-1 flex items-center justify-center min-h-0 pointer-events-none p-0.5">
-                                {renderItemGraphic(item, "max-w-[50px] max-h-[50px]")}
-                              </div>
-                              <div className="w-full shrink-0 text-center px-0.5 mt-0.5">
-                                <span className="block text-[8px] sm:text-[9.5px] font-black text-slate-800 uppercase tracking-tight truncate group-hover:text-amber-700">
-                                  {item.name}
-                                </span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                        return (
+                          <button
+                            key={`single-${item.id}-${idx}`}
+                            onClick={() => handleSingleItemClick(item)}
+                            className={`relative aspect-square rounded-xl border-2 transition-all active:scale-95 hover:scale-102 flex flex-col items-center justify-center p-1 cursor-pointer select-none group shadow-xs ${
+                              isSelectedCorrect
+                                ? 'bg-emerald-100 border-emerald-500 ring-4 ring-emerald-300 animate-bounce z-20 shadow-lg'
+                                : isSelectedWrong
+                                ? 'bg-rose-100 border-rose-500 ring-4 ring-rose-300 animate-shake z-20'
+                                : 'bg-[#F8FAFC] hover:bg-[#EFF6FF] border-[#BFDBFE] hover:border-[#3B82F6] hover:shadow-sm'
+                            }`}
+                            title={item.name}
+                          >
+                            <div className="w-full flex-1 flex items-center justify-center min-h-0 pointer-events-none p-0.5">
+                              {renderItemGraphic(item, "max-w-[54px] max-h-[54px]")}
+                            </div>
+                            <div className="w-full shrink-0 text-center px-0.5 mt-0.5">
+                              <span className="block text-[9px] sm:text-[10.5px] font-black text-[#14213D] uppercase tracking-tight truncate group-hover:text-[#1D4ED8]">
+                                {item.name}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -844,36 +838,36 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
           /* =================================================================== */
           /* B) 2 VE 3 OYUNCU (KAPIŞMA / ŞEKLE GÖRE YARIŞMA) DÜZENİ */
           /* =================================================================== */
-          <div className="w-full h-full flex flex-row">
-            {/* SOL YARI: KIRMIZI ALAN (1. OYUNCU) */}
-            <div className={`${activePlayerMode === 3 ? 'w-1/3' : 'w-1/2'} h-full bg-[#df4a42] flex flex-col items-center justify-center p-2 sm:p-3 border-r-2 border-black/30 relative overflow-hidden`}>
+          <div className="w-full h-full flex flex-row gap-2 sm:gap-3 p-2 sm:p-3">
+            {/* 1. OYUNCU ALANI */}
+            <div className={`${activePlayerMode === 3 ? 'w-1/3' : 'w-1/2'} h-full bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col items-center justify-center p-2 sm:p-3 relative overflow-hidden`}>
               <div className="mb-1.5 shrink-0">
-                <span className="px-2.5 py-1 rounded-lg bg-black/40 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-white/20 shadow-sm flex items-center gap-1.5">
-                  <span>🔴 {p1Student ? p1Student.name : '1. Oyuncu (Kırmızı)'}</span>
-                  <span className="text-amber-300">({player1Score} Puan)</span>
+                <span className="px-3 py-1 rounded-xl bg-white text-[#1D4ED8] font-black text-xs sm:text-sm tracking-wide border-2 border-[#93C5FD] shadow-xs flex items-center gap-1.5">
+                  <span>🔵 {p1Student ? p1Student.name : '1. Oyuncu'}</span>
+                  <span className="text-[#14213D]">({player1Score} Puan)</span>
                 </span>
               </div>
               {renderMultiSquareCard('p1', p1Items, p1WrongId, foundPlayer === 'p1')}
             </div>
 
-            {/* SAĞ YARI: MAVİ ALAN (2. OYUNCU) */}
-            <div className={`${activePlayerMode === 3 ? 'w-1/3' : 'w-1/2'} h-full bg-[#399ae2] flex flex-col items-center justify-center p-2 sm:p-3 relative overflow-hidden ${activePlayerMode === 3 ? 'border-r-2 border-black/30' : ''}`}>
+            {/* 2. OYUNCU ALANI */}
+            <div className={`${activePlayerMode === 3 ? 'w-1/3' : 'w-1/2'} h-full bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col items-center justify-center p-2 sm:p-3 relative overflow-hidden`}>
               <div className="mb-1.5 shrink-0">
-                <span className="px-2.5 py-1 rounded-lg bg-black/40 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-white/20 shadow-sm flex items-center gap-1.5">
-                  <span>🔵 {p2Student ? p2Student.name : '2. Oyuncu (Mavi)'}</span>
-                  <span className="text-amber-300">({player2Score} Puan)</span>
+                <span className="px-3 py-1 rounded-xl bg-white text-[#C2410C] font-black text-xs sm:text-sm tracking-wide border-2 border-[#FDBA74] shadow-xs flex items-center gap-1.5">
+                  <span>🟠 {p2Student ? p2Student.name : '2. Oyuncu'}</span>
+                  <span className="text-[#14213D]">({player2Score} Puan)</span>
                 </span>
               </div>
               {renderMultiSquareCard('p2', p2Items, p2WrongId, foundPlayer === 'p2')}
             </div>
 
-            {/* 3. ALAN: YEŞİL ALAN (3. OYUNCU) */}
+            {/* 3. OYUNCU ALANI */}
             {activePlayerMode === 3 && (
-              <div className="w-1/3 h-full bg-[#10b981] flex flex-col items-center justify-center p-2 sm:p-3 relative overflow-hidden">
+              <div className="w-1/3 h-full bg-[#F2FDF6]/95 border-[2.5px] border-[#16A34A] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col items-center justify-center p-2 sm:p-3 relative overflow-hidden">
                 <div className="mb-1.5 shrink-0">
-                  <span className="px-2.5 py-1 rounded-lg bg-black/40 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase border border-white/20 shadow-sm flex items-center gap-1.5">
-                    <span>🟢 {p3Student ? p3Student.name : '3. Oyuncu (Yeşil)'}</span>
-                    <span className="text-amber-300">({player3Score} Puan)</span>
+                  <span className="px-3 py-1 rounded-xl bg-white text-[#15803D] font-black text-xs sm:text-sm tracking-wide border-2 border-[#86EFAC] shadow-xs flex items-center gap-1.5">
+                    <span>🟢 {p3Student ? p3Student.name : '3. Oyuncu'}</span>
+                    <span className="text-[#14213D]">({player3Score} Puan)</span>
                   </span>
                 </div>
                 {renderMultiSquareCard('p3', p3Items, p3WrongId, foundPlayer === 'p3')}
@@ -886,57 +880,57 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
       {/* ===================================================================== */}
       {/* 4. ALT BÖLGE: MOD / TEMA / ÇIKIŞ BUTONLARI VE EN ALTTA ÖĞRENCİ DOCKU */}
       {/* ===================================================================== */}
-      <div className="shrink-0 w-full bg-slate-950/95 border-t border-white/10 flex flex-col items-center justify-center z-30 pt-1 pb-1 px-1 sm:px-2 gap-1 mt-auto">
+      <div className="relative shrink-0 w-full flex flex-col items-center justify-center z-30 pt-1 pb-1 px-1 sm:px-2 gap-1 mt-auto">
         {/* TEMALAR VE ÇIKIŞ KONTROL ÇUBUĞU */}
         <div className="flex items-center gap-1 sm:gap-2 max-w-[98vw] overflow-x-auto py-0.5 scrollbar-none">
           {/* Tema Filtreleri */}
-          <div className="bg-black/75 backdrop-blur-md px-2 py-1 rounded-full border border-white/20 flex items-center gap-1 shadow-lg shrink-0">
+          <div className="bg-white/95 backdrop-blur-md px-2 py-1 rounded-full border-2 border-[#93C5FD] flex items-center gap-1 shadow-sm shrink-0">
             <button
               onClick={() => handleThemeChange('all')}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
                 theme === 'all'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#EFF6FF]'
               }`}
             >
               🌟 Tümü
             </button>
             <button
               onClick={() => handleThemeChange('3d_cisimler')}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
                 theme === '3d_cisimler'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#EFF6FF]'
               }`}
             >
               🧊 3D Cisimler
             </button>
             <button
               onClick={() => handleThemeChange('gunluk_esya')}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
                 theme === 'gunluk_esya'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#EFF6FF]'
               }`}
             >
               🎲 Günlük Eşyalar
             </button>
             <button
               onClick={() => handleThemeChange('prizmalar')}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
                 theme === 'prizmalar'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#EFF6FF]'
               }`}
             >
               📦 Prizmalar
             </button>
             <button
               onClick={() => handleThemeChange('yuvarlak')}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
                 theme === 'yuvarlak'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#EFF6FF]'
               }`}
             >
               ⚽ Yuvarlak
@@ -952,7 +946,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                   onPrevActivity();
                 }}
                 title="Önceki Etkinliğe Geç"
-                className="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white px-2.5 sm:px-3 py-1 rounded-full font-bold text-xs shadow-md border border-slate-600 cursor-pointer transition-all flex items-center gap-1"
+                className="bg-white/95 hover:bg-blue-50 active:scale-95 text-[#1D4ED8] px-2.5 sm:px-3 py-1 rounded-full font-black text-xs shadow-sm border-2 border-[#93C5FD] cursor-pointer transition-all flex items-center gap-1"
               >
                 <SkipBack size={13} />
                 <span className="hidden md:inline">Önceki</span>
@@ -969,7 +963,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                 }
               }}
               title="Ana Sayfaya Dön"
-              className="bg-white hover:bg-slate-100 active:scale-95 text-slate-900 px-3 sm:px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase shadow-[0_4px_16px_rgba(0,0,0,0.35)] border-2 border-slate-900 cursor-pointer transition-all flex items-center gap-1"
+              className="bg-[#00B84B] hover:bg-[#059669] active:scale-95 text-white px-3 sm:px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase shadow-sm border-2 border-emerald-600 cursor-pointer transition-all flex items-center gap-1"
             >
               <Home size={14} className="stroke-[3]" />
               <span>ANA SAYFA</span>
@@ -982,7 +976,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                   onNextActivity();
                 }}
                 title="Sonraki Etkinliğe Geç"
-                className="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white px-2.5 sm:px-3 py-1 rounded-full font-bold text-xs shadow-md border border-slate-600 cursor-pointer transition-all flex items-center gap-1"
+                className="bg-white/95 hover:bg-blue-50 active:scale-95 text-[#1D4ED8] px-2.5 sm:px-3 py-1 rounded-full font-black text-xs shadow-sm border-2 border-[#93C5FD] cursor-pointer transition-all flex items-center gap-1"
               >
                 <span className="hidden md:inline">Sonraki</span>
                 <SkipForward size={13} />
@@ -1024,14 +1018,14 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
       {/* 5. KAZANAN MODALI (ŞAMPİYON POPUP) */}
       {/* ===================================================================== */}
       {winner && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-[0_0_50px_rgba(250,204,21,0.5)] animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl animate-in zoom-in-95 duration-200 text-[#14213D]">
             
-            <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-tr from-amber-500 to-yellow-300 rounded-full flex items-center justify-center shadow-lg border-2 border-white animate-bounce">
+            <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-full flex items-center justify-center shadow-md border-2 border-white animate-bounce">
               <Trophy size={42} className="text-slate-950 stroke-[2.5]" />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-wider mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#14213D] uppercase tracking-wider mb-2">
               {activePlayerMode === 1
                 ? (winReason === 'mistake' ? 'Oyun Bitti!' : (p1Student ? `${p1Student.name} Tebrikler!` : 'Harika! Şampiyonsun!'))
                 : winner === 'p1' 
@@ -1041,15 +1035,15 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                 : (p3Student ? `${p3Student.name} Şampiyon!` : '3. Oyuncu Kazandı!')}
             </h2>
 
-            <p className="text-sm sm:text-base text-slate-300 mb-5">
+            <p className="text-sm sm:text-base text-slate-600 font-semibold mb-5">
               {winReason === 'mistake' ? (
                 activePlayerMode === 1 ? (
-                  <span className="text-rose-400 font-bold">
+                  <span className="text-rose-600 font-bold">
                     3 hata hakkın bitti! Tekrar deneyerek şampiyon olabilirsin.
                   </span>
                 ) : (
                   <>
-                    <span className="text-rose-400 font-bold">
+                    <span className="text-rose-600 font-bold">
                       Rakip oyuncu 3 hata yaptığı için elendi!
                     </span>{' '}
                     Maç galibiyetle tamamlandı!
@@ -1057,39 +1051,39 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                 )
               ) : (
                 <>
-                  <span className="text-emerald-400 font-bold">{TARGET_WIN_SCORE} Doğru hedefine</span> başarıyla ulaşıldı!
+                  <span className="text-emerald-600 font-bold">{TARGET_WIN_SCORE} Doğru hedefine</span> başarıyla ulaşıldı!
                 </>
               )}
             </p>
 
             {/* Skor Tablosu */}
-            <div className="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 mb-6 flex items-center justify-around">
+            <div className="bg-[#F3F8FF] border border-[#BFDBFE] rounded-2xl p-3.5 mb-6 flex items-center justify-around">
               <div className="text-center">
-                <div className="text-xs text-amber-400 font-bold uppercase">
-                  {activePlayerMode === 1 ? 'Senin Skorun' : '1. Oyuncu (Kırmızı)'}
+                <div className="text-xs text-[#1D4ED8] font-black uppercase">
+                  {activePlayerMode === 1 ? 'Senin Skorun' : '1. Oyuncu'}
                 </div>
-                <div className="text-2xl font-black text-white mt-0.5">{player1Score} Doğru</div>
-                <div className="text-[11px] text-slate-400">{player1Mistakes} Hata</div>
+                <div className="text-2xl font-black text-[#14213D] mt-0.5">{player1Score} Doğru</div>
+                <div className="text-[11px] text-slate-500 font-bold">{player1Mistakes} Hata</div>
               </div>
 
               {activePlayerMode !== 1 && (
                 <>
-                  <div className="w-px h-10 bg-slate-700" />
+                  <div className="w-px h-10 bg-[#BFDBFE]" />
                   <div className="text-center">
-                    <div className="text-xs text-sky-400 font-bold uppercase">2. Oyuncu (Mavi)</div>
-                    <div className="text-2xl font-black text-white mt-0.5">{player2Score} Doğru</div>
-                    <div className="text-[11px] text-slate-400">{player2Mistakes} Hata</div>
+                    <div className="text-xs text-[#EA580C] font-black uppercase">2. Oyuncu</div>
+                    <div className="text-2xl font-black text-[#14213D] mt-0.5">{player2Score} Doğru</div>
+                    <div className="text-[11px] text-slate-500 font-bold">{player2Mistakes} Hata</div>
                   </div>
                 </>
               )}
 
               {activePlayerMode === 3 && (
                 <>
-                  <div className="w-px h-10 bg-slate-700" />
+                  <div className="w-px h-10 bg-[#BFDBFE]" />
                   <div className="text-center">
-                    <div className="text-xs text-emerald-400 font-bold uppercase">3. Oyuncu (Yeşil)</div>
-                    <div className="text-2xl font-black text-white mt-0.5">{player3Score} Doğru</div>
-                    <div className="text-[11px] text-slate-400">{player3Mistakes} Hata</div>
+                    <div className="text-xs text-[#15803D] font-black uppercase">3. Oyuncu</div>
+                    <div className="text-2xl font-black text-[#14213D] mt-0.5">{player3Score} Doğru</div>
+                    <div className="text-[11px] text-slate-500 font-bold">{player3Mistakes} Hata</div>
                   </div>
                 </>
               )}
@@ -1100,7 +1094,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
               <div className="flex items-center justify-center gap-3">
                 <button
                   onClick={handleRestart}
-                  className="flex-1 py-3 px-4 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black rounded-xl shadow-lg border border-amber-300 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 px-4 bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <RotateCcw size={18} />
                   <span>Tekrar Oyna</span>
@@ -1110,7 +1104,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                     if (onGoHome) onGoHome();
                     else onClose();
                   }}
-                  className="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                  className="py-3 px-5 bg-slate-100 hover:bg-slate-200 text-[#14213D] font-bold rounded-xl border border-slate-300 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
                 >
                   <Home size={18} />
                   <span>Ana Sayfa</span>
@@ -1118,11 +1112,11 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
               </div>
 
               {(onPrevActivity || onNextActivity) && (
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#BFDBFE]">
                   {onPrevActivity && (
                     <button
                       onClick={onPrevActivity}
-                      className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="flex-1 py-2 px-3 bg-[#EFF6FF] hover:bg-blue-100 text-xs text-[#1D4ED8] font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <SkipBack size={14} />
                       <span>Önceki Etkinlik</span>
@@ -1131,7 +1125,7 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
                   {onNextActivity && (
                     <button
                       onClick={onNextActivity}
-                      className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="flex-1 py-2 px-3 bg-[#EFF6FF] hover:bg-blue-100 text-xs text-[#1D4ED8] font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <span>Sonraki Etkinlik</span>
                       <SkipForward size={14} />

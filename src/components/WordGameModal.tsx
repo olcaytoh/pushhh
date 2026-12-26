@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { 
   Sparkles, RotateCcw, ArrowLeft, Trophy, Flame, 
   HelpCircle, Swords, Zap, CheckCircle2, XCircle, Heart, Star, Clock, Users, User
@@ -11,6 +11,7 @@ import { StudentAvatarDock } from './StudentAvatarDock';
 import { AutoFitOptionContent } from './AutoFitOptionContent';
 import { ActivityQuestionFrame } from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 interface WordGameModalProps {
   gameType: 'zit_anlam' | 'es_anlam' | 'ingilizce';
@@ -103,21 +104,46 @@ const PLAYER_THEMES = [
   }
 ];
 
-function generateWordQuestion(data: WordPair[], excludeWord?: string) {
-  const pool = data.filter(d => d.word !== excludeWord);
-  const selected = pool[Math.floor(Math.random() * pool.length)] || data[0];
+function shuffleItems<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-  const wrongOptions = data
-    .filter(d => d.word !== selected.word && d.match !== selected.match)
-    .map(d => d.match)
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 3);
+function buildWordQuestionFromPair(
+  selected: WordPair,
+  data: WordPair[],
+  allowReverse: boolean
+) {
+  const reverse = allowReverse && Math.random() < 0.45;
+  const promptWord = reverse ? selected.match : selected.word;
+  const correctWord = reverse ? selected.word : selected.match;
 
-  const allOptions = [selected.match, ...wrongOptions].sort(() => Math.random() - 0.5);
+  // Build unique distractors avoiding both sides of the pair
+  const candidatePool = shuffleItems(
+    data
+      .filter((d) => d.word !== selected.word && d.match !== selected.match)
+      .map((d) => (reverse ? d.word : d.match))
+  );
+  const wrongOptions: string[] = [];
+  const seen = new Set<string>([correctWord.toLocaleLowerCase('tr-TR'), promptWord.toLocaleLowerCase('tr-TR')]);
+  for (const cand of candidatePool) {
+    const key = cand.toLocaleLowerCase('tr-TR');
+    if (!seen.has(key)) {
+      seen.add(key);
+      wrongOptions.push(cand);
+      if (wrongOptions.length === 3) break;
+    }
+  }
+
+  const allOptions = shuffleItems([correctWord, ...wrongOptions]);
 
   return {
-    word: selected.word,
-    correct: selected.match,
+    word: promptWord,
+    correct: correctWord,
     options: allOptions,
     emoji: selected.emoji
   };
@@ -178,15 +204,15 @@ const getWinnerVideoConfig = (winnerIdx: number | null) => {
   };
 };
 
-/** Soru kutusu içeriği: etiket + büyük kelime kapsülü (tüm modlarda aynı, kutuya göre ölçeklenir) */
+/** Soru kutusu içeriği: etiket + büyük kelime kapsülü (göz yormayan açık sınıf tahtası uyumlu) */
 const WordQuestionContent: React.FC<{ label: string; word: string; emoji?: string }> = ({ label, word, emoji }) => (
-  <>
-    <span className="block text-[0.4em] font-black text-amber-300 uppercase tracking-widest mb-[0.25em]">{label}</span>
-    <div className="inline-flex items-center justify-center gap-[0.35em] max-w-full px-[0.6em] py-[0.2em] rounded-[0.5em] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 shadow-lg [text-shadow:none] drop-shadow-none">
-      {emoji && <span className="text-[0.9em] leading-none">{emoji}</span>}
+  <div className="font-reading flex flex-col items-center justify-center">
+    <span className="block text-[0.42em] font-extrabold text-sky-800 uppercase tracking-wider mb-[0.3em]">{label}</span>
+    <div className="inline-flex items-center justify-center gap-[0.35em] max-w-full px-[0.65em] py-[0.22em] rounded-[0.48em] bg-gradient-to-b from-amber-300 via-amber-400 to-amber-400 border-2 border-amber-500/70 text-slate-950 shadow-[0_6px_18px_rgba(245,158,11,0.28)]">
+      {emoji && <span className="text-[0.88em] leading-none">{emoji}</span>}
       <span className="font-black tracking-wide uppercase leading-tight break-words text-center">{word}</span>
     </div>
-  </>
+  </div>
 );
 
 export const WordGameModal: React.FC<WordGameModalProps> = ({
@@ -245,6 +271,28 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
     }
     return baseData;
   }, [baseData, isIng, englishGrade]);
+
+  // Tekrarsız karıştırılmış kelime destesi (her oyuncu / oturum için aynı kelimeler üst üste çıkmaz)
+  const deckMapRef = useRef<Record<string, WordPair[]>>({});
+  useEffect(() => {
+    deckMapRef.current = {};
+  }, [rawData, gameType]);
+
+  const drawNextQuestion = useCallback(
+    (deckKey: string, data: WordPair[], excludeWord?: string) => {
+      let deck = deckMapRef.current[deckKey];
+      if (!deck || deck.length === 0) {
+        deck = shuffleItems(data);
+        if (excludeWord && deck.length > 1 && (deck[0].word === excludeWord || deck[0].match === excludeWord)) {
+          deck.push(deck.shift()!);
+        }
+      }
+      const nextPair = deck.shift() || data[0];
+      deckMapRef.current[deckKey] = deck;
+      return buildWordQuestionFromPair(nextPair, data, !isIng);
+    },
+    [isIng]
+  );
 
   // Derive initial activeMode from playerCountMode
   const initialMode: GameMode = playerCountMode === 1 ? 'quiz1' : playerCountMode === 3 ? 'duel3' : 'duel2';
@@ -419,8 +467,8 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
     setQuizFeedback('none');
     setIsQuizGameOver(false);
     setQuizTimeLeft(100);
-    setQuizQuestion(generateWordQuestion(rawData));
-  }, [rawData]);
+    setQuizQuestion(drawNextQuestion('quiz1', rawData));
+  }, [rawData, drawNextQuestion]);
 
   useEffect(() => {
     if (activeMode === 'quiz1') {
@@ -483,7 +531,7 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
       }
 
       setTimeout(() => {
-        setQuizQuestion(generateWordQuestion(rawData, quizQuestion.word));
+        setQuizQuestion(drawNextQuestion('quiz1', rawData, quizQuestion.word));
         setQuizSelectedOption(null);
         setQuizFeedback('none');
       }, 700);
@@ -501,7 +549,7 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
         }, 800);
       } else {
         setTimeout(() => {
-          setQuizQuestion(generateWordQuestion(rawData, quizQuestion.word));
+          setQuizQuestion(drawNextQuestion('quiz1', rawData, quizQuestion.word));
           setQuizSelectedOption(null);
           setQuizFeedback('none');
         }, 1000);
@@ -523,14 +571,14 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
         colorTheme: PLAYER_THEMES[i],
         score: 0,
         lives: 3,
-        currentQuestion: generateWordQuestion(data),
+        currentQuestion: drawNextQuestion(`duel-${i}`, data),
         selectedOption: null,
         feedback: 'none',
         isEliminated: false
       });
     }
     return initialized;
-  }, []);
+  }, [drawNextQuestion]);
 
   const [duelPlayers, setDuelPlayers] = useState<DuelPlayer[]>(() =>
     createInitialPlayers(playerCountMode === 3 ? 3 : 2, rawData)
@@ -596,7 +644,7 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
               const updated = [...curr];
               updated[pIdx] = {
                 ...currentP,
-                currentQuestion: generateWordQuestion(rawData, currentP.currentQuestion?.word),
+                currentQuestion: drawNextQuestion(`duel-${pIdx}`, rawData, currentP.currentQuestion?.word),
                 selectedOption: null,
                 feedback: 'none'
               };
@@ -663,7 +711,7 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
               const updated = [...curr];
               updated[pIdx] = {
                 ...currentP,
-                currentQuestion: generateWordQuestion(rawData, currentP.currentQuestion?.word),
+                currentQuestion: drawNextQuestion(`duel-${pIdx}`, rawData, currentP.currentQuestion?.word),
                 selectedOption: null,
                 feedback: 'none'
               };
@@ -696,45 +744,7 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
   const renderDuelPlayerCard = (p: DuelPlayer | undefined, pIdx: number) => {
     if (!p) return null;
 
-    const groupTheme = pIdx === 0 
-      ? {
-          accentColor: "blue",
-          badgeBg: "from-blue-700 via-indigo-800 to-blue-950",
-          badgeBorder: "border-blue-400",
-          containerBorder: "border-blue-500/50 shadow-[0_8px_32px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)]",
-          headerAccentBorder: "border-l-4 border-l-blue-400",
-          headerTitleColor: "text-blue-200",
-          avatarBorder: "border-2 border-blue-400",
-          avatarBg: "bg-[#080e1d] text-blue-300",
-          buttonDefault: "bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] active:from-[#0e1726] active:to-[#090f1a] text-blue-50/95 border-2 border-blue-500/35 hover:border-blue-400/70 shadow-md active:shadow-xs",
-          buttonGlare: "from-blue-300/10 to-transparent",
-        }
-      : pIdx === 1
-      ? {
-          accentColor: "rose",
-          badgeBg: "from-rose-700 via-pink-800 to-rose-950",
-          badgeBorder: "border-rose-400",
-          containerBorder: "border-rose-500/50 shadow-[0_8px_32px_rgba(0,0,0,0.85),0_0_16px_rgba(244,63,94,0.15)]",
-          headerAccentBorder: "border-l-4 border-l-rose-400",
-          headerTitleColor: "text-rose-200",
-          avatarBorder: "border-2 border-rose-400",
-          avatarBg: "bg-[#080e1d] text-rose-300",
-          buttonDefault: "bg-gradient-to-b from-[#2e1925] via-[#24131d] to-[#180b13] hover:from-[#3a2030] hover:via-[#2c1724] hover:to-[#1d0e17] active:from-[#190c14] active:to-[#10070c] text-rose-50/95 border-2 border-rose-500/35 hover:border-rose-400/70 shadow-md active:shadow-xs",
-          buttonGlare: "from-rose-300/10 to-transparent",
-        }
-      : {
-          accentColor: "emerald",
-          badgeBg: "from-emerald-700 via-teal-800 to-emerald-950",
-          badgeBorder: "border-emerald-400",
-          containerBorder: "border-emerald-500/50 shadow-[0_8px_32px_rgba(0,0,0,0.85),0_0_16px_rgba(16,185,129,0.15)]",
-          headerAccentBorder: "border-l-4 border-l-emerald-400",
-          headerTitleColor: "text-emerald-200",
-          avatarBorder: "border-2 border-emerald-400",
-          avatarBg: "bg-[#080e1d] text-emerald-300",
-          buttonDefault: "bg-gradient-to-b from-[#142821] via-[#0f201a] to-[#091511] hover:from-[#1a332a] hover:via-[#142921] hover:to-[#0c1c16] active:from-[#0a1612] active:to-[#050c0a] text-emerald-50/95 border-2 border-emerald-500/35 hover:border-emerald-400/70 shadow-md active:shadow-xs",
-          buttonGlare: "from-emerald-300/10 to-transparent",
-        };
-
+    const cleanTheme = getCleanArithmeticTheme(pIdx);
     const isWinnerGroup = trackVictoryVideoActive && duelWinnerIndex === pIdx;
     const isOtherGroup = trackVictoryVideoActive && duelWinnerIndex !== null && duelWinnerIndex !== pIdx;
     const winCfg = getWinnerVideoConfig(duelWinnerIndex);
@@ -807,27 +817,22 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
       return (
         <div
           key={p.id}
-          className={`relative flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl border-2 border-slate-700 bg-[#0a0f1d] opacity-65 shadow-xl overflow-hidden min-h-0 z-10 transition-all w-full max-w-none mx-auto h-full`}
+          className={`relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} opacity-85 shadow-md overflow-hidden min-h-0 z-10 transition-all w-full max-w-none mx-auto h-full`}
         >
-          <div className="flex items-center justify-between z-10 shrink-0 w-full mb-1">
-            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${groupTheme.badgeBg} border-2 ${groupTheme.badgeBorder} text-white font-black text-xs sm:text-sm flex items-center justify-center shrink-0`}>
-              {pIdx + 1}
-            </div>
-            <div className="flex-1 ml-1.5 sm:ml-2 bg-slate-900 border border-slate-700 rounded-xl px-2 sm:px-2.5 py-1 flex items-center justify-between">
-              <span className="font-black text-[11px] sm:text-xs text-slate-400 uppercase tracking-wide truncate">
-                {pIdx + 1}. GRUP
-              </span>
-              <span className="bg-white/10 text-white font-black text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-lg">
-                {p.score} / {duelTargetScore}
-              </span>
-            </div>
+          <div className={`flex items-center justify-between px-3 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0`}>
+            <span className={`font-black text-xs sm:text-sm ${cleanTheme.headerText} uppercase tracking-wide truncate`}>
+              {pIdx + 1}. GRUP
+            </span>
+            <span className="bg-slate-100 text-slate-800 font-black text-xs px-2 py-0.5 rounded-lg">
+              {p.score} / {duelTargetScore}
+            </span>
           </div>
-          <div className="relative flex-1 rounded-2xl sm:rounded-3xl bg-[#0f172a] border border-white/20 flex flex-col items-center justify-center text-center p-3 my-0.5 min-h-0 w-full">
-            <div className="text-2xl sm:text-3xl mb-1 filter drop-shadow">🏁</div>
-            <div className="text-xs sm:text-sm font-black text-slate-200 uppercase tracking-wide">
+          <div className="relative flex-1 flex flex-col items-center justify-center text-center p-3 min-h-0 w-full">
+            <div className="text-2xl sm:text-3xl mb-1">🏁</div>
+            <div className="text-xs sm:text-sm font-black text-[#14213D] uppercase tracking-wide">
               YARIŞMA TAMAMLANDI
             </div>
-            <div className="text-[11px] text-amber-300 font-bold mt-0.5">
+            <div className="text-xs text-[#1D4ED8] font-bold mt-0.5">
               Final Skoru: {p.score} / {duelTargetScore}
             </div>
           </div>
@@ -842,87 +847,82 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
     return (
       <div
         key={p.id}
-        className={`relative flex-1 flex flex-col justify-between p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl border-2 ${groupTheme.containerBorder} bg-[#0b1328] shadow-2xl overflow-hidden min-h-0 z-10 transition-all w-full max-w-none mx-auto h-full`}
+        className={`relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 z-10 transition-all w-full max-w-none mx-auto h-full`}
       >
-        {/* PLAYER HEADER BAR */}
-        <div className="flex items-center justify-between z-10 shrink-0 w-full mb-1 h-8 sm:h-9">
-          {/* LEFT: CIRCLE BADGE OR AVATAR */}
-          {assignedPlayerStudent ? (
-            <div 
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${assignedPlayerStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs`}
-              title={`Aktif Öğrenci: ${assignedPlayerStudent.name}`}
-            >
-              {assignedPlayerStudent.avatar}
-            </div>
-          ) : (
-            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${groupTheme.avatarBg} ${groupTheme.avatarBorder} font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs`}>
-              {pIdx + 1}
-            </div>
-          )}
-
-          {/* CONNECTED SOLID CAPSULE FOR GROUP NAME & SCORE */}
-          <div className={`flex-1 h-full ml-1.5 sm:ml-2 bg-[#0e172a] border border-slate-700/80 ${groupTheme.headerAccentBorder} rounded-xl px-2 sm:px-2.5 flex items-center justify-between shadow-xs gap-1 sm:gap-1.5`}>
-            <span className={`font-black text-xs ${groupTheme.headerTitleColor} uppercase tracking-wide truncate`}>
-              {assignedPlayerStudent ? `${assignedPlayerStudent.name} (${p.avatar})` : `${pIdx + 1}. GRUP (${p.avatar})`}
-            </span>
-
-            {/* RIGHT: SCORE & HEARTS */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                {p.score} / {duelTargetScore}
+        {/* BEYAZ ÜST ŞERİT (Zihinden Toplama standardı) */}
+        <div className={`flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 gap-1.5`}>
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            {assignedPlayerStudent ? (
+              <span className="text-base sm:text-lg leading-none shrink-0" title={`Aktif Öğrenci: ${assignedPlayerStudent.name}`}>
+                {assignedPlayerStudent.avatar}
               </span>
-              <div className="flex items-center gap-1 px-0.5">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <span key={i} className={`text-xs sm:text-sm transition-all ${i < p.lives ? 'text-rose-500 scale-100' : 'text-slate-600 opacity-30 grayscale'}`}>
-                    ❤️
-                  </span>
-                ))}
-              </div>
+            ) : (
+              <User size={16} className={`${cleanTheme.headerText} shrink-0`} />
+            )}
+            <span className={`font-black text-xs sm:text-sm ${cleanTheme.headerText} truncate`}>
+              {assignedPlayerStudent ? assignedPlayerStudent.name : `${pIdx + 1}. Öğrenci`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-0.5">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <span key={i} className={`text-xs sm:text-sm transition-all ${i < p.lives ? 'text-rose-500 scale-100' : 'text-slate-300 opacity-40 grayscale'}`}>
+                  ❤️
+                </span>
+              ))}
+            </div>
+            <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2 py-0.5 flex flex-col items-center justify-center min-w-[42px] shadow-xs`}>
+              <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+              <span className={`text-xs sm:text-sm font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                {p.score}/{duelTargetScore}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* SORU KUTUSU (İleri Üçer Sayma ile aynı tasarım) */}
-        {p.isEliminated || p.lives <= 0 ? (
-          <div className="relative flex-1 min-h-0 w-full rounded-2xl sm:rounded-3xl bg-[#080e1d]/90 border-2 border-amber-300/80 flex items-center justify-center overflow-hidden">
-            <div className="relative z-20 flex flex-col items-center justify-center gap-1 p-2">
-              <div className="text-2xl sm:text-3xl animate-bounce">💔</div>
-              <div className="text-xl xs:text-2xl sm:text-3xl font-black text-rose-500 uppercase tracking-widest [text-shadow:0_3px_6px_#000,0_6px_16px_rgba(0,0,0,0.95)] drop-shadow-[0_4px_12px_rgba(225,29,72,0.95)] animate-pulse">
-                ELENDİ!
-              </div>
-              <div className="text-white/90 text-[11px] sm:text-xs font-black [text-shadow:0_2px_4px_#000] drop-shadow-md">
-                Diğer oyuncular yarışıyor...
+        {/* MERKEZ SORU ALANI */}
+        <div className="flex-1 flex items-stretch justify-center p-2 sm:p-3 min-h-0 w-full overflow-hidden">
+          {p.isEliminated || p.lives <= 0 ? (
+            <div className="relative flex-1 min-h-0 w-full rounded-2xl bg-white/80 border border-rose-200 flex items-center justify-center overflow-hidden">
+              <div className="relative z-20 flex flex-col items-center justify-center gap-1 p-2">
+                <div className="text-3xl">💔</div>
+                <div className="text-xl xs:text-2xl sm:text-3xl font-black text-rose-600 uppercase tracking-widest">
+                  ELENDİ!
+                </div>
+                <div className="text-slate-600 text-xs sm:text-sm font-bold">
+                  Diğer oyuncular yarışıyor...
+                </div>
               </div>
             </div>
-          
-          </div>
-        ) : p.currentQuestion ? (
-          <ActivityQuestionFrame mode={activeMode === 'duel3' ? 3 : 2} contentKey={p.currentQuestion.word}>
-            <WordQuestionContent
-              label={isIng ? 'TÜRKÇE ANLAMI:' : isZit ? 'ZIT ANLAMLISI:' : 'EŞ ANLAMLISI:'}
-              word={p.currentQuestion.word || ''}
-              emoji={!isIng ? p.currentQuestion.emoji : undefined}
-            />
-          </ActivityQuestionFrame>
-        ) : (
-          <div className="flex-1 min-h-0" />
-        )}
+          ) : p.currentQuestion ? (
+            <ActivityQuestionFrame mode={activeMode === 'duel3' ? 3 : 2} contentKey={p.currentQuestion.word} theme="light">
+              <WordQuestionContent
+                label={isIng ? 'TÜRKÇE ANLAMI:' : isZit ? 'ZIT ANLAMLISI:' : 'EŞ ANLAMLISI:'}
+                word={p.currentQuestion.word || ''}
+                emoji={!isIng ? p.currentQuestion.emoji : undefined}
+              />
+            </ActivityQuestionFrame>
+          ) : (
+            <div className="flex-1 min-h-0" />
+          )}
+        </div>
 
-        {/* 4 CHOICES GRID UNDER THE QUESTION - EXACTLY MATCHING QUESTION FRAME WIDTH */}
+        {/* ALT ŞIKLAR ŞERİDİ (Beyaz zemin + canlı mavi/turuncu/yeşil butonlar) */}
         {!p.isEliminated && p.lives > 0 && p.currentQuestion && (
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full mx-auto shrink-0 z-10">
+          <div className={`grid grid-cols-2 gap-2 sm:gap-2.5 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2 sm:p-3`}>
             {p.currentQuestion.options.map((opt, oIdx) => {
               const isSelected = p.selectedOption === opt;
               const isCorrectOpt = opt === p.currentQuestion?.correct;
               
-              let btnClass = groupTheme.buttonDefault;
+              let btnClass = cleanTheme.btnDefault;
               if (p.feedback !== 'none') {
                 if (isCorrectOpt) {
-                  btnClass = "ring-4 ring-inset ring-emerald-500/80 border-emerald-400/80 bg-emerald-800 shadow-md text-white";
+                  btnClass = "bg-emerald-500 border-emerald-600 text-white shadow-[0_3px_0_rgba(5,150,105,0.55)] ring-2 ring-emerald-300";
                 } else if (isSelected) {
-                  btnClass = "ring-4 ring-inset ring-rose-600/80 border-rose-400/80 bg-rose-900 shadow-md text-white";
+                  btnClass = "bg-rose-500 border-rose-600 text-white shadow-[0_3px_0_rgba(225,29,72,0.55)] ring-2 ring-rose-300";
                 } else {
-                  btnClass = "opacity-35 border-slate-700/60 bg-slate-900/60 text-slate-400";
+                  btnClass = "opacity-40 border-slate-200 bg-slate-200 text-slate-500 shadow-none";
                 }
               }
 
@@ -931,20 +931,20 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
                   key={oIdx}
                   disabled={p.feedback !== 'none' || p.isEliminated || p.lives <= 0}
                   onClick={() => handleMultiplayerAnswer(pIdx, opt)}
-                  className={`fast-quiz-btn relative w-full ${optHeightClasses} rounded-xl sm:rounded-2xl border-2 transition-colors duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-98 ${btnClass}`}
+                  className={`fast-quiz-btn relative w-full ${optHeightClasses} rounded-xl sm:rounded-2xl border-2 transition-all duration-100 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-[0.98] ${btnClass}`}
                 >
-                  <div className={`absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b ${groupTheme.buttonGlare} pointer-events-none rounded-t-xl sm:rounded-t-2xl`} />
                   <AutoFitOptionContent
                     opt={opt}
                     displayOpt={opt}
                     mode={activeMode === 'duel3' ? 3 : 2}
                     fallbackFontClass={optFontClass}
+                    tone={p.feedback !== 'none' && !isCorrectOpt && !isSelected ? 'light' : 'dark'}
                   />
                   {p.feedback !== 'none' && isCorrectOpt && (
-                    <CheckCircle2 size={18} className="absolute right-2 text-emerald-300 shrink-0 filter drop-shadow-md z-20" />
+                    <CheckCircle2 size={18} className="absolute right-2 text-white shrink-0 z-20" />
                   )}
                   {p.feedback !== 'none' && isSelected && !isCorrectOpt && (
-                    <XCircle size={18} className="absolute right-2 text-rose-300 shrink-0 filter drop-shadow-md z-20" />
+                    <XCircle size={18} className="absolute right-2 text-white shrink-0 z-20" />
                   )}
                 </button>
               );
@@ -964,12 +964,12 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ KELİME OYUNLARI ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
 
-      {/* 2. SUB-HEADER: GRADE SELECTION & CONTROLS (CENTERED ON SCREEN) - REMOVED FOR ZIT ANLAM */}
+      {/* 2. SUB-HEADER: GRADE SELECTION & CONTROLS */}
       {!showCompletionScreen && !isZit && (
-        <div className="relative z-20 px-3 sm:px-12 py-2 sm:py-2.5 bg-slate-950/85 border-b-2 border-amber-400/50 flex items-center justify-center shrink-0 shadow-lg">
+        <div className="relative z-20 px-3 sm:px-12 py-2 bg-white/92 border-b-2 border-sky-200 flex items-center justify-center shrink-0 shadow-sm">
           {isIng ? (
             <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap text-center">
-              <span className="text-[11px] sm:text-xs font-black text-amber-300 mr-0.5 sm:mr-1 uppercase drop-shadow-sm whitespace-nowrap">
+              <span className="text-xs sm:text-sm font-black text-sky-900 mr-0.5 sm:mr-1 uppercase whitespace-nowrap">
                 Sınıf Seç:
               </span>
               {[
@@ -987,26 +987,26 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
                     }
                     playSound('click');
                   }}
-                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-black transition-all cursor-pointer border whitespace-nowrap ${
+                  className={`px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer border whitespace-nowrap ${
                     englishGrade === g.id && activeMode !== 'matching'
-                      ? 'bg-amber-400 text-slate-950 border-white shadow-[0_0_10px_rgba(251,191,36,0.7)] font-black scale-105'
-                      : 'bg-white/15 text-white/90 border-white/20 hover:bg-white/25 hover:text-white'
+                      ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+                      : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-sky-50 hover:text-sky-900'
                   }`}
                 >
                   {g.label}
                 </button>
               ))}
 
-              {/* HAFIZA KARTI BUTONU - 4. Sınıf Butonunun Hemen Yanında */}
+              {/* HAFIZA KARTI BUTONU */}
               <button
                 onClick={() => {
                   setActiveMode('matching');
                   playSound('click');
                 }}
-                className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-black transition-all cursor-pointer border flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer border flex items-center gap-1.5 whitespace-nowrap ${
                   activeMode === 'matching'
-                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 border-white shadow-[0_0_12px_rgba(52,211,153,0.8)] scale-105 font-black'
-                    : 'bg-emerald-800/80 text-emerald-200 border-emerald-500/50 hover:bg-emerald-700/90 hover:text-white'
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                 }`}
               >
                 <span>🧩 Hafıza Kartı</span>
@@ -1019,10 +1019,10 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
                   setActiveMode(playerCountMode === 1 ? 'quiz1' : playerCountMode === 3 ? 'duel3' : 'duel2');
                   playSound('click');
                 }}
-                className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-black transition-all cursor-pointer border whitespace-nowrap ${
+                className={`px-3.5 sm:px-5 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer border whitespace-nowrap ${
                   activeMode !== 'matching'
-                    ? 'bg-amber-400 text-slate-950 border-white shadow-md font-black scale-105'
-                    : 'bg-white/15 text-white/90 border-white/20 hover:bg-white/25'
+                    ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+                    : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-sky-50'
                 }`}
               >
                 <span>🎯 Kelime Kapışması</span>
@@ -1033,10 +1033,10 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
                   setActiveMode('matching');
                   playSound('click');
                 }}
-                className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-black transition-all cursor-pointer border flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3.5 sm:px-5 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer border flex items-center gap-1.5 whitespace-nowrap ${
                   activeMode === 'matching'
-                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 border-white shadow-[0_0_12px_rgba(52,211,153,0.8)] scale-105 font-black'
-                    : 'bg-emerald-800/80 text-emerald-200 border-emerald-500/50 hover:bg-emerald-700/90 hover:text-white'
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                 }`}
               >
                 <span>🧩 Hafıza Kartı</span>
@@ -1179,17 +1179,17 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
             {/* MULTIPLAYER DUEL: 2 & 3 PLAYERS */}
             {(activeMode === 'duel2' || activeMode === 'duel3') && (
               <div className="flex-1 flex flex-col p-1 sm:p-2 md:p-2.5 w-full h-full overflow-hidden min-h-0 relative z-10 w-full max-w-none px-1.5 sm:px-3 md:px-4 mx-auto">
-                {/* COMMON TOP BAR: SLEEK COMPACT GLASS CAPSULES */}
+                {/* COMMON TOP BAR: CLEAN CLASSROOM CAPSULES */}
                 <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 shrink-0 h-8 sm:h-9 w-full">
-                  <span className="h-full px-2.5 sm:px-3 flex items-center bg-[#0e172a] border border-slate-700/80 text-slate-200 font-black text-xs rounded-xl shadow-xs uppercase tracking-wider shrink-0">
+                  <span className="h-full px-3 flex items-center bg-white/95 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm rounded-xl shadow-xs uppercase tracking-wider shrink-0">
                     ⚔️ {activeMode === 'duel2' ? '2' : '3'} OYUNCU DÜELLO
                   </span>
                   <div className="flex-1 min-w-0 text-center px-1 flex items-center justify-center gap-1.5 h-full">
-                    <span className="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-widest drop-shadow-sm">
+                    <span className="text-xs sm:text-sm font-black text-slate-800 bg-white/92 border border-amber-300 px-3 py-1 rounded-xl uppercase tracking-wider shadow-xs">
                       ⚡ HIZLI VE DİKKATLİ OLAN KAZANIR ⚡
                     </span>
                   </div>
-                  <span className="h-full px-2.5 sm:px-3 flex items-center bg-[#0e172a] border border-slate-700/80 text-slate-200 font-black text-xs rounded-xl shadow-xs uppercase tracking-wider shrink-0">
+                  <span className="h-full px-3 flex items-center bg-white/95 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm rounded-xl shadow-xs uppercase tracking-wider shrink-0">
                     🎯 HEDEF: {duelTargetScore} PUAN
                   </span>
                 </div>
@@ -1286,204 +1286,185 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
               </div>
             )}
 
-            {/* 1-PLAYER TEST QUIZ — TAKVİM (GÜNLER-AYLAR) TEK KİŞİLİK TASARIMI & ÖLÇÜLERİ */}
-            {activeMode === 'quiz1' && quizQuestion && (
-              <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-                {/* MERKEZ: SORU ÇERÇEVESİ (ŞIKLARIN GENİŞLİĞİ KADAR, ŞIKLAR ÇERÇEVENİN İÇİNDE) */}
-                <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-                  <div className="flex-1 flex flex-col p-2 sm:p-3 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
-                    {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                    <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                      {/* LEFT: GROUP BADGE & TOPIC */}
-                      <div className="flex items-center gap-1.5 min-w-0 h-full">
-                        {assignedStudent ? (
-                          <div
-                            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${assignedStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
-                            title={`Aktif Öğrenci: ${assignedStudent.name}`}
-                          >
-                            {assignedStudent.avatar}
-                          </div>
-                        ) : (
-                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
-                            1
-                          </div>
-                        )}
-                        <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                          <div className="flex items-center min-w-0">
-                            <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                              {assignedStudent ? assignedStudent.name : '1. GRUP'}
+            {/* 1-PLAYER TEST QUIZ — ZİHİNDEN TOPLAMA STANDART TASARIMI */}
+            {activeMode === 'quiz1' && quizQuestion && (() => {
+              const cleanTheme = getCleanArithmeticTheme(0);
+              return (
+                <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
+                  <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink">
+                    <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+                      {/* BEYAZ ÜST ŞERİT */}
+                      <div className={`flex items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 gap-2`}>
+                        <div className="flex items-center gap-2 min-w-0">
+                          {assignedStudent ? (
+                            <span className="text-lg sm:text-xl leading-none shrink-0" title={`Aktif Öğrenci: ${assignedStudent.name}`}>
+                              {assignedStudent.avatar}
                             </span>
-                            <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                              • {gameTitle}
-                            </span>
-                          </div>
-                          <img
-                            src={isIng ? '/icon_6.webp' : '/icon_5.webp'}
-                            alt="Oyun İkonu"
-                            className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1"
-                          />
-                        </div>
-                      </div>
-
-                      {/* RIGHT: SCORE, TIMER & LIVES */}
-                      <div className="flex items-center gap-1.5 shrink-0 h-full">
-                        {/* 100-Second Countdown Timer Capsule */}
-                        <div className={`h-full border rounded-xl px-2 py-0.5 flex items-center gap-1 font-mono font-black text-xs shrink-0 transition-all ${
-                          quizTimeLeft <= 3 
-                            ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                            : 'bg-[#080e1d] border-slate-700 text-slate-200'
-                        }`}>
-                          <span className="text-xs">⏱️</span>
-                          <span>{quizTimeLeft}s</span>
-                        </div>
-
-                        <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                          <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                            {quizScore} / 10
-                          </span>
-                          {quizStreak >= 2 && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[11px] uppercase tracking-wider hidden sm:inline-block">
-                              🔥 {quizStreak}x
-                            </span>
+                          ) : (
+                            <User size={18} className={`${cleanTheme.headerText} shrink-0`} />
                           )}
-                          <div className="flex items-center gap-1 px-1">
+                          <span className={`font-black text-sm sm:text-base ${cleanTheme.headerText} truncate`}>
+                            {assignedStudent ? assignedStudent.name : '1. Öğrenci'} · {gameTitle}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                          <div className={`px-2.5 py-1 rounded-full flex items-center gap-1 font-mono font-black text-xs sm:text-sm shrink-0 transition-all ${
+                            quizTimeLeft <= 3 
+                              ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse' 
+                              : 'bg-[#1E293B] text-white'
+                          }`}>
+                            <span className="text-xs">⏱️</span>
+                            <span>{quizTimeLeft}s</span>
+                          </div>
+
+                          <div className="flex items-center gap-0.5">
                             {Array.from({ length: 3 }).map((_, i) => (
-                              <span key={i} className={`text-xs sm:text-sm transition-all ${i < quizLives ? 'text-rose-500 scale-100' : 'text-slate-600 opacity-30 grayscale'}`}>
+                              <span key={i} className={`text-sm sm:text-base transition-all ${i < quizLives ? 'text-rose-500 scale-100' : 'text-slate-300 opacity-40 grayscale'}`}>
                                 ❤️
                               </span>
                             ))}
                           </div>
+
+                          <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2.5 py-0.5 flex flex-col items-center justify-center min-w-[46px] shadow-xs`}>
+                            <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                            <span className={`text-sm sm:text-base font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                              {quizScore}/10
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* CENTER: SORU KUTUSU (İleri Üçer Sayma ile aynı tasarım) */}
-                    <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                      <ActivityQuestionFrame mode={1} contentKey={quizQuestion.word}>
-                        <WordQuestionContent
-                          label={isIng ? 'BU KELİMENİN TÜRKÇE KARŞILIĞI:' : `BU KELİMENİN ${gameConcept.toUpperCase()} ANLAMLISI:`}
-                          word={quizQuestion.word || ''}
-                          emoji={!isIng ? quizQuestion.emoji : undefined}
-                        />
-                      </ActivityQuestionFrame>
-                    </div>
+                      {/* MERKEZ SORU ALANI */}
+                      <div className="flex-1 flex items-stretch justify-center p-3 sm:p-5 min-h-0 w-full overflow-hidden">
+                        <ActivityQuestionFrame mode={1} contentKey={quizQuestion.word} theme="light">
+                          <WordQuestionContent
+                            label={isIng ? 'BU KELİMENİN TÜRKÇE KARŞILIĞI:' : `BU KELİMENİN ${gameConcept.toUpperCase()} ANLAMLISI:`}
+                            word={quizQuestion.word || ''}
+                            emoji={!isIng ? quizQuestion.emoji : undefined}
+                          />
+                        </ActivityQuestionFrame>
+                      </div>
 
-                    {/* BOTTOM: ŞIKLAR (ÇERÇEVENİN İÇİNDE, 2x2 GRID) */}
-                    <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full shrink-0 mt-1">
-                      {quizQuestion.options.map((opt, oIdx) => {
-                        const isSelected = quizSelectedOption === opt;
-                        const isCorrect = opt === quizQuestion.correct;
-                        const optFontClass = getWordOptionFontSize(quizQuestion.options, 1);
+                      {/* ALT ŞIKLAR ŞERİDİ (Beyaz zemin + canlı mavi butonlar) */}
+                      <div className={`grid grid-cols-2 gap-2.5 sm:gap-3 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2.5 sm:p-4`}>
+                        {quizQuestion.options.map((opt, oIdx) => {
+                          const isSelected = quizSelectedOption === opt;
+                          const isCorrect = opt === quizQuestion.correct;
+                          const optFontClass = getWordOptionFontSize(quizQuestion.options, 1);
 
-                        let btnClass = "border-2 border-blue-500/35 bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] hover:border-blue-400/70 active:from-[#0e1726] active:to-[#090f1a] text-blue-50 shadow-md active:shadow-xs";
-                        if (quizFeedback !== 'none') {
-                          if (isCorrect) {
-                            btnClass = "ring-4 ring-inset ring-emerald-500/80 border-emerald-400/80 bg-emerald-800 shadow-md text-white";
-                          } else if (isSelected) {
-                            btnClass = "ring-4 ring-inset ring-rose-600/80 border-rose-400/80 bg-rose-900 shadow-md text-white";
-                          } else {
-                            btnClass = "opacity-35 border-slate-700/60 bg-slate-900/60 text-slate-400";
+                          let btnClass = cleanTheme.btnDefault;
+                          if (quizFeedback !== 'none') {
+                            if (isCorrect) {
+                              btnClass = "bg-emerald-500 border-emerald-600 text-white shadow-[0_3px_0_rgba(5,150,105,0.55)] ring-2 ring-emerald-300";
+                            } else if (isSelected) {
+                              btnClass = "bg-rose-500 border-rose-600 text-white shadow-[0_3px_0_rgba(225,29,72,0.55)] ring-2 ring-rose-300";
+                            } else {
+                              btnClass = "opacity-40 border-slate-200 bg-slate-200 text-slate-500 shadow-none";
+                            }
                           }
-                        }
 
-                        return (
-                          <button
-                            key={oIdx}
-                            disabled={quizFeedback !== 'none'}
-                            onClick={() => handleQuizAnswer(opt)}
-                            className={`fast-quiz-btn relative w-full py-1.5 sm:py-2 px-1.5 sm:px-3 min-h-[38px] sm:min-h-[44px] md:min-h-[50px] sm:max-h-[58px] rounded-2xl border-2 transition-colors duration-75 flex items-center justify-center text-center cursor-pointer uppercase tracking-wider overflow-hidden active:scale-98 ${btnClass}`}
-                          >
-                            {/* Subtle top glare in button */}
-                            <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-blue-300/10 to-transparent pointer-events-none rounded-t-2xl" />
-                            <AutoFitOptionContent
-                              opt={opt}
-                              displayOpt={opt}
-                              mode={1}
-                              fallbackFontClass={optFontClass}
-                            />
-                            {quizFeedback !== 'none' && isCorrect && (
-                              <CheckCircle2 size={18} className="absolute right-2.5 text-emerald-300 shrink-0 filter drop-shadow-md z-20" />
-                            )}
-                            {quizFeedback !== 'none' && isSelected && !isCorrect && (
-                              <XCircle size={18} className="absolute right-2.5 text-rose-300 shrink-0 filter drop-shadow-md z-20" />
-                            )}
-                          </button>
-                        );
-                      })}
+                          return (
+                            <button
+                              key={oIdx}
+                              disabled={quizFeedback !== 'none'}
+                              onClick={() => handleQuizAnswer(opt)}
+                              className={`fast-quiz-btn relative w-full py-2.5 sm:py-3 px-2 sm:px-4 min-h-[54px] sm:min-h-[64px] md:min-h-[72px] rounded-xl sm:rounded-2xl border-2 transition-all duration-100 flex items-center justify-center text-center cursor-pointer uppercase tracking-wide overflow-hidden active:scale-[0.98] ${btnClass}`}
+                            >
+                              <AutoFitOptionContent
+                                opt={opt}
+                                displayOpt={opt}
+                                mode={1}
+                                fallbackFontClass={optFontClass}
+                                isLarge={true}
+                                tone={quizFeedback !== 'none' && !isCorrect && !isSelected ? 'light' : 'dark'}
+                              />
+                              {quizFeedback !== 'none' && isCorrect && (
+                                <CheckCircle2 size={20} className="absolute right-3 text-white shrink-0 z-20" />
+                              )}
+                              {quizFeedback !== 'none' && isSelected && !isCorrect && (
+                                <XCircle size={20} className="absolute right-3 text-white shrink-0 z-20" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* MATCHING / MEMORY CARDS */}
             {activeMode === 'matching' && (
-              <div className="flex-1 flex flex-col items-center justify-between w-full max-w-5xl lg:max-w-6xl mx-auto py-1 px-2 sm:px-4">
-                {/* STATS */}
-                <div className="flex items-center justify-between w-full px-3 py-1.5 rounded-2xl bg-black/50 border border-amber-400/40 text-white shrink-0 mb-2">
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black">
-                    <Sparkles size={16} className="text-amber-400" />
-                    <span>Eşleşen: {matchedPairsCount} / {matchDifficulty}</span>
+              <div className="flex-1 flex flex-col items-center justify-between w-full max-w-5xl lg:max-w-6xl mx-auto py-1 px-2 sm:px-4 min-h-0">
+                <div className="flex-1 w-full flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] border-[#3B82F6] bg-[#F3F8FF] shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0">
+                  {/* STATS */}
+                  <div className="flex items-center justify-between w-full px-4 py-2 bg-white border-b-2 border-[#93C5FD] text-[#14213D] shrink-0">
+                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#1D4ED8]">
+                      <Sparkles size={16} className="text-[#1A73F8]" />
+                      <span>Eşleşen: {matchedPairsCount} / {matchDifficulty}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-slate-700">
+                      <RotateCcw size={16} className="text-[#1A73F8]" />
+                      <span>Hamle: {matchMoves}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full bg-[#1E293B] text-white">
+                      <Clock size={14} />
+                      <span>{matchTimer}s</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black">
-                    <RotateCcw size={16} className="text-cyan-400" />
-                    <span>Hamle: {matchMoves}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black">
-                    <Clock size={16} className="text-emerald-400" />
-                    <span>Süre: {matchTimer}s</span>
-                  </div>
-                </div>
 
-                {/* 4x4 or 3x4 CARDS GRID */}
-                <div className={`flex-1 grid ${isIng ? 'grid-cols-4 grid-rows-4' : 'grid-cols-3 sm:grid-cols-4'} gap-2 sm:gap-3 w-full min-h-0 items-center justify-center`}>
-                  {cards.map(card => {
-                    const isFlipped = card.isFlipped || card.isMatched;
-                    return (
-                      <div
-                        key={card.id}
-                        onClick={() => handleCardClick(card.id)}
-                        className={`relative ${isIng ? 'aspect-square sm:aspect-[4/3] min-h-[56px] sm:min-h-[72px] md:min-h-[82px]' : 'aspect-[4/3] min-h-[60px] sm:min-h-[76px]'} rounded-xl sm:rounded-2xl border-2 sm:border-3 transition-all transform cursor-pointer flex flex-col items-center justify-center p-1.5 sm:p-2 text-center shadow-lg ${
-                          card.isMatched
-                            ? 'bg-emerald-600/90 border-emerald-300 text-white opacity-85 scale-95'
-                            : isFlipped
-                            ? 'bg-gradient-to-br from-amber-400 via-yellow-300 to-amber-500 border-white text-slate-950 scale-102 shadow-amber-400/50'
-                            : 'bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 border-indigo-400/60 hover:border-amber-300 hover:scale-102 text-white'
-                        }`}
-                      >
-                        {isFlipped ? (
-                          <div className="flex flex-col items-center justify-center gap-0.5 max-w-full px-1 overflow-hidden">
-                            {!isIng && card.emoji && (
-                              <span className="text-sm sm:text-base md:text-lg shrink-0 filter drop-shadow-sm">
-                                {card.emoji}
-                              </span>
-                            )}
-                            {(() => {
-                              const t = card.text || '';
-                              const len = t.length;
-                              const fontClass = len <= 6 
-                                ? 'text-xs sm:text-sm md:text-base' 
-                                : len <= 10 
-                                ? 'text-[11px] sm:text-xs md:text-sm' 
-                                : 'text-[10px] sm:text-[11px] md:text-xs';
-                              return (
-                                <span className={`font-black ${fontClass} uppercase tracking-wide leading-tight text-center break-words max-w-full`}>
-                                  {t}
+                  {/* 4x4 or 3x4 CARDS GRID */}
+                  <div className={`flex-1 grid ${isIng ? 'grid-cols-4 grid-rows-4' : 'grid-cols-3 sm:grid-cols-4'} gap-2 sm:gap-3 w-full min-h-0 items-center justify-center p-3 sm:p-4`}>
+                    {cards.map(card => {
+                      const isFlipped = card.isFlipped || card.isMatched;
+                      return (
+                        <div
+                          key={card.id}
+                          onClick={() => handleCardClick(card.id)}
+                          className={`relative ${isIng ? 'aspect-square sm:aspect-[4/3] min-h-[56px] sm:min-h-[72px] md:min-h-[82px]' : 'aspect-[4/3] min-h-[60px] sm:min-h-[76px]'} rounded-xl sm:rounded-2xl border-2 transition-all transform cursor-pointer flex flex-col items-center justify-center p-1.5 sm:p-2 text-center ${
+                            card.isMatched
+                              ? 'bg-emerald-500 border-emerald-600 text-white opacity-90 scale-95 shadow-sm'
+                              : isFlipped
+                              ? 'bg-white border-[#3B82F6] text-[#14213D] scale-102 shadow-md'
+                              : 'bg-[#1A73F8] hover:bg-[#155FE0] border-transparent text-white shadow-[0_3px_0_rgba(29,78,216,0.55)] hover:scale-102'
+                          }`}
+                        >
+                          {isFlipped ? (
+                            <div className="flex flex-col items-center justify-center gap-0.5 max-w-full px-1 overflow-hidden">
+                              {!isIng && card.emoji && (
+                                <span className="text-sm sm:text-base md:text-lg shrink-0">
+                                  {card.emoji}
                                 </span>
-                              );
-                            })()}
-                          </div>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center">
-                            <span className="text-xl sm:text-2xl md:text-3xl filter drop-shadow-md">❓</span>
-                            <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-indigo-200/70 uppercase mt-0.5">
-                              KART
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                              )}
+                              {(() => {
+                                const t = card.text || '';
+                                const len = t.length;
+                                const fontClass = len <= 6 
+                                  ? 'text-xs sm:text-sm md:text-base' 
+                                  : len <= 10 
+                                  ? 'text-[11px] sm:text-xs md:text-sm' 
+                                  : 'text-[10px] sm:text-[11px] md:text-xs';
+                                return (
+                                  <span className={`font-black ${fontClass} uppercase tracking-wide leading-tight text-center break-words max-w-full`}>
+                                    {t}
+                                  </span>
+                                );
+                              })()}
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center">
+                              <span className="text-xl sm:text-2xl md:text-3xl">❓</span>
+                              <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-white/85 uppercase mt-0.5">
+                                KART
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}

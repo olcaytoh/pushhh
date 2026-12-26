@@ -465,54 +465,54 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
     <>
       {/* 100 Saniye Süre */}
       <div
-        className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border font-black text-xs sm:text-sm tracking-wider shadow-sm transition-all ${
+        className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border font-black text-xs sm:text-sm tracking-wider shadow-xs transition-all ${
           timeLeft <= 15
-            ? 'bg-rose-950/90 border-rose-500 text-rose-300 animate-pulse'
-            : 'bg-slate-800/90 border-slate-600 text-amber-300'
+            ? 'bg-rose-600 border-rose-500 text-white animate-pulse'
+            : 'bg-[#1E293B] border-[#1E293B] text-white'
         }`}
       >
-        <Clock size={13} className={timeLeft <= 15 ? 'text-rose-400' : 'text-amber-400'} />
+        <Clock size={13} className={timeLeft <= 15 ? 'text-rose-100' : 'text-sky-300'} />
         <span>{timeLeft}s</span>
       </div>
 
       {/* 1. Oyuncu Hata Görselleri (Canlar) */}
       <div
-        className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded-xl bg-red-950/80 border border-red-500/50 shadow-xs"
+        className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded-xl bg-white/95 border border-[#3B82F6] shadow-xs"
         title="1. Oyuncu Kalan Can (3 hata yapan yanar)"
       >
-        <span className="text-[10px] sm:text-xs font-black text-red-300 mr-0.5">1.O:</span>
+        <span className="text-[10px] sm:text-xs font-black text-[#1D4ED8] mr-0.5">1.O:</span>
         {[1, 2, 3].map(heartIdx => {
           const isLost = p1Mistakes >= heartIdx;
           return isLost ? (
-            <HeartCrack key={heartIdx} size={14} className="text-rose-300 opacity-40 animate-pulse" />
+            <HeartCrack key={heartIdx} size={14} className="text-slate-300 opacity-60 animate-pulse" />
           ) : (
-            <Heart key={heartIdx} size={14} className="text-rose-400 fill-rose-400 drop-shadow" />
+            <Heart key={heartIdx} size={14} className="text-rose-500 fill-rose-500" />
           );
         })}
       </div>
 
       {/* 2. Oyuncu Hata Görselleri (Canlar) */}
       <div
-        className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded-xl bg-blue-950/80 border border-blue-500/50 shadow-xs"
+        className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded-xl bg-white/95 border border-[#F97316] shadow-xs"
         title="2. Oyuncu Kalan Can (3 hata yapan yanar)"
       >
-        <span className="text-[10px] sm:text-xs font-black text-blue-300 mr-0.5">2.O:</span>
+        <span className="text-[10px] sm:text-xs font-black text-[#C2410C] mr-0.5">2.O:</span>
         {[1, 2, 3].map(heartIdx => {
           const isLost = p2Mistakes >= heartIdx;
           return isLost ? (
-            <HeartCrack key={heartIdx} size={14} className="text-rose-300 opacity-40 animate-pulse" />
+            <HeartCrack key={heartIdx} size={14} className="text-slate-300 opacity-60 animate-pulse" />
           ) : (
-            <Heart key={heartIdx} size={14} className="text-blue-400 fill-blue-400 drop-shadow" />
+            <Heart key={heartIdx} size={14} className="text-[#FF6B00] fill-[#FF6B00]" />
           );
         })}
       </div>
 
       {/* 2'ler, 3'ler, 4'ler, 5'ler, 6'lar Geçiş Butonları */}
       <div
-        className="flex items-center gap-1 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 p-0.5 sm:p-1 rounded-xl border border-amber-400/80 shadow-[0_0_14px_rgba(245,158,11,0.35)] ml-1 sm:ml-2 shrink-0"
+        className="flex items-center gap-1 bg-white/95 p-0.5 sm:p-1 rounded-xl border border-[#93C5FD] shadow-xs ml-1 sm:ml-2 shrink-0"
         title="Çarpım tablosu adımını seç"
       >
-        <span className="text-[10px] sm:text-xs font-black text-amber-300 uppercase px-1 hidden md:inline tracking-wider">
+        <span className="text-[10px] sm:text-xs font-black text-[#1D4ED8] uppercase px-1 hidden md:inline tracking-wider">
           ÇARPIM:
         </span>
         {stepsList.map(step => {
@@ -524,8 +524,8 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
               onClick={() => handleSelectStep(step)}
               className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                 isActive
-                  ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-slate-950 shadow-md ring-2 ring-white scale-105'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-100 hover:text-white border border-slate-600 hover:border-amber-400'
+                  ? 'bg-[#1A73F8] text-white shadow-xs scale-105'
+                  : 'bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] border border-[#BFDBFE]'
               }`}
               title={`${step}'${step === 6 ? 'lar' : 'ler'} Çarpım Tablosu Balonu`}
             >
@@ -542,7 +542,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             triggerSound('click');
             setupRound(currentStep);
           }}
-          className="p-1 sm:p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-all cursor-pointer active:scale-95 shadow"
+          className="p-1 sm:p-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#EA580C] text-white font-black text-xs transition-all cursor-pointer active:scale-95 shadow-xs"
           title="Yeniden Başlat"
         >
           <RotateCcw size={13} />
@@ -554,7 +554,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
               triggerSound('click');
               onGoHome();
             }}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all cursor-pointer active:scale-95 shadow"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-xs transition-all cursor-pointer active:scale-95 shadow-xs"
             title="Ana Sayfaya Dön"
           >
             <Home size={13} />
@@ -567,7 +567,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             triggerSound('click');
             onClose();
           }}
-          className="p-1 sm:p-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition-all cursor-pointer active:scale-95 shadow"
+          className="p-1 sm:p-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition-all cursor-pointer active:scale-95 shadow-xs"
           title="Kapat"
         >
           <X size={13} />
@@ -579,9 +579,9 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 60px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col bg-[#070d19] text-white select-none overflow-hidden touch-manipulation font-sans"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col bg-sky-100 text-[#14213D] select-none overflow-hidden touch-manipulation font-sans"
     >
-      <ActivityBackground theme="oyun" opacity={0.35} />
+      <ActivityBackground theme="doga" />
 
       {/* SÜRE + CANLAR: başlık çubuğundaki yuvaya taşınır; yuva yoksa oyunun sağ üstünde gösterilir */}
       {statusSlot
@@ -591,20 +591,20 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             {renderStatusControls()}
           </div>
         )}
-      <div className="flex-1 min-h-0 w-full flex flex-row relative overflow-hidden">
-        {/* ----------------- SOL YARI: 1. OYUNCU (KIRMIZI ALAN) ----------------- */}
-        <div className="w-1/2 h-full bg-gradient-to-b from-[#b91c1c]/90 via-[#991b1b]/80 to-[#7f1d1d]/90 flex flex-col items-center justify-between p-1.5 sm:p-2 border-r-2 sm:border-r-4 border-black/40 relative overflow-hidden">
+      <div className="flex-1 min-h-0 w-full flex flex-row gap-2 sm:gap-3 p-2 sm:p-3 relative overflow-hidden">
+        {/* ----------------- SOL YARI: 1. OYUNCU (MAVİ KART) ----------------- */}
+        <div className="w-1/2 h-full bg-[#F3F8FF]/95 border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col items-center justify-between overflow-hidden relative">
           {/* Oyuncu Üst Bilgi Barı */}
-          <div className="w-full flex items-center justify-between gap-1.5 z-20 shrink-0">
-            <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-xl bg-black/40 text-white font-black text-xs sm:text-sm tracking-wide border border-white/20 shadow-xs">
-              {p1Student ? `🔴 ${p1Student.name}` : '🔴 1. Oyuncu'}
+          <div className="w-full px-3 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-1.5 z-20 shrink-0">
+            <span className="font-black text-xs sm:text-sm tracking-wide text-[#1D4ED8] truncate">
+              {p1Student ? `🔵 ${p1Student.name}` : '🔵 1. Oyuncu'}
             </span>
           </div>
 
           {/* SOL OYUN DAİRESİ (BALON ARENASI) */}
-          <div className="relative flex-1 w-full flex items-center justify-center my-auto min-h-0">
+          <div className="relative flex-1 w-full flex items-center justify-center my-auto min-h-0 px-2">
             <div
-              className={`relative w-[92vw] max-w-[min(42vw,56vh)] aspect-square bg-gradient-to-b from-sky-100 to-indigo-100 rounded-full border-[4px] sm:border-[6px] border-slate-900 shadow-[0_10px_40px_rgba(0,0,0,0.5)] overflow-hidden transition-all duration-300 ${
+              className={`relative w-[92vw] max-w-[min(40vw,52vh)] aspect-square bg-gradient-to-b from-sky-100 via-white to-blue-50 rounded-full border-[4px] sm:border-[5px] border-[#3B82F6] shadow-[0_8px_24px_rgba(15,23,42,0.14)] overflow-hidden transition-all duration-300 ${
                 winner === 'p1' ? 'ring-8 ring-amber-400 scale-[1.02]' : ''
               } ${p1Mistakes >= MAX_MISTAKES ? 'grayscale opacity-60' : ''}`}
             >
@@ -695,23 +695,23 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             </div>
           </div>
 
-          {/* KULLANICI KURALI: DAİRENİN HEMEN ALTINDA SADECE DEV "6x2" ÇARPMA SORUSU (%100 BÜYÜTÜLMÜŞ, YAZISIZ VE ÇERÇEVESİZ) */}
-          <div className="w-full max-w-[min(44vw,58vh)] z-20 shrink-0 mt-1 sm:mt-2 mb-1 flex justify-center">
-            <div className="w-full py-1.5 sm:py-2.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 border-2 sm:border-4 border-white shadow-[0_8px_25px_rgba(0,0,0,0.45)] flex items-center justify-center">
+          {/* DAİRENİN HEMEN ALTINDA DEV ÇARPMA SORUSU */}
+          <div className="w-full max-w-[min(44vw,56vh)] z-20 shrink-0 mt-1 sm:mt-2 mb-1 px-2 flex justify-center">
+            <div className="w-full py-1.5 sm:py-2 px-3 rounded-2xl bg-white border-[2.5px] border-[#3B82F6] shadow-md flex items-center justify-center">
               {p1CurrentQuestion && p1Mistakes < MAX_MISTAKES && p1QuestionIdx < 10 ? (
-                <div className="flex items-center justify-center gap-2 sm:gap-4 px-6 sm:px-12 py-1 sm:py-2 rounded-xl bg-slate-950/95 text-white font-black shadow-inner border-2 border-amber-300/70">
-                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-amber-300 tracking-wider drop-shadow-md">
+                <div className="flex items-center justify-center gap-2 sm:gap-4 px-4 sm:px-10 py-1 font-black">
+                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#14213D] tracking-wider">
                     {p1CurrentQuestion.multiplier}
                   </span>
-                  <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-rose-400">
+                  <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#1A73F8]">
                     ×
                   </span>
-                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-cyan-300 tracking-wider drop-shadow-md">
+                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#14213D] tracking-wider">
                     {p1CurrentQuestion.table}
                   </span>
                 </div>
               ) : (
-                <div className="px-5 py-2 rounded-xl bg-slate-950/95 text-amber-300 font-black text-xl sm:text-3xl">
+                <div className="px-5 py-2 text-[#1D4ED8] font-black text-xl sm:text-3xl">
                   {p1Mistakes >= MAX_MISTAKES ? '💥 Elendi' : '🏆 Tamamlandı!'}
                 </div>
               )}
@@ -719,25 +719,25 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
           </div>
 
           {/* Alt Skor */}
-          <div className="w-full flex items-center justify-between text-[11px] sm:text-xs font-bold text-white/80 z-20 shrink-0 px-2 mt-0.5">
+          <div className="w-full flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#1D4ED8] bg-white/90 border-t border-[#BFDBFE] z-20 shrink-0 px-3 py-1.5">
             <span>Patlatılan: {p1PoppedValues.length} / 10</span>
             <span>Kalan Can: {Math.max(0, MAX_MISTAKES - p1Mistakes)}</span>
           </div>
         </div>
 
-        {/* ----------------- SAĞ YARI: 2. OYUNCU (MAVİ ALAN) ----------------- */}
-        <div className="w-1/2 h-full bg-gradient-to-b from-[#1d4ed8]/90 via-[#1e40af]/80 to-[#1e3a8a]/90 flex flex-col items-center justify-between p-1.5 sm:p-2 relative overflow-hidden">
+        {/* ----------------- SAĞ YARI: 2. OYUNCU (TURUNCU KART) ----------------- */}
+        <div className="w-1/2 h-full bg-[#FFF8EE]/95 border-[2.5px] border-[#F97316] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col items-center justify-between overflow-hidden relative">
           {/* Oyuncu Üst Bilgi Barı */}
-          <div className="w-full flex items-center justify-between gap-1.5 z-20 shrink-0">
-            <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-xl bg-black/40 text-white font-black text-xs sm:text-sm tracking-wide border border-white/20 shadow-xs">
-              {p2Student ? `🔵 ${p2Student.name}` : '🔵 2. Oyuncu'}
+          <div className="w-full px-3 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#FDBA74] flex items-center justify-between gap-1.5 z-20 shrink-0">
+            <span className="font-black text-xs sm:text-sm tracking-wide text-[#C2410C] truncate">
+              {p2Student ? `🟠 ${p2Student.name}` : '🟠 2. Oyuncu'}
             </span>
           </div>
 
           {/* SAĞ OYUN DAİRESİ (BALON ARENASI) */}
-          <div className="relative flex-1 w-full flex items-center justify-center my-auto min-h-0">
+          <div className="relative flex-1 w-full flex items-center justify-center my-auto min-h-0 px-2">
             <div
-              className={`relative w-[92vw] max-w-[min(42vw,56vh)] aspect-square bg-gradient-to-b from-sky-100 to-indigo-100 rounded-full border-[4px] sm:border-[6px] border-slate-900 shadow-[0_10px_40px_rgba(0,0,0,0.5)] overflow-hidden transition-all duration-300 ${
+              className={`relative w-[92vw] max-w-[min(40vw,52vh)] aspect-square bg-gradient-to-b from-amber-50 via-white to-orange-50 rounded-full border-[4px] sm:border-[5px] border-[#F97316] shadow-[0_8px_24px_rgba(15,23,42,0.14)] overflow-hidden transition-all duration-300 ${
                 winner === 'p2' ? 'ring-8 ring-amber-400 scale-[1.02]' : ''
               } ${p2Mistakes >= MAX_MISTAKES ? 'grayscale opacity-60' : ''}`}
             >
@@ -828,23 +828,23 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             </div>
           </div>
 
-          {/* KULLANICI KURALI: DAİRENİN HEMEN ALTINDA SADECE DEV "6x2" ÇARPMA SORUSU (%100 BÜYÜTÜLMÜŞ, YAZISIZ VE ÇERÇEVESİZ) */}
-          <div className="w-full max-w-[min(44vw,58vh)] z-20 shrink-0 mt-1 sm:mt-2 mb-1 flex justify-center">
-            <div className="w-full py-1.5 sm:py-2.5 px-3 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-500 border-2 sm:border-4 border-white shadow-[0_8px_25px_rgba(0,0,0,0.45)] flex items-center justify-center">
+          {/* DAİRENİN HEMEN ALTINDA DEV ÇARPMA SORUSU */}
+          <div className="w-full max-w-[min(44vw,56vh)] z-20 shrink-0 mt-1 sm:mt-2 mb-1 px-2 flex justify-center">
+            <div className="w-full py-1.5 sm:py-2 px-3 rounded-2xl bg-white border-[2.5px] border-[#F97316] shadow-md flex items-center justify-center">
               {p2CurrentQuestion && p2Mistakes < MAX_MISTAKES && p2QuestionIdx < 10 ? (
-                <div className="flex items-center justify-center gap-2 sm:gap-4 px-6 sm:px-12 py-1 sm:py-2 rounded-xl bg-slate-950/95 text-white font-black shadow-inner border-2 border-cyan-300/70">
-                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-cyan-300 tracking-wider drop-shadow-md">
+                <div className="flex items-center justify-center gap-2 sm:gap-4 px-4 sm:px-10 py-1 font-black">
+                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#14213D] tracking-wider">
                     {p2CurrentQuestion.multiplier}
                   </span>
-                  <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-rose-400">
+                  <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#FF6B00]">
                     ×
                   </span>
-                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-amber-300 tracking-wider drop-shadow-md">
+                  <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#14213D] tracking-wider">
                     {p2CurrentQuestion.table}
                   </span>
                 </div>
               ) : (
-                <div className="px-5 py-2 rounded-xl bg-slate-950/95 text-cyan-300 font-black text-xl sm:text-3xl">
+                <div className="px-5 py-2 text-[#C2410C] font-black text-xl sm:text-3xl">
                   {p2Mistakes >= MAX_MISTAKES ? '💥 Elendi' : '🏆 Tamamlandı!'}
                 </div>
               )}
@@ -852,7 +852,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
           </div>
 
           {/* Alt Skor */}
-          <div className="w-full flex items-center justify-between text-[11px] sm:text-xs font-bold text-white/80 z-20 shrink-0 px-2 mt-0.5">
+          <div className="w-full flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#C2410C] bg-white/90 border-t border-[#FED7AA] z-20 shrink-0 px-3 py-1.5">
             <span>Patlatılan: {p2PoppedValues.length} / 10</span>
             <span>Kalan Can: {Math.max(0, MAX_MISTAKES - p2Mistakes)}</span>
           </div>
@@ -876,17 +876,17 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
 
       {/* KAZANAN / BİTİŞ MODALI */}
       {winner !== null && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="relative w-full max-w-md bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/80 rounded-3xl p-6 shadow-2xl text-center">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="relative w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] text-[#14213D] rounded-3xl p-6 shadow-[0_18px_48px_rgba(15,23,42,0.28)] text-center">
             {/* Şampiyonluk Rozeti */}
-            <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-4xl shadow-lg border-4 border-white mb-4 animate-bounce">
+            <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center text-4xl shadow-md border-4 border-white mb-4 animate-bounce">
               {winner === 'tie' ? '🤝' : '🏆'}
             </div>
 
             {winner === 'tie' ? (
               <>
-                <h3 className="text-2xl font-black text-amber-300">BERABERE!</h3>
-                <p className="text-sm text-slate-300 mt-2">
+                <h3 className="text-2xl font-black text-[#1D4ED8]">BERABERE!</h3>
+                <p className="text-sm text-slate-600 font-semibold mt-2">
                   {winReason === 'both_burned'
                     ? 'Her iki oyuncu da 3 hata yaparak elendi!'
                     : '100 saniye süre doldu ve skorlar eşit kaldı!'}
@@ -894,10 +894,10 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
               </>
             ) : (
               <>
-                <h3 className="text-2xl font-black text-amber-300 uppercase tracking-wide">
-                  ŞAMPİYON: {winner === 'p1' ? (p1Student?.name || '1. OYUNCU (KIRMIZI)') : (p2Student?.name || '2. OYUNCU (MAVİ)')}
+                <h3 className="text-2xl font-black text-[#1D4ED8] uppercase tracking-wide">
+                  ŞAMPİYON: {winner === 'p1' ? (p1Student?.name || '1. OYUNCU') : (p2Student?.name || '2. OYUNCU')}
                 </h3>
-                <p className="text-sm text-emerald-300 font-bold mt-2">
+                <p className="text-sm text-[#16A34A] font-bold mt-2">
                   {winReason === 'all_popped'
                     ? '10 sorunun tamamını doğru bilerek tüm balonları ilk patlatan oldu!'
                     : 'Rakip 3 hata yaparak elendi, şampiyonluk senin!'}
@@ -906,7 +906,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
                 {winReason === 'all_popped' &&
                   ((winner === 'p1' && p1Mistakes === 0) || (winner === 'p2' && p2Mistakes === 0)) &&
                   finishTimeSeconds !== null && (
-                    <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-emerald-300/50 bg-emerald-500/15 px-4 py-2 text-emerald-200 font-bold">
+                    <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#16A34A] bg-[#F2FDF6] px-4 py-2 text-[#15803D] font-bold">
                       <Clock size={16} />
                       <span>
                         Hatasız bitirme süresi:{' '}
@@ -922,16 +922,16 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
             )}
 
             {/* Skor Özeti */}
-            <div className="grid grid-cols-2 gap-3 my-5 p-3 rounded-2xl bg-black/40 border border-white/10 text-center">
-              <div className="p-2 rounded-xl bg-red-950/40 border border-red-500/30">
-                <div className="text-[11px] font-bold text-red-300">1. Oyuncu</div>
-                <div className="text-xl font-black text-white mt-0.5">{p1PoppedValues.length} / 10</div>
-                <div className="text-[10px] text-red-400 mt-0.5">{p1Mistakes} Hata</div>
+            <div className="grid grid-cols-2 gap-3 my-5 p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE] text-center">
+              <div className="p-2 rounded-xl bg-white border-2 border-[#3B82F6]">
+                <div className="text-[11px] font-bold text-[#1D4ED8]">1. Oyuncu</div>
+                <div className="text-xl font-black text-[#14213D] mt-0.5">{p1PoppedValues.length} / 10</div>
+                <div className="text-[10px] text-rose-600 font-bold mt-0.5">{p1Mistakes} Hata</div>
               </div>
-              <div className="p-2 rounded-xl bg-blue-950/40 border border-blue-500/30">
-                <div className="text-[11px] font-bold text-blue-300">2. Oyuncu</div>
-                <div className="text-xl font-black text-white mt-0.5">{p2PoppedValues.length} / 10</div>
-                <div className="text-[10px] text-blue-400 mt-0.5">{p2Mistakes} Hata</div>
+              <div className="p-2 rounded-xl bg-[#FFF8EE] border-2 border-[#F97316]">
+                <div className="text-[11px] font-bold text-[#C2410C]">2. Oyuncu</div>
+                <div className="text-xl font-black text-[#14213D] mt-0.5">{p2PoppedValues.length} / 10</div>
+                <div className="text-[10px] text-rose-600 font-bold mt-0.5">{p2Mistakes} Hata</div>
               </div>
             </div>
 
@@ -942,7 +942,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
                   triggerSound('click');
                   setupRound();
                 }}
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
+                className="flex-1 py-3 px-4 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-sm tracking-wider uppercase shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
               >
                 <RotateCcw size={16} />
                 <span>Tekrar Oyna</span>
@@ -953,7 +953,7 @@ export const CarpimTablosuBalonGame: React.FC<CarpimTablosuBalonGameProps> = ({
                   triggerSound('click');
                   onClose();
                 }}
-                className="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm tracking-wider uppercase border border-slate-600 shadow cursor-pointer transition-all active:scale-95"
+                className="py-3 px-5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] text-[#14213D] font-bold text-sm tracking-wider uppercase border border-[#93C5FD] shadow-xs cursor-pointer transition-all active:scale-95"
               >
                 Kapat
               </button>

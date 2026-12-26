@@ -52,7 +52,6 @@ import {
   saveClassBehaviorLocal,
   saveLastSelectedClass,
   scheduleClassBehaviorCloudSync,
-  subscribeClassBehaviorFromCloud,
 } from '../utils/classBehaviorStore';
 import { AVATAR_OPTIONS } from '../utils/studentStore';
 
@@ -244,16 +243,14 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     const loaded = loadClassBehaviorLocal(currentUser?.uid);
     setBehaviorState(loaded);
 
-    let unsubscribeCloud: (() => void) | null = null;
+    // Kota optimizasyonu: Sürekli canlı onSnapshot yerine açılışta en fazla 3 dakikada bir tek okuma yapılır.
+    // Manuel "Buluttan Yenile" butonu istendiğinde anında sunucudan çeker.
     if (currentUser?.uid) {
       void loadClassBehaviorFromCloud(currentUser.uid, currentUser.email, {
-        forceServer: true,
-        clearQuotaLock: true,
+        forceServer: false,
+        clearQuotaLock: false,
       }).then((remote) => {
         if (active && remote) setBehaviorState(remote);
-      });
-      unsubscribeCloud = subscribeClassBehaviorFromCloud(currentUser.uid, (remote) => {
-        if (active) setBehaviorState(remote);
       });
     }
     // Artı ve eksi seslerini anında çalması için önceden yükle
@@ -266,7 +263,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
     return () => {
       active = false;
-      if (unsubscribeCloud) unsubscribeCloud();
+      // Modal kapanırken bekleyen tüm puan değişikliklerini tek seferde buluta yaz
       flushPendingClassBehaviorCloudSync();
     };
   }, [isOpen, currentUser?.uid, currentUser?.email]);
@@ -637,7 +634,8 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       events: [...behaviorState.events, ...newEvents],
       updatedAt: nowIso,
     };
-    persistState(nextState, true);
+    // Kota tasarrufu: Yerelde anında kaydedilir, buluta 10 sn içinde tek paket halinde (veya pencere kapanınca) yazılır
+    persistState(nextState, false);
 
     const soundUrl = skill.points > 0 ? ARTI_SOUND_URL : EKSI_SOUND_URL;
     if (playMp3) {
@@ -674,7 +672,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       events: behaviorState.events.filter((e) => !removeSet.has(e.id)),
       updatedAt: new Date().toISOString(),
     };
-    persistState(nextState, true);
+    persistState(nextState, false);
     if (toast && toast.eventIds.some((id) => removeSet.has(id))) {
       setToast(null);
     }

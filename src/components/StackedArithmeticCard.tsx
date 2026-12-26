@@ -189,39 +189,57 @@ export function getCleanArithmeticTheme(playerIndex: number) {
   if (playerIndex === 1) {
     return {
       panelBg: 'bg-[#FFF8EE]',
+      cardBg: 'bg-[#FFF8EE]',
       panelBorder: 'border-[#F97316]',
+      cardBorder: 'border-[#F97316]',
       headerBorder: 'border-[#FDBA74]',
       headerText: 'text-[#EA580C]',
+      headerAccent: 'text-[#EA580C]',
       scoreText: 'text-[#C2410C]',
       scoreBorder: 'border-[#1E293B]',
       btnDefault:
         'bg-[#FF6B00] hover:bg-[#EA5E00] active:bg-[#C94F00] text-white border-transparent shadow-[0_3px_0_rgba(194,65,12,0.55)]',
+      btnBg: 'bg-[#FF6B00] hover:bg-[#EA5E00]',
+      btnBorder: 'border-[#C94F00]',
       divider: 'border-[#FED7AA]',
+      footerBorder: 'border-[#FED7AA]',
     };
   }
   if (playerIndex === 2) {
     return {
       panelBg: 'bg-[#F2FDF6]',
+      cardBg: 'bg-[#F2FDF6]',
       panelBorder: 'border-[#16A34A]',
+      cardBorder: 'border-[#16A34A]',
       headerBorder: 'border-[#86EFAC]',
       headerText: 'text-[#059669]',
+      headerAccent: 'text-[#059669]',
       scoreText: 'text-[#047857]',
       scoreBorder: 'border-[#1E293B]',
       btnDefault:
         'bg-[#00B84B] hover:bg-[#009F40] active:bg-[#008535] text-white border-transparent shadow-[0_3px_0_rgba(4,120,87,0.55)]',
+      btnBg: 'bg-[#00B84B] hover:bg-[#009F40]',
+      btnBorder: 'border-[#008535]',
       divider: 'border-[#BBF7D0]',
+      footerBorder: 'border-[#BBF7D0]',
     };
   }
   return {
     panelBg: 'bg-[#F3F8FF]',
+    cardBg: 'bg-[#F3F8FF]',
     panelBorder: 'border-[#3B82F6]',
+    cardBorder: 'border-[#3B82F6]',
     headerBorder: 'border-[#93C5FD]',
     headerText: 'text-[#1D4ED8]',
+    headerAccent: 'text-[#1D4ED8]',
     scoreText: 'text-[#1D4ED8]',
     scoreBorder: 'border-[#1E293B]',
     btnDefault:
       'bg-[#1A73F8] hover:bg-[#155FE0] active:bg-[#104CC2] text-white border-transparent shadow-[0_3px_0_rgba(29,78,216,0.55)]',
+    btnBg: 'bg-[#1A73F8] hover:bg-[#155FE0]',
+    btnBorder: 'border-[#155FE0]',
     divider: 'border-[#BFDBFE]',
+    footerBorder: 'border-[#BFDBFE]',
   };
 }
 

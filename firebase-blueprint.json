@@ -51,12 +51,72 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "totalVisits"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Device-bound Google login approval request submitted by a visitor and reviewed by the administrator",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "deviceLabel": { "type": "string" },
+        "note": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "revoked"]
+        },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "reviewedAt": { "type": "string" },
+        "reviewedBy": { "type": "string" }
+      },
+      "required": [
+        "requestId",
+        "userId",
+        "email",
+        "displayName",
+        "photoURL",
+        "deviceId",
+        "deviceLabel",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovedUser": {
+      "title": "ApprovedUser",
+      "description": "Administrator-approved user record used by Firestore rules to authorize cloud data access",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "approvedDeviceId": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "revoked"]
+        },
+        "reviewedBy": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": [
+        "userId",
+        "email",
+        "approvedDeviceId",
+        "status",
+        "reviewedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
-      "description": "User profile document owned by the user"
+      "description": "User profile document owned by the approved user"
     },
     "/users/{userId}/data/classroom": {
       "schema": "TeacherClassData",
@@ -69,6 +129,14 @@
     "/global_stats/{statId}": {
       "schema": "GlobalSiteStats",
       "description": "Worldwide site visits and counters"
+    },
+    "/access_requests/{requestId}": {
+      "schema": "AccessRequest",
+      "description": "Device-bound Google sign-in access requests keyed by {userId}__{deviceId}"
+    },
+    "/approved_users/{userId}": {
+      "schema": "ApprovedUser",
+      "description": "Admin-managed approval records granting cloud sync access"
     }
   }
 }

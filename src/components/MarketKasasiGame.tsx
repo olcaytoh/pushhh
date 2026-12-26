@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
+import { ActivityBackground } from './ActivityBackground';
 
 interface MarketKasasiGameProps {
   onClose: () => void;
@@ -343,36 +344,18 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-gradient-to-br from-[#0284c7] via-[#0369a1] to-[#047857] text-white flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
+      className="fixed inset-x-0 bottom-0 top-[52px] xs:top-[60px] sm:top-[74px] md:top-[80px] z-[200] bg-sky-100 text-[#14213D] flex flex-col font-sans select-none overflow-hidden animate-fadeIn"
     >
-      {/* ÇOCUKLARA ÖZEL NEŞELİ MARKET ARKA PLAN PARÇACIKLARI & IŞIKLARI */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-35 z-0">
-        <div className="absolute -top-20 -left-20 w-80 h-80 sm:w-96 sm:h-96 bg-yellow-300/40 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-1/2 -right-16 w-80 h-80 sm:w-96 sm:h-96 bg-emerald-300/35 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '4s' }} />
-        <div className="absolute -bottom-16 left-1/3 w-80 h-80 bg-cyan-300/35 rounded-full blur-3xl" />
-        {/* Sevimli Market & Para Emojileri */}
-        <div className="absolute inset-0 flex flex-wrap justify-around items-center text-3xl sm:text-4xl select-none opacity-25">
-          <span className="animate-bounce" style={{ animationDuration: '6s' }}>🛒</span>
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>🍎</span>
-          <span className="animate-bounce" style={{ animationDuration: '7s' }}>🥖</span>
-          <span className="animate-bounce" style={{ animationDuration: '4s' }}>🪙</span>
-          <span className="animate-bounce" style={{ animationDuration: '6.5s' }}>🥛</span>
-          <span className="animate-bounce" style={{ animationDuration: '5.5s' }}>🍌</span>
-          <span className="animate-bounce" style={{ animationDuration: '7.5s' }}>🍫</span>
-          <span className="animate-bounce" style={{ animationDuration: '6s' }}>✏️</span>
-          <span className="animate-bounce" style={{ animationDuration: '4.5s' }}>⭐</span>
-          <span className="animate-bounce" style={{ animationDuration: '5s' }}>🥪</span>
-        </div>
-      </div>
+      <ActivityBackground theme="doga" />
 
       {/* ROL / MOD SEÇİMİ, SINIF SEÇİCİ, SORU SAYACI VE CAN BARI */}
-      <div className="w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-[#082f49]/95 border-b-2 border-emerald-400/50 gap-2 shrink-0 backdrop-blur-md z-20 shadow-md">
+      <div className="relative w-full flex flex-wrap items-center justify-between px-2 sm:px-5 py-2 bg-white/95 border-b-2 border-[#93C5FD] gap-2 shrink-0 z-20 shadow-sm">
         {/* Sol: Gezinme Butonları */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-emerald-200 hover:text-white flex items-center justify-center border border-emerald-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -380,7 +363,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-white flex items-center justify-center border border-emerald-400/40 transition cursor-pointer shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -388,7 +371,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400/60 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] active:scale-95 text-white flex items-center justify-center border border-[#155FE0] transition cursor-pointer shadow-xs"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -397,7 +380,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black/40 hover:bg-black/60 active:scale-95 text-emerald-200 hover:text-white flex items-center justify-center border border-emerald-400/40 transition cursor-pointer shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
@@ -406,13 +389,13 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
         </div>
 
         {/* Mod Seçimi */}
-        <div className="flex items-center gap-1.5 bg-[#0c2a4a]/90 p-1 rounded-xl border border-emerald-400/40 shadow-inner">
+        <div className="flex items-center gap-1.5 bg-[#F3F8FF] p-1 rounded-xl border border-[#BFDBFE]">
           <button
             onClick={() => { setMode('musteri'); setFeedback('none'); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
               mode === 'musteri'
-                ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 shadow-md scale-102 font-black'
-                : 'text-emerald-100 hover:text-white hover:bg-emerald-800/30'
+                ? 'bg-[#1A73F8] text-white shadow-sm'
+                : 'text-[#14213D] hover:bg-[#DBEAFE]'
             }`}
           >
             <ShoppingBag size={14} />
@@ -422,8 +405,8 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
             onClick={() => { setMode('kasiyer'); setFeedback('none'); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
               mode === 'kasiyer'
-                ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-md scale-102 font-black'
-                : 'text-amber-100 hover:text-white hover:bg-amber-800/30'
+                ? 'bg-[#FF6B00] text-white shadow-sm'
+                : 'text-[#14213D] hover:bg-[#DBEAFE]'
             }`}
           >
             <Receipt size={14} />
@@ -432,16 +415,16 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
         </div>
 
         {/* Orta: Sınıf Seviyesi Seçici */}
-        <div className="flex items-center gap-1 bg-[#0c2a4a]/90 p-1 rounded-xl border border-amber-400/40 shadow-inner">
-          <span className="text-[10px] sm:text-xs font-bold text-amber-300 px-1 hidden md:inline">Sınıf:</span>
+        <div className="flex items-center gap-1 bg-[#F3F8FF] p-1 rounded-xl border border-[#BFDBFE]">
+          <span className="text-[10px] sm:text-xs font-black text-[#1D4ED8] px-1 hidden md:inline">Sınıf:</span>
           {[1, 2, 3, 4].map(g => (
             <button
               key={g}
               onClick={() => handleGradeChange(g)}
               className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 activeGrade === g
-                  ? 'bg-amber-400 text-slate-950 shadow-md scale-105'
-                  : 'text-slate-200 hover:text-white hover:bg-slate-800/70'
+                  ? 'bg-[#1A73F8] text-white shadow-xs'
+                  : 'text-[#14213D] hover:bg-[#DBEAFE]'
               }`}
             >
               {g}. Sınıf
@@ -451,29 +434,26 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
         {/* Sağ: Soru Sayacı (10 Soru), Kalan Can (3 Hata) ve Puan */}
         <div className="flex items-center gap-2">
-          {/* Soru Sayacı */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-black">
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F3F8FF] border border-[#93C5FD] text-[#1D4ED8] text-xs font-black">
             <span>Soru:</span>
-            <span className="font-mono text-sm text-white">{questionCount}/10</span>
+            <span className="font-mono text-sm text-[#14213D]">{questionCount}/10</span>
           </div>
 
-          {/* Kalan Can (3 Hata Sınırı) */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs font-black" title="3 Hata Hakkı">
-            <span className="text-slate-300 text-[10px] hidden sm:inline">Can:</span>
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-black" title="3 Hata Hakkı">
+            <span className="text-rose-700 text-[10px] hidden sm:inline">Can:</span>
             <div className="flex items-center gap-0.5">
               {[0, 1, 2].map(idx => (
                 <Heart
                   key={idx}
                   size={14}
-                  className={idx < 3 - mistakes ? 'text-rose-400 fill-rose-500' : 'text-slate-600'}
+                  className={idx < 3 - mistakes ? 'text-rose-500 fill-rose-500' : 'text-slate-300'}
                 />
               ))}
             </div>
           </div>
 
-          {/* Skor */}
-          <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black">
-            <Trophy size={14} />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border-2 border-[#1E293B] text-[#1D4ED8] text-xs font-black">
+            <Trophy size={14} className="text-amber-500" />
             <span>{score} P</span>
           </div>
         </div>
@@ -481,40 +461,40 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
       {/* OYUN BİTTİ / 10 SORU VEYA 3 HATA ÖZET MODALI */}
       {isGameOver && (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#0f172a] via-[#1a2c4e] to-[#0f172a] border-3 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
+        <div className="absolute inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center text-[#14213D]">
             {mistakes >= 3 ? (
-              <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-rose-50 border-2 border-rose-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
                 💔
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3 animate-bounce">
                 🏆
               </div>
             )}
 
-            <h3 className="text-xl sm:text-2xl font-black text-white mb-1">
+            <h3 className="text-xl sm:text-2xl font-black text-[#14213D] mb-1">
               {mistakes >= 3 ? '3 Hata Hakkı Doldu!' : 'Tebrikler! 10 Soru Tamamlandı!'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mb-5">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mb-5">
               {mistakes >= 3 
                 ? 'Biraz daha pratik yaparak yeniden deneyebilirsin.' 
                 : 'Market alışverişi ve para hesaplamalarını başarıyla tamamladın!'}
             </p>
 
             {/* İstatistik Kutusu */}
-            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-900/90 border border-slate-700 mb-5">
+            <div className="w-full grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F3F8FF] border border-[#BFDBFE] mb-5">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-emerald-400 font-bold uppercase">Doğru</span>
-                <span className="font-mono text-xl font-black text-emerald-300">{correctCount}</span>
+                <span className="text-[10px] text-emerald-700 font-bold uppercase">Doğru</span>
+                <span className="font-mono text-xl font-black text-emerald-600">{correctCount}</span>
               </div>
-              <div className="flex flex-col items-center border-x border-slate-700">
-                <span className="text-[10px] text-rose-400 font-bold uppercase">Hata</span>
-                <span className="font-mono text-xl font-black text-rose-400">{mistakes}</span>
+              <div className="flex flex-col items-center border-x border-[#BFDBFE]">
+                <span className="text-[10px] text-rose-700 font-bold uppercase">Hata</span>
+                <span className="font-mono text-xl font-black text-rose-600">{mistakes}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-amber-400 font-bold uppercase">Toplam Puan</span>
-                <span className="font-mono text-xl font-black text-amber-300">{score}</span>
+                <span className="text-[10px] text-[#1D4ED8] font-bold uppercase">Toplam Puan</span>
+                <span className="font-mono text-xl font-black text-[#1D4ED8]">{score}</span>
               </div>
             </div>
 
@@ -522,7 +502,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
             <div className="w-full flex items-center gap-3">
               <button
                 onClick={handleRestartGame}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="flex-1 py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <RotateCcw size={16} />
                 <span>Yeniden Başla</span>
@@ -530,7 +510,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
               {onNextActivity && (
                 <button
                   onClick={onNextActivity}
-                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="flex-1 py-3 rounded-xl bg-[#00B84B] hover:bg-[#009E40] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <ArrowRight size={16} />
                   <span>Sonraki Etkinlik</span>
@@ -542,15 +522,15 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
       )}
 
       {/* ANA OYUN DÜNYASI */}
-      <div className="flex-1 flex flex-col md:flex-row items-center justify-center p-2 sm:p-4 gap-3 min-h-0 overflow-y-auto">
+      <div className="relative z-10 flex-1 flex flex-col md:flex-row items-center justify-center p-2 sm:p-4 gap-3 min-h-0 overflow-y-auto">
         {/* SOL: SEPET VE FİŞ BİLGİSİ / SORU ALANI (SORUDAKİ PARALAR BURADA BÜYÜK VE NET) */}
-        <div className="w-full md:w-80 lg:w-96 flex flex-col bg-[#0b3356]/95 border-2 border-emerald-300 rounded-3xl p-3 sm:p-4 shadow-2xl shrink-0 backdrop-blur-sm">
-          <div className="flex items-center justify-between pb-2 border-b border-emerald-400/40">
-            <span className="text-xs font-black text-emerald-300 uppercase tracking-wider flex items-center gap-1">
-              <ShoppingBag size={14} className="text-emerald-300" />
+        <div className="w-full md:w-80 lg:w-96 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-3 sm:p-4 shadow-[0_10px_28px_rgba(15,23,42,0.16)] shrink-0">
+          <div className="flex items-center justify-between pb-2 border-b-2 border-[#93C5FD]">
+            <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-wider flex items-center gap-1">
+              <ShoppingBag size={14} className="text-[#1D4ED8]" />
               {activeGrade}. Sınıf Market Sepeti
             </span>
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full font-black border border-emerald-400/40">{basket.length} Ürün</span>
+            <span className="text-[10px] bg-white text-[#1D4ED8] px-2.5 py-0.5 rounded-full font-black border border-[#93C5FD]">{basket.length} Ürün</span>
           </div>
 
           {/* Ürün Listesi */}
@@ -558,16 +538,16 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
             {basket.map((p, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2 rounded-xl bg-[#08223c]/90 border border-emerald-400/40 shadow-sm"
+                className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#BFDBFE] shadow-xs"
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl drop-shadow">{p.icon}</span>
+                  <span className="text-2xl">{p.icon}</span>
                   <div>
-                    <p className="text-xs font-bold text-white leading-tight">{p.name}</p>
-                    <span className="text-[10px] text-cyan-200 font-semibold">{p.category}</span>
+                    <p className="text-xs font-black text-[#14213D] leading-tight">{p.name}</p>
+                    <span className="text-[10px] text-slate-500 font-semibold">{p.category}</span>
                   </div>
                 </div>
-                <span className="font-mono text-base sm:text-lg font-black text-yellow-300 bg-amber-400/20 px-2.5 py-1 rounded-lg border-2 border-amber-300 shadow-sm">
+                <span className="font-mono text-base sm:text-lg font-black text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-1 rounded-lg border-2 border-[#93C5FD]">
                   {p.price} TL
                 </span>
               </div>
@@ -576,8 +556,8 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
           {/* KASİYER MODUNDA: MÜŞTERİNİN UZATTIĞI PARA (GERÇEK BÜYÜK VE NET GÖRSEL) */}
           {mode === 'kasiyer' && (
-            <div className="my-2 p-3 rounded-2xl bg-amber-400/20 border-2 border-amber-300 flex flex-col items-center text-center shadow-lg">
-              <div className="flex items-center gap-1.5 text-xs font-black text-amber-200 uppercase tracking-wide mb-1.5">
+            <div className="my-2 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col items-center text-center shadow-xs">
+              <div className="flex items-center gap-1.5 text-xs font-black text-amber-800 uppercase tracking-wide mb-1.5">
                 <span>👤</span>
                 <span>MÜŞTERİNİN UZATTIĞI PARA</span>
               </div>
@@ -588,48 +568,48 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
                   <img
                     src={customerCashInfo.imgSrc}
                     alt={customerCashInfo.label}
-                    className="w-18 h-18 sm:w-22 sm:h-22 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)] filter hover:scale-105 transition-transform"
+                    className="w-18 h-18 sm:w-22 sm:h-22 object-contain drop-shadow-md hover:scale-105 transition-transform"
                   />
                 ) : (
                   <img
                     src={customerCashInfo.imgSrc}
                     alt={customerCashInfo.label}
-                    className="h-18 sm:h-22 md:h-26 w-auto max-w-[220px] object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] rounded-md border border-amber-400/40 filter hover:scale-105 transition-transform"
+                    className="h-18 sm:h-22 md:h-26 w-auto max-w-[220px] object-contain drop-shadow-md rounded-md border border-amber-300 hover:scale-105 transition-transform"
                   />
                 )}
-                <span className="mt-2 font-mono text-2xl sm:text-3xl font-black text-yellow-300 bg-[#06182c] px-6 py-1.5 rounded-2xl border-3 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.6)] animate-pulse">
+                <span className="mt-2 font-mono text-2xl sm:text-3xl font-black text-[#14213D] bg-white px-6 py-1 rounded-2xl border-2 border-amber-400 shadow-xs">
                   {givenCash} TL
                 </span>
               </div>
 
-              <p className="text-xs text-amber-100 font-semibold mt-1 leading-snug">
-                Müşteri size <strong className="text-yellow-300 font-mono text-sm sm:text-base font-black underline">{givenCash} TL</strong> verdi. Sepet tutarı <strong className="text-white font-mono text-sm sm:text-base font-black underline">{basketTotal} TL</strong>. Kaç TL para üstü vermelisin?
+              <p className="text-xs text-slate-700 font-semibold mt-1 leading-snug">
+                Müşteri size <strong className="text-[#1D4ED8] font-mono text-sm sm:text-base font-black underline">{givenCash} TL</strong> verdi. Sepet tutarı <strong className="text-[#14213D] font-mono text-sm sm:text-base font-black underline">{basketTotal} TL</strong>. Kaç TL para üstü vermelisin?
               </p>
             </div>
           )}
 
           {/* Fiyat Özeti & Hedef Kartı */}
-          <div className="mt-auto pt-2.5 border-t-2 border-dashed border-emerald-400/40 flex flex-col gap-2 font-sans">
-            <div className="flex justify-between items-center text-xs text-cyan-100 font-bold">
+          <div className="mt-auto pt-2.5 border-t-2 border-dashed border-[#93C5FD] flex flex-col gap-2 font-sans">
+            <div className="flex justify-between items-center text-xs text-slate-700 font-bold">
               <span>Sepet Tutarı:</span>
-              <span className="font-mono text-base sm:text-lg font-black text-white bg-cyan-950 px-3 py-1 rounded-xl border-2 border-cyan-300 shadow">
+              <span className="font-mono text-base sm:text-lg font-black text-[#14213D] bg-white px-3 py-1 rounded-xl border-2 border-[#93C5FD]">
                 {basketTotal} TL
               </span>
             </div>
 
             {mode === 'kasiyer' && (
-              <div className="flex justify-between items-center text-xs sm:text-sm text-amber-200 font-black pt-1.5 border-t border-emerald-400/30">
+              <div className="flex justify-between items-center text-xs sm:text-sm text-orange-800 font-black pt-1.5 border-t border-[#BFDBFE]">
                 <span>Verilecek Para Üstü:</span>
-                <span className="font-mono text-2xl sm:text-3xl font-black text-yellow-200 bg-amber-500/40 px-4 py-1 rounded-2xl border-2 border-yellow-300 shadow-lg">
+                <span className="font-mono text-2xl sm:text-3xl font-black text-[#FF6B00] bg-white px-4 py-1 rounded-2xl border-2 border-[#F97316] shadow-xs">
                   {targetAmount} TL
                 </span>
               </div>
             )}
 
             {mode === 'musteri' && (
-              <div className="flex justify-between items-center text-xs sm:text-sm text-emerald-200 font-black pt-1.5 border-t border-emerald-400/30">
+              <div className="flex justify-between items-center text-xs sm:text-sm text-[#1D4ED8] font-black pt-1.5 border-t border-[#BFDBFE]">
                 <span>Ödenecek Tutar:</span>
-                <span className="font-mono text-2xl sm:text-3xl font-black text-emerald-100 bg-emerald-500/40 px-4 py-1 rounded-2xl border-2 border-emerald-300 shadow-lg">
+                <span className="font-mono text-2xl sm:text-3xl font-black text-[#1D4ED8] bg-white px-4 py-1 rounded-2xl border-2 border-[#3B82F6] shadow-xs">
                   {targetAmount} TL
                 </span>
               </div>
@@ -640,20 +620,20 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
         {/* ORTA & SAĞ: KASA VE PARALARI SEÇME ALANI */}
         <div className="flex-1 w-full flex flex-col gap-2.5 min-h-0">
           {/* KASA ÖDEME MASASI (SEÇİLEN PARALAR) */}
-          <div className="w-full bg-[#0b3356]/95 border-3 border-amber-300 rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-col min-h-[140px] justify-between backdrop-blur-sm">
-            <div className="flex items-center justify-between pb-1.5 border-b border-amber-300/40">
-              <span className="text-xs font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="w-full bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-3xl p-3 sm:p-4 shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col min-h-[140px] justify-between">
+            <div className="flex items-center justify-between pb-1.5 border-b-2 border-[#93C5FD]">
+              <span className="text-xs font-black text-[#1D4ED8] uppercase tracking-wider flex items-center gap-1.5">
                 <Coins size={14} />
                 {mode === 'musteri' ? 'Kasaya Bırakılan Paralar' : 'Müşteriye Verilen Para Üstü'}
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-amber-100 font-bold">
-                  Toplam: <strong className="font-mono text-xl sm:text-2xl font-black text-yellow-300 bg-amber-400/30 px-3.5 py-1 rounded-xl border-2 border-amber-300 shadow-md">{currentTotal} TL</strong>
+                <span className="text-xs text-slate-700 font-bold">
+                  Toplam: <strong className="font-mono text-xl sm:text-2xl font-black text-[#1D4ED8] bg-white px-3.5 py-0.5 rounded-xl border-2 border-[#3B82F6]">{currentTotal} TL</strong>
                 </span>
                 {selectedMoney.length > 0 && (
                   <button
                     onClick={handleClearMoney}
-                    className="px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-rose-200 text-[10px] font-black border border-rose-400 cursor-pointer transition-all shadow"
+                    className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-black border border-rose-300 cursor-pointer transition-all"
                   >
                     Temizle
                   </button>
@@ -664,16 +644,16 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
             {/* Masadaki Paralar (Büyük, Canlı, Tıklanabilir) */}
             <div className="flex-1 flex flex-wrap items-center gap-2.5 py-2 overflow-y-auto content-start min-h-[65px]">
               {selectedMoney.length === 0 ? (
-                <div className="w-full text-center text-cyan-200/90 text-xs py-4 font-bold flex flex-col items-center justify-center gap-1">
+                <div className="w-full text-center text-slate-600 text-xs py-4 font-bold flex flex-col items-center justify-center gap-1">
                   <span>👇 Aşağıdaki paralara dokunarak masaya ekleyin.</span>
-                  <span className="text-[11px] text-amber-200 font-semibold">(Geri kaldırmak için paraya tekrar dokunabilirsiniz)</span>
+                  <span className="text-[11px] text-[#1D4ED8] font-semibold">(Geri kaldırmak için paraya tekrar dokunabilirsiniz)</span>
                 </div>
               ) : (
                 selectedMoney.map((m, idx) => (
                   <button
                     key={m.id}
                     onClick={() => handleRemoveMoney(idx)}
-                    className="cursor-pointer hover:scale-105 active:scale-95 transition-all p-1.5 rounded-2xl bg-[#06182c]/90 border border-cyan-400/50 hover:border-rose-400 hover:ring-2 hover:ring-rose-400 group relative shadow-md"
+                    className="cursor-pointer hover:scale-105 active:scale-95 transition-all p-1.5 rounded-2xl bg-white border-2 border-[#93C5FD] hover:border-rose-400 hover:ring-2 hover:ring-rose-300 group relative shadow-sm"
                     title={`${m.label} - Geri almak için tıkla`}
                   >
                     {m.type === 'coin' ? (
@@ -681,9 +661,9 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
                         <img 
                           src={m.imgSrc} 
                           alt={m.label} 
-                          className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.7)]" 
+                          className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full filter drop-shadow-sm" 
                         />
-                        <span className="font-mono text-xs sm:text-sm font-black text-yellow-300 bg-slate-950/90 px-2 py-0.5 rounded-full border border-amber-300/80 shadow mt-0.5">
+                        <span className="font-mono text-xs sm:text-sm font-black text-[#14213D] bg-[#EFF6FF] px-2 py-0.5 rounded-full border border-[#93C5FD] mt-0.5">
                           {m.value < 1 ? `${m.value * 100} Kr` : `${m.value} TL`}
                         </span>
                       </div>
@@ -692,9 +672,9 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
                         <img 
                           src={m.imgSrc} 
                           alt={m.label} 
-                          className="h-11 sm:h-14 w-auto max-w-[120px] sm:max-w-[140px] object-contain rounded filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.7)]" 
+                          className="h-11 sm:h-14 w-auto max-w-[120px] sm:max-w-[140px] object-contain rounded filter drop-shadow-sm" 
                         />
-                        <span className="font-mono text-xs sm:text-sm font-black text-emerald-300 bg-slate-950/90 px-2.5 py-0.5 rounded-full border border-emerald-300/80 shadow mt-0.5">{m.value} TL</span>
+                        <span className="font-mono text-xs sm:text-sm font-black text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#93C5FD] mt-0.5">{m.value} TL</span>
                       </div>
                     )}
                     <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow">✕</span>
@@ -704,16 +684,16 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
             </div>
 
             {/* Kontrol Butonu */}
-            <div className="pt-2 border-t border-amber-300/40 flex items-center gap-3">
+            <div className="pt-2 border-t border-[#BFDBFE] flex items-center gap-3">
               <button
                 onClick={handleConfirm}
-                className={`flex-1 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 border-2 border-white shadow-xl hover:brightness-110 active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2`}
+                className="flex-1 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base text-white bg-[#1A73F8] hover:bg-[#155FE0] border-2 border-[#155FE0] shadow-md active:scale-98 cursor-pointer transition-all flex items-center justify-center gap-2"
               >
                 <CheckCircle2 size={20} />
                 <span>
                   {mode === 'musteri' ? 'ÖDEMEYİ TAMAMLA' : 'PARA ÜSTÜNÜ VER'}
                 </span>
-                <span className="font-mono text-lg sm:text-2xl font-black bg-slate-950/20 px-3 py-0.5 rounded-xl border border-slate-950/30 shadow-inner">
+                <span className="font-mono text-lg sm:text-2xl font-black bg-white/20 px-3 py-0.5 rounded-xl border border-white/30">
                   ({currentTotal} TL)
                 </span>
               </button>
@@ -721,34 +701,34 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
           </div>
 
           {/* CÜZDAN / KASA ÇEKMECESİ: GERÇEK PARALARIMIZ (SINIF SEVİYESİNE UYGUN) */}
-          <div className="w-full bg-[#08223c]/95 border-2 border-cyan-400/80 rounded-3xl p-3 sm:p-4 flex flex-col gap-2.5 shadow-2xl backdrop-blur-sm">
-            <div className="flex items-center justify-between border-b border-cyan-400/30 pb-1.5">
-              <span className="text-[11px] sm:text-xs font-black uppercase text-cyan-200 tracking-wider flex items-center gap-1.5">
-                <Coins size={14} className="text-amber-300" />
+          <div className="w-full bg-white border-[2.5px] border-[#3B82F6] rounded-3xl p-3 sm:p-4 flex flex-col gap-2.5 shadow-[0_10px_28px_rgba(15,23,42,0.14)]">
+            <div className="flex items-center justify-between border-b border-[#BFDBFE] pb-1.5">
+              <span className="text-[11px] sm:text-xs font-black uppercase text-[#1D4ED8] tracking-wider flex items-center gap-1.5">
+                <Coins size={14} className="text-amber-500" />
                 {activeGrade}. SINIF PARALARIMIZ (Dokunarak Kasaya Ekle)
               </span>
-              <span className="text-[10px] text-cyan-200 font-bold bg-cyan-900/50 px-2 py-0.5 rounded-full border border-cyan-400/30">Tıklayarak kasaya ekle</span>
+              <span className="text-[10px] text-[#1D4ED8] font-bold bg-[#F3F8FF] px-2.5 py-0.5 rounded-full border border-[#BFDBFE]">Tıklayarak kasaya ekle</span>
             </div>
 
             {/* Madeni Paralar */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black text-amber-300 uppercase tracking-wide">Madeni Paralar</span>
+              <span className="text-[10px] font-black text-slate-600 uppercase tracking-wide">Madeni Paralar</span>
               <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                 {availableMoneyItems.filter(i => i.type === 'coin').map((item) => (
                   <button
                     key={item.id}
                     onClick={() => handleAddMoney(item)}
-                    className="p-1 sm:p-1.5 rounded-2xl bg-[#0b3356] border-2 border-amber-300 hover:border-white shadow-md flex items-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+                    className="p-1 sm:p-1.5 rounded-2xl bg-[#F3F8FF] border-2 border-[#93C5FD] hover:border-[#1A73F8] hover:bg-[#DBEAFE] shadow-xs flex items-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
                     title={`${item.label} ekle`}
                   >
                     <img 
                       src={item.imgSrc} 
                       alt={item.label} 
-                      className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full filter drop-shadow group-hover:brightness-110" 
+                      className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full filter drop-shadow-xs" 
                     />
                     <div className="text-left pr-2">
-                      <div className="font-mono text-base sm:text-lg font-black text-yellow-300 leading-tight">{item.sub}</div>
-                      <div className="text-[9px] text-cyan-200 font-bold leading-none">{item.label}</div>
+                      <div className="font-mono text-base sm:text-lg font-black text-[#14213D] leading-tight">{item.sub}</div>
+                      <div className="text-[9px] text-slate-600 font-bold leading-none">{item.label}</div>
                     </div>
                   </button>
                 ))}
@@ -757,22 +737,22 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
             {/* Kağıt Banknotlar (Sınıf seviyesine göre filtrelenmiş) */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black text-cyan-200 uppercase tracking-wide">Kağıt Banknotlar</span>
+              <span className="text-[10px] font-black text-slate-600 uppercase tracking-wide">Kağıt Banknotlar</span>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {availableMoneyItems.filter(i => i.type === 'note').map((item) => (
                   <button
                     key={item.id}
                     onClick={() => handleAddMoney(item)}
-                    className="p-1.5 sm:p-2 rounded-xl bg-[#0b3356] border-2 border-cyan-400 hover:border-white shadow-md flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+                    className="p-1.5 sm:p-2 rounded-xl bg-[#F3F8FF] border-2 border-[#93C5FD] hover:border-[#1A73F8] hover:bg-[#DBEAFE] shadow-xs flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer group"
                     title={`${item.label} ekle`}
                   >
                     <img 
                       src={item.imgSrc} 
                       alt={item.label} 
-                      className="w-full h-11 sm:h-13 object-contain rounded filter drop-shadow group-hover:brightness-110" 
+                      className="w-full h-11 sm:h-13 object-contain rounded filter drop-shadow-xs" 
                     />
                     <div className="text-center mt-1">
-                      <span className="font-mono text-xs sm:text-sm font-black text-yellow-300 bg-cyan-950/90 px-2.5 py-0.5 rounded-md border border-cyan-300/60 leading-tight block">
+                      <span className="font-mono text-xs sm:text-sm font-black text-[#1D4ED8] bg-white px-2.5 py-0.5 rounded-md border border-[#93C5FD] leading-tight block">
                         {item.label}
                       </span>
                     </div>
@@ -784,12 +764,12 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
           {/* GERİ BİLDİRİM BİLGİSİ */}
           {feedback === 'correct' && (
-            <div className="w-full py-2 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 text-center font-black text-sm animate-bounce">
+            <div className="w-full py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 text-center font-black text-sm animate-bounce shadow-xs">
               🎉 TEBRİKLER! Para tam doğru sayıldı! (+15 Puan)
             </div>
           )}
           {feedback === 'wrong' && (
-            <div className="w-full py-2 rounded-2xl bg-red-500/20 border border-red-400 text-red-300 text-center font-bold text-xs">
+            <div className="w-full py-2 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-700 text-center font-bold text-xs shadow-xs">
               {currentTotal > targetAmount
                 ? `Fazla para verdin! (${currentTotal} TL yerine ${targetAmount} TL olmalı)`
                 : `Eksik para verdin! (${currentTotal} TL verdin, ${targetAmount} TL olmalı)`}
@@ -800,7 +780,7 @@ export const MarketKasasiGame: React.FC<MarketKasasiGameProps> = ({
 
       {/* EN ALTA YASLANMIŞ ÖĞRENCİ LİSTESİ DOCKU (SINIF LİSTESİ SEÇİLEBİLİR) */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-20 px-2 sm:px-4 py-1 bg-slate-950/95 border-t border-slate-800">
+        <div className="relative z-20 w-full shrink-0 px-2 sm:px-4 py-1">
           <StudentAvatarDock
             students={students}
             currentGrade={activeGrade}

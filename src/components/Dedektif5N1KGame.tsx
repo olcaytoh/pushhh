@@ -10,6 +10,7 @@ import { StudentAvatarDock } from './StudentAvatarDock';
 import { AutoFitOptionContent } from './AutoFitOptionContent';
 import { ActivityQuestionFrame } from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
+import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
 import { 
   Dedektif5N1KStory, 
@@ -22,20 +23,26 @@ import {
 export type { Dedektif5N1KStory };
 export { STORIES_5N1K, getRandom5N1KQuestions };
 
-/** Soru kutusu içeriği: rozet + vaka başlığı + vaka metni + soru cümlesi (tüm modlarda aynı, kutuya göre ölçeklenir) */
+/** Soru kutusu içeriği: rozet + vaka başlığı + vaka metni + soru cümlesi (akıllı tahta için iri ve net oranlı) */
 const N1KQuestionContent: React.FC<{ q: Dedektif5N1KStory }> = ({ q }) => (
-  <div className="flex flex-col items-center justify-center w-full gap-[0.16em]">
-    {/* Üst etiket: tek ince satır (yer kaplamasın, metin büyüsün) */}
-    <div className="flex items-center justify-center gap-[0.25em] text-[0.38em] leading-none uppercase tracking-wider mb-[0.05em]">
-      <span className="px-[0.65em] py-[0.18em] rounded-full bg-amber-400 text-slate-950 font-black [text-shadow:none]">
+  <div className="flex flex-col items-center justify-center w-full gap-[0.2em] font-reading">
+    {/* Üst etiket: tek ince satır (yer kaplamasın, metin maksimum büyüsün) */}
+    <div className="flex items-center justify-center flex-wrap gap-[0.32em] text-[0.36em] leading-none uppercase tracking-wider">
+      <span className="px-[0.7em] py-[0.22em] rounded-full bg-amber-400 text-slate-950 font-black [text-shadow:none] border border-amber-500/50">
         {q.qTypeLabel} • SORU
       </span>
-      <span className="text-amber-200">{q.emoji || '🔍'} VAKA: {q.title}</span>
+      <span className="text-sky-800 font-extrabold [text-shadow:none]">
+        {q.emoji || '🔍'} {q.title}
+      </span>
     </div>
-    {/* Vaka metni: en az %150 büyütülmüş, net ve çerçeveyi dolduran okunaklı metin */}
-    <p className="w-full text-[0.68em] font-extrabold leading-[1.22] text-white px-[0.18em] drop-shadow-sm text-left">{q.story}</p>
-    {/* Soru cümlesi: vurgulu altın rengi büyük puntolu soru */}
-    <p className="w-full text-[0.78em] font-black leading-[1.18] text-center text-amber-300 px-[0.18em] drop-shadow">{q.question}</p>
+    {/* Vaka metni: arka sıradan rahatça okunacak iri ve yüksek kontrastlı metin */}
+    <p className="w-full text-[0.9em] font-bold leading-[1.28] text-slate-900 px-[0.22em] text-left [text-shadow:none]">
+      {q.story}
+    </p>
+    {/* Soru cümlesi: belirgin ve göz yormayan akademik vurgu */}
+    <p className="w-full text-[1.0em] font-black leading-[1.2] text-center text-sky-900 bg-sky-100/80 border border-sky-200/90 rounded-[0.35em] px-[0.38em] py-[0.18em] [text-shadow:none]">
+      {q.question}
+    </p>
   </div>
 );
 
@@ -354,7 +361,7 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
   return (
     <div 
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-slate-900 text-white"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] flex flex-col font-sans select-none overflow-hidden bg-sky-100 text-slate-900"
     >
       {/* ÇOCUKLAR İÇİN CANLI, EĞLENCELİ ETKİNLİK ARKA PLANI (DOĞA GÖRSELİMİZ) */}
       <ActivityBackground theme="doga" />
@@ -373,101 +380,82 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
           const sStudent = effectiveSelectedStudentIds[0]
             ? students?.find(s => s.id === effectiveSelectedStudentIds[0])
             : null;
+          const cleanTheme = getCleanArithmeticTheme(0);
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              <div className="flex-1 w-full max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className="flex-1 flex flex-col p-2.5 sm:p-4 bg-[#0b1328] border-2 border-blue-500/50 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_16px_rgba(59,130,246,0.15)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+              <div className="flex-1 w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl flex flex-col justify-center min-h-0 z-10 shrink">
+                <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full justify-between overflow-hidden min-h-0 relative h-full`}>
 
-                  {/* TOP BAR: STANDARDIZED UNIFORM CAPSULES */}
-                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 shrink-0 w-full h-8 sm:h-9">
-                    <div className="flex items-center gap-1.5 min-w-0 h-full">
+                  {/* BEYAZ ÜST ŞERİT (Zihinden Toplama standardı) */}
+                  <div className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 w-full`}>
+                    <div className="flex items-center gap-2 min-w-0">
                       {sStudent ? (
-                        <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br ${sStudent.avatarBg || 'from-amber-500 to-yellow-600'} border-2 border-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0`}
-                          title={`Aktif Öğrenci: ${sStudent.name}`}
-                        >
+                        <span className="text-lg sm:text-xl leading-none shrink-0" title={`Aktif Öğrenci: ${sStudent.name}`}>
                           {sStudent.avatar}
-                        </div>
+                        </span>
                       ) : (
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#080e1d] border-2 border-blue-400 text-blue-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0">
-                          1
-                        </div>
+                        <span className="text-base sm:text-lg leading-none shrink-0">🔍</span>
                       )}
-                      <div className="h-full bg-gradient-to-r from-[#121c2e] via-[#1b2b48] to-[#121c2e] border-2 border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.3)] border-l-4 border-l-blue-400 rounded-xl px-2.5 sm:px-3 flex items-center justify-between gap-1.5 min-w-0">
-                        <div className="flex items-center min-w-0">
-                          <span className="font-black text-xs text-blue-200 uppercase tracking-wide truncate">
-                            {sStudent ? sStudent.name : '1. GRUP'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-slate-400 ml-1.5 truncate max-w-[110px] sm:max-w-[150px]">
-                            • 5N1K Dedektifi
-                          </span>
-                        </div>
-                        <img src="/MENUIKON/grid_icon_31.webp" alt="Etkinlik" className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0 filter drop-shadow-sm ml-1" />
-                      </div>
+                      <span className={`font-black text-sm sm:text-base ${cleanTheme.headerText} truncate`}>
+                        {sStudent ? sStudent.name : '1. Öğrenci'} · {sPlayer.questionIndex + 1}/5
+                      </span>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 h-full">
-                      {/* 100-Second Countdown Timer Capsule */}
-                      <div className={`h-full border rounded-xl px-2 py-0.5 flex items-center gap-1 font-mono font-black text-xs shrink-0 transition-all ${
-                        singleTimeLeft <= 3 
-                          ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                          : 'bg-[#080e1d] border-slate-700 text-slate-200'
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleReplaceCurrentStory(0)}
+                        title="Farklı bir 5N1K metnine geç"
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#1D4ED8] border border-[#93C5FD] font-black text-xs flex items-center gap-1 cursor-pointer transition"
+                      >
+                        <RotateCcw size={13} />
+                        <span className="hidden sm:inline">Vakayı Değiştir</span>
+                        <span className="sm:hidden">Değiştir</span>
+                      </button>
+
+                      <div className={`px-2.5 py-1 rounded-full flex items-center gap-1 font-mono font-black text-xs sm:text-sm shrink-0 transition-all ${
+                        singleTimeLeft <= 5 
+                          ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse' 
+                          : 'bg-[#1E293B] text-white'
                       }`}>
                         <span className="text-xs">⏱️</span>
                         <span>{singleTimeLeft}s</span>
                       </div>
 
-                      <div className="h-full bg-[#0e172a] border border-slate-700/80 rounded-xl px-2 sm:px-2.5 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-300">
-                          {sPlayer.questionIndex + 1}/5
-                        </span>
-                        <span className="bg-[#080e1d] border border-slate-700 text-slate-100 font-black text-xs px-2 py-0.5 rounded-lg shadow-xs tracking-wider">
-                          {sPlayer.score} P
+                      <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2.5 py-0.5 flex flex-col items-center justify-center min-w-[46px] shadow-xs`}>
+                        <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                        <span className={`text-sm sm:text-base font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                          {sPlayer.score}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* ÜST ŞERİT: başlık + vaka değiştir + vaka no */}
-                  <div className="flex items-center justify-between gap-2 shrink-0 mt-1 px-1">
-                    <span className="text-xs sm:text-sm font-black text-teal-300 uppercase tracking-wider truncate">
-                      🔍 5N1K Dedektifi
-                    </span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleReplaceCurrentStory(0)}
-                        title="Farklı bir 5N1K metnine geç"
-                        className="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 active:scale-95 text-slate-950 font-black text-xs flex items-center gap-1 cursor-pointer transition"
-                      >
-                        <RotateCcw size={13} />
-                        <span>Vakayı Değiştir</span>
-                      </button>
-                      <span className="text-xs sm:text-sm font-bold text-slate-300 font-mono">#{sPlayer.questionIndex + 1}</span>
-                    </div>
-                  </div>
-
-                  {/* CENTER: SORU ÇERÇEVESİ (İleri Üçer Sayma ile aynı tasarım) */}
-                  <div className="flex-1 flex items-stretch justify-center my-1 sm:my-1.5 min-h-0 w-full overflow-hidden">
-                    <ActivityQuestionFrame fillWide mode={1} contentKey={sPlayer.questionIndex}>
+                  {/* CENTER: SORU ÇERÇEVESİ */}
+                  <div className="flex-1 flex items-stretch justify-center p-2.5 sm:p-4 min-h-0 w-full overflow-hidden">
+                    <ActivityQuestionFrame fillWide theme="light" mode={1} contentKey={sPlayer.questionIndex}>
                       <N1KQuestionContent q={currentQ} />
                     </ActivityQuestionFrame>
                   </div>
 
-                  {/* BOTTOM: ŞIKLAR (2x2 GRID) - BÜYÜTÜLMÜŞ */}
-                  <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-3.5 w-full shrink-0 mt-1.5 sm:mt-2">
+                  {/* BOTTOM: ŞIKLAR (Beyaz zemin + canlı royal-blue butonlar) */}
+                  <div className={`grid grid-cols-2 gap-2 sm:gap-2.5 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2.5 sm:p-3.5`}>
                     {currentQ.options.map((opt, oIdx) => {
                       const isChosen = sPlayer.selectedOption === opt;
                       const isRight = opt === currentQ.correctAnswer;
-                      let btnStyle = "border-2 sm:border-3 border-blue-500/40 bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] hover:border-blue-400/80 text-blue-50 shadow-md";
+                      let btnStyle = cleanTheme.btnDefault;
+                      let badgeStyle = 'bg-white/20 border border-white/40 text-white';
 
                       if (sPlayer.showFeedback) {
                         if (isRight) {
-                          btnStyle = 'ring-4 ring-inset ring-emerald-500/80 border-emerald-400 bg-emerald-700 text-white shadow-xl scale-[1.01]';
+                          btnStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-[0_3px_0_rgba(5,150,105,0.55)] ring-2 ring-emerald-300 scale-[1.01]';
+                          badgeStyle = 'bg-emerald-800/60 border border-emerald-200 text-white';
                         } else if (isChosen && !isRight) {
-                          btnStyle = 'ring-4 ring-inset ring-rose-600/80 border-rose-400 bg-rose-800 text-white shadow-xl';
+                          btnStyle = 'bg-rose-500 border-rose-600 text-white shadow-[0_3px_0_rgba(225,29,72,0.55)] ring-2 ring-rose-300';
+                          badgeStyle = 'bg-rose-800/60 border border-rose-200 text-white';
                         } else {
-                          btnStyle = 'opacity-30 border-slate-700 bg-slate-800/60 text-slate-400';
+                          btnStyle = 'opacity-45 border-slate-200 bg-slate-200 text-slate-500 shadow-none';
+                          badgeStyle = 'bg-slate-300 border border-slate-400 text-slate-600';
                         }
                       }
 
@@ -476,19 +464,24 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                           key={oIdx}
                           disabled={sPlayer.showFeedback}
                           onClick={() => handleOptionClick(0, opt)}
-                          className={`fast-quiz-btn relative flex items-center justify-between px-3 sm:px-5 py-2 sm:py-3 min-h-[58px] sm:min-h-[68px] md:min-h-[78px] lg:min-h-[86px] rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-98 shadow-md ${btnStyle}`}
+                          className={`fast-quiz-btn relative flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 min-h-[48px] sm:min-h-[54px] md:min-h-[60px] rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-[0.98] ${btnStyle}`}
                         >
-                          <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-blue-300/10 to-transparent pointer-events-none rounded-t-2xl" />
-                          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 h-full">
-                            <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/50 flex items-center justify-center font-black text-sm sm:text-base md:text-lg shrink-0 border-2 border-white/20 text-amber-300 shadow-inner">
+                          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full">
+                            <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm shrink-0 ${badgeStyle}`}>
                               {['A', 'B', 'C', 'D'][oIdx]}
                             </span>
-                            <div className="flex-1 min-w-0 h-full">
-                              <AutoFitOptionContent opt={opt} displayOpt={opt} mode={1} isLarge={true} />
+                            <div className="flex-1 min-w-0 h-full font-reading">
+                              <AutoFitOptionContent
+                                opt={opt}
+                                displayOpt={opt}
+                                mode={1}
+                                isLarge={false}
+                                tone={sPlayer.showFeedback && !isRight && !isChosen ? 'light' : 'dark'}
+                              />
                             </div>
                           </div>
                           {sPlayer.showFeedback && isRight && (
-                            <CheckCircle2 size={24} className="text-emerald-300 shrink-0 ml-2" />
+                            <CheckCircle2 size={20} className="text-white shrink-0 ml-1.5" />
                           )}
                         </button>
                       );
@@ -502,103 +495,97 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
         })() : playerMode === 2 ? (() => {
           return (
             <div className="flex-1 flex flex-col justify-between w-full h-full min-h-0 overflow-hidden">
-              {/* ÜST ORTAK GERİ SAYIM SAYACI (2 KİŞİLİKTE ÇOK BELİRGİN SÜRE) */}
-              <div className="w-full flex items-center justify-between bg-black/60 border border-teal-500/40 rounded-xl px-3 py-1.5 mb-2 shrink-0">
-                <div className="flex items-center gap-2 font-black text-xs sm:text-sm text-teal-300 uppercase tracking-wider">
+              {/* ÜST ORTAK GERİ SAYIM SAYACI */}
+              <div className="w-full flex items-center justify-between bg-white border-2 border-[#3B82F6] rounded-xl px-3 py-1.5 mb-1.5 shrink-0 shadow-sm">
+                <div className="flex items-center gap-2 font-black text-xs sm:text-sm text-[#1D4ED8] uppercase tracking-wider">
                   <span>🔍 2 KİŞİLİK 5N 1K DEDEKTİF KAPIŞMASI</span>
                   <button
                     type="button"
                     onClick={handleReplaceAllStories}
                     title="Her iki oyuncu için yeni vakalar getir"
-                    className="ml-2 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs flex items-center gap-1 cursor-pointer active:scale-95 transition shadow-xs"
+                    className="ml-1 px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] font-black text-xs flex items-center gap-1 cursor-pointer active:scale-95 transition"
                   >
                     <RotateCcw size={12} />
                     <span>Tüm Vakaları Değiştir</span>
                   </button>
                 </div>
-                <div className={`border rounded-xl px-3.5 py-1 flex items-center gap-2 font-mono font-black text-xs sm:text-sm shrink-0 transition-all ${
+                <div className={`rounded-full px-3 py-1 flex items-center gap-1.5 font-mono font-black text-xs sm:text-sm shrink-0 transition-all ${
                   singleTimeLeft <= 5 
-                    ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                    : 'bg-[#080e1d] border-teal-500/60 text-teal-200'
+                    ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse' 
+                    : 'bg-[#1E293B] text-white'
                 }`}>
-                  <span>⏱️ KALAN SÜRE:</span>
-                  <span className="text-amber-300 text-sm sm:text-base">{singleTimeLeft}s</span>
+                  <span>⏱️</span>
+                  <span>{singleTimeLeft}s</span>
                 </div>
               </div>
 
-              {/* 2 OYUNCU YAN YANA (GENİŞ VE FERAH SÜTUNLAR) */}
-              <div className="w-full flex-1 grid grid-cols-2 gap-3 min-h-0 items-stretch">
+              {/* 2 OYUNCU YAN YANA */}
+              <div className="w-full flex-1 grid grid-cols-2 gap-2.5 sm:gap-3 min-h-0 items-stretch">
                 {players.map((player, pIdx) => {
                   const currentQ = getPlayerCurrentQuestion(pIdx, player.questionIndex);
                   const pStudent = effectiveSelectedStudentIds[pIdx]
                     ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
                     : null;
                   const displayName = pStudent ? pStudent.name : player.name;
-
-                  const cardBorder = player.colorName === 'rose'
-                    ? 'border-rose-500/80 bg-[#250d18]/90'
-                    : 'border-sky-500/80 bg-[#0d1c31]/90';
+                  const cleanTheme = getCleanArithmeticTheme(pIdx);
 
                   return (
                     <div
                       key={player.id}
-                      className={`rounded-2xl border-2 ${cardBorder} p-2.5 sm:p-3 flex flex-col justify-between shadow-xl min-h-0 overflow-hidden`}
+                      className={`rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} flex flex-col justify-between shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden`}
                     >
-                      {/* 1. BÖLÜM: Header */}
-                      <div className="flex items-center justify-between border-b border-white/15 pb-1 mb-1.5 shrink-0">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-base sm:text-lg shrink-0">
-                            {player.colorName === 'rose' ? '🔴' : '🔵'}
-                          </span>
-                          <span className="font-black text-sm sm:text-base text-slate-100 truncate">
-                            {displayName}
+                      {/* 1. BÖLÜM: Beyaz Header */}
+                      <div className={`flex items-center justify-between bg-white border-b-2 ${cleanTheme.headerBorder} px-3 py-1.5 shrink-0 gap-1.5`}>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className={`font-black text-sm sm:text-base ${cleanTheme.headerText} truncate`}>
+                            {displayName} · {player.questionIndex + 1}/5
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-xs font-bold text-slate-300">
-                            Soru: {player.questionIndex + 1}/5
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">
-                            {player.score} P
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Soru Alanı: İleri Üçer Sayma ile aynı tasarım, kutuyu doldurur */}
-                      <div className="flex-1 min-h-0 flex flex-col gap-1 my-1 overflow-hidden">
-                        <div className="flex justify-end shrink-0">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             disabled={player.showFeedback}
                             onClick={() => handleReplaceCurrentStory(pIdx)}
                             title="Bu oyuncu için farklı vaka getir"
-                            className="px-2 py-0.5 rounded-md bg-amber-300 hover:bg-amber-400 text-slate-950 font-black text-[11px] transition flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs disabled:opacity-40"
+                            className="px-2 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] font-black text-[11px] transition flex items-center gap-1 cursor-pointer active:scale-95 disabled:opacity-40"
                           >
                             <RotateCcw size={11} />
                             <span>Değiştir</span>
                           </button>
-                        </div>
-                        <div className="flex-1 min-h-0 flex overflow-hidden">
-                          <ActivityQuestionFrame fillWide mode={2} contentKey={player.questionIndex}>
-                            <N1KQuestionContent q={currentQ} />
-                          </ActivityQuestionFrame>
+                          <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-lg px-2 py-0.5 flex flex-col items-center justify-center min-w-[42px] shadow-xs`}>
+                            <span className="text-[8px] font-black uppercase tracking-wider text-slate-500 leading-none">PUAN</span>
+                            <span className={`text-xs sm:text-sm font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                              {player.score}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      {/* 3. BÖLÜM: Şıklar (2x2 GRID - BÜYÜTÜLMÜŞ, GENİŞ, RAHAT OKUNUR) */}
-                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5 mt-1.5 w-full shrink-0">
+                      {/* 2. BÖLÜM: Soru Alanı */}
+                      <div className="flex-1 min-h-0 flex overflow-hidden p-2 sm:p-3">
+                        <ActivityQuestionFrame fillWide theme="light" mode={2} contentKey={player.questionIndex}>
+                          <N1KQuestionContent q={currentQ} />
+                        </ActivityQuestionFrame>
+                      </div>
+
+                      {/* 3. BÖLÜM: Şıklar (Beyaz zemin + canlı butonlar) */}
+                      <div className={`grid grid-cols-2 gap-1.5 sm:gap-2 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2 sm:p-2.5`}>
                         {currentQ.options.map((opt, oIdx) => {
                           const isChosen = player.selectedOption === opt;
                           const isRight = opt === currentQ.correctAnswer;
-                          let btnStyle = 'border-2 border-blue-500/40 bg-gradient-to-b from-[#18263e] via-[#131f33] to-[#0d1626] hover:from-[#1e304f] hover:via-[#17273f] hover:to-[#101c2f] hover:border-blue-400/80 text-blue-50 shadow-md';
+                          let btnStyle = cleanTheme.btnDefault;
+                          let badgeStyle = 'bg-white/20 border border-white/40 text-white';
 
                           if (player.showFeedback) {
                             if (isRight) {
-                              btnStyle = 'ring-3 ring-inset ring-emerald-500/80 border-emerald-400 bg-emerald-700 text-white shadow-xl scale-[1.01]';
+                              btnStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-[0_3px_0_rgba(5,150,105,0.55)] ring-2 ring-emerald-300 scale-[1.01]';
+                              badgeStyle = 'bg-emerald-800/60 border border-emerald-200 text-white';
                             } else if (isChosen && !isRight) {
-                              btnStyle = 'ring-3 ring-inset ring-rose-600/80 border-rose-400 bg-rose-800 text-white shadow-xl';
+                              btnStyle = 'bg-rose-500 border-rose-600 text-white shadow-[0_3px_0_rgba(225,29,72,0.55)] ring-2 ring-rose-300';
+                              badgeStyle = 'bg-rose-800/60 border border-rose-200 text-white';
                             } else {
-                              btnStyle = 'opacity-30 border-slate-700 bg-slate-800/60 text-slate-400';
+                              btnStyle = 'opacity-45 border-slate-200 bg-slate-200 text-slate-500 shadow-none';
+                              badgeStyle = 'bg-slate-300 border border-slate-400 text-slate-600';
                             }
                           }
 
@@ -607,17 +594,23 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                               key={oIdx}
                               disabled={player.showFeedback}
                               onClick={() => handleOptionClick(pIdx, opt)}
-                              className={`fast-quiz-btn relative flex items-center justify-between px-3 py-2 min-h-[64px] sm:min-h-[74px] md:min-h-[82px] lg:min-h-[90px] rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-98 shadow-md ${btnStyle}`}
+                              className={`fast-quiz-btn relative flex items-center justify-between px-2.5 py-1.5 min-h-[44px] sm:min-h-[50px] md:min-h-[54px] rounded-xl border-2 transition-all cursor-pointer active:scale-[0.98] ${btnStyle}`}
                             >
-                              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full">
-                                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-black/50 flex items-center justify-center font-black text-sm sm:text-base shrink-0 border border-white/20 text-amber-300 shadow-inner">
+                              <div className="flex items-center gap-2 min-w-0 flex-1 h-full">
+                                <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm shrink-0 ${badgeStyle}`}>
                                   {['A', 'B', 'C', 'D'][oIdx]}
                                 </span>
-                                <div className="flex-1 min-w-0 h-full">
-                                  <AutoFitOptionContent opt={opt} displayOpt={opt} mode={2} isLarge={true} />
+                                <div className="flex-1 min-w-0 h-full font-reading">
+                                  <AutoFitOptionContent
+                                    opt={opt}
+                                    displayOpt={opt}
+                                    mode={2}
+                                    isLarge={false}
+                                    tone={player.showFeedback && !isRight && !isChosen ? 'light' : 'dark'}
+                                  />
                                 </div>
                               </div>
-                              {player.showFeedback && isRight && <CheckCircle2 size={22} className="text-emerald-300 shrink-0 ml-1.5" />}
+                              {player.showFeedback && isRight && <CheckCircle2 size={18} className="text-white shrink-0 ml-1" />}
                             </button>
                           );
                         })}
@@ -625,8 +618,8 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
 
                       {/* Didaktik Açıklama */}
                       {player.showFeedback && (
-                        <div className="mt-1 p-1.5 rounded-lg bg-black/60 border border-white/10 text-xs text-amber-200 text-center animate-fade-in shrink-0">
-                          <span className="line-clamp-2">{currentQ.explanation}</span>
+                        <div className="px-2 py-1 bg-amber-50 border-t border-amber-200 text-xs font-bold text-amber-950 text-center animate-fade-in shrink-0">
+                          <span className="line-clamp-1">{currentQ.explanation}</span>
                         </div>
                       )}
                     </div>
@@ -638,31 +631,31 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
         })() : (() => {
           return (
             <div className="flex-1 flex flex-col justify-between w-full h-full min-h-0 overflow-hidden">
-              {/* ÜST ORTAK GERİ SAYIM SAYACI (3 KİŞİLİKTE ÇOK BELİRGİN SÜRE) */}
-              <div className="w-full flex items-center justify-between bg-black/60 border border-teal-500/40 rounded-xl px-2.5 py-1 mb-1.5 shrink-0">
-                <div className="flex items-center gap-1.5 font-black text-xs text-teal-300 uppercase tracking-wider">
+              {/* ÜST ORTAK GERİ SAYIM SAYACI */}
+              <div className="w-full flex items-center justify-between bg-white border-2 border-[#3B82F6] rounded-xl px-2.5 py-1 mb-1.5 shrink-0 shadow-sm">
+                <div className="flex items-center gap-1.5 font-black text-xs text-[#1D4ED8] uppercase tracking-wider">
                   <span>🔍 3 KİŞİLİK 5N 1K DEDEKTİF KAPIŞMASI</span>
                   <button
                     type="button"
                     onClick={handleReplaceAllStories}
                     title="Tüm oyuncular için yeni vakalar getir"
-                    className="ml-2 px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-[11px] flex items-center gap-1 cursor-pointer active:scale-95 transition shadow-xs"
+                    className="ml-1 px-2 py-0.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] font-black text-[11px] flex items-center gap-1 cursor-pointer active:scale-95 transition"
                   >
                     <RotateCcw size={10} />
                     <span>Tümünü Değiştir</span>
                   </button>
                 </div>
-                <div className={`border rounded-xl px-2.5 py-0.5 flex items-center gap-1.5 font-mono font-black text-xs shrink-0 transition-all ${
+                <div className={`rounded-full px-2.5 py-0.5 flex items-center gap-1 font-mono font-black text-xs shrink-0 transition-all ${
                   singleTimeLeft <= 5 
-                    ? 'bg-rose-950/90 border-rose-500 text-rose-300 ring-2 ring-rose-500/60 animate-pulse' 
-                    : 'bg-[#080e1d] border-teal-500/60 text-teal-200'
+                    ? 'bg-rose-600 text-white ring-2 ring-rose-300 animate-pulse' 
+                    : 'bg-[#1E293B] text-white'
                 }`}>
-                  <span>⏱️ SÜRE:</span>
-                  <span className="text-amber-300 text-xs sm:text-sm">{singleTimeLeft}s</span>
+                  <span>⏱️</span>
+                  <span>{singleTimeLeft}s</span>
                 </div>
               </div>
 
-              {/* 3 OYUNCU YAN YANA (3 SÜTUN) */}
+              {/* 3 OYUNCU YAN YANA */}
               <div className="w-full flex-1 grid grid-cols-3 gap-1.5 sm:gap-2.5 min-h-0 items-stretch">
                 {players.map((player, pIdx) => {
                   const currentQ = getPlayerCurrentQuestion(pIdx, player.questionIndex);
@@ -670,73 +663,63 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                     ? students?.find(s => s.id === effectiveSelectedStudentIds[pIdx])
                     : null;
                   const displayName = pStudent ? pStudent.name : player.name;
-
-                  const cardBorder = player.colorName === 'rose'
-                    ? 'border-rose-500/80 bg-[#250d18]/90'
-                    : player.colorName === 'blue'
-                    ? 'border-sky-500/80 bg-[#0d1c31]/90'
-                    : 'border-emerald-500/80 bg-[#0b2419]/90';
+                  const cleanTheme = getCleanArithmeticTheme(pIdx);
 
                   return (
                     <div
                       key={player.id}
-                      className={`rounded-2xl border-2 ${cardBorder} p-1.5 sm:p-2 flex flex-col justify-between shadow-xl min-h-0 overflow-hidden`}
+                      className={`rounded-2xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} flex flex-col justify-between shadow-[0_10px_28px_rgba(15,23,42,0.16)] min-h-0 overflow-hidden`}
                     >
-                      {/* 1. BÖLÜM: Header */}
-                      <div className="flex items-center justify-between border-b border-white/15 pb-0.5 mb-1 shrink-0 h-7">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-sm shrink-0">
-                            {player.colorName === 'rose' ? '🔴' : player.colorName === 'blue' ? '🔵' : '🟢'}
-                          </span>
-                          <span className="font-black text-xs sm:text-sm text-slate-100 truncate">
-                            {displayName}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] font-bold text-slate-300">
-                            Soru: {player.questionIndex + 1}/5
-                          </span>
-                          <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-xs">
-                            {player.score} P
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Soru Alanı: İleri Üçer Sayma ile aynı tasarım, kutuyu doldurur */}
-                      <div className="flex-1 min-h-0 flex flex-col gap-1 my-1 overflow-hidden">
-                        <div className="flex justify-end shrink-0">
+                      {/* 1. BÖLÜM: Beyaz Header */}
+                      <div className={`flex items-center justify-between bg-white border-b-2 ${cleanTheme.headerBorder} px-2 py-1 shrink-0 gap-1`}>
+                        <span className={`font-black text-xs sm:text-sm ${cleanTheme.headerText} truncate`}>
+                          {displayName} · {player.questionIndex + 1}/5
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             disabled={player.showFeedback}
                             onClick={() => handleReplaceCurrentStory(pIdx)}
                             title="Bu oyuncu için farklı vaka getir"
-                            className="px-2 py-0.5 rounded-md bg-amber-300 hover:bg-amber-400 text-slate-950 font-black text-[11px] transition flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs disabled:opacity-40"
+                            className="px-1.5 py-0.5 rounded-md bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#93C5FD] font-black text-[10px] transition flex items-center gap-0.5 cursor-pointer active:scale-95 disabled:opacity-40"
                           >
-                            <RotateCcw size={11} />
-                            <span>Değiştir</span>
+                            <RotateCcw size={10} />
+                            <span className="hidden lg:inline">Değiştir</span>
                           </button>
-                        </div>
-                        <div className="flex-1 min-h-0 flex overflow-hidden">
-                          <ActivityQuestionFrame fillWide mode={3} contentKey={player.questionIndex}>
-                            <N1KQuestionContent q={currentQ} />
-                          </ActivityQuestionFrame>
+                          <div className={`bg-white border-2 ${cleanTheme.scoreBorder} rounded-md px-1.5 py-0.5 flex flex-col items-center justify-center min-w-[34px]`}>
+                            <span className="text-[7px] font-black uppercase text-slate-500 leading-none">PUAN</span>
+                            <span className={`text-xs font-black leading-tight ${cleanTheme.scoreText} tabular-nums`}>
+                              {player.score}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      {/* 3. BÖLÜM: Şıklar (2x2 GRID - BÜYÜTÜLMÜŞ, GENİŞ, FERAH VE RAHAT OKUNUR) */}
-                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mt-1.5 w-full shrink-0">
+                      {/* 2. BÖLÜM: Soru Alanı */}
+                      <div className="flex-1 min-h-0 flex overflow-hidden p-1.5 sm:p-2">
+                        <ActivityQuestionFrame fillWide theme="light" mode={3} contentKey={player.questionIndex}>
+                          <N1KQuestionContent q={currentQ} />
+                        </ActivityQuestionFrame>
+                      </div>
+
+                      {/* 3. BÖLÜM: Şıklar */}
+                      <div className={`grid grid-cols-2 gap-1.5 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-1.5 sm:p-2`}>
                         {currentQ.options.map((opt, oIdx) => {
                           const isChosen = player.selectedOption === opt;
                           const isRight = opt === currentQ.correctAnswer;
-                          let btnStyle = 'border-2 border-blue-500/40 bg-gradient-to-b from-[#18263e] to-[#0d1626] hover:from-[#1e304f] hover:to-[#101c2f] text-blue-50';
+                          let btnStyle = cleanTheme.btnDefault;
+                          let badgeStyle = 'bg-white/20 border border-white/40 text-white';
 
                           if (player.showFeedback) {
                             if (isRight) {
-                              btnStyle = 'ring-2 ring-inset ring-emerald-500 border-emerald-400 bg-emerald-700 text-white';
+                              btnStyle = 'bg-emerald-500 border-emerald-600 text-white ring-2 ring-emerald-300';
+                              badgeStyle = 'bg-emerald-800/60 border border-emerald-200 text-white';
                             } else if (isChosen && !isRight) {
-                              btnStyle = 'ring-2 ring-inset ring-rose-600 border-rose-400 bg-rose-800 text-white';
+                              btnStyle = 'bg-rose-500 border-rose-600 text-white ring-2 ring-rose-300';
+                              badgeStyle = 'bg-rose-800/60 border border-rose-200 text-white';
                             } else {
-                              btnStyle = 'opacity-30 border-slate-700 bg-slate-800 text-slate-400';
+                              btnStyle = 'opacity-45 border-slate-200 bg-slate-200 text-slate-500 shadow-none';
+                              badgeStyle = 'bg-slate-300 border border-slate-400 text-slate-600';
                             }
                           }
 
@@ -745,17 +728,23 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                               key={oIdx}
                               disabled={player.showFeedback}
                               onClick={() => handleOptionClick(pIdx, opt)}
-                              className={`relative flex items-center justify-between px-2 py-1.5 min-h-[58px] sm:min-h-[66px] md:min-h-[74px] lg:min-h-[82px] rounded-xl border-2 transition-all cursor-pointer active:scale-98 shadow-sm ${btnStyle}`}
+                              className={`relative flex items-center justify-between px-2 py-1 min-h-[42px] sm:min-h-[48px] md:min-h-[52px] rounded-xl border-2 transition-all cursor-pointer active:scale-[0.98] ${btnStyle}`}
                             >
-                              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 h-full">
-                                <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-black/50 flex items-center justify-center font-black text-xs sm:text-sm shrink-0 border border-white/20 text-amber-300 shadow-inner">
+                              <div className="flex items-center gap-1.5 min-w-0 flex-1 h-full">
+                                <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center font-black text-[11px] sm:text-xs shrink-0 ${badgeStyle}`}>
                                   {['A', 'B', 'C', 'D'][oIdx]}
                                 </span>
-                                <div className="flex-1 min-w-0 h-full">
-                                  <AutoFitOptionContent opt={opt} displayOpt={opt} mode={3} isLarge={true} />
+                                <div className="flex-1 min-w-0 h-full font-reading">
+                                  <AutoFitOptionContent
+                                    opt={opt}
+                                    displayOpt={opt}
+                                    mode={3}
+                                    isLarge={false}
+                                    tone={player.showFeedback && !isRight && !isChosen ? 'light' : 'dark'}
+                                  />
                                 </div>
                               </div>
-                              {player.showFeedback && isRight && <span className="text-emerald-300 shrink-0 font-black text-sm ml-1">✓</span>}
+                              {player.showFeedback && isRight && <span className="text-white shrink-0 font-black text-xs ml-0.5">✓</span>}
                             </button>
                           );
                         })}
@@ -763,8 +752,8 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
 
                       {/* Didaktik Açıklama */}
                       {player.showFeedback && (
-                        <div className="mt-1 p-1 rounded-md bg-black/60 border border-white/10 text-[10px] text-amber-200 text-center animate-fade-in shrink-0">
-                          <span className="line-clamp-2">{currentQ.explanation}</span>
+                        <div className="px-1.5 py-0.5 bg-amber-50 border-t border-amber-200 text-[10px] font-bold text-amber-950 text-center animate-fade-in shrink-0">
+                          <span className="line-clamp-1">{currentQ.explanation}</span>
                         </div>
                       )}
                     </div>
@@ -793,15 +782,15 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
 
       {/* Victory Celebration Modal */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 animate-fade-in">
-          <div className="bg-gradient-to-b from-[#1b2b48] to-[#0c1527] border-2 border-amber-400 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-3xl shadow-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/55 backdrop-blur-xs animate-fade-in">
+          <div className="bg-[#f8fbff] border-2 border-sky-300 rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl text-center flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-3xl shadow-md border border-amber-500/40">
               🔍
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-amber-300 uppercase">
+            <h2 className="text-xl sm:text-2xl font-black text-sky-950 uppercase">
               Tebrikler Baş Dedektif!
             </h2>
-            <p className="text-xs sm:text-sm text-slate-200">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold">
               5N 1K ipuçlarını ustalıkla çözdün ve vakaları başarıyla tamamladın!
             </p>
 
@@ -812,11 +801,11 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                   ? students?.find(s => s.id === effectiveSelectedStudentIds[idx])
                   : null;
                 return (
-                  <div key={p.id} className="flex-1 bg-black/40 border border-white/15 rounded-xl p-2">
-                    <span className="text-[11px] block font-bold text-slate-300 truncate">
+                  <div key={p.id} className="flex-1 bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                    <span className="text-xs block font-bold text-slate-700 truncate">
                       {st ? st.name : p.name}
                     </span>
-                    <span className="text-base font-black text-amber-300">{p.score} P</span>
+                    <span className="text-lg font-black text-sky-700">{p.score} P</span>
                   </div>
                 );
               })}
@@ -825,13 +814,13 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
             <div className="flex items-center gap-2 w-full mt-1">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500/50 font-black text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={15} /> Tekrar Oyna
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer"
               >
                 Menüye Dön
               </button>

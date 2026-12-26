@@ -560,7 +560,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
         )}
 
         {/* 8. Container Name Plate Badge */}
-        <div className="absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 z-30 px-3 py-0.5 rounded-full bg-slate-900/90 border border-cyan-400/50 shadow-md text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
+        <div className="absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 z-30 px-3 py-0.5 rounded-full bg-white/95 border-2 border-[#3B82F6] shadow-md text-[11px] sm:text-xs font-black text-[#1D4ED8] whitespace-nowrap">
           {currentRound.containerName}
         </div>
       </div>
@@ -647,7 +647,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
           {/* Tool Label Badge */}
           <div className="mt-1 flex flex-col items-center">
-            <span className="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-900/90 text-cyan-300 border border-cyan-400/50 shadow-md whitespace-nowrap">
+            <span className="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-white/95 text-[#1D4ED8] border-2 border-[#3B82F6] shadow-md whitespace-nowrap">
               {currentRound.toolName}
             </span>
             <span className="text-[8px] sm:text-[9px] font-black text-amber-900 bg-amber-200/95 px-2 py-0.2 rounded-full mt-0.5 shadow-xs whitespace-nowrap">
@@ -662,19 +662,19 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
   return (
     <div
       style={{ top: 'var(--app-header-height, 74px)' }}
-      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] bg-[#091022] text-white flex flex-col select-none overflow-hidden font-sans"
+      className="fixed inset-x-0 bottom-0 top-[52px] sm:top-[60px] z-[200] bg-sky-100 text-[#14213D] flex flex-col select-none overflow-hidden font-sans"
     >
-      {/* ÇOCUKLAR İÇİN BÜYÜLÜ AKVARYUM ARKA PLANI */}
-      <ActivityBackground theme="akvaryum" />
+      {/* DOĞA ARKA PLANI */}
+      <ActivityBackground theme="doga" />
 
       {/* 1. TOP HEADER BANNER */}
-      <header className="w-full shrink-0 z-20 px-2 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-slate-950 via-[#0e1b38] to-slate-950 border-b border-cyan-500/30 flex items-center justify-between gap-2 shadow-lg">
+      <header className="w-full shrink-0 z-20 px-2 sm:px-4 py-1.5 sm:py-2 bg-white/95 border-b-2 border-[#93C5FD] flex items-center justify-between gap-2 shadow-sm">
         {/* Left: Gezinme & Activity Title & Round */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           {onPrevActivity && (
             <button
               onClick={onPrevActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs shrink-0"
               title="Önceki Etkinlik"
             >
               <ChevronLeft size={18} />
@@ -682,7 +682,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs shrink-0"
             title="Geri Dön"
           >
             <ArrowLeft size={18} />
@@ -690,7 +690,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
           {onGoHome && (
             <button
               onClick={onGoHome}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center border border-emerald-400 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00B84B] hover:bg-[#16A34A] active:scale-95 text-white flex items-center justify-center border border-[#16A34A] transition cursor-pointer shadow-xs shrink-0"
               title="Ana Sayfaya Dön"
             >
               <Home size={16} />
@@ -699,30 +699,30 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
           {onNextActivity && (
             <button
               onClick={onNextActivity}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center border border-slate-600 transition cursor-pointer shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] active:scale-95 text-[#14213D] flex items-center justify-center border border-[#93C5FD] transition cursor-pointer shadow-xs shrink-0"
               title="Sonraki Etkinlik"
             >
               <ChevronRight size={18} />
             </button>
           )}
 
-          <div className="px-2.5 sm:px-3 py-1 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 border border-cyan-300 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md shrink-0">
+          <div className="px-2.5 sm:px-3 py-1 rounded-xl bg-[#1A73F8] border border-[#1D4ED8] text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm shrink-0">
             <span>🐠 Sıvı Ölçme Tahmini</span>
-            <span className="text-cyan-200 text-[10px] sm:text-xs">| Düello</span>
+            <span className="text-sky-100 text-[10px] sm:text-xs">| Düello</span>
           </div>
-          <div className="px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 font-extrabold text-[11px] sm:text-xs shrink-0">
+          <div className="px-2 py-0.5 rounded-lg bg-[#F3F8FF] border border-[#93C5FD] text-[#1D4ED8] font-extrabold text-[11px] sm:text-xs shrink-0">
             {currentRoundIndex + 1}. tur / {rounds.length}
           </div>
         </div>
 
         {/* Center: Instruction / Status Banner */}
-        <div className="hidden md:flex flex-col items-center justify-center px-4 py-1 rounded-2xl bg-white border-2 border-cyan-400 text-slate-900 shadow-md min-w-[280px]">
+        <div className="hidden md:flex flex-col items-center justify-center px-4 py-1 rounded-2xl bg-[#F3F8FF] border-2 border-[#3B82F6] text-[#14213D] shadow-xs min-w-[280px]">
           {phase === 'result' ? (
             <div className="text-center">
-              <span className="text-sm font-black text-blue-600">
+              <span className="text-sm font-black text-[#1D4ED8]">
                 {currentRound.targetAmount} {currentRound.unitLabel}
               </span>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#14213D] leading-tight">
                 {guessP1 === currentRound.targetAmount && guessP2 === currentRound.targetAmount
                   ? 'İki Oyuncu da Tam Bildi! 🏆'
                   : guessP1 === currentRound.targetAmount
@@ -738,15 +738,15 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
             </div>
           ) : phase === 'filling' ? (
             <div className="text-center">
-              <span className="text-xs font-bold text-sky-600">Dolduruluyor...</span>
-              <h3 className="text-sm sm:text-base font-black text-blue-700">
+              <span className="text-xs font-bold text-[#1A73F8]">Dolduruluyor...</span>
+              <h3 className="text-sm sm:text-base font-black text-[#1D4ED8]">
                 {currentPoured} {currentRound.unitLabel}
               </h3>
             </div>
           ) : (
             <div className="text-center">
-              <span className="text-[11px] font-bold text-sky-600 uppercase tracking-wider">{currentRound.roundNumber}. tur</span>
-              <h3 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+              <span className="text-[11px] font-bold text-[#1A73F8] uppercase tracking-wider">{currentRound.roundNumber}. tur</span>
+              <h3 className="text-xs sm:text-sm font-black text-[#14213D] leading-tight">
                 {currentRound.question}
               </h3>
             </div>
@@ -757,7 +757,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => setPhase('game_over')}
-            className="px-2 sm:px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+            className="px-2 sm:px-2.5 py-1 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#14213D] text-xs font-bold transition flex items-center gap-1 cursor-pointer"
             title="Oyunu Bitir"
           >
             <span>🏁 Bitir</span>
@@ -769,7 +769,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
               setPlayerMode(nextMode);
               triggerSound('/click.mp3');
             }}
-            className="px-2 sm:px-2.5 py-1 rounded-xl bg-cyan-900/60 hover:bg-cyan-800/80 border border-cyan-400/50 text-cyan-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+            className="px-2 sm:px-2.5 py-1 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] border border-[#1D4ED8] text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs"
             title="Oyuncu Modunu Değiştir"
           >
             {playerMode === 1 ? <User size={13} /> : <Users size={13} />}
@@ -778,7 +778,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#14213D] transition cursor-pointer"
             title={soundEnabled ? 'Sesi Kapat' : 'Sesi Aç'}
           >
             {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -786,7 +786,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
           <button
             onClick={toggleFullscreen}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#14213D] transition cursor-pointer"
             title="Tam Ekran"
           >
             {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
@@ -794,7 +794,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 border border-rose-400 text-white transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500 text-white transition cursor-pointer"
             title="Kapat"
           >
             <X size={15} />
@@ -984,7 +984,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
       </main>
 
       {/* 3. BOTTOM CARDS & ACTION DOCK */}
-      <footer className="w-full shrink-0 z-20 px-2 sm:px-6 py-2 bg-[#080f22] border-t-2 border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-2xl">
+      <footer className="w-full shrink-0 z-20 px-2 sm:px-6 py-2 bg-white/95 border-t-2 border-[#93C5FD] flex flex-col sm:flex-row items-center justify-between gap-2 shadow-[0_-6px_20px_rgba(15,23,42,0.1)]">
         
         {/* PLAYER 1 CARD (TURUNCU) */}
         <div 
@@ -993,21 +993,21 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
           }}
           className={`flex-1 w-full sm:w-auto p-2 sm:p-2.5 rounded-2xl border-2 transition-all cursor-pointer ${
             activePlayerTurn === 0 && phase === 'guessing'
-              ? 'bg-orange-950/40 border-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.4)] ring-2 ring-orange-400/40'
-              : 'bg-slate-900/80 border-orange-500/50'
+              ? 'bg-[#FFF8EE] border-[#F97316] shadow-[0_4px_14px_rgba(249,115,22,0.22)] ring-2 ring-[#F97316]/35'
+              : 'bg-[#FFF8EE]/75 border-[#FDBA74]'
           }`}
         >
           {/* Header pill & Avatar */}
-          <div className="flex items-center justify-between pb-1 border-b border-orange-500/20">
+          <div className="flex items-center justify-between pb-1 border-b border-[#FED7AA]">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shadow" />
-              <span className="font-black text-xs sm:text-sm text-orange-400">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00] shadow" />
+              <span className="font-black text-xs sm:text-sm text-[#C2410C]">
                 {assignedStudentP1 ? assignedStudentP1.name : 'Turuncu (1. Oyuncu)'}
               </span>
             </div>
             {/* Stars */}
-            <div className="flex items-center gap-0.5 text-amber-400 font-black text-xs">
-              <Star size={13} className="fill-amber-400 text-amber-400" />
+            <div className="flex items-center gap-0.5 text-amber-600 font-black text-xs">
+              <Star size={13} className="fill-amber-400 text-amber-500" />
               <span>{starsP1}</span>
             </div>
           </div>
@@ -1018,17 +1018,17 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
               <button
                 disabled={phase !== 'guessing'}
                 onClick={(e) => { e.stopPropagation(); adjustGuess(0, -1); }}
-                className="w-6 h-6 rounded-lg bg-orange-500/20 hover:bg-orange-500/40 border border-orange-400/60 text-orange-200 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
+                className="w-6 h-6 rounded-lg bg-white hover:bg-orange-100 border border-[#F97316] text-[#C2410C] font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
               >
                 -
               </button>
-              <span className="text-xs sm:text-sm font-extrabold text-white">
-                Bayrağın: <strong className="text-orange-400 text-base sm:text-lg">{guessP1 !== null ? guessP1 : '?'}</strong>
+              <span className="text-xs sm:text-sm font-extrabold text-[#14213D]">
+                Bayrağın: <strong className="text-[#EA580C] text-base sm:text-lg">{guessP1 !== null ? guessP1 : '?'}</strong>
               </span>
               <button
                 disabled={phase !== 'guessing'}
                 onClick={(e) => { e.stopPropagation(); adjustGuess(0, 1); }}
-                className="w-6 h-6 rounded-lg bg-orange-500/20 hover:bg-orange-500/40 border border-orange-400/60 text-orange-200 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
+                className="w-6 h-6 rounded-lg bg-white hover:bg-orange-100 border border-[#F97316] text-[#C2410C] font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
               >
                 +
               </button>
@@ -1036,11 +1036,11 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
             {/* Turn or Result note */}
             {phase === 'guessing' ? (
-              <span className={`text-[10px] sm:text-xs font-bold ${activePlayerTurn === 0 ? 'text-orange-300 animate-pulse' : 'text-slate-400'}`}>
+              <span className={`text-[10px] sm:text-xs font-bold ${activePlayerTurn === 0 ? 'text-[#EA580C] animate-pulse' : 'text-slate-500'}`}>
                 {activePlayerTurn === 0 ? '👆 Tahminine dokun!' : 'Sıra arkadaşında...'}
               </span>
             ) : phase === 'result' ? (
-              <span className="text-[10px] sm:text-xs font-black text-amber-300">
+              <span className="text-[10px] sm:text-xs font-black text-[#16A34A]">
                 {guessP1 === currentRound.targetAmount
                   ? '+2 ⭐ Doğru!'
                   : (guessP1 ?? 99) > currentRound.targetAmount
@@ -1057,24 +1057,24 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
             <button
               disabled={!isReadyToFill}
               onClick={handleStartFill}
-              className={`px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider transition-all transform shadow-xl flex items-center gap-2 cursor-pointer ${
+              className={`px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider transition-all transform shadow-md flex items-center gap-2 cursor-pointer ${
                 isReadyToFill
-                  ? 'bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 hover:from-blue-500 hover:to-cyan-400 text-white hover:scale-105 active:scale-95 ring-2 ring-cyan-300 animate-pulse'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700 opacity-60 cursor-not-allowed'
+                  ? 'bg-[#1A73F8] hover:bg-[#155FE0] text-white hover:scale-105 active:scale-95 ring-2 ring-[#93C5FD]'
+                  : 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed'
               }`}
             >
               <Droplets size={18} />
               <span>Doldur!</span>
             </button>
           ) : phase === 'filling' ? (
-            <div className="px-5 py-2.5 rounded-2xl bg-slate-800/90 border border-cyan-400/40 text-cyan-300 font-extrabold text-sm flex items-center gap-2 shadow">
+            <div className="px-5 py-2.5 rounded-2xl bg-[#F3F8FF] border-2 border-[#3B82F6] text-[#1D4ED8] font-extrabold text-sm flex items-center gap-2 shadow-sm">
               <span className="animate-spin">💧</span>
               <span>Dolduruluyor ({currentPoured}/{currentRound.targetAmount})</span>
             </div>
           ) : (
             <button
               onClick={handleNextRound}
-              className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wider transition-all transform hover:scale-105 active:scale-95 shadow-xl flex items-center gap-2 cursor-pointer ring-2 ring-emerald-300"
+              className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-[#00B84B] hover:bg-[#16A34A] text-white font-black text-sm sm:text-base uppercase tracking-wider transition-all transform hover:scale-105 active:scale-95 shadow-md flex items-center gap-2 cursor-pointer ring-2 ring-emerald-200"
             >
               <span>Sonraki tur</span>
               <ArrowRight size={18} />
@@ -1090,21 +1090,21 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
             }}
             className={`flex-1 w-full sm:w-auto p-2 sm:p-2.5 rounded-2xl border-2 transition-all cursor-pointer ${
               activePlayerTurn === 1 && phase === 'guessing'
-                ? 'bg-purple-950/40 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.4)] ring-2 ring-purple-400/40'
-                : 'bg-slate-900/80 border-purple-500/50'
+                ? 'bg-purple-50 border-purple-500 shadow-[0_4px_14px_rgba(168,85,247,0.22)] ring-2 ring-purple-400/35'
+                : 'bg-purple-50/70 border-purple-300'
             }`}
           >
             {/* Header pill & Avatar */}
-            <div className="flex items-center justify-between pb-1 border-b border-purple-500/20">
+            <div className="flex items-center justify-between pb-1 border-b border-purple-200">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow" />
-                <span className="font-black text-xs sm:text-sm text-purple-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-600 shadow" />
+                <span className="font-black text-xs sm:text-sm text-purple-700">
                   {assignedStudentP2 ? assignedStudentP2.name : 'Mor (2. Oyuncu)'}
                 </span>
               </div>
               {/* Stars */}
-              <div className="flex items-center gap-0.5 text-amber-400 font-black text-xs">
-                <Star size={13} className="fill-amber-400 text-amber-400" />
+              <div className="flex items-center gap-0.5 text-amber-600 font-black text-xs">
+                <Star size={13} className="fill-amber-400 text-amber-500" />
                 <span>{starsP2}</span>
               </div>
             </div>
@@ -1115,17 +1115,17 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
                 <button
                   disabled={phase !== 'guessing'}
                   onClick={(e) => { e.stopPropagation(); adjustGuess(1, -1); }}
-                  className="w-6 h-6 rounded-lg bg-purple-500/20 hover:bg-purple-500/40 border border-purple-400/60 text-purple-200 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
+                  className="w-6 h-6 rounded-lg bg-white hover:bg-purple-100 border border-purple-400 text-purple-700 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
                 >
                   -
                 </button>
-                <span className="text-xs sm:text-sm font-extrabold text-white">
-                  Bayrağın: <strong className="text-purple-400 text-base sm:text-lg">{guessP2 !== null ? guessP2 : '?'}</strong>
+                <span className="text-xs sm:text-sm font-extrabold text-[#14213D]">
+                  Bayrağın: <strong className="text-purple-700 text-base sm:text-lg">{guessP2 !== null ? guessP2 : '?'}</strong>
                 </span>
                 <button
                   disabled={phase !== 'guessing'}
                   onClick={(e) => { e.stopPropagation(); adjustGuess(1, 1); }}
-                  className="w-6 h-6 rounded-lg bg-purple-500/20 hover:bg-purple-500/40 border border-purple-400/60 text-purple-200 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
+                  className="w-6 h-6 rounded-lg bg-white hover:bg-purple-100 border border-purple-400 text-purple-700 font-bold flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-40"
                 >
                   +
                 </button>
@@ -1133,11 +1133,11 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
               {/* Turn or Result note */}
               {phase === 'guessing' ? (
-                <span className={`text-[10px] sm:text-xs font-bold ${activePlayerTurn === 1 ? 'text-purple-300 animate-pulse' : 'text-slate-400'}`}>
+                <span className={`text-[10px] sm:text-xs font-bold ${activePlayerTurn === 1 ? 'text-purple-700 animate-pulse' : 'text-slate-500'}`}>
                   {activePlayerTurn === 1 ? '👆 Tahminine dokun!' : 'Sıra arkadaşında...'}
                 </span>
               ) : phase === 'result' ? (
-                <span className="text-[10px] sm:text-xs font-black text-amber-300">
+                <span className="text-[10px] sm:text-xs font-black text-[#16A34A]">
                   {guessP2 === currentRound.targetAmount
                     ? '+2 ⭐ Doğru!'
                     : (guessP2 ?? 99) > currentRound.targetAmount
@@ -1152,7 +1152,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
       {/* 4. STUDENT AVATAR DOCK */}
       {students && onOpenRosterModal && (
-        <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-0.5 bg-slate-950/90">
+        <div className="w-full shrink-0 z-20 px-1 sm:px-2 pb-0.5">
           <StudentAvatarDock
             students={students}
             currentGrade={2}
@@ -1172,14 +1172,14 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
       {/* 5. GAME OVER / VICTORY MODAL */}
       {phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#0d1c3a] to-[#081022] border-2 sm:border-3 border-amber-400/80 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(245,158,11,0.5)] flex flex-col items-center text-center">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+          <div className="w-full max-w-md bg-white border-[2.5px] border-[#3B82F6] text-[#14213D] rounded-3xl p-4 sm:p-6 shadow-[0_18px_48px_rgba(15,23,42,0.28)] flex flex-col items-center text-center">
             
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 border-2 border-white shadow-lg flex items-center justify-center text-3xl sm:text-4xl -mt-10 sm:-mt-12 mb-2 animate-bounce">
               🏆
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 tracking-wide">
+            <h2 className="text-xl sm:text-2xl font-black text-[#1D4ED8] tracking-wide">
               {playerMode === 2 
                 ? (starsP1 > starsP2 
                     ? `${assignedStudentP1 ? assignedStudentP1.name : 'Turuncu'} Kazandı!` 
@@ -1202,27 +1202,27 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
               />
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 mb-4">
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 mb-4">
               Harika bir sıvı ölçme tahmini sergilediniz!
             </p>
 
             {/* Score Breakdown */}
             <div className="w-full flex items-center justify-center gap-3 mb-5">
-              <div className="flex-1 p-2.5 rounded-2xl bg-orange-950/40 border border-orange-400 flex flex-col items-center">
-                <span className="text-xs font-bold text-orange-300">
+              <div className="flex-1 p-2.5 rounded-2xl bg-[#FFF8EE] border-2 border-[#F97316] flex flex-col items-center">
+                <span className="text-xs font-bold text-[#C2410C]">
                   {assignedStudentP1 ? assignedStudentP1.name : 'Turuncu'}
                 </span>
-                <span className="text-xl sm:text-2xl font-black text-amber-300 mt-0.5">
+                <span className="text-xl sm:text-2xl font-black text-[#14213D] mt-0.5">
                   {starsP1} ⭐
                 </span>
               </div>
 
               {playerMode === 2 && (
-                <div className="flex-1 p-2.5 rounded-2xl bg-purple-950/40 border border-purple-400 flex flex-col items-center">
-                  <span className="text-xs font-bold text-purple-300">
+                <div className="flex-1 p-2.5 rounded-2xl bg-purple-50 border-2 border-purple-400 flex flex-col items-center">
+                  <span className="text-xs font-bold text-purple-700">
                     {assignedStudentP2 ? assignedStudentP2.name : 'Mor'}
                   </span>
-                  <span className="text-xl sm:text-2xl font-black text-amber-300 mt-0.5">
+                  <span className="text-xl sm:text-2xl font-black text-[#14213D] mt-0.5">
                     {starsP2} ⭐
                   </span>
                 </div>
@@ -1233,7 +1233,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
             <div className="w-full flex items-center gap-2">
               <button
                 onClick={handleResetGame}
-                className="flex-1 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition transform hover:scale-102 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 sm:py-3 rounded-xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-md transition transform hover:scale-102 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={15} />
                 <span>Tekrar Oyna</span>
@@ -1241,7 +1241,7 @@ export const SiviMiktariTahminGame: React.FC<SiviMiktariTahminGameProps> = ({
 
               <button
                 onClick={onClose}
-                className="py-2.5 sm:py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+                className="py-2.5 sm:py-3 px-4 rounded-xl bg-[#F3F8FF] hover:bg-[#DBEAFE] border border-[#93C5FD] text-[#14213D] font-bold text-xs sm:text-sm transition cursor-pointer"
               >
                 Menüye Dön
               </button>

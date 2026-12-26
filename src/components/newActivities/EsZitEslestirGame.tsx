@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { ArrowRight, CheckCircle2, GripVertical, Shuffle } from 'lucide-react';
 import { NewActivityShell } from './NewActivityShell';
 import type { NewActivityCommonProps } from './newActivitiesRegistry';
+import { ES_ANLAM_DATA, ZIT_ANLAM_DATA } from '../../data/wordPairsData';
 
 type WordMode = 'es' | 'zit' | 'karisik';
 
@@ -12,51 +13,17 @@ interface WordPair {
   kind: 'es' | 'zit';
 }
 
-const ES_PAIRS: WordPair[] = [
-  { left: 'Yıl', right: 'Sene', kind: 'es' },
-  { left: 'Okul', right: 'Mektep', kind: 'es' },
-  { left: 'Öğretmen', right: 'Muallim', kind: 'es' },
-  { left: 'Doktor', right: 'Hekim', kind: 'es' },
-  { left: 'Siyah', right: 'Kara', kind: 'es' },
-  { left: 'Beyaz', right: 'Ak', kind: 'es' },
-  { left: 'Kırmızı', right: 'Al', kind: 'es' },
-  { left: 'Misafir', right: 'Konuk', kind: 'es' },
-  { left: 'Öykü', right: 'Hikâye', kind: 'es' },
-  { left: 'Rüzgâr', right: 'Yel', kind: 'es' },
-  { left: 'Cevap', right: 'Yanıt', kind: 'es' },
-  { left: 'Görev', right: 'Vazife', kind: 'es' },
-  { left: 'Ulus', right: 'Millet', kind: 'es' },
-  { left: 'Vatan', right: 'Yurt', kind: 'es' },
-  { left: 'Rüya', right: 'Düş', kind: 'es' },
-  { left: 'Yaşlı', right: 'İhtiyar', kind: 'es' },
-  { left: 'Armağan', right: 'Hediye', kind: 'es' },
-  { left: 'Sözcük', right: 'Kelime', kind: 'es' },
-  { left: 'Sonbahar', right: 'Güz', kind: 'es' },
-  { left: 'Nehir', right: 'Irmak', kind: 'es' },
-];
+const ES_PAIRS: WordPair[] = ES_ANLAM_DATA.map((p) => ({
+  left: p.word,
+  right: p.match,
+  kind: 'es',
+}));
 
-const ZIT_PAIRS: WordPair[] = [
-  { left: 'Büyük', right: 'Küçük', kind: 'zit' },
-  { left: 'Uzun', right: 'Kısa', kind: 'zit' },
-  { left: 'Sıcak', right: 'Soğuk', kind: 'zit' },
-  { left: 'Gece', right: 'Gündüz', kind: 'zit' },
-  { left: 'Hızlı', right: 'Yavaş', kind: 'zit' },
-  { left: 'Açık', right: 'Kapalı', kind: 'zit' },
-  { left: 'Eski', right: 'Yeni', kind: 'zit' },
-  { left: 'Temiz', right: 'Kirli', kind: 'zit' },
-  { left: 'Sert', right: 'Yumuşak', kind: 'zit' },
-  { left: 'Ağır', right: 'Hafif', kind: 'zit' },
-  { left: 'Yakın', right: 'Uzak', kind: 'zit' },
-  { left: 'Dolu', right: 'Boş', kind: 'zit' },
-  { left: 'Kolay', right: 'Zor', kind: 'zit' },
-  { left: 'Erken', right: 'Geç', kind: 'zit' },
-  { left: 'İleri', right: 'Geri', kind: 'zit' },
-  { left: 'Zengin', right: 'Fakir', kind: 'zit' },
-  { left: 'Kalın', right: 'İnce', kind: 'zit' },
-  { left: 'Aydınlık', right: 'Karanlık', kind: 'zit' },
-  { left: 'Giriş', right: 'Çıkış', kind: 'zit' },
-  { left: 'Soru', right: 'Cevap', kind: 'zit' },
-];
+const ZIT_PAIRS: WordPair[] = ZIT_ANLAM_DATA.map((p) => ({
+  left: p.word,
+  right: p.match,
+  kind: 'zit',
+}));
 
 function shuffleDeterministic<T>(items: T[], seed: number): T[] {
   const arr = [...items];
@@ -84,7 +51,7 @@ export const EsZitEslestirGame: React.FC<NewActivityCommonProps> = ({
 }) => {
   const [mode, setMode] = useState<WordMode>('es');
   const [roundIdx, setRoundIdx] = useState(0);
-  const [seedOffset, setSeedOffset] = useState(0);
+  const [seedOffset, setSeedOffset] = useState(() => Math.floor(Math.random() * 10000));
   const [matched, setMatched] = useState<Record<number, string>>({});
   const [selectedRight, setSelectedRight] = useState<string | null>(null);
   const [draggingRight, setDraggingRight] = useState<string | null>(null);
@@ -98,11 +65,17 @@ export const EsZitEslestirGame: React.FC<NewActivityCommonProps> = ({
         ? ES_PAIRS
         : mode === 'zit'
         ? ZIT_PAIRS
-        : [...ES_PAIRS.slice(0, 12), ...ZIT_PAIRS.slice(0, 12)];
+        : [...ES_PAIRS, ...ZIT_PAIRS];
     const ordered = shuffleDeterministic(source, (mode === 'es' ? 11 : mode === 'zit' ? 23 : 37) + seedOffset);
     const chunks: WordPair[][] = [];
     for (let i = 0; i + 3 < ordered.length; i += 4) {
-      chunks.push(ordered.slice(i, i + 4));
+      const slice = ordered.slice(i, i + 4);
+      // Aynı turda sağ veya sol tarafta tekrar eden kelime olmasın
+      const uniqueRight = new Set(slice.map((p) => p.right));
+      const uniqueLeft = new Set(slice.map((p) => p.left));
+      if (uniqueRight.size === 4 && uniqueLeft.size === 4) {
+        chunks.push(slice);
+      }
     }
     return chunks;
   }, [mode, seedOffset]);
