@@ -2120,6 +2120,19 @@ export const topics2ndGrade: Record<string, { title: string; desc: string; gener
         };
       }
     },
+    paralarla_onluk_bozma: {
+      title: "Paralarla Onluk Bozma",
+      desc: "10 TL kağıt para ve 1 TL madeni paralarla komşudan onluk alarak çıkarma işlemini yap.",
+      generate: () => {
+        const { s1, s2, correct } = cikarmaUret(21, 69, true);
+        return {
+          question: `${s1} TL - ${s2} TL = ?`,
+          correct,
+          wrong: benzersizYanlislar(correct, [correct + 10, correct - 10, correct + 1, correct - 1], 0),
+          isLong: false
+        };
+      }
+    },
     zihinden_toplama: {
       title: "Zihinden Toplama",
       desc: "Zihinden toplama işlemleri yapma alıştırmaları.",

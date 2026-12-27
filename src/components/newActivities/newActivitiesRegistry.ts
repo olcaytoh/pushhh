@@ -13,6 +13,7 @@ export type NewActivityId =
   | 'turkiye_yonler'
   | 'eldeli_toplama_gorsel'
   | 'onluk_bozmali_cikarma_gorsel'
+  | 'paralarla_onluk_bozma'
   | 'ailenin_onemi'
   | 'nezaket_gorgu_kurallari';
 
@@ -47,6 +48,16 @@ export const NEW_ACTIVITIES_META: Record<NewActivityId, NewActivityMeta> = {
     emoji: '🧮',
     summary: 'Komşudan 1 onluk alıp renkli gölgeli rakamlara dokunarak çıkarma işlemini tamamla.',
     accentGradient: 'from-teal-500 to-purple-600',
+  },
+  paralarla_onluk_bozma: {
+    id: 'paralarla_onluk_bozma',
+    title: 'Paralarla Onluk Bozma',
+    shortTitle: 'Paralarla Onluk Bozma',
+    subject: 'Matematik',
+    grades: [2],
+    emoji: '💵',
+    summary: '10 TL kağıt para ve 1 TL madeni paralarla komşudan onluk alarak çıkarma işlemini yap.',
+    accentGradient: 'from-emerald-500 to-amber-500',
   },
   ailenin_onemi: {
     id: 'ailenin_onemi',

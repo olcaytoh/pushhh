@@ -21,6 +21,12 @@ import {
   subscribeClassBehaviorLocalUpdates,
 } from '../utils/classBehaviorStore';
 import { MonsterAvatarSVG, getStudentMonsterAvatar } from '../data/classAvatarIcons';
+import {
+  CustomAvatarLibrary,
+  getCustomAvatarLibrarySync,
+  hydrateCustomAvatarLibrary,
+  subscribeCustomClassAvatars,
+} from '../utils/customClassAvatars';
 
 interface ClassBehaviorStatsPanelProps {
   currentGrade: number;
@@ -40,6 +46,9 @@ export const ClassBehaviorStatsPanel: React.FC<ClassBehaviorStatsPanelProps> = (
   );
   const [expandedArchiveId, setExpandedArchiveId] = useState<string | null>(null);
   const [confirmDeleteArchiveId, setConfirmDeleteArchiveId] = useState<string | null>(null);
+  const [customAvatarLibrary, setCustomAvatarLibrary] = useState<CustomAvatarLibrary>(() =>
+    getCustomAvatarLibrarySync()
+  );
 
   useEffect(() => {
     setBehaviorState(loadClassBehaviorLocal(currentUser?.uid));
@@ -48,9 +57,21 @@ export const ClassBehaviorStatsPanel: React.FC<ClassBehaviorStatsPanelProps> = (
         if (remote) setBehaviorState(remote);
       });
     }
-    return subscribeClassBehaviorLocalUpdates((updated) => {
+    let active = true;
+    void hydrateCustomAvatarLibrary().then((lib) => {
+      if (active) setCustomAvatarLibrary(lib);
+    });
+    const unsubAvatars = subscribeCustomClassAvatars((lib) => {
+      if (active) setCustomAvatarLibrary(lib);
+    });
+    const unsubBehavior = subscribeClassBehaviorLocalUpdates((updated) => {
       setBehaviorState(updated);
     });
+    return () => {
+      active = false;
+      unsubAvatars();
+      unsubBehavior();
+    };
   }, [currentUser?.uid, currentUser?.email]);
 
   const liveSummary = useMemo(
@@ -360,7 +381,8 @@ export const ClassBehaviorStatsPanel: React.FC<ClassBehaviorStatsPanelProps> = (
                   const av = getStudentMonsterAvatar(
                     st.studentId,
                     st.studentName,
-                    behaviorState.studentAvatarMap
+                    behaviorState.studentAvatarMap,
+                    customAvatarLibrary
                   );
                   return (
                     <tr key={st.studentId} className="hover:bg-white/5">

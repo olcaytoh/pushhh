@@ -21,6 +21,9 @@ import {
   Sparkles,
   GripVertical,
   RefreshCw,
+  ImagePlus,
+  FolderOpen,
+  Upload,
 } from 'lucide-react';
 import classMeadowBg from '../assets/images/class_meadow_bg_1798143643617.jpg';
 import { Student } from '../types/student';
@@ -30,8 +33,17 @@ import {
   ClassGroupAvatarSVG,
   MonsterAvatarSVG,
   buildClassAvatarAssignments,
+  getAllClassAvatars,
   getStudentMonsterAvatar,
 } from '../data/classAvatarIcons';
+import {
+  CustomAvatarLibrary,
+  addCustomAvatarsFromFiles,
+  getCustomAvatarLibrarySync,
+  hydrateCustomAvatarLibrary,
+  subscribeCustomClassAvatars,
+} from '../utils/customClassAvatars';
+import { ClassAvatarManagerModal } from './ClassAvatarManagerModal';
 import {
   BehaviorPointEvent,
   BehaviorSkill,
@@ -161,6 +173,16 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
   const [isEditingSkills, setIsEditingSkills] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 
+  // Özel karakter kütüphanesi (klasörden / bilgisayardan yüklenen 220×220 karakterler)
+  const [customAvatarLibrary, setCustomAvatarLibrary] = useState<CustomAvatarLibrary>(() =>
+    getCustomAvatarLibrarySync()
+  );
+  const [avatarManagerOpen, setAvatarManagerOpen] = useState(false);
+  const [avatarManagerStudentId, setAvatarManagerStudentId] = useState<string | null>(null);
+  const [uploadingSingleAvatar, setUploadingSingleAvatar] = useState(false);
+  const studentQuickAvatarInputRef = useRef<HTMLInputElement | null>(null);
+  const addStudentAvatarInputRef = useRef<HTMLInputElement | null>(null);
+
   // Beceri kartlarını sürükleyerek sıralama (fare + dokunmatik)
   const [draggedSkillId, setDraggedSkillId] = useState<string | null>(null);
   const [dragOverSkillId, setDragOverSkillId] = useState<string | null>(null);
@@ -261,8 +283,17 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       a2.preload = 'auto';
     } catch {}
 
+    // Özel karakter kütüphanesini IndexedDB'den yükle ve değişiklikleri canlı dinle
+    void hydrateCustomAvatarLibrary().then((lib) => {
+      if (active) setCustomAvatarLibrary(lib);
+    });
+    const unsubCustomAvatars = subscribeCustomClassAvatars((lib) => {
+      if (active) setCustomAvatarLibrary(lib);
+    });
+
     return () => {
       active = false;
+      unsubCustomAvatars();
       // Modal kapanırken bekleyen tüm puan değişikliklerini tek seferde buluta yaz
       flushPendingClassBehaviorCloudSync();
     };
@@ -300,7 +331,9 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
-        if (skillFormOpen) {
+        if (avatarManagerOpen) {
+          setAvatarManagerOpen(false);
+        } else if (skillFormOpen) {
           setSkillFormOpen(false);
         } else if (avatarPickerOpen) {
           setAvatarPickerOpen(false);
@@ -323,6 +356,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [
     isOpen,
+    avatarManagerOpen,
     skillFormOpen,
     avatarPickerOpen,
     awardTarget,
@@ -366,11 +400,25 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     return gradeStudents.filter((s) => s.name.toLocaleLowerCase('tr').includes(q));
   }, [gradeStudents, searchQuery]);
 
-  // Sınıftaki her öğrenciye referans görseldeki 25 karakteri ismine uygun & tekrarsız dağıt
+  // Sınıftaki her öğrenciye referans görseldeki 25 karakteri (veya özel/klasör karakterlerini) dağıt
   const classAvatarMap = useMemo(
-    () => buildClassAvatarAssignments(gradeStudents, behaviorState.studentAvatarMap),
-    [gradeStudents, behaviorState.studentAvatarMap]
+    () =>
+      buildClassAvatarAssignments(
+        gradeStudents,
+        behaviorState.studentAvatarMap,
+        customAvatarLibrary
+      ),
+    [gradeStudents, behaviorState.studentAvatarMap, customAvatarLibrary]
   );
+
+  const allAvailableAvatars = useMemo(
+    () => getAllClassAvatars(customAvatarLibrary),
+    [customAvatarLibrary]
+  );
+
+  const customAvatarBadgeCount =
+    customAvatarLibrary.customAvatars.length +
+    Object.keys(customAvatarLibrary.builtInOverrides).length;
 
   // Kart büyüklüklerini ve sütun sayısını en fazla 3 sıraya sığacak şekilde otomatik hesapla
   const gridLayout = useMemo(() => {
@@ -833,6 +881,71 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     playMp3?.('/op.mp3');
   };
 
+  const handleBulkAssignStudentAvatars = (assignments: Record<string, string>) => {
+    persistState({
+      ...behaviorState,
+      studentAvatarMap: {
+        ...behaviorState.studentAvatarMap,
+        ...assignments,
+      },
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleResetGradeStudentAvatars = () => {
+    const nextMap = { ...behaviorState.studentAvatarMap };
+    gradeStudents.forEach((stu) => {
+      delete nextMap[stu.id];
+    });
+    persistState({
+      ...behaviorState,
+      studentAvatarMap: nextMap,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleQuickUploadForStudent = async (
+    studentId: string,
+    studentName: string,
+    file: File
+  ) => {
+    setUploadingSingleAvatar(true);
+    try {
+      const { added } = await addCustomAvatarsFromFiles([file]);
+      if (added.length > 0) {
+        handleChangeStudentMonster(studentId, added[0].id);
+        showFeedbackToast(
+          `${formatStudentGivenName(studentName)} karakteri eşit boyuta uyarlanıp güncellendi.`,
+          1,
+          []
+        );
+      } else {
+        showFeedbackToast('Görsel okunamadı. PNG, JPG veya WebP dosyası seçin.', -1, []);
+      }
+    } catch {
+      showFeedbackToast('Görsel yüklenirken bir hata oluştu.', -1, []);
+    } finally {
+      setUploadingSingleAvatar(false);
+    }
+  };
+
+  const handleUploadForNewStudent = async (file: File) => {
+    setUploadingSingleAvatar(true);
+    try {
+      const { added } = await addCustomAvatarsFromFiles([file]);
+      if (added.length > 0) {
+        setNewStudentMonsterId(added[0].id);
+        playMp3?.('/dogru.mp3');
+      } else {
+        showFeedbackToast('Görsel okunamadı. PNG, JPG veya WebP dosyası seçin.', -1, []);
+      }
+    } catch {
+      showFeedbackToast('Görsel yüklenirken bir hata oluştu.', -1, []);
+    } finally {
+      setUploadingSingleAvatar(false);
+    }
+  };
+
   const openGroupForm = (group?: ClassroomGroup) => {
     if (group) {
       setEditingGroupId(group.id);
@@ -1045,7 +1158,12 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
           const netPoints = summary?.netPoints ?? 0;
           const monsterAvatar =
             classAvatarMap[stu.id] ||
-            getStudentMonsterAvatar(stu.id, stu.name, behaviorState.studentAvatarMap);
+            getStudentMonsterAvatar(
+              stu.id,
+              stu.name,
+              behaviorState.studentAvatarMap,
+              customAvatarLibrary
+            );
           const displayGivenName = formatStudentGivenName(stu.name);
           const isChecked = selectedMultiIds.includes(stu.id);
           const isHighlighted = highlightedStudentId === stu.id;
@@ -1149,6 +1267,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     filteredStudents,
     classAvatarMap,
     behaviorState.studentAvatarMap,
+    customAvatarLibrary,
     selectedMultiIds,
     highlightedStudentId,
     multiSelectMode,
@@ -1408,6 +1527,29 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                   </span>
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  playMp3?.('/op.mp3');
+                  setAvatarManagerStudentId(gradeStudents[0]?.id || null);
+                  setAvatarManagerOpen(true);
+                }}
+                className={`h-10 px-3 sm:px-3.5 rounded-full border text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                  avatarManagerOpen
+                    ? 'bg-violet-600 border-violet-600 text-white shadow-sm'
+                    : 'bg-white border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700'
+                }`}
+                title="Karakterleri klasörden veya bilgisayardan seçip değiştir"
+              >
+                <ImagePlus size={16} className="shrink-0 text-emerald-600" />
+                <span className="hidden sm:inline">Karakterler</span>
+                {customAvatarBadgeCount > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold tabular-nums inline-flex items-center justify-center bg-emerald-100 text-emerald-800">
+                    {customAvatarBadgeCount}
+                  </span>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -1735,7 +1877,8 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                             getStudentMonsterAvatar(
                               ev.studentId,
                               ev.studentName,
-                              behaviorState.studentAvatarMap
+                              behaviorState.studentAvatarMap,
+                              customAvatarLibrary
                             );
                           const timeStr = (() => {
                             const d = new Date(ev.timestamp);
@@ -2025,7 +2168,8 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                         getStudentMonsterAvatar(
                           awardTarget.student.id,
                           awardTarget.student.name,
-                          behaviorState.studentAvatarMap
+                          behaviorState.studentAvatarMap,
+                          customAvatarLibrary
                         )
                       }
                       size={44}
@@ -2109,29 +2253,71 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
               </div>
             </div>
 
-            {/* Öğrenci İkon Değiştirme Çekmecesi (5x5 Referans Karakterler) */}
+            {/* Öğrenci İkon Değiştirme Çekmecesi (Bilgisayardan / Klasörden / Hazır Karakterler) */}
             {avatarPickerOpen && awardTarget.kind === 'student' && (
               <div className="mx-4 sm:mx-5 mb-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center justify-between mb-1.5">
+                <input
+                  ref={studentQuickAvatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file && awardTarget.kind === 'student') {
+                      void handleQuickUploadForStudent(
+                        awardTarget.student.id,
+                        awardTarget.student.name,
+                        file
+                      );
+                    }
+                  }}
+                  className="hidden"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-[11px] font-bold text-slate-700">
                     Karakter İkonu Seç ({formatStudentGivenName(awardTarget.student.name)})
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setAvatarPickerOpen(false)}
-                    className="text-[11px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
-                  >
-                    Kapat
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={uploadingSingleAvatar}
+                      onClick={() => studentQuickAvatarInputRef.current?.click()}
+                      className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Upload size={11} />
+                      <span>{uploadingSingleAvatar ? 'Boyutlanıyor...' : 'Bilgisayardan Seç'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarManagerStudentId(awardTarget.student.id);
+                        setAvatarPickerOpen(false);
+                        setAwardTarget(null);
+                        setAvatarManagerOpen(true);
+                      }}
+                      className="px-2 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-800 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <FolderOpen size={11} />
+                      <span>Klasörden Seç</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAvatarPickerOpen(false)}
+                      className="text-[11px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer pl-1"
+                    >
+                      Kapat
+                    </button>
+                  </div>
                 </div>
-                <div className="grid grid-cols-5 sm:grid-cols-9 gap-1 max-h-36 overflow-y-auto pr-1">
-                  {CLASS_MONSTER_AVATARS.map((av) => {
+                <div className="grid grid-cols-5 sm:grid-cols-9 gap-1 max-h-40 overflow-y-auto pr-1">
+                  {allAvailableAvatars.map((av) => {
                     const currentAv =
                       classAvatarMap[awardTarget.student.id] ||
                       getStudentMonsterAvatar(
                         awardTarget.student.id,
                         awardTarget.student.name,
-                        behaviorState.studentAvatarMap
+                        behaviorState.studentAvatarMap,
+                        customAvatarLibrary
                       );
                     const selected = currentAv.id === av.id;
                     return (
@@ -2144,9 +2330,11 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                         className={`p-1 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
                           selected
                             ? 'border-violet-600 bg-violet-100 ring-2 ring-violet-300'
+                            : av.isCustom
+                            ? 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-400'
                             : 'border-slate-200 bg-white hover:border-violet-300'
                         }`}
-                        title={av.label}
+                        title={av.folderName ? `${av.label} (${av.folderName})` : av.label}
                       >
                         <MonsterAvatarSVG avatar={av} size={32} />
                       </button>
@@ -2605,11 +2793,33 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Karakter İkonu Seç
-              </label>
+              <input
+                ref={addStudentAvatarInputRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void handleUploadForNewStudent(file);
+                }}
+                className="hidden"
+              />
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Karakter İkonu Seç
+                </label>
+                <button
+                  type="button"
+                  disabled={uploadingSingleAvatar}
+                  onClick={() => addStudentAvatarInputRef.current?.click()}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <ImagePlus size={12} />
+                  <span>{uploadingSingleAvatar ? 'Boyutlanıyor...' : 'Bilgisayardan Ekle'}</span>
+                </button>
+              </div>
               <div className="grid grid-cols-5 gap-1.5 max-h-56 overflow-y-auto pr-1">
-                {CLASS_MONSTER_AVATARS.map((av) => (
+                {allAvailableAvatars.map((av) => (
                   <button
                     key={av.id}
                     type="button"
@@ -2617,9 +2827,11 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                     className={`p-1.5 rounded-xl border flex items-center justify-center cursor-pointer transition-all ${
                       newStudentMonsterId === av.id
                         ? 'border-violet-600 bg-violet-100 ring-2 ring-violet-300'
+                        : av.isCustom
+                        ? 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-400'
                         : 'border-slate-200 bg-white hover:border-violet-300'
                     }`}
-                    title={av.label}
+                    title={av.folderName ? `${av.label} (${av.folderName})` : av.label}
                   >
                     <MonsterAvatarSVG avatar={av} size={44} />
                   </button>
@@ -2842,6 +3054,33 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
           </div>
         </div>
       )}
+
+      {/* ================================================================= */}
+      {/* KARAKTER YÖNETİCİSİ (KLASÖRDEN & BİLGİSAYARDAN EKLE / DEĞİŞTİR)   */}
+      {/* ================================================================= */}
+      <ClassAvatarManagerModal
+        isOpen={avatarManagerOpen}
+        onClose={() => setAvatarManagerOpen(false)}
+        classLabel={selectedClassName ? selectedClassName : `${selectedGrade}. Sınıf`}
+        students={gradeStudents}
+        studentAvatarMap={behaviorState.studentAvatarMap}
+        classAvatarMap={classAvatarMap}
+        customLibrary={customAvatarLibrary}
+        initialStudentId={avatarManagerStudentId}
+        onAssignStudentAvatar={(studentId, avatarId) => {
+          persistState({
+            ...behaviorState,
+            studentAvatarMap: {
+              ...behaviorState.studentAvatarMap,
+              [studentId]: avatarId,
+            },
+            updatedAt: new Date().toISOString(),
+          });
+        }}
+        onBulkAssignAvatars={handleBulkAssignStudentAvatars}
+        onResetClassAvatars={handleResetGradeStudentAvatars}
+        playMp3={playMp3}
+      />
     </div>
   );
 };

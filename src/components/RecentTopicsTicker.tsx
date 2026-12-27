@@ -42,7 +42,8 @@ export type RecentTopicActionId =
   | 'ailenin_onemi'
   | 'nezaket_gorgu_kurallari'
   | 'eldeli_toplama_gorsel'
-  | 'onluk_bozmali_cikarma_gorsel';
+  | 'onluk_bozmali_cikarma_gorsel'
+  | 'paralarla_onluk_bozma';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -61,6 +62,15 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'paralarla_onluk_bozma',
+    title: 'Paralarla Onluk Bozma',
+    categoryLabel: '2. Sınıf Matematik · 10 TL & 1 TL',
+    addedAt: '2026-12-27',
+    icon: '/paralar/1_tl_madeni_para.webp',
+    whiteIconBg: true,
+    accentText: 'text-emerald-300',
+  },
   {
     id: 'eldeli_toplama_gorsel',
     title: 'Eldeli Toplama (Dokunarak)',
@@ -404,15 +414,17 @@ const ROTATE_INTERVAL_MS = 3200;
 function getLast15DaysItems(): RecentTopicEntry[] {
   const now = Date.now();
   const sorted = [...RECENT_TOPICS_CATALOG].sort(
-    (a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime()
+    (a, b) => new Date(`${b.addedAt}T00:00:00`).getTime() - new Date(`${a.addedAt}T00:00:00`).getTime()
   );
+
+  const newestTs = sorted[0] ? new Date(`${sorted[0].addedAt}T00:00:00`).getTime() : now;
+  const referenceNow = Number.isNaN(newestTs) ? now : Math.max(now, newestTs);
 
   const within15Days = sorted.filter(item => {
     const addedTs = new Date(`${item.addedAt}T00:00:00`).getTime();
     if (Number.isNaN(addedTs)) return false;
-    const diff = now - addedTs;
-    // Gelecek tarih veya son 15 gün içindekileri al
-    return diff >= -86_400_000 && diff <= FIFTEEN_DAYS_MS;
+    const diff = referenceNow - addedTs;
+    return diff >= 0 && diff <= FIFTEEN_DAYS_MS;
   });
 
   // Takvim 15 günü aşsa bile çerçevenin boş kalmaması için en güncel kayıtları döndür

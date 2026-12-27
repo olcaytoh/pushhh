@@ -357,6 +357,8 @@ const TITLE_PHRASES: Record<string, string> = {
   'Onluk Bozarak Çıkarma': 'Subtraction With Borrowing',
   'Onluk Bozarak Çıkarma (Dokunarak)': 'Subtraction With Borrowing (Tap to Play)',
   'Onluk Bozarak Çıkarma (Sürükle Bırak)': 'Subtraction With Borrowing (Drag & Drop)',
+  'Paralarla Onluk Bozma': 'Regrouping With Money (TL)',
+  '10 TL & 1 TL • DOKUNARAK': '10 TL & 1 TL • TAP TO PLAY',
   'Çıkarma İşlemi': 'Subtraction',
   'Zihinden Toplama': 'Mental Addition',
   'Zihinden Çıkarma': 'Mental Subtraction',

@@ -1,5 +1,9 @@
 import React from 'react';
 import { Student } from '../types/student';
+import {
+  CustomAvatarLibrary,
+  getCustomAvatarLibrarySync,
+} from '../utils/customClassAvatars';
 
 export type AvatarGenderFit = 'female' | 'male' | 'neutral';
 
@@ -7,8 +11,11 @@ export interface ClassMonsterAvatar {
   id: string;
   label: string;
   genderFit: AvatarGenderFit;
-  /** public/sinif2 klasöründeki şeffaf PNG karakter görseli */
+  /** public/sinif2 klasöründeki şeffaf PNG veya otomatik 220×220 boyutlandırılmış özel görsel */
   imageUrl: string;
+  isCustom?: boolean;
+  isOverridden?: boolean;
+  folderName?: string;
 }
 
 /**
@@ -45,6 +52,79 @@ export const CLASS_MONSTER_AVATARS: ClassMonsterAvatar[] = [
 const AVATAR_BY_ID = new Map<string, ClassMonsterAvatar>(
   CLASS_MONSTER_AVATARS.map((av) => [av.id, av])
 );
+
+/** Hazır 25 karakteri varsa kullanıcının değiştirdiği görsellerle birlikte döndürür. */
+export function getEffectiveBuiltInAvatars(
+  library?: CustomAvatarLibrary
+): ClassMonsterAvatar[] {
+  const lib = library || getCustomAvatarLibrarySync();
+  return CLASS_MONSTER_AVATARS.map((av) => {
+    const overrideUrl = lib.builtInOverrides[av.id];
+    if (!overrideUrl) return av;
+    return {
+      ...av,
+      imageUrl: overrideUrl,
+      isOverridden: true,
+    };
+  });
+}
+
+/** Kullanıcının klasörden/bilgisayardan eklediği tüm özel karakterleri döndürür. */
+export function getCustomClassMonsterAvatars(
+  library?: CustomAvatarLibrary
+): ClassMonsterAvatar[] {
+  const lib = library || getCustomAvatarLibrarySync();
+  return lib.customAvatars.map((item) => ({
+    id: item.id,
+    label: item.label,
+    genderFit: 'neutral' as AvatarGenderFit,
+    imageUrl: item.imageUrl,
+    isCustom: true,
+    folderName: item.folderName,
+  }));
+}
+
+/** Özel + hazır tüm sınıf karakterlerini tek listede döndürür. */
+export function getAllClassAvatars(
+  library?: CustomAvatarLibrary
+): ClassMonsterAvatar[] {
+  return [
+    ...getCustomClassMonsterAvatars(library),
+    ...getEffectiveBuiltInAvatars(library),
+  ];
+}
+
+/** Verilen avatar ID'sini önce özel kütüphanede, sonra hazır 25 karakterde (override dahil) arar. */
+export function resolveClassAvatarById(
+  avatarId: string | undefined | null,
+  library?: CustomAvatarLibrary
+): ClassMonsterAvatar | null {
+  if (!avatarId) return null;
+  const lib = library || getCustomAvatarLibrarySync();
+
+  const customMatch = lib.customAvatars.find((c) => c.id === avatarId);
+  if (customMatch) {
+    return {
+      id: customMatch.id,
+      label: customMatch.label,
+      genderFit: 'neutral',
+      imageUrl: customMatch.imageUrl,
+      isCustom: true,
+      folderName: customMatch.folderName,
+    };
+  }
+
+  const builtIn = AVATAR_BY_ID.get(avatarId);
+  if (builtIn) {
+    const overrideUrl = lib.builtInOverrides[builtIn.id];
+    if (overrideUrl) {
+      return { ...builtIn, imageUrl: overrideUrl, isOverridden: true };
+    }
+    return builtIn;
+  }
+
+  return null;
+}
 
 // Kız isimleri için uygun (erkek insan / asker / yarış arabası içermeyen) 13 sevimli karakter
 const FEMALE_AVATAR_POOL: string[] = [
@@ -207,11 +287,12 @@ export function inferGenderFromStudentName(fullName: string): AvatarGenderFit {
 export function getStudentMonsterAvatar(
   studentId: string,
   studentName: string,
-  customAvatarMap?: Record<string, string>
+  customAvatarMap?: Record<string, string>,
+  library?: CustomAvatarLibrary
 ): ClassMonsterAvatar {
   const customId = customAvatarMap?.[studentId];
   if (customId) {
-    const found = AVATAR_BY_ID.get(customId);
+    const found = resolveClassAvatarById(customId, library);
     if (found) return found;
   }
 
@@ -224,26 +305,31 @@ export function getStudentMonsterAvatar(
       : NEUTRAL_AVATAR_POOL;
 
   const idx = hashString(`${studentId}_${studentName}`) % pool.length;
-  return AVATAR_BY_ID.get(pool[idx]) || CLASS_MONSTER_AVATARS[0];
+  return (
+    resolveClassAvatarById(pool[idx], library) ||
+    resolveClassAvatarById(CLASS_MONSTER_AVATARS[0].id, library) ||
+    CLASS_MONSTER_AVATARS[0]
+  );
 }
 
 /**
  * Bir sınıftaki tüm öğrencilere referans görseldeki 25 karakteri
  * isimlere uygun (kız/erkek/nötr) ve mümkün olduğunca TEKRARSIZ dağıtır.
- * Öğretmenin elle seçtiği özel karakterler her zaman korunur.
+ * Öğretmenin elle seçtiği (hazır veya bilgisayardan/klasörden yüklediği) karakterler her zaman korunur.
  */
 export function buildClassAvatarAssignments(
   students: Student[],
-  customAvatarMap?: Record<string, string>
+  customAvatarMap?: Record<string, string>,
+  library?: CustomAvatarLibrary
 ): Record<string, ClassMonsterAvatar> {
   const result: Record<string, ClassMonsterAvatar> = {};
   const usedIds = new Set<string>();
 
-  // 1. Önce öğretmenin elle seçtiği geçerli karakterleri koru
+  // 1. Önce öğretmenin elle seçtiği geçerli karakterleri (özel veya hazır) koru
   for (const stu of students) {
     const customId = customAvatarMap?.[stu.id];
     if (customId) {
-      const found = AVATAR_BY_ID.get(customId);
+      const found = resolveClassAvatarById(customId, library);
       if (found) {
         result[stu.id] = found;
         usedIds.add(found.id);
@@ -266,12 +352,18 @@ export function buildClassAvatarAssignments(
       const candidateId = pool[(startOffset + i) % pool.length];
       if (!usedIds.has(candidateId)) {
         usedIds.add(candidateId);
-        return AVATAR_BY_ID.get(candidateId) || CLASS_MONSTER_AVATARS[0];
+        return (
+          resolveClassAvatarById(candidateId, library) ||
+          CLASS_MONSTER_AVATARS[0]
+        );
       }
     }
     // Havuzdaki tüm karakterler dolduysa kendi cinsiyet havuzundan dengeli tekrar et
     const fallbackId = pool[startOffset % pool.length];
-    return AVATAR_BY_ID.get(fallbackId) || CLASS_MONSTER_AVATARS[0];
+    return (
+      resolveClassAvatarById(fallbackId, library) ||
+      CLASS_MONSTER_AVATARS[0]
+    );
   };
 
   for (const stu of unassigned) {
@@ -320,9 +412,9 @@ export const ClassGroupAvatarSVG: React.FC<{ size?: number; className?: string }
   size = 76,
   className = '',
 }) => {
-  const left = AVATAR_BY_ID.get('tiger_cub')!;
-  const right = AVATAR_BY_ID.get('astronaut_boy')!;
-  const center = AVATAR_BY_ID.get('volleyball_girl')!;
+  const left = resolveClassAvatarById('tiger_cub') || CLASS_MONSTER_AVATARS[0];
+  const right = resolveClassAvatarById('astronaut_boy') || CLASS_MONSTER_AVATARS[22];
+  const center = resolveClassAvatarById('volleyball_girl') || CLASS_MONSTER_AVATARS[12];
   const miniSize = Math.round(size * 0.58);
   const centerSize = Math.round(size * 0.68);
 

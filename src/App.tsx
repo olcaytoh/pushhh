@@ -1978,7 +1978,7 @@ const CATEGORY_MAP = [
       "tek_islem_toplama_problemleri", "iki_islem_toplama_problemleri",
       "toplama_eldesiz_50", "toplama_eldeli_50", "eldeli_toplama_gorsel", "verilmeyen_toplanani_bul",
       "tek_islem_cikarma_problemleri", "iki_islem_cikarma_problemleri", "toplama_cikarma_problemleri",
-      "cikarma_onluksuz_50", "cikarma_onluklu_50", "onluk_bozmali_cikarma_gorsel",
+      "cikarma_onluksuz_50", "cikarma_onluklu_50", "onluk_bozmali_cikarma_gorsel", "paralarla_onluk_bozma",
       "zihinden_toplama", "zihinden_cikarma",
       "ardisik_toplama", "ritmik_carpim", "esit_paylastirma", "ardisik_cikarma", "kalansiz_bolme"
     ]
@@ -2315,6 +2315,7 @@ export const TOPIC_3D_ICONS: Record<string, string> = {
   cikarma_onluksuz_50: '/MENUIKON/grid_icon_31.webp',
   cikarma_onluklu_50: '/MENUIKON/grid_icon_06.webp',
   onluk_bozmali_cikarma_gorsel: '/MENUIKON/grid_icon_30.webp',
+  paralarla_onluk_bozma: '/paralar/1_tl_madeni_para.webp',
   zihinden_cikarma: '/MENUIKON/grid_icon_35.webp',
   tek_islem_cikarma_problemleri: '/MENUIKON/grid_icon_16.webp',
   iki_islem_cikarma_problemleri: '/MENUIKON/grid_icon_36.webp',
@@ -9487,6 +9488,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'nezaket_gorgu_kurallari':
                         case 'eldeli_toplama_gorsel':
                         case 'onluk_bozmali_cikarma_gorsel':
+                        case 'paralarla_onluk_bozma':
                         case 'turkiye_yonler': {
                           const meta = NEW_ACTIVITIES_META[actionId];
                           const targetGrade = meta.grades[0] || 2;
@@ -9496,6 +9498,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             if (actionId === 'es_zit_eslestir' || actionId === 'hizli_okuma') setSelectedSubject('turkce');
                             else if (actionId === 'deprem_cantasi' || actionId === 'ailenin_onemi' || actionId === 'nezaket_gorgu_kurallari') setSelectedSubject('hayat_bilgisi');
                             else setSelectedSubject('matematik');
+                          }
+                          if (actionId === 'eldeli_toplama_gorsel' || actionId === 'onluk_bozmali_cikarma_gorsel' || actionId === 'paralarla_onluk_bozma') {
+                            setSelectedCategoryId('islemler');
                           }
                           setOpenedFromOtherGamesModal(false);
                           const idx = findActivityIndex(actionId, actionId, targetGrade, null, false);
@@ -11669,11 +11674,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       </div>
 
                       <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
-                        <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-amber-300 leading-tight uppercase tracking-wide break-words transition-colors">
-                          3. İşlemler ve Cebir
-                        </h3>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-amber-300 leading-tight uppercase tracking-wide break-words transition-colors">
+                            3. İşlemler ve Cebir
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase shadow-md animate-pulse border border-yellow-200 shrink-0">
+                            ✨ YENİ
+                          </span>
+                        </div>
                         <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-amber-200/70 mt-0.5 break-words leading-tight">
-                          Toplama, Çıkarma, Çarpma, Bölme
+                          Toplama, Çıkarma, Paralarla Onluk Bozma, Çarpma, Bölme
                         </p>
                       </div>
 
@@ -12126,7 +12136,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
                       {(selectedGrade === 1
                         ? ['cikarma_20_ici', 'cikarma_onluk', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
-                        : ['cikarma_onluksuz_50', 'cikarma_onluklu_50', 'onluk_bozmali_cikarma_gorsel', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
+                        : ['cikarma_onluksuz_50', 'cikarma_onluklu_50', 'onluk_bozmali_cikarma_gorsel', 'paralarla_onluk_bozma', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
                       ).map(key => {
                         const t = topics[key];
                         if (!t) return null;
@@ -12135,8 +12145,14 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             key={key}
                             topicKey={key}
                             title={t.title}
-                            badgeText={key === 'onluk_bozmali_cikarma_gorsel' ? '1-2 KİŞİLİK • DOKUNARAK' : undefined}
-                            isNew={key === 'onluk_bozmali_cikarma_gorsel'}
+                            badgeText={
+                              key === 'onluk_bozmali_cikarma_gorsel'
+                                ? '1-2 KİŞİLİK • DOKUNARAK'
+                                : key === 'paralarla_onluk_bozma'
+                                ? '10 TL & 1 TL • DOKUNARAK'
+                                : undefined
+                            }
+                            isNew={key === 'onluk_bozmali_cikarma_gorsel' || key === 'paralarla_onluk_bozma'}
                             onClick={() => selectTopicAndStart(key)}
                             compact
                             categoryTheme="islemler"

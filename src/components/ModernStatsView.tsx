@@ -307,6 +307,11 @@ const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; ico
     desc: 'Komşudan 1 onluk alıp renkli gölgeli rakamlara dokunarak çıkarma yapma',
     icon: '/MENUIKON/grid_icon_30.webp',
   },
+  paralarla_onluk_bozma: {
+    title: 'Paralarla Onluk Bozma',
+    desc: '10 TL kağıt para ve 1 TL madeni paralarla komşudan onluk alarak çıkarma yapma',
+    icon: '/paralar/1_tl_madeni_para.webp',
+  },
   ailenin_onemi: {
     title: 'Ailenin Önemi',
     desc: 'Boşluk doldurma ve eşleştirme ile aile bağları, sevgi, saygı ve yardımlaşma',

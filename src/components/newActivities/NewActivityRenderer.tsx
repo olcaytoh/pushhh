@@ -50,6 +50,10 @@ const OnlukBozmaliCikarmaGorselGame = lazyComponent(
   () => import('./OnlukBozmaliCikarmaGorselGame'),
   'OnlukBozmaliCikarmaGorselGame'
 );
+const ParalarlaOnlukBozmaGame = lazyComponent(
+  () => import('./ParalarlaOnlukBozmaGame'),
+  'ParalarlaOnlukBozmaGame'
+);
 const AileninOnemiGame = lazyComponent(
   () => import('./AileninOnemiGame'),
   'AileninOnemiGame'
@@ -89,6 +93,8 @@ export const NewActivityRenderer: React.FC<NewActivityRendererProps> = ({ active
       return <EldeliToplamaGorselGame {...props} />;
     case 'onluk_bozmali_cikarma_gorsel':
       return <OnlukBozmaliCikarmaGorselGame {...props} />;
+    case 'paralarla_onluk_bozma':
+      return <ParalarlaOnlukBozmaGame {...props} />;
     case 'ailenin_onemi':
       return <AileninOnemiGame {...props} />;
     case 'nezaket_gorgu_kurallari':
