@@ -489,6 +489,33 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     [behaviorState.events, gradeStudents, selectedGrade]
   );
 
+  // Sınıfta en yüksek pozitif puana sahip ilk 5 öğrencinin sıralaması (1., 2., ..., 5.)
+  const topFiveRankByStudentId = useMemo(() => {
+    const ranked = gradeStudents
+      .map((s) => ({
+        id: s.id,
+        points: gradeBehaviorStats.byStudentId[s.id]?.netPoints ?? 0,
+      }))
+      .filter((item) => item.points > 0)
+      .sort((a, b) => b.points - a.points);
+
+    const map: Record<string, number> = {};
+    let prevPoints: number | null = null;
+    let currentRank = 0;
+
+    for (let i = 0; i < ranked.length; i++) {
+      const item = ranked[i];
+      if (prevPoints === null || item.points < prevPoints) {
+        currentRank = i + 1;
+        prevPoints = item.points;
+      }
+      if (currentRank > 5) break;
+      map[item.id] = currentRank;
+    }
+
+    return map;
+  }, [gradeStudents, gradeBehaviorStats]);
+
   // Seçili sınıfa ait kronolojik puan geçmişi (en yeni üstte)
   const classHistoryEvents = useMemo(() => {
     const activeIds = new Set(gradeStudents.map((s) => s.id));
@@ -1076,6 +1103,24 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     );
   };
 
+  const renderTopRankTag = (rank: number, size: 'sm' | 'md' | 'lg' = 'md') => {
+    const sizeClass =
+      size === 'lg'
+        ? 'h-[22px] min-w-[22px] px-1 text-[11px]'
+        : size === 'sm'
+        ? 'h-[18px] min-w-[18px] px-0.5 text-[9px]'
+        : 'h-[20px] min-w-[20px] px-1 text-[10px]';
+
+    return (
+      <span
+        className={`inline-flex items-center justify-center rounded-full bg-white/95 border border-red-200 text-red-600 font-black tabular-nums leading-none shadow-2xs ${sizeClass}`}
+        title={`Sınıf ${rank}. sırası`}
+      >
+        {rank}.
+      </span>
+    );
+  };
+
   // Tekil öğrenci modalında son işlemler (memoize)
   const targetStudentId = awardTarget?.kind === 'student' ? awardTarget.student.id : null;
   const targetStudentRecentEvents = useMemo(() => {
@@ -1156,6 +1201,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
         {filteredStudents.map((stu) => {
           const summary = gradeBehaviorStats.byStudentId[stu.id];
           const netPoints = summary?.netPoints ?? 0;
+          const topRank = topFiveRankByStudentId[stu.id];
           const monsterAvatar =
             classAvatarMap[stu.id] ||
             getStudentMonsterAvatar(
@@ -1212,7 +1258,8 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
               <div className="relative inline-flex items-center justify-center shrink-0">
                 <MonsterAvatarSVG avatar={monsterAvatar} size={gridLayout.avatarSize} />
-                <div className="absolute -top-1 -right-1">
+                <div className="absolute -top-1 -right-1 flex items-center gap-0.5">
+                  {topRank !== undefined && renderTopRankTag(topRank, gridLayout.badgeSize)}
                   {renderScoreBadge(netPoints, gridLayout.badgeSize)}
                 </div>
               </div>
@@ -1264,6 +1311,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     selectedGrade,
     gridLayout,
     gradeBehaviorStats,
+    topFiveRankByStudentId,
     filteredStudents,
     classAvatarMap,
     behaviorState.studentAvatarMap,
