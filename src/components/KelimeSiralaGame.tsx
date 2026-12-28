@@ -15,6 +15,7 @@ import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
+import { SMARTBOARD_1P_CARD_WRAPPER, SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 interface KelimeSiralaGameProps {
   onClose: () => void;
@@ -620,8 +621,8 @@ export const KelimeSiralaGame: React.FC<KelimeSiralaGameProps> = ({
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
               {/* MERKEZ: TEK KİŞİLİK ZİHİNDEN TOPLAMA STİLİ KART ÇERÇEVESİ */}
-              <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className={`flex-1 flex flex-col ${cleanTheme.cardBg} border-[2.5px] ${cleanTheme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+              <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                <div className={`flex flex-col ${cleanTheme.cardBg} border-[2.5px] ${cleanTheme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
 
                   {/* TOP WHITE HEADER BAR */}
                   <div className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 w-full`}>

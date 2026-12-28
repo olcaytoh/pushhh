@@ -4,6 +4,7 @@ import {
   signInWithPopup, 
   signInWithRedirect,
   getRedirectResult,
+  browserPopupRedirectResolver,
   signOut, 
   onAuthStateChanged, 
   db, 
@@ -380,6 +381,14 @@ export async function safeSetDocWithQuotaGuard(
 }
 
 let isSignInInProgress = false;
+let activeSignInAttemptId = 0;
+
+const REDIRECT_PENDING_STORAGE_KEY = 'olcico_google_redirect_pending';
+
+export function resetGoogleSignInLock(): void {
+  activeSignInAttemptId += 1;
+  isSignInInProgress = false;
+}
 
 export async function recordUserProfile(user: User): Promise<void> {
   if (!user || isFirestoreQuotaExceeded()) return;
@@ -414,13 +423,36 @@ export async function recordUserProfile(user: User): Promise<void> {
 }
 
 /**
- * Checks for a redirect sign-in result on page load/mount
+ * Checks for a redirect sign-in result on page load/mount.
+ * Only invokes getRedirectResult when a redirect was actually initiated (or OAuth params exist)
+ * so we never wedge Firebase's hidden auth iframe during normal page loads.
  */
 export async function checkRedirectResult(): Promise<User | null> {
+  let hasPendingRedirect = false;
   try {
-    const result = await getRedirectResult(auth);
+    hasPendingRedirect = sessionStorage.getItem(REDIRECT_PENDING_STORAGE_KEY) === '1';
+  } catch {
+    hasPendingRedirect = false;
+  }
+
+  const hasAuthUrlHints =
+    typeof window !== 'undefined' &&
+    /[?&#](code|state|apiKey|authType|oauthToken)=/i.test(
+      `${window.location.search}${window.location.hash}`
+    );
+
+  if (!hasPendingRedirect && !hasAuthUrlHints) {
+    return null;
+  }
+
+  try {
+    sessionStorage.removeItem(REDIRECT_PENDING_STORAGE_KEY);
+  } catch {}
+
+  try {
+    const result = await getRedirectResult(auth, browserPopupRedirectResolver);
     if (result && result.user) {
-      await clearFirestoreQuotaExceeded();
+      clearFirestoreQuotaExceeded().catch(() => {});
       return result.user;
     }
     return null;
@@ -431,47 +463,137 @@ export async function checkRedirectResult(): Promise<User | null> {
 }
 
 /**
- * Sign in with Google Redirect (Bypasses popup blockers completely)
+ * Sign in with Google Redirect (Bypasses popup blockers & popup iframe hangs completely)
  */
 export async function signInWithRedirectGoogle(): Promise<void> {
+  resetGoogleSignInLock();
+
+  // Google refuses to render accounts.google.com inside a cross-origin iframe
   try {
-    await signInWithRedirect(auth, googleProvider);
+    if (typeof window !== 'undefined' && window.self !== window.top) {
+      throw new Error(
+        'Sayfa içi önizleme çerçevesinde yönlendirme yapılamıyor. Lütfen siteyi yeni bir Chrome sekmesinde açın veya "Google ile Giriş Yap" (pop-up) butonunu kullanın.'
+      );
+    }
+  } catch (frameErr: any) {
+    if (frameErr?.message?.includes('önizleme')) {
+      throw frameErr;
+    }
+  }
+
+  try {
+    try {
+      sessionStorage.setItem(REDIRECT_PENDING_STORAGE_KEY, '1');
+    } catch {}
+    await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
   } catch (error: any) {
+    try {
+      sessionStorage.removeItem(REDIRECT_PENDING_STORAGE_KEY);
+    } catch {}
     console.error('Google Redirect Girişi Hatası:', error);
+    const code = error?.code || '';
+    if (code === 'auth/unauthorized-domain' || String(error?.message || '').includes('unauthorized-domain')) {
+      const err: any = new Error('auth/unauthorized-domain');
+      err.code = 'auth/unauthorized-domain';
+      throw err;
+    }
+    if (code === 'auth/network-request-failed') {
+      throw new Error(
+        'Google giriş servisine ulaşılamadı. İnternet bağlantınızı veya reklam/izleyici engelleyici eklentinizi kontrol edip tekrar deneyin.'
+      );
+    }
     throw new Error(error?.message || 'Google yönlendirmesi başlatılamadı.');
   }
 }
 
 /**
- * Sign in with Google Popup (with duplicate guard & helpful guidance)
+ * Sign in with Google Popup (with stall watchdog so Chrome never spins forever without opening a popup)
  */
 export async function signInWithGoogle(): Promise<User> {
-  if (isSignInInProgress) {
-    throw new Error('Giriş penceresi şu an açık. Lütfen açılan Google penceresinden hesabınızı seçin.');
+  const attemptId = ++activeSignInAttemptId;
+  isSignInInProgress = true;
+
+  let windowBlurred = false;
+  let stallTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const onWindowBlur = () => {
+    windowBlurred = true;
+  };
+  const onVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      windowBlurred = true;
+    }
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('blur', onWindowBlur, { once: true });
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
   }
 
-  isSignInInProgress = true;
+  const cleanupListeners = () => {
+    if (stallTimer) {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('blur', onWindowBlur);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+  };
+
   try {
-    const result = await signInWithPopup(auth, googleProvider);
+    const popupPromise = signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+
+    // Watchdog: if 16s pass and the Chrome tab NEVER lost focus (no popup opened at all),
+    // break out of the infinite spinner with an actionable Turkish message.
+    const stallGuardPromise = new Promise<never>((_resolve, reject) => {
+      stallTimer = setTimeout(() => {
+        if (activeSignInAttemptId !== attemptId) return;
+        if (!windowBlurred) {
+          const err: any = new Error(
+            'Chrome pop-up penceresi açılamadı (reklam/izleyici engelleyici veya üçüncü taraf çerez kısıtlaması apis.google.com bağlantısını bekletiyor olabilir). Aşağıdaki "Sayfayı Yönlendirerek Giriş Yap" butonu ile doğrudan giriş yapabilirsiniz.'
+          );
+          err.code = 'auth/popup-stalled';
+          reject(err);
+        }
+      }, 16000);
+    });
+
+    const result = await Promise.race([popupPromise, stallGuardPromise]);
     const user = result.user;
-    await clearFirestoreQuotaExceeded();
+    // Do not block sign-in completion if Firestore enableNetwork is slow
+    clearFirestoreQuotaExceeded().catch(() => {});
     return user;
   } catch (error: any) {
     console.error('Google Girişi Hatası:', error);
     const code = error?.code || '';
     const msg = error?.message || '';
 
-    if (code === 'auth/popup-blocked') {
-      const err: any = new Error('Giriş penceresi (pop-up) tarayıcınız tarafından engellendi. Pop-up izni verin veya "Yönlendirme ile Giriş Yap" seçeneğini kullanın.');
+    if (code === 'auth/popup-stalled') {
+      throw error;
+    } else if (code === 'auth/popup-blocked') {
+      const err: any = new Error('Giriş penceresi (pop-up) tarayıcınız tarafından engellendi. Pop-up izni verin veya "Sayfayı Yönlendirerek Giriş Yap" seçeneğini kullanın.');
       err.code = 'auth/popup-blocked';
       throw err;
     } else if (code === 'auth/popup-closed-by-user') {
-      const err: any = new Error('Giriş penceresi kapatıldı veya tarayıcınız tarafından engellendi. "Yönlendirme ile Giriş Yap" butonuna basarak pop-up olmadan doğrudan giriş yapabilirsiniz.');
+      const err: any = new Error('Giriş penceresi kapatıldı veya tarayıcınız tarafından engellendi. "Sayfayı Yönlendirerek Giriş Yap" butonuna basarak pop-up olmadan doğrudan giriş yapabilirsiniz.');
       err.code = 'auth/popup-closed-by-user';
       throw err;
     } else if (code === 'auth/cancelled-popup-request') {
-      const err: any = new Error('Önceki giriş isteği tamamlanmadan yeni istek yapıldı. Lütfen birkaç saniye bekleyip tekrar deneyin.');
+      const err: any = new Error('Önceki giriş isteği iptal edildi. Lütfen tekrar tıklayın veya "Sayfayı Yönlendirerek Giriş Yap" butonunu kullanın.');
       err.code = 'auth/cancelled-popup-request';
+      throw err;
+    } else if (code === 'auth/network-request-failed') {
+      const err: any = new Error('Google giriş servisi (apis.google.com / firebaseapp.com) yanıt vermedi. Reklam engelleyiciyi kapatıp tekrar deneyin veya "Sayfayı Yönlendirerek Giriş Yap" butonunu kullanın.');
+      err.code = 'auth/network-request-failed';
+      throw err;
+    } else if (code === 'auth/web-storage-unsupported') {
+      const err: any = new Error('Tarayıcınızda üçüncü taraf çerezleri veya site depolama engelli görünüyor. Chrome gizlilik ayarlarından izin verin veya "Sayfayı Yönlendirerek Giriş Yap" butonunu kullanın.');
+      err.code = 'auth/web-storage-unsupported';
       throw err;
     } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
       const err: any = new Error('auth/unauthorized-domain');
@@ -480,7 +602,10 @@ export async function signInWithGoogle(): Promise<User> {
     }
     throw new Error(error?.message || 'Google ile giriş yapılırken bir sorun oluştu.');
   } finally {
-    isSignInInProgress = false;
+    cleanupListeners();
+    if (activeSignInAttemptId === attemptId) {
+      isSignInInProgress = false;
+    }
   }
 }
 

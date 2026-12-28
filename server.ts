@@ -648,6 +648,12 @@ async function createServer() {
   ensureCacheDir();
   const app = express();
 
+  // Preserve Firebase Auth Google Sign-In popup <-> opener communication in Chrome
+  app.use((_req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
+
   // WebP fallback for missing PNG/JPG assets in public/
   app.use((req, _res, next) => {
     const cleanUrl = (req.url || '').split('?')[0];

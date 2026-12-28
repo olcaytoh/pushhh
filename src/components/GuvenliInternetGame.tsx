@@ -8,6 +8,7 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export interface GuvenliInternetQuestion {
   id: string;
@@ -643,7 +644,7 @@ export const GuvenliInternetGame: React.FC<GuvenliInternetGameProps> = ({
       {/* MAIN GAMEPLAY CONTENT AREA */}
       <main className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
         {!gameOver ? (
-          <div className="w-full max-w-3xl bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col">
+          <div className={`max-w-4xl lg:max-w-5xl ${SMARTBOARD_1P_CARD_HEIGHT} bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col justify-between`}>
             {/* CARD TOP WHITE BAR */}
             <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-white border-b-2 border-[#93C5FD]">
               <span className="inline-flex items-center gap-1.5 font-black text-xs sm:text-sm text-[#1D4ED8]">

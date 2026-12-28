@@ -11,6 +11,7 @@ import { BasketballRaceTrack, SingleBasketballTrack } from './BasketballRaceTrac
 import { ActivityBackground } from './ActivityBackground';
 import { speakTurkish } from '../utils/turkishSpeech';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export interface HeceSayisiActivityProps {
   onClose: () => void;
@@ -891,7 +892,7 @@ export const HeceSayisiActivity: React.FC<HeceSayisiActivityProps> = ({
       {/* MAIN CONTENT AREA */}
       <div className={`flex-1 flex flex-row items-center justify-center ${
         activeMode === 'quiz1' 
-          ? 'max-w-4xl' 
+          ? 'max-w-5xl' 
           : activeMode === 'duel2'
           ? 'max-w-[1550px]'
           : 'max-w-[1850px]'
@@ -901,8 +902,8 @@ export const HeceSayisiActivity: React.FC<HeceSayisiActivityProps> = ({
           {activeMode === 'quiz1' ? (() => {
             const cleanTheme = getCleanArithmeticTheme(0);
             return (
-            /* 1 PLAYER QUIZ MODE - ZİHİNDEN TOPLAMA STANDART ÇERÇEVESİ */
-            <div className={`w-full max-w-2xl lg:max-w-3xl ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl flex flex-col items-center justify-between max-h-full overflow-hidden relative my-auto`}>
+            /* 1 PLAYER QUIZ MODE - AKILLI TAHTA STANDART ÇERÇEVESİ */
+            <div className={`max-w-4xl lg:max-w-5xl ${SMARTBOARD_1P_CARD_HEIGHT} ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl flex flex-col items-center justify-between overflow-hidden relative`}>
               {roundCompleted ? (
                 /* COMPLETION CELEBRATION */
                 <div className="w-full text-center py-6 px-4 animate-fadeIn">

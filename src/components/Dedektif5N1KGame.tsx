@@ -8,7 +8,12 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { AutoFitOptionContent } from './AutoFitOptionContent';
-import { ActivityQuestionFrame } from './ActivityQuestionFrame';
+import {
+  ActivityQuestionFrame,
+  SMARTBOARD_1P_CARD_WRAPPER,
+  SMARTBOARD_1P_CARD_HEIGHT,
+  SMARTBOARD_1P_OPTION_BTN_HEIGHT,
+} from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
@@ -23,24 +28,24 @@ import {
 export type { Dedektif5N1KStory };
 export { STORIES_5N1K, getRandom5N1KQuestions };
 
-/** Soru kutusu içeriği: rozet + vaka başlığı + vaka metni + soru cümlesi (akıllı tahta için iri ve net oranlı) */
+/** Soru kutusu içeriği: rozet + vaka başlığı + vaka metni + soru cümlesi (akıllı tahta standardına uyumlu) */
 const N1KQuestionContent: React.FC<{ q: Dedektif5N1KStory }> = ({ q }) => (
-  <div className="flex flex-col items-center justify-center w-full gap-[0.2em] font-reading">
-    {/* Üst etiket: tek ince satır (yer kaplamasın, metin maksimum büyüsün) */}
-    <div className="flex items-center justify-center flex-wrap gap-[0.32em] text-[0.36em] leading-none uppercase tracking-wider">
-      <span className="px-[0.7em] py-[0.22em] rounded-full bg-amber-400 text-slate-950 font-black [text-shadow:none] border border-amber-500/50">
+  <div className="flex flex-col items-center justify-center w-full gap-[0.35em] font-reading">
+    {/* Üst etiket: tek ince satır */}
+    <div className="flex items-center justify-center flex-wrap gap-[0.38em] text-[0.44em] leading-none uppercase tracking-wider">
+      <span className="px-[0.75em] py-[0.26em] rounded-full bg-amber-400 text-slate-950 font-black [text-shadow:none] border border-amber-500/50">
         {q.qTypeLabel} • SORU
       </span>
       <span className="text-sky-800 font-extrabold [text-shadow:none]">
         {q.emoji || '🔍'} {q.title}
       </span>
     </div>
-    {/* Vaka metni: arka sıradan rahatça okunacak iri ve yüksek kontrastlı metin */}
-    <p className="w-full text-[0.9em] font-bold leading-[1.28] text-slate-900 px-[0.22em] text-left [text-shadow:none]">
+    {/* Vaka metni: dengeli ve göz yormayan akıllı tahta standardı */}
+    <p className="w-full text-[0.92em] font-bold leading-[1.35] text-slate-900 px-[0.3em] text-left [text-shadow:none]">
       {q.story}
     </p>
-    {/* Soru cümlesi: belirgin ve göz yormayan akademik vurgu */}
-    <p className="w-full text-[1.0em] font-black leading-[1.2] text-center text-sky-900 bg-sky-100/80 border border-sky-200/90 rounded-[0.35em] px-[0.38em] py-[0.18em] [text-shadow:none]">
+    {/* Soru cümlesi: belirgin akademik vurgu */}
+    <p className="w-full text-[1.0em] font-black leading-[1.25] text-center text-sky-900 bg-sky-100/80 border border-sky-200/90 rounded-[0.38em] px-[0.45em] py-[0.24em] [text-shadow:none]">
       {q.question}
     </p>
   </div>
@@ -384,8 +389,8 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              <div className="flex-1 w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+              <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                <div className={`flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
 
                   {/* BEYAZ ÜST ŞERİT (Zihinden Toplama standardı) */}
                   <div className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 w-full`}>
@@ -439,7 +444,7 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                   </div>
 
                   {/* BOTTOM: ŞIKLAR (Beyaz zemin + canlı royal-blue butonlar) */}
-                  <div className={`grid grid-cols-2 gap-2 sm:gap-2.5 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2.5 sm:p-3.5`}>
+                  <div className={`grid grid-cols-2 gap-2.5 sm:gap-3 w-full shrink-0 bg-white border-t ${cleanTheme.divider} p-2.5 sm:p-3.5`}>
                     {currentQ.options.map((opt, oIdx) => {
                       const isChosen = sPlayer.selectedOption === opt;
                       const isRight = opt === currentQ.correctAnswer;
@@ -464,7 +469,7 @@ export const Dedektif5N1KGame: React.FC<Dedektif5N1KGameProps> = ({
                           key={oIdx}
                           disabled={sPlayer.showFeedback}
                           onClick={() => handleOptionClick(0, opt)}
-                          className={`fast-quiz-btn relative flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 min-h-[48px] sm:min-h-[54px] md:min-h-[60px] rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-[0.98] ${btnStyle}`}
+                          className={`fast-quiz-btn relative flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 ${SMARTBOARD_1P_OPTION_BTN_HEIGHT} rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer active:scale-[0.98] ${btnStyle}`}
                         >
                           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full">
                             <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm shrink-0 ${badgeStyle}`}>

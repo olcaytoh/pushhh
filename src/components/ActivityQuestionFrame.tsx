@@ -2,6 +2,21 @@ import React from 'react';
 import { AutoFitQuestionBox } from './AutoFitQuestionBox';
 
 /**
+ * AKILLI TAHTA STANDART 1 KİŞİLİK ETKİNLİK KARTI ÖLÇÜLERİ:
+ * Tüm etkinlikler (Matematik, Türkçe, Hayat Bilgisi, 5N1K, Yazım, Noktalama vb.)
+ * aynı dengeli yatay kart genişliği (1024px) ve maksimum yükseklik (600-640px) ile açılır.
+ * Böylece kısa sorularda kocaman boş beyaz sütunlar oluşmaz, küçük ekranlarda da %100'e uyar.
+ */
+export const SMARTBOARD_1P_CARD_WRAPPER =
+  'flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col justify-center items-center min-h-0 z-10 shrink py-1 sm:py-1.5';
+
+export const SMARTBOARD_1P_CARD_HEIGHT =
+  'w-full h-full max-h-[min(600px,100%)] xl:max-h-[min(640px,100%)] my-auto';
+
+export const SMARTBOARD_1P_OPTION_BTN_HEIGHT =
+  'min-h-[56px] sm:min-h-[64px] md:min-h-[70px]';
+
+/**
  * Tüm etkinliklerde ORTAK soru kutusu (İleri Üçer Sayma ile aynı tasarım):
  *  - koyu zemin + amber çerçeve
  *  - içerik (soru görseli + soru cümlesi) kutuyu dolduracak şekilde otomatik ölçeklenir

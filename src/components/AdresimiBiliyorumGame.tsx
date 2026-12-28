@@ -4,6 +4,7 @@ import { CheckCircle2, RotateCcw, Eraser, ArrowRight } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 /**
  * 2. SINIF HAYAT BİLGİSİ - ADRESİMİ BİLİYORUM (Sürükle Bırak)
@@ -561,8 +562,8 @@ export const AdresimiBiliyorumGame: React.FC<AdresimiBiliyorumGameProps> = ({
     >
       <ActivityBackground theme="doga" />
 
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5 flex flex-col overflow-hidden min-h-0">
-        <div className="flex-1 min-h-0 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden">
+      <main className="relative z-10 flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5 flex flex-col justify-center overflow-hidden min-h-0">
+        <div className={`min-h-0 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden ${SMARTBOARD_1P_CARD_HEIGHT}`}>
           {/* FLUSH WHITE HEADER BAR */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 border-[#93C5FD] shrink-0">
             <div className="flex items-center gap-2 min-w-0">

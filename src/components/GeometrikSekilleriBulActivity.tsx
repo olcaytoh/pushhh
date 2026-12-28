@@ -7,6 +7,7 @@ import {
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { SMARTBOARD_1P_CARD_WRAPPER, SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 import { 
   GeometricSolidType, 
   GEOMETRIC_SOLIDS, 
@@ -730,8 +731,8 @@ export const GeometrikSekilleriBulActivity: React.FC<GeometrikSekilleriBulProps>
         {/* =================================================================== */}
         {activePlayerMode === 1 ? (
           <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-1 sm:py-2 px-1.5 sm:px-3 md:px-4 max-w-[1850px] mx-auto">
-            <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink">
-              <div className="flex-1 flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full">
+            <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+              <div className={`flex flex-col bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
 
                 {/* FLUSH WHITE TOP BAR */}
                 <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-white/95 border-b-2 border-[#93C5FD] shrink-0 w-full">

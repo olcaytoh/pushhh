@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { ActivityBackground } from './ActivityBackground';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export interface RoundingGameConfig {
   topicKey: string;
@@ -617,8 +618,8 @@ export const EnYakinOnlugaYuvarlamaGame: React.FC<EnYakinOnlugaYuvarlamaGameProp
 
       {/* 1 KİŞİLİK OYUN ALANI */}
       {playerMode === 1 && (
-        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 max-w-4xl mx-auto w-full overflow-y-auto">
-          <div className="w-full flex-1 flex flex-col justify-between bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden">
+        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 max-w-5xl mx-auto w-full overflow-hidden">
+          <div className={`${SMARTBOARD_1P_CARD_HEIGHT} flex flex-col justify-between bg-[#F3F8FF] border-[2.5px] border-[#3B82F6] rounded-2xl sm:rounded-3xl shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden`}>
             <div className="w-full bg-white border-b-2 border-[#93C5FD] px-4 py-2 flex items-center justify-between">
               <div className="flex items-center gap-1">
                 {Array.from({ length: MAX_MISTAKES }).map((_, i) =>

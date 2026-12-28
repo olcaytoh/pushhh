@@ -11,6 +11,7 @@ import { ActivityBackground } from './ActivityBackground';
 import { GRADE_SENTENCES, SentenceData } from '../data/kuralliCumleData';
 import { speakTurkish } from '../utils/turkishSpeech';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export type GradeLevel = 1 | 2 | 3 | 4;
 
@@ -1163,10 +1164,10 @@ export const KuralliCumleActivity: React.FC<KuralliCumleActivityProps> = ({
           const cleanTheme = getCleanArithmeticTheme(0);
 
           return (
-            <div className="w-full flex-1 flex flex-col items-center justify-between max-w-5xl mx-auto min-h-0 overflow-hidden px-1 sm:px-2 py-0.5">
-              <main className="flex-1 w-full flex flex-col items-center justify-between min-h-0 overflow-hidden py-0.5">
-                {/* Zihinden Toplama Standart Kart */}
-                <div className={`w-full flex-1 min-h-0 rounded-2xl sm:rounded-3xl ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col justify-between overflow-hidden transition-all ${
+            <div className="w-full flex-1 flex flex-col items-center justify-between max-w-4xl lg:max-w-5xl mx-auto min-h-0 overflow-hidden px-1 sm:px-2 py-0.5">
+              <main className="flex-1 w-full flex flex-col items-center justify-center min-h-0 overflow-hidden py-1">
+                {/* Akıllı Tahta Standart Kart */}
+                <div className={`${SMARTBOARD_1P_CARD_HEIGHT} min-h-0 rounded-2xl sm:rounded-3xl ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] flex flex-col justify-between overflow-hidden transition-all ${
                   showErrorShake ? 'animate-shake' : ''
                 }`}>
                   {/* Beyaz Üst Şerit */}

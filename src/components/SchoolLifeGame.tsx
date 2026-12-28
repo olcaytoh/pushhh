@@ -9,6 +9,7 @@ import { StudentAvatarDock } from './StudentAvatarDock';
 import { speakEnglish } from '../utils/turkishSpeech';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
+import { SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export interface SchoolLifeItem {
   id: string;
@@ -1056,7 +1057,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
       </header>
 
       {/* 3. MAIN ARENA WORKSPACE */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto p-1.5 sm:p-2.5 flex items-stretch justify-center gap-2 overflow-hidden min-h-0">
+      <main className={`relative z-10 flex-1 w-full ${activePlayerCount === 1 ? 'max-w-4xl lg:max-w-5xl items-center' : 'max-w-7xl items-stretch'} mx-auto p-1.5 sm:p-2.5 flex justify-center gap-2 overflow-hidden min-h-0`}>
         {Array.from({ length: activePlayerCount }).map((_, pIdx) => {
           const pState = playerStates[pIdx];
           const currentItem = SCHOOL_LIFE_ITEMS[pState.questionIndex % SCHOOL_LIFE_ITEMS.length];
@@ -1067,7 +1068,7 @@ export const SchoolLifeGame: React.FC<SchoolLifeGameProps> = ({
           return (
             <div 
               key={pIdx}
-              className={`flex-1 flex flex-col justify-between ${cleanTheme.cardBg} border-[2.5px] ${cleanTheme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0 relative`}
+              className={`${activePlayerCount === 1 ? SMARTBOARD_1P_CARD_HEIGHT : 'flex-1'} flex flex-col justify-between ${cleanTheme.cardBg} border-[2.5px] ${cleanTheme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl overflow-hidden min-h-0 relative`}
             >
               {/* PLAYER TOP CAPSULE */}
               <div className={`flex items-center justify-between gap-2 px-3 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0`}>

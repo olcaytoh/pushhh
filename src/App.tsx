@@ -26,6 +26,11 @@ import {
   getCleanArithmeticTheme,
   StackedArithmeticDisplay,
 } from './components/StackedArithmeticCard';
+import {
+  SMARTBOARD_1P_CARD_WRAPPER,
+  SMARTBOARD_1P_CARD_HEIGHT,
+  SMARTBOARD_1P_OPTION_BTN_HEIGHT,
+} from './components/ActivityQuestionFrame';
 
 const HeaderLanguageToggle: React.FC<{ onPlayClick?: () => void; variant?: 'header' | 'home' }> = ({
   onPlayClick,
@@ -456,26 +461,23 @@ export function getDynamicQuestionFontClass(
 
   if (mode === 1) {
     if (hasHTML) {
-      if (effectiveLen <= 28) return `${baseFill} text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black leading-tight`;
-      if (effectiveLen <= 70) return `${baseFill} text-lg xs:text-xl sm:text-2xl md:text-3xl font-black leading-snug`;
-      return `${baseFill} text-base xs:text-lg sm:text-xl md:text-2xl font-black leading-snug`;
+      if (effectiveLen <= 32) return `${baseFill} text-2xl sm:text-3xl md:text-4xl font-black leading-snug`;
+      if (effectiveLen <= 85) return `${baseFill} text-xl sm:text-2xl md:text-3xl font-black leading-snug`;
+      return `${baseFill} text-lg sm:text-xl md:text-2xl font-black leading-snug`;
     }
     if (effectiveLen <= 14 && lineCount === 1) {
-      return `${baseFill} text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-wide leading-none whitespace-nowrap`;
+      return `${baseFill} text-3xl sm:text-4xl md:text-5xl font-black tracking-wide leading-tight whitespace-nowrap`;
     }
-    if (effectiveLen <= 26 && lineCount === 1) {
-      return `${baseFill} text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-wide leading-tight`;
+    if (effectiveLen <= 32 && lineCount === 1) {
+      return `${baseFill} text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-black tracking-normal leading-tight`;
     }
-    if (effectiveLen <= 48) {
-      return `${baseFill} text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-normal leading-tight`;
+    if (effectiveLen <= 75) {
+      return `${baseFill} text-2xl sm:text-3xl md:text-4xl font-black tracking-normal leading-snug`;
     }
-    if (effectiveLen <= 85) {
-      return `${baseFill} text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black leading-snug`;
+    if (effectiveLen <= 135) {
+      return `${baseFill} text-xl sm:text-2xl md:text-3xl font-black leading-snug`;
     }
-    if (effectiveLen <= 140) {
-      return `${baseFill} text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-black leading-snug`;
-    }
-    return `${baseFill} text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl font-extrabold leading-snug`;
+    return `${baseFill} text-lg sm:text-xl md:text-2xl font-extrabold leading-snug`;
   }
 
   if (mode === 2) {
@@ -12704,8 +12706,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           const qNum1P = Math.min((score || 0) + 1, 10);
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              <div className="flex-1 w-full max-w-xl lg:max-w-2xl flex flex-col justify-center min-h-0 z-10 shrink pb-1">
-                <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative h-full`}>
+              <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                <div className={`flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
                   {/* Üst Temiz Başlık Çubuğu */}
                   <div className={`shrink-0 bg-white border-b-2 ${cleanTheme.headerBorder} px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2`}>
                     <button
@@ -12765,7 +12767,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           type="button"
                           onClick={() => handleAnswer(opt)}
                           disabled={feedbackState !== 'none'}
-                          className={`fast-quiz-btn w-full min-h-[54px] sm:min-h-[64px] md:min-h-[72px] rounded-xl sm:rounded-2xl font-black text-2xl sm:text-3xl md:text-4xl tabular-nums transition-transform duration-75 active:scale-[0.98] flex items-center justify-center cursor-pointer ${btnCls}`}
+                          className={`fast-quiz-btn w-full ${SMARTBOARD_1P_OPTION_BTN_HEIGHT} rounded-xl sm:rounded-2xl font-black text-2xl sm:text-3xl md:text-4xl tabular-nums transition-transform duration-75 active:scale-[0.98] flex items-center justify-center cursor-pointer ${btnCls}`}
                         >
                           {String(displayOpt ?? opt)}
                         </button>
@@ -12807,9 +12809,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         const qNum1P = Math.min((score || 0) + 1, 10);
         return (
           <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-            {/* MERKEZ: ZİHİNDEN TOPLAMA İLE AYNI SADE, AYDINLIK, YÜKSEK KONTRASTLI ETKİNLİK KARTI */}
-            <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink pb-1">
-              <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme1P.panelBorder} ${cleanTheme1P.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative h-full`}>
+            {/* MERKEZ: AKILLI TAHTA STANDART 1 KİŞİLİK ETKİNLİK KARTI */}
+            <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+              <div className={`flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme1P.panelBorder} ${cleanTheme1P.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
                 {/* ÜST TEMİZ BAŞLIK ÇUBUĞU */}
                 <div className={`shrink-0 bg-white border-b-2 ${cleanTheme1P.headerBorder} px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2`}>
                   <button
@@ -12872,15 +12874,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                   });
                   const uniformOptFontClass = getDynamicOptionFontClass(optionsList, 1, selectedGrade);
                   const singleOptHeightClass = (currentTopic === 'uzamsal_iliskiler_simetri' || currentTopic === 'sira_sayilari'
-                    ? 'h-[52px] sm:h-[62px] md:h-[70px] min-h-[52px] sm:min-h-[62px] md:min-h-[70px] py-1 px-1.5 sm:px-2.5'
+                    ? 'h-[58px] sm:h-[66px] md:h-[72px] min-h-[58px] sm:min-h-[66px] md:min-h-[72px] py-1 px-2 sm:px-3'
                     : currentTopic === 'uzamsal_iliskiler'
-                    ? 'py-1.5 sm:py-2 px-1.5 sm:px-2.5 min-h-[46px] sm:min-h-[54px]'
-                    : hasVeryLongPlainOption
-                    ? 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[44px] sm:min-h-[52px] md:min-h-[58px]'
-                    : 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[50px] sm:min-h-[58px] md:min-h-[66px]');
+                    ? 'py-1.5 sm:py-2 px-2 sm:px-3 min-h-[54px] sm:min-h-[62px] md:min-h-[68px]'
+                    : `py-1.5 sm:py-2 px-2.5 sm:px-3.5 ${SMARTBOARD_1P_OPTION_BTN_HEIGHT}`);
 
                   return (
-                    <div className={`shrink-0 bg-white border-t ${cleanTheme1P.divider} p-2 sm:p-3 grid ${hasVeryLongPlainOption ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-2 sm:gap-2.5`}>
+                    <div className={`shrink-0 bg-white border-t ${cleanTheme1P.divider} p-2.5 sm:p-3.5 grid ${hasVeryLongPlainOption ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-2.5 sm:gap-3`}>
                       {optionsList.map((opt, idx) => {
                         const isCorrect = selectedOption !== null && currentQuestionData && opt === currentQuestionData.correct;
                         const isWrong = selectedOption !== null && currentQuestionData && opt === selectedOption && opt !== currentQuestionData.correct;
@@ -13104,12 +13104,13 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                 ? (isHalat ? 'w-full max-w-none' : isSpatialOrSymmetry ? 'max-w-[500px] lg:max-w-[560px] xl:max-w-[620px]' : 'max-w-[500px] lg:max-w-[540px]')
                 : 'max-w-none';
 
-              // SORU GRUBU SÜTUNU: ZİHİNDEN TOPLAMA İLE AYNI SADE, AYDINLIK TEMA (1: Mavi, 2: Turuncu, 3: Yeşil)
+              // SORU GRUBU SÜTUNU: AKILLI TAHTA STANDART YÜKSEKLİK SINIRLI TEMA (1: Mavi, 2: Turuncu, 3: Yeşil)
+              const multiHeightCap = 'h-full max-h-[min(640px,100%)] xl:max-h-[min(680px,100%)] my-auto';
               const containerClasses = isWinnerGroup
-                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-4 border-yellow-400 ${cleanTheme.panelBg} shadow-lg ring-4 ring-yellow-400/50 overflow-hidden min-h-0 z-30 scale-[1.02] transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
+                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-4 border-yellow-400 ${cleanTheme.panelBg} shadow-lg ring-4 ring-yellow-400/50 overflow-hidden min-h-0 z-30 scale-[1.02] transition-all w-full ${cardMaxWidth} ${cardAlignment} ${multiHeightCap}`
                 : isOtherGroup
-                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} opacity-80 shadow-md overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`
-                : `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_6px_18px_rgba(15,23,42,0.1)] overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} h-full`;
+                ? `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} opacity-80 shadow-md overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} ${multiHeightCap}`
+                : `relative flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_6px_18px_rgba(15,23,42,0.1)] overflow-hidden min-h-0 z-10 transition-all w-full ${cardMaxWidth} ${cardAlignment} ${multiHeightCap}`;
 
               return (
                 <div

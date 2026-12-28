@@ -5,6 +5,7 @@ import {
   signInWithPopup, 
   signInWithRedirect,
   getRedirectResult,
+  browserPopupRedirectResolver,
   signOut, 
   onAuthStateChanged,
   User 
@@ -30,6 +31,41 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
+
+// Pre-warm Firebase Auth's hidden gapi + __/auth/iframe helper BEFORE the user clicks
+// "Google ile Giriş Yap", so desktop Chrome executes window.open() synchronously inside
+// the click gesture instead of stalling on async iframe initialization.
+let popupWarmupPromise: Promise<boolean> | null = null;
+export function warmUpGooglePopupResolver(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (popupWarmupPromise) return popupWarmupPromise;
+  popupWarmupPromise = new Promise<boolean>((resolve) => {
+    const timer = window.setTimeout(() => {
+      // Allow future retries if network was temporarily slow
+      popupWarmupPromise = null;
+      resolve(false);
+    }, 8000);
+
+    const internalResolver = (auth as any)?._popupRedirectResolver || browserPopupRedirectResolver;
+    const initFn =
+      typeof internalResolver?._initialize === 'function'
+        ? () => internalResolver._initialize(auth)
+        : () => getRedirectResult(auth, browserPopupRedirectResolver);
+
+    Promise.resolve()
+      .then(initFn)
+      .then(() => {
+        window.clearTimeout(timer);
+        resolve(true);
+      })
+      .catch(() => {
+        window.clearTimeout(timer);
+        popupWarmupPromise = null;
+        resolve(false);
+      });
+  });
+  return popupWarmupPromise;
+}
 
 // Initialize Firestore (support named database if provided)
 export const db = firebaseConfigData.firestoreDatabaseId 
@@ -84,6 +120,7 @@ export {
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
+  browserPopupRedirectResolver,
   signOut,
   onAuthStateChanged
 };

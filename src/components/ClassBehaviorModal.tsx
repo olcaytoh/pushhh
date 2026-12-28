@@ -2309,7 +2309,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-5 sm:grid-cols-9 gap-1 max-h-40 overflow-y-auto pr-1">
+                <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5 max-h-52 overflow-y-auto pr-1">
                   {allAvailableAvatars.map((av) => {
                     const currentAv =
                       classAvatarMap[awardTarget.student.id] ||
@@ -2327,7 +2327,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                         onClick={() =>
                           handleChangeStudentMonster(awardTarget.student.id, av.id)
                         }
-                        className={`p-1 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
+                        className={`p-1.5 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                           selected
                             ? 'border-violet-600 bg-violet-100 ring-2 ring-violet-300'
                             : av.isCustom
@@ -2336,7 +2336,7 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
                         }`}
                         title={av.folderName ? `${av.label} (${av.folderName})` : av.label}
                       >
-                        <MonsterAvatarSVG avatar={av} size={32} />
+                        <MonsterAvatarSVG avatar={av} size={40} />
                       </button>
                     );
                   })}

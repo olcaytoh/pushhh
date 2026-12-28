@@ -9,7 +9,7 @@ import { BasketballRaceTrack, SingleBasketballTrack } from './BasketballRaceTrac
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
 import { AutoFitOptionContent } from './AutoFitOptionContent';
-import { ActivityQuestionFrame } from './ActivityQuestionFrame';
+import { ActivityQuestionFrame, SMARTBOARD_1P_CARD_WRAPPER, SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
@@ -1291,8 +1291,8 @@ export const WordGameModal: React.FC<WordGameModalProps> = ({
               const cleanTheme = getCleanArithmeticTheme(0);
               return (
                 <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-                  <div className="flex-1 w-full max-w-2xl lg:max-w-3xl flex flex-col justify-center min-h-0 z-10 shrink">
-                    <div className={`flex-1 flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+                  <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                    <div className={`flex flex-col rounded-2xl sm:rounded-3xl border-[2.5px] ${cleanTheme.panelBorder} ${cleanTheme.panelBg} shadow-[0_10px_28px_rgba(15,23,42,0.16)] justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
                       {/* BEYAZ ÜST ŞERİT */}
                       <div className={`flex items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 gap-2`}>
                         <div className="flex items-center gap-2 min-w-0">

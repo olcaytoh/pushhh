@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Student } from '../types/student';
 import { StudentAvatarDock } from './StudentAvatarDock';
-import { ActivityQuestionFrame, QuestionBadge, QuestionVisual, QuestionSentence } from './ActivityQuestionFrame';
+import { ActivityQuestionFrame, QuestionBadge, QuestionVisual, QuestionSentence, SMARTBOARD_1P_CARD_WRAPPER, SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
 
@@ -277,8 +277,8 @@ export const IstekIhtiyacGame: React.FC<IstekIhtiyacGameProps> = ({
 
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
-              <div className="flex-1 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className={`flex-1 flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+              <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                <div className={`flex flex-col ${theme.cardBg} border-[2.5px] ${theme.cardBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
 
                   {/* FLUSH WHITE HEADER */}
                   <div className={`bg-white border-b-2 ${theme.headerBorder} px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0`}>

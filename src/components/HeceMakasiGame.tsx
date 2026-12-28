@@ -17,6 +17,7 @@ import { StudentAvatarDock } from './StudentAvatarDock';
 import { playScissorCutSound } from '../utils/scissorSound';
 import { ActivityBackground } from './ActivityBackground';
 import { getCleanArithmeticTheme } from './StackedArithmeticCard';
+import { SMARTBOARD_1P_CARD_WRAPPER, SMARTBOARD_1P_CARD_HEIGHT } from './ActivityQuestionFrame';
 
 export const TARGET_QUESTIONS = 30;
 
@@ -631,8 +632,8 @@ export const HeceMakasiGame: React.FC<HeceMakasiGameProps> = ({
           return (
             <div className="flex-1 flex flex-col items-center justify-between w-full h-full max-h-full overflow-hidden min-h-0 py-0.5 sm:py-1 px-1 sm:px-2 md:px-4 max-w-[1850px] mx-auto">
               {/* MERKEZ: ZİHİNDEN TOPLAMA STANDART KART ÇERÇEVESİ */}
-              <div className="flex-1 w-full max-w-3xl lg:max-w-4xl flex flex-col justify-center min-h-0 z-10 shrink">
-                <div className={`flex-1 flex flex-col ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl w-full justify-between overflow-hidden min-h-0 relative h-full`}>
+              <div className={SMARTBOARD_1P_CARD_WRAPPER}>
+                <div className={`flex flex-col ${cleanTheme.panelBg} border-[2.5px] ${cleanTheme.panelBorder} shadow-[0_10px_28px_rgba(15,23,42,0.16)] rounded-2xl sm:rounded-3xl justify-between overflow-hidden min-h-0 relative ${SMARTBOARD_1P_CARD_HEIGHT}`}>
 
                   {/* BEYAZ ÜST ŞERİT */}
                   <div className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white border-b-2 ${cleanTheme.headerBorder} shrink-0 w-full`}>

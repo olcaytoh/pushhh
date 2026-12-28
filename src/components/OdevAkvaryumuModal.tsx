@@ -138,6 +138,7 @@ interface FishPhysics {
   currentScaleX: number;
   pitch: number; // Su altında burun eğim açısı
   phase: number; // Sinüzoidal doğal salınım fazı
+  verticalFreq: number; // Her balığın kendine özgü aşağı-yukarı süzülme ritmi
   speedBase: number;
   isSquid: boolean;
   lastScaleX: number; // DOM güncelleme optimizasyon önbelleği
@@ -347,8 +348,11 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
         : 0.034 + (i % 5) * 0.006;
       const initialDir: 1 | -1 = (i % 2 === 0) ? 1 : -1;
       const vx = initialDir * speedBase;
-      const vy = (i % 3 === 0 ? 1 : -1) * 0.010;
+      const vy = (i % 2 === 0 ? 1 : -1) * (speedBase * 0.42);
       const initialScaleX = initialDir === 1 ? -1 : 1; // Cutout görselleri doğal olarak sola bakar. Sağa giderken scaleX(-1) ile sağa çevrilir.
+      const verticalFreq = isSquid
+        ? 0.00058 + (i % 4) * 0.0001
+        : 0.00072 + (i % 5) * 0.00011;
 
       const existingPhysics = prevPhysicsById.get(st.id);
       physicsList.push(existingPhysics || {
@@ -362,6 +366,7 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
         currentScaleX: initialScaleX,
         pitch: 0,
         phase: (i * 1.35) % (Math.PI * 2),
+        verticalFreq,
         speedBase,
         isSquid,
         lastScaleX: initialScaleX,
@@ -476,14 +481,26 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
             f.direction = 1;
           }
 
-          // Üst ve Alt sınırlar (Yüzey ve Zemin)
-          if (f.y > 80 && f.vy > 0) {
-            f.vy = -Math.abs(f.vy);
-          } else if (f.y < 16 && f.vy < 0) {
-            f.vy = Math.abs(f.vy);
+          // Üst ve Alt sınırlar (Yüzey ve Zemin) + Doğal aşağı-yukarı süzülme dalgası
+          const waveFreq = f.verticalFreq || 0.00085;
+          const desiredVy = Math.sin(now * waveFreq + f.phase) * (f.speedBase * 0.68);
+          if (f.y > 76) {
+            // Zemine yaklaşınca yumuşakça yukarı kavis çiz
+            const pullUp = ((f.y - 76) / 6) * f.speedBase * 0.14 * speedFactor;
+            f.vy -= pullUp;
+            if (f.y >= 80 && f.vy > 0) {
+              f.vy = -Math.abs(f.speedBase * 0.36);
+            }
+          } else if (f.y < 20) {
+            // Yüzeye yaklaşınca yumuşakça aşağı kavis çiz
+            const pullDown = ((20 - f.y) / 6) * f.speedBase * 0.14 * speedFactor;
+            f.vy += pullDown;
+            if (f.y <= 16 && f.vy < 0) {
+              f.vy = Math.abs(f.speedBase * 0.36);
+            }
           } else {
-            // Suyun içinde serbestçe yukarı-aşağı süzülme (Doğal dalgalanma)
-            f.vy += Math.sin((now * 0.0009) + f.phase) * 0.00035 * speedFactor;
+            // Suyun içinde hafif eğimle sürekli yukarı-aşağı süzülme
+            f.vy += (desiredVy - f.vy) * 0.045 * speedFactor;
           }
 
           // Hız limitleri ve yumuşak hız normalizasyonu (Ayrılma gücünün balığı aşırı hızlandırmasını veya durdurmasını önler)
@@ -494,7 +511,7 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
           const absVx = Math.min(maxVx, Math.max(minVx, Math.abs(f.vx)));
           f.vx = currentDir * absVx;
 
-          const maxVy = f.speedBase * 0.45;
+          const maxVy = f.speedBase * 0.72;
           f.vy = Math.max(-maxVy, Math.min(maxVy, f.vy));
 
           // Koordinatları ilerlet
@@ -513,16 +530,20 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
             el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
           }
 
-          // Balığın yönü ve burun eğimi (Cutoutlar sola baktığı için sağa yüzerken scaleX(-1))
+          // Balığın yönü ve hafif burun eğimi:
+          // Görseller doğal olarak sola bakar; scaleX(s) rotate(deg) içinde +deg burnu YUKARI, -deg burnu AŞAĞI eğer (hem sağa hem sola giderken).
           const bodyEl = bodyMap.get(f.id);
           if (bodyEl) {
-            // Su akışına göre hafif doğal burun eğimi (maks ±8 derece)
-            const targetPitch = Math.max(-8, Math.min(8, (f.vy / (f.speedBase || 0.03)) * 6));
-            f.pitch += (targetPitch - f.pitch) * 0.05 * speedFactor;
+            const vxPx = Math.abs(f.vx) * w;
+            const vyPx = f.vy * h;
+            // Yukarı çıkarken (vyPx < 0) pozitif (+), aşağı inerken (vyPx > 0) negatif (-) hafif burun eğimi (maks ±13 derece)
+            const slopeDeg = Math.atan2(-vyPx, Math.max(vxPx, 1)) * (180 / Math.PI);
+            const targetPitch = Math.max(-13, Math.min(13, slopeDeg * 0.58));
+            f.pitch += (targetPitch - f.pitch) * 0.12 * speedFactor;
 
             f.currentScaleX = f.direction === 1 ? -1 : 1;
-            const effectiveTilt = f.direction === 1 ? -f.pitch : f.pitch;
-            if (f.currentScaleX !== f.lastScaleX || Math.abs(effectiveTilt - f.lastTilt) > 0.3) {
+            const effectiveTilt = f.pitch;
+            if (f.currentScaleX !== f.lastScaleX || Math.abs(effectiveTilt - f.lastTilt) > 0.2) {
               f.lastScaleX = f.currentScaleX;
               f.lastTilt = effectiveTilt;
               bodyEl.style.transform = `scaleX(${f.currentScaleX}) rotate(${effectiveTilt.toFixed(1)}deg)`;

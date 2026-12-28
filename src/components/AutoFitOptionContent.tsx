@@ -22,7 +22,7 @@ function formatOptionText(
   const words = clean.split(/\s+/);
   if (words.length <= 1) return clean;
 
-  const mode1Threshold = isNarrowContainer ? (isLarge ? 14 : 8) : (isLarge ? 22 : 13);
+  const mode1Threshold = isNarrowContainer ? (isLarge ? 14 : 10) : (isLarge ? 24 : 18);
   // 2 Kişilik modda genişlik ferah olduğu için sadece gerçekten uzun şıkları (18+ karakter) 2 satıra böl
   const mode2Threshold = isNarrowContainer ? 10 : (isLarge ? 18 : 14);
   // 3 Kişilik modda dar sütun olduğu için 8+ karakterli çok kelimeli şıkları 2 satıra böl
@@ -95,19 +95,18 @@ export const AutoFitOptionContent: React.FC<AutoFitOptionContentProps> = ({
 
     if (mode === 1) {
       if (isLarge) {
-        if (effectiveLen <= 6) return "text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black";
-        if (effectiveLen <= 12) return "text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black";
-        if (effectiveLen <= 20) return "text-lg sm:text-xl md:text-2xl lg:text-3xl font-black";
-        if (effectiveLen <= 32) return "text-base sm:text-lg md:text-xl lg:text-2xl font-black";
-        return "text-sm sm:text-base md:text-lg lg:text-xl font-bold";
+        if (effectiveLen <= 6) return "text-2xl sm:text-3xl md:text-4xl font-black";
+        if (effectiveLen <= 12) return "text-xl sm:text-2xl md:text-3xl font-black";
+        if (effectiveLen <= 20) return "text-lg sm:text-xl md:text-2xl font-black";
+        if (effectiveLen <= 32) return "text-base sm:text-lg md:text-xl font-extrabold";
+        return "text-sm sm:text-base md:text-lg font-bold";
       }
 
-      if (effectiveLen <= 3) return "text-2xl sm:text-3xl md:text-4xl font-black";
-      if (effectiveLen <= 6) return "text-xl sm:text-2xl md:text-3xl font-black";
-      if (effectiveLen <= 9) return "text-base sm:text-lg md:text-xl lg:text-2xl font-black";
-      if (effectiveLen <= 14) return "text-sm sm:text-base md:text-lg lg:text-xl font-bold";
-      if (effectiveLen <= 20) return "text-xs sm:text-sm md:text-base font-bold";
-      return "text-xs sm:text-sm md:text-base font-bold";
+      if (effectiveLen <= 4) return "text-2xl sm:text-3xl md:text-4xl font-black";
+      if (effectiveLen <= 8) return "text-xl sm:text-2xl md:text-3xl font-black";
+      if (effectiveLen <= 14) return "text-lg sm:text-xl md:text-2xl font-black";
+      if (effectiveLen <= 22) return "text-base sm:text-lg md:text-xl font-extrabold";
+      return "text-sm sm:text-base md:text-lg font-bold";
     }
 
     if (mode === 2) {
@@ -169,16 +168,18 @@ export const AutoFitOptionContent: React.FC<AutoFitOptionContentProps> = ({
     const scaleH = targetH / naturalH;
     let s = Math.min(scaleW, scaleH);
 
-    // If s > 1, short numbers/visuals expand nicely up to 1.5x for visuals or 1.2x for text
+    // If s > 1, short numbers/visuals expand nicely up to 1.45x for visuals or 1.22x for text
     // On narrow mobile option buttons, allow scaling down cleanly so nothing clips horizontally
     if (s > 1.0) {
-      s = Math.min(s, isHTML ? 1.5 : 1.2);
+      s = Math.min(s, isHTML ? 1.45 : 1.22);
     } else {
-      const minFloor = narrowNow ? 0.38 : (mode === 3 ? 0.78 : mode === 2 ? 0.82 : 0.65);
+      const minFloor = narrowNow ? 0.38 : (mode === 3 ? 0.72 : mode === 2 ? 0.78 : 0.65);
       s = Math.max(s, minFloor);
     }
 
-    setScale(s);
+    const rounded = Math.round(s * 1000) / 1000;
+    content.style.transform = rounded !== 1 ? `scale(${rounded})` : '';
+    setScale(rounded);
   }, [isHTML, mode]);
 
   useLayoutEffect(() => {

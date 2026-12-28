@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Cloud, 
   CloudCheck, 
@@ -35,10 +35,11 @@ import {
   Trash2,
   Send
 } from 'lucide-react';
-import { User } from '../firebase';
+import { User, warmUpGooglePopupResolver } from '../firebase';
 import { 
   signInWithGoogle, 
   signInWithRedirectGoogle,
+  resetGoogleSignInLock,
   signOutUser, 
   formatFriendlyDate,
   isFirestoreQuotaExceeded,
@@ -138,6 +139,8 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
   onContinueAsBrowserGuest
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [showPopupStallHelp, setShowPopupStallHelp] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
@@ -162,26 +165,79 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
   const [pendingBackup, setPendingBackup] = useState<ParsedBackupResult | null>(null);
   const [restoreMode, setRestoreMode] = useState<'merge' | 'overwrite'>('merge');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const slowPopupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const signInRunIdRef = useRef(0);
+
+  // Pre-warm Firebase's hidden auth iframe as soon as the sign-in modal opens
+  // so Chrome can open the Google popup immediately within the user click gesture.
+  useEffect(() => {
+    if (isOpen && !currentUser) {
+      warmUpGooglePopupResolver().catch(() => {});
+    }
+  }, [isOpen, currentUser]);
+
+  // Reset stuck loading state automatically if modal closes or user signs in
+  useEffect(() => {
+    if (!isOpen || currentUser || pendingApprovalUser) {
+      if (slowPopupTimerRef.current) {
+        clearTimeout(slowPopupTimerRef.current);
+        slowPopupTimerRef.current = null;
+      }
+      setIsLoading(false);
+      setIsRedirecting(false);
+      setShowPopupStallHelp(false);
+      if (!isOpen) {
+        resetGoogleSignInLock();
+      }
+    }
+  }, [isOpen, currentUser, pendingApprovalUser]);
 
   if (!isOpen) return null;
 
   const currentCounters: ClassCountersData = countersData || counters || loadCounters();
   const isAdminUser = isApprovalAdmin(currentUser?.email);
 
+  const handleCancelPendingSignIn = () => {
+    signInRunIdRef.current += 1;
+    if (slowPopupTimerRef.current) {
+      clearTimeout(slowPopupTimerRef.current);
+      slowPopupTimerRef.current = null;
+    }
+    resetGoogleSignInLock();
+    setIsLoading(false);
+    setIsRedirecting(false);
+    setShowPopupStallHelp(false);
+  };
+
   const handleSignIn = async () => {
+    const runId = ++signInRunIdRef.current;
     setIsLoading(true);
+    setShowPopupStallHelp(false);
     setActionMessage(null);
     setUnauthorizedDomain(null);
     setLastSubmitResult(null);
     playMp3?.('/op.mp3');
+
+    if (slowPopupTimerRef.current) {
+      clearTimeout(slowPopupTimerRef.current);
+    }
+    slowPopupTimerRef.current = setTimeout(() => {
+      if (signInRunIdRef.current === runId) {
+        setShowPopupStallHelp(true);
+      }
+    }, 5000);
+
     try {
       if (onSignIn) {
         await onSignIn();
       } else {
         await signInWithGoogle();
       }
-      playMp3?.('/coin.mp3');
+      if (signInRunIdRef.current === runId) {
+        playMp3?.('/coin.mp3');
+      }
     } catch (err: any) {
+      if (signInRunIdRef.current !== runId) return;
       const code = err?.code || '';
       const msg = err?.message || '';
       if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
@@ -194,7 +250,14 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
         });
       }
     } finally {
-      setIsLoading(false);
+      if (slowPopupTimerRef.current) {
+        clearTimeout(slowPopupTimerRef.current);
+        slowPopupTimerRef.current = null;
+      }
+      if (signInRunIdRef.current === runId) {
+        setIsLoading(false);
+        setShowPopupStallHelp(false);
+      }
     }
   };
 
@@ -388,7 +451,9 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
   };
 
   const handleRedirectSignIn = async () => {
-    setIsLoading(true);
+    // Cancel any stalled popup wait immediately so redirect works even while spinning
+    handleCancelPendingSignIn();
+    setIsRedirecting(true);
     setActionMessage(null);
     setUnauthorizedDomain(null);
     playMp3?.('/op.mp3');
@@ -406,7 +471,7 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
           type: 'error'
         });
       }
-      setIsLoading(false);
+      setIsRedirecting(false);
     }
   };
 
@@ -1272,7 +1337,7 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
             {/* Google Sign In Button */}
             <button
               onClick={handleSignIn}
-              disabled={isLoading}
+              disabled={isLoading || isRedirecting}
               className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-sm flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:shadow-white/10 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
               {isLoading ? (
@@ -1298,18 +1363,47 @@ export const GoogleAuthSyncModal: React.FC<GoogleAuthSyncModalProps> = ({
                   />
                 </svg>
               )}
-              <span>{isLoading ? 'Giriş Yapılıyor...' : 'Google ile Giriş Yap'}</span>
+              <span>{isLoading ? 'Google Penceresi Açılıyor...' : 'Google ile Giriş Yap'}</span>
             </button>
 
-            {/* Alternative Direct Redirect Login Button (Bypasses popup blockers) */}
+            {/* Chrome'da pop-up gecikirse / açılmazsa anında kurtarma paneli */}
+            {isLoading && showPopupStallHelp && (
+              <div className="p-3 rounded-2xl bg-amber-950/50 border border-amber-500/50 text-xs text-amber-100 space-y-2">
+                <p className="font-bold text-amber-300">
+                  Pop-up penceresi açılmadı mı?
+                </p>
+                <p className="text-[11px] leading-relaxed text-amber-100/90">
+                  Chrome&apos;daki reklam/izleyici engelleyici eklenti veya gizlilik ayarı Google penceresini bekletiyor olabilir. Aşağıdaki <strong>Sayfayı Yönlendirerek Giriş Yap</strong> butonuyla pop-up olmadan doğrudan giriş yapabilirsiniz.
+                </p>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={handleCancelPendingSignIn}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] cursor-pointer transition-colors"
+                  >
+                    İptal Et / Tekrar Dene
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Alternative Direct Redirect Login Button (NEVER disabled while popup is waiting) */}
             <button
               onClick={handleRedirectSignIn}
-              disabled={isLoading}
+              disabled={isRedirecting}
               type="button"
-              className="w-full py-2.5 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/80 text-cyan-300 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+              className="w-full py-2.5 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/80 text-cyan-300 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-              <span>Pop-up açılmıyorsa: Sayfayı Yönlendirerek Giriş Yap</span>
+              {isRedirecting ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400 shrink-0" />
+              ) : (
+                <ExternalLink className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              )}
+              <span>
+                {isRedirecting
+                  ? 'Google Sayfasına Yönlendiriliyor...'
+                  : 'Pop-up açılmıyorsa: Sayfayı Yönlendirerek Giriş Yap'}
+              </span>
             </button>
           </div>
         )}
