@@ -3520,7 +3520,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     showGuvenliInternet ||
     showSaglikliBuyume ||
     showTrafikLevhalari ||
-    (activeNewActivity === 'es_zit_eslestir' || activeNewActivity === 'hizli_okuma') ||
+    (activeNewActivity === 'es_zit_eslestir' || activeNewActivity === 'hizli_okuma' || activeNewActivity === 'kisaltmalar_yazimi') ||
     showIstekIhtiyac ||
     showMevsimGardirobu ||
     showAdresimiBiliyorum ||
@@ -3537,7 +3537,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       showOtherGamesModal ||
       showAkilZekaHub ||
       activeYerliGame !== null ||
-      (activeNewActivity !== null && activeNewActivity !== 'es_zit_eslestir' && activeNewActivity !== 'hizli_okuma') ||
+      (activeNewActivity !== null && activeNewActivity !== 'es_zit_eslestir' && activeNewActivity !== 'hizli_okuma' && activeNewActivity !== 'kisaltmalar_yazimi') ||
       showFarkliOlaniBul ||
       showKureGame ||
       showPentago ||
@@ -5761,12 +5761,17 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     setShowOtherGamesModal(false);
     setShowAkilZekaHub(false);
     setShowEnglishGamesModal(false);
+    setShowBilsemHub(false);
+    setActiveBilsemActivityId(null);
+    setShowOkumaYazmaHub(false);
+    setActiveOkumaYazmaActivityId(null);
     setShowTopicModal(false);
     setShowStatsModal(false);
     setShowPodiumVideoModal(false);
     setTrackVictoryVideoActive(false);
     setWordGameType(null);
     setOpenedFromOtherGamesModal(entry.id.startsWith('other_'));
+    setOpenedFromAkilZekaHub(entry.id.startsWith('akil_zeka_'));
 
     if (entry.type === 'grade_topic' && entry.topicKey) {
       if (entry.grade) {
@@ -6229,6 +6234,23 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
       setSelectedSubject('hayat_bilgisi');
       setGameState('welcome');
       setShowTrafikLevhalari(true);
+    } else if (entry.type === 'okuma_yazma' && entry.topicKey) {
+      setSelectedGrade(1);
+      setLastSelectedGrade(1);
+      setGameState('welcome');
+      setActiveOkumaYazmaActivityId(entry.topicKey as OkumaYazmaActivityId);
+    } else if (entry.type === 'bilsem' && entry.topicKey) {
+      const bGrade = (entry.grade === 1 || entry.grade === 2 || entry.grade === 3 ? entry.grade : 2) as BilsemGrade;
+      setSelectedGrade(null);
+      setBilsemSelectedGrade(bGrade);
+      setGameState('welcome');
+      setActiveBilsemActivityId(entry.topicKey as BilsemActivityId);
+    } else if (entry.type === 'adresimi_biliyorum' || entry.id.includes('adresimi_biliyorum')) {
+      setSelectedGrade(2);
+      setLastSelectedGrade(2);
+      setSelectedSubject('hayat_bilgisi');
+      setGameState('welcome');
+      setShowAdresimiBiliyorum(true);
     } else if (isNewActivityId(entry.type)) {
       if (entry.grade) {
         setSelectedGrade(entry.grade);
@@ -6283,17 +6305,20 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         if (showTrafikLevhalari && (cur.type === 'trafik_levhalari' || cur.id.includes('trafik_levhalari'))) return currentActivityIndex;
         if (activeNewActivity && cur.type === activeNewActivity && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (activeYerliGame && cur.type === activeYerliGame) return currentActivityIndex;
+        if (activeOkumaYazmaActivityId && cur.type === 'okuma_yazma' && cur.topicKey === activeOkumaYazmaActivityId) return currentActivityIndex;
+        if (activeBilsemActivityId && cur.type === 'bilsem' && cur.topicKey === activeBilsemActivityId && cur.grade === bilsemSelectedGrade) return currentActivityIndex;
+        if (showAdresimiBiliyorum && (cur.type === 'adresimi_biliyorum' || cur.id.includes('adresimi_biliyorum'))) return currentActivityIndex;
         if (showIstekIhtiyac && (cur.type === 'istek_ihtiyac' || cur.id.includes('istek_ihtiyac')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showMevsimGardirobu && (cur.type === 'mevsim_gardirobu' || cur.id.includes('mevsim_gardirobu')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showAblukaGame && (cur.type === 'abluka' || cur.id.includes('abluka')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
-        if (showKureGame && (cur.type === 'kure' || cur.id === 'other_kure') && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
-        if (showPentago && (cur.type === 'pentago' || cur.id === 'other_pentago')) return currentActivityIndex;
-        if (showQBitz && (cur.type === 'qbitz' || cur.id === 'other_qbitz')) return currentActivityIndex;
-        if (showDortluSira && (cur.type === 'dortlu_sira' || cur.id === 'other_dortlu_sira')) return currentActivityIndex;
-        if (showTrafiktenCikis && (cur.type === 'trafikten_cikis' || cur.id === 'other_trafikten_cikis')) return currentActivityIndex;
-        if (showHafizaMelodisi && (cur.type === 'hafiza_melodisi' || cur.id === 'other_hafiza_melodisi')) return currentActivityIndex;
-        if (showHanoiKulesi && (cur.type === 'hanoi_kulesi' || cur.id === 'other_hanoi_kulesi')) return currentActivityIndex;
-        if (showFarkliOlaniBul && (cur.type === 'farkli_olani_bul' || cur.id === 'other_farkli_olani_bul') && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
+        if (showKureGame && (cur.type === 'kure' || cur.id === 'akil_zeka_kure' || cur.id === 'other_kure') && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
+        if (showPentago && (cur.type === 'pentago' || cur.id === 'akil_zeka_pentago' || cur.id === 'other_pentago')) return currentActivityIndex;
+        if (showQBitz && (cur.type === 'qbitz' || cur.id === 'akil_zeka_qbitz' || cur.id === 'other_qbitz')) return currentActivityIndex;
+        if (showDortluSira && (cur.type === 'dortlu_sira' || cur.id === 'akil_zeka_dortlu_sira' || cur.id === 'other_dortlu_sira')) return currentActivityIndex;
+        if (showTrafiktenCikis && (cur.type === 'trafikten_cikis' || cur.id === 'akil_zeka_trafikten_cikis' || cur.id === 'other_trafikten_cikis')) return currentActivityIndex;
+        if (showHafizaMelodisi && (cur.type === 'hafiza_melodisi' || cur.id === 'akil_zeka_hafiza_melodisi' || cur.id === 'other_hafiza_melodisi')) return currentActivityIndex;
+        if (showHanoiKulesi && (cur.type === 'hanoi_kulesi' || cur.id === 'akil_zeka_hanoi_kulesi' || cur.id === 'other_hanoi_kulesi')) return currentActivityIndex;
+        if (showFarkliOlaniBul && (cur.type === 'farkli_olani_bul' || cur.id === 'akil_zeka_farkli_olani_bul' || cur.id === 'other_farkli_olani_bul') && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showSudokuGame && (cur.type === 'sudoku' || cur.id.includes('sudoku')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showGorselliSudoku && (cur.type === 'gorselli_sudoku' || cur.id.includes('gorselli_sudoku')) && (!cur.grade || cur.grade === selectedGrade)) return currentActivityIndex;
         if (showSchoolLifeGame && (cur.type === 'school_life' || cur.id === 'english_school_life')) return currentActivityIndex;
@@ -6321,6 +6346,18 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     }
 
     // 1. Fallback arama (menüden doğrudan açıldığında kesin eşleşme)
+    if (activeOkumaYazmaActivityId) {
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'okuma_yazma' && a.topicKey === activeOkumaYazmaActivityId);
+      if (idx !== -1) return idx;
+    }
+    if (activeBilsemActivityId) {
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'bilsem' && a.grade === bilsemSelectedGrade && a.topicKey === activeBilsemActivityId);
+      if (idx !== -1) return idx;
+    }
+    if (showAdresimiBiliyorum) {
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'adresimi_biliyorum' || a.id === 'g2_hb_adresimi_biliyorum');
+      if (idx !== -1) return idx;
+    }
     const isOther = openedFromOtherGamesModal || selectedGrade === null;
     if (showSchoolLifeGame) return ALL_ACTIVITIES_LIST.findIndex(a => a.id === 'english_school_life');
     if (wordGameType === 'ingilizce') return ALL_ACTIVITIES_LIST.findIndex(a => a.id === 'other_ingilizce');
@@ -7259,207 +7296,142 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
     else if (entry.type === 'aynisini_bul') setShowAynisiniBul(true);
     else if (entry.type === 'xox') setShowXOXGame(true);
 
-    const allIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === entry.id);
+    const allIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === `akil_zeka_${entry.type}` || a.id === entry.id);
     if (allIdx !== -1) {
       setCurrentActivityIndex(allIdx);
     }
 
-    setActivityToast(`[${azIdx + 1}/${AKIL_ZEKA_GAMES_LIST.length}] Akıl ve Zeka Oyunları ➜ ${entry.title}`);
+    setActivityToast(`[${allIdx >= 0 ? allIdx + 1 : azIdx + 1}/${ALL_ACTIVITIES_LIST.length}] 8. Akıl ve Zeka Oyunları ➜ ${entry.title}`);
     setTimeout(() => {
       setActivityToast(null);
     }, 2800);
   };
 
   /**
-   * 1. Sınıftan başlayıp en son 6. İngilizce Oyunlara kadar tüm etkinlikler arasında
-   * kesintisiz, sırayla bir önceki etkinliğe geçer.
-   * Hayat Bilgisi ve Akıl ve Zeka Oyunları kendi içlerinde eksiksiz sırayla dolaşır.
+   * 1. Sınıftan (Matematik + Okuma Yazma) başlayıp 2. Sınıf (Matematik, Türkçe, Hayat Bilgisi),
+   * 3. Sınıf, 4. Sınıf, 5. Diğer Oyunlar, 6. İngilizce Oyunlar, 7. BİLSEM ve
+   * 8. Akıl ve Zeka Oyunlarına kadar TÜM etkinlikler arasında kesintisiz, tek bir
+   * sırayla bir önceki etkinliğe geçer.
    */
   const handlePrevActivity = () => {
-    if (activeOkumaYazmaActivityId !== null) {
-      const idx = OKUMA_YAZMA_ACTIVITIES.findIndex(a => a.id === activeOkumaYazmaActivityId);
-      const prevIdx = idx >= 0 ? (idx - 1 + OKUMA_YAZMA_ACTIVITIES.length) % OKUMA_YAZMA_ACTIVITIES.length : 0;
-      setActiveOkumaYazmaActivityId(OKUMA_YAZMA_ACTIVITIES[prevIdx].id);
-      return;
-    }
-
-    if (activeBilsemActivityId !== null) {
-      const list = getActivitiesForGrade(bilsemSelectedGrade);
-      const idx = list.findIndex(a => a.id === activeBilsemActivityId);
-      const prevIdx = idx >= 0 ? (idx - 1 + list.length) % list.length : 0;
-      setActiveBilsemActivityId(list[prevIdx].id);
-      return;
-    }
-
-    // 8. Akıl ve Zeka Oyunları İçindeyken Sıralı Geçiş (Tüm 14 oyun eksiksiz sırayla)
-    const curAkilZekaIdx = getCurrentAkilZekaIndex();
-    const isInsideAkilZekaContext =
-      curAkilZekaIdx !== -1 &&
-      (openedFromAkilZekaHub ||
-        (selectedGrade === null && !openedFromOtherGamesModal) ||
-        showQBitz ||
-        showPentago ||
-        showDortluSira ||
-        showTrafiktenCikis ||
-        showHafizaMelodisi ||
-        showHanoiKulesi ||
-        showKureGame);
-
-    if (isInsideAkilZekaContext) {
-      const prevAzIdx = (curAkilZekaIdx - 1 + AKIL_ZEKA_GAMES_LIST.length) % AKIL_ZEKA_GAMES_LIST.length;
-      switchToAkilZekaGameByIndex(prevAzIdx);
-      return;
-    }
-
-    if (showOtherGamesModal && !isInsideAnyGame) {
-      switchToOtherGameByIndex(OTHER_GAMES_HUB_LIST.length - 1);
-      return;
-    }
-
-    // 2. Sınıf Hayat Bilgisi İçindeyken Sıralı Geçiş
-    const isInsideHayatBilgisi =
-      showTrafikLevhalari ||
-      ((activeNewActivity === 'deprem_cantasi' || activeNewActivity === 'ailenin_onemi' || activeNewActivity === 'nezaket_gorgu_kurallari') && selectedGrade === 2 && selectedSubject === 'hayat_bilgisi') ||
-      showGuvenliInternet ||
-      showSaglikliBuyume ||
-      ((showSaglikliTabak || showGeriDonusum || showIstekIhtiyac || showMevsimGardirobu || showAdresimiBiliyorum) && (!openedFromOtherGamesModal || selectedSubject === 'hayat_bilgisi')) ||
-      (showLessonVideo && selectedSubject === 'hayat_bilgisi');
-
-    if (isInsideHayatBilgisi) {
-      let curHbIdx = 0;
-      if (showTrafikLevhalari) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'trafik_levhalari'));
-      else if (activeNewActivity === 'ailenin_onemi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'ailenin_onemi'));
-      else if (activeNewActivity === 'nezaket_gorgu_kurallari') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'nezaket_gorgu_kurallari'));
-      else if (activeNewActivity === 'deprem_cantasi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'deprem_cantasi'));
-      else if (showGuvenliInternet) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'guvenli_internet'));
-      else if (showSaglikliBuyume) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_buyume'));
-      else if (showSaglikliTabak) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_tabak'));
-      else if (showGeriDonusum) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'geri_donusum'));
-      else if (showIstekIhtiyac) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'istek_ihtiyac'));
-      else if (showMevsimGardirobu) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'mevsim_gardirobu'));
-      else if (showAdresimiBiliyorum) curHbIdx = HB_ADRES_INDEX >= 0 ? HB_ADRES_INDEX : G2_HB_ACTIVITIES_WITH_ADRES.length - 1;
-      else if (showLessonVideo) {
-        const act = ALL_ACTIVITIES_LIST[currentActivityIndex];
-        if (act?.topicKey === 'saglikli_aliskanliklar' || act?.id?.includes('saglikli_aliskanliklar')) {
-          curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.topicKey === 'saglikli_aliskanliklar'));
-        } else {
-          curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.topicKey === 'karar_alma'));
-        }
-      }
-
-      const prevHbIdx = (curHbIdx - 1 + G2_HB_ACTIVITIES_WITH_ADRES.length) % G2_HB_ACTIVITIES_WITH_ADRES.length;
-      switchToHayatBilgisiActivityByIndex(prevHbIdx);
-      return;
-    }
-
     let currentIdx = getCurrentLiveActivityIndex();
     if (currentIdx < 0) {
+      // Hub modalı açıksa ilgili bölümün başlangıcından bir önceki etkinliğe geç
+      if (showAkilZekaHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('akil_zeka_'));
+        if (startIdx >= 0) {
+          switchToActivityByIndex((startIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length);
+          return;
+        }
+      }
+      if (showBilsemHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'bilsem' && a.grade === bilsemSelectedGrade);
+        if (startIdx >= 0) {
+          switchToActivityByIndex((startIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length);
+          return;
+        }
+      }
+      if (showEnglishGamesModal && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === 'other_ingilizce');
+        if (startIdx >= 0) {
+          switchToActivityByIndex((startIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length);
+          return;
+        }
+      }
+      if (showOtherGamesModal && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('other_'));
+        if (startIdx >= 0) {
+          switchToActivityByIndex((startIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length);
+          return;
+        }
+      }
+      if (showOkumaYazmaHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'okuma_yazma');
+        if (startIdx >= 0) {
+          switchToActivityByIndex((startIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length);
+          return;
+        }
+      }
+      if (!isInsideAnyGame && currentActivityIndex < 0) {
+        switchToActivityByIndex(ALL_ACTIVITIES_LIST.length - 1);
+        return;
+      }
       currentIdx = currentActivityIndex >= 0 ? currentActivityIndex : 0;
     }
-    if (!isInsideAnyGame && currentActivityIndex < 0) {
-      switchToActivityByIndex(ALL_ACTIVITIES_LIST.length - 1);
-      return;
-    }
+
     const prevIdx = (currentIdx - 1 + ALL_ACTIVITIES_LIST.length) % ALL_ACTIVITIES_LIST.length;
     switchToActivityByIndex(prevIdx);
   };
 
   /**
-   * 1. Sınıftan başlayıp en son 6. İngilizce Oyunlara kadar tüm etkinlikler arasında
-   * kesintisiz, sırayla bir sonraki etkinliğe geçer.
-   * Hayat Bilgisi ve Akıl ve Zeka Oyunları kendi içlerinde eksiksiz sırayla dolaşır.
+   * 1. Sınıftan (Matematik + Okuma Yazma) başlayıp 2. Sınıf (Matematik, Türkçe, Hayat Bilgisi),
+   * 3. Sınıf, 4. Sınıf, 5. Diğer Oyunlar, 6. İngilizce Oyunlar, 7. BİLSEM ve
+   * 8. Akıl ve Zeka Oyunlarına kadar TÜM etkinlikler arasında kesintisiz, tek bir
+   * sırayla bir sonraki etkinliğe geçer.
    */
   const handleNextActivity = () => {
-    if (activeOkumaYazmaActivityId !== null) {
-      const idx = OKUMA_YAZMA_ACTIVITIES.findIndex(a => a.id === activeOkumaYazmaActivityId);
-      const nextIdx = idx >= 0 ? (idx + 1) % OKUMA_YAZMA_ACTIVITIES.length : 0;
-      setActiveOkumaYazmaActivityId(OKUMA_YAZMA_ACTIVITIES[nextIdx].id);
-      return;
-    }
+    let currentIdx = getCurrentLiveActivityIndex();
 
-    if (activeBilsemActivityId !== null) {
-      const list = getActivitiesForGrade(bilsemSelectedGrade);
-      const idx = list.findIndex(a => a.id === activeBilsemActivityId);
-      const nextIdx = idx >= 0 ? (idx + 1) % list.length : 0;
-      setActiveBilsemActivityId(list[nextIdx].id);
-      return;
-    }
-
-    // 8. Akıl ve Zeka Oyunları İçindeyken veya Hub Açıkken Sıralı Geçiş (Tüm 14 oyun eksiksiz sırayla)
-    const curAkilZekaIdx = getCurrentAkilZekaIndex();
-    const isInsideAkilZekaContext =
-      curAkilZekaIdx !== -1 &&
-      (openedFromAkilZekaHub ||
-        (selectedGrade === null && !openedFromOtherGamesModal) ||
-        showQBitz ||
-        showPentago ||
-        showDortluSira ||
-        showTrafiktenCikis ||
-        showHafizaMelodisi ||
-        showHanoiKulesi ||
-        showKureGame);
-
-    if (isInsideAkilZekaContext) {
-      const nextAzIdx = (curAkilZekaIdx + 1) % AKIL_ZEKA_GAMES_LIST.length;
-      switchToAkilZekaGameByIndex(nextAzIdx);
-      return;
-    }
-
-    if (showAkilZekaHub && !isInsideAnyGame) {
-      switchToAkilZekaGameByIndex(0);
-      return;
-    }
-
-    if (showOtherGamesModal && !isInsideAnyGame) {
-      switchToOtherGameByIndex(0);
-      return;
-    }
-
-    // 2. Sınıf Hayat Bilgisi İçindeyken Sıralı Geçiş
-    const isInsideHayatBilgisi =
-      showTrafikLevhalari ||
-      ((activeNewActivity === 'deprem_cantasi' || activeNewActivity === 'ailenin_onemi' || activeNewActivity === 'nezaket_gorgu_kurallari') && selectedGrade === 2 && selectedSubject === 'hayat_bilgisi') ||
-      showGuvenliInternet ||
-      showSaglikliBuyume ||
-      ((showSaglikliTabak || showGeriDonusum || showIstekIhtiyac || showMevsimGardirobu || showAdresimiBiliyorum) && (!openedFromOtherGamesModal || selectedSubject === 'hayat_bilgisi')) ||
-      (showLessonVideo && selectedSubject === 'hayat_bilgisi');
-
-    if (isInsideHayatBilgisi) {
-      let curHbIdx = 0;
-      if (showTrafikLevhalari) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'trafik_levhalari'));
-      else if (activeNewActivity === 'ailenin_onemi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'ailenin_onemi'));
-      else if (activeNewActivity === 'nezaket_gorgu_kurallari') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'nezaket_gorgu_kurallari'));
-      else if (activeNewActivity === 'deprem_cantasi') curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'deprem_cantasi'));
-      else if (showGuvenliInternet) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'guvenli_internet'));
-      else if (showSaglikliBuyume) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_buyume'));
-      else if (showSaglikliTabak) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'saglikli_tabak'));
-      else if (showGeriDonusum) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'geri_donusum'));
-      else if (showIstekIhtiyac) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'istek_ihtiyac'));
-      else if (showMevsimGardirobu) curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.type === 'mevsim_gardirobu'));
-      else if (showAdresimiBiliyorum) curHbIdx = HB_ADRES_INDEX >= 0 ? HB_ADRES_INDEX : G2_HB_ACTIVITIES_WITH_ADRES.length - 1;
-      else if (showLessonVideo) {
-        const act = ALL_ACTIVITIES_LIST[currentActivityIndex];
-        if (act?.topicKey === 'saglikli_aliskanliklar' || act?.id?.includes('saglikli_aliskanliklar')) {
-          curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.topicKey === 'saglikli_aliskanliklar'));
-        } else {
-          curHbIdx = Math.max(0, G2_HB_ACTIVITIES_WITH_ADRES.findIndex(a => a.topicKey === 'karar_alma'));
+    if (currentIdx < 0) {
+      // Hub modalı açıkken İleri'ye basılırsa doğrudan o bölümün ilk etkinliğini başlat
+      if (showOkumaYazmaHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'okuma_yazma');
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
         }
       }
-
-      const nextHbIdx = (curHbIdx + 1) % G2_HB_ACTIVITIES_WITH_ADRES.length;
-      switchToHayatBilgisiActivityByIndex(nextHbIdx);
-      return;
-    }
-
-    let currentIdx = getCurrentLiveActivityIndex();
-    if (currentIdx < 0) {
+      if (showOtherGamesModal && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('other_'));
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
+        }
+      }
+      if (showEnglishGamesModal && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id === 'other_ingilizce');
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
+        }
+      }
+      if (showBilsemHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'bilsem' && a.grade === bilsemSelectedGrade);
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
+        }
+      }
+      if (showAkilZekaHub && !isInsideAnyGame) {
+        const startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('akil_zeka_'));
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
+        }
+      }
+      // Sınıf menüsündeyken İleri'ye basılırsa o sınıf/dersin ilk etkinliğini başlat
+      if (!isInsideAnyGame && selectedGrade) {
+        let startIdx = -1;
+        if (selectedGrade === 2 && selectedSubject === 'turkce') {
+          startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.grade === 2 && a.categoryLabel === '2. Sınıf Türkçe');
+        } else if (selectedGrade === 2 && selectedSubject === 'hayat_bilgisi') {
+          startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.grade === 2 && a.categoryLabel === '2. Sınıf Hayat Bilgisi');
+        } else {
+          startIdx = ALL_ACTIVITIES_LIST.findIndex(a => a.grade === selectedGrade);
+        }
+        if (startIdx >= 0) {
+          switchToActivityByIndex(startIdx);
+          return;
+        }
+      }
+      // Henüz hiçbir etkinlikte değilsek doğrudan 1. Sınıfın ilk etkinliğinden başla
+      if (!isInsideAnyGame && (currentActivityIndex < 0 || (currentActivityIndex === 0 && gameState === 'welcome'))) {
+        switchToActivityByIndex(0);
+        return;
+      }
       currentIdx = currentActivityIndex >= 0 ? currentActivityIndex : 0;
     }
-    // Eğer henüz bir etkinlikte değilsek doğrudan 1. Sınıfın ilk etkinliğinden başla
-    if (!isInsideAnyGame && (currentActivityIndex < 0 || (currentActivityIndex === 0 && gameState === 'welcome'))) {
-      switchToActivityByIndex(0);
-      return;
-    }
+
     const nextIdx = (currentIdx + 1) % ALL_ACTIVITIES_LIST.length;
     switchToActivityByIndex(nextIdx);
   };
@@ -9485,6 +9457,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'miknatis_madde':
                         case 'es_zit_eslestir':
                         case 'hizli_okuma':
+                        case 'kisaltmalar_yazimi':
                         case 'deprem_cantasi':
                         case 'ailenin_onemi':
                         case 'nezaket_gorgu_kurallari':
@@ -9497,7 +9470,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           setSelectedGrade(targetGrade);
                           setLastSelectedGrade(targetGrade);
                           if (targetGrade === 2) {
-                            if (actionId === 'es_zit_eslestir' || actionId === 'hizli_okuma') setSelectedSubject('turkce');
+                            if (actionId === 'es_zit_eslestir' || actionId === 'hizli_okuma' || actionId === 'kisaltmalar_yazimi') setSelectedSubject('turkce');
                             else if (actionId === 'deprem_cantasi' || actionId === 'ailenin_onemi' || actionId === 'nezaket_gorgu_kurallari') setSelectedSubject('hayat_bilgisi');
                             else setSelectedSubject('matematik');
                           }
@@ -11144,6 +11117,36 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                       <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 border border-cyan-400/30">
                         <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-cyan-300 tracking-wider uppercase">BAŞLA</span>
                         <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-cyan-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
+                      </div>
+                    </button>
+
+                    {/* CARD 14: KISALTMALARIN YAZIMI */}
+                    <button
+                      onClick={() => {
+                        playMp3('/op.mp3');
+                        const idx = findActivityIndex('kisaltmalar_yazimi', 'kisaltmalar_yazimi', 2);
+                        if (idx !== -1) setCurrentActivityIndex(idx);
+                        setActiveNewActivity('kisaltmalar_yazimi');
+                      }}
+                      className="group relative w-full bg-gradient-to-r from-[#172554] via-[#1e3a8a] to-[#172554] hover:from-[#1e3a8a] hover:via-[#1d4ed8] hover:to-[#1e3a8a] text-white rounded-2xl p-2 sm:p-2.5 md:p-3 border-2 border-indigo-400/90 border-l-4 border-l-indigo-400 shadow-[0_0_20px_rgba(129,140,248,0.3)] transition-all transform hover:-translate-y-0.5 flex items-center justify-between gap-2.5 sm:gap-3.5 overflow-hidden cursor-pointer min-h-[64px] xs:min-h-[72px] sm:min-h-[80px] md:min-h-[88px]"
+                    >
+                      <div className="relative shrink-0 z-10 w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-black/25 border border-indigo-400/40 flex items-center justify-center text-3xl">
+                        ✂️
+                      </div>
+                      <div className="flex-1 text-left min-w-0 z-10 py-0 flex flex-col justify-center">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-black text-xs xs:text-sm sm:text-base md:text-lg text-slate-100 group-hover:text-indigo-200 leading-tight uppercase tracking-wide break-words transition-colors">
+                            14. Kısaltmaların Yazımı
+                          </h3>
+                          <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-[9px] uppercase">✨ YENİ</span>
+                        </div>
+                        <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-indigo-200/85 mt-0.5 break-words leading-tight">
+                          Defter Notu, Eşleştirme, Noktalı/Noktasız Avı ve Yazım Testi
+                        </p>
+                      </div>
+                      <div className="z-10 shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-black/25 border border-indigo-400/30">
+                        <span className="font-black text-[10px] xs:text-xs sm:text-xs md:text-sm text-indigo-200 tracking-wider uppercase">BAŞLA</span>
+                        <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-lg bg-indigo-400 text-slate-950 flex items-center justify-center font-black text-[10px] sm:text-xs">▶</div>
                       </div>
                     </button>
                   </div>
@@ -16100,6 +16103,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onSelectDifficultyMode={(m) => setBilsemDifficultyMode(m)}
           onSelectActivity={(id, grade) => {
             setBilsemSelectedGrade(grade);
+            const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'bilsem' && a.grade === grade && a.topicKey === id);
+            if (idx !== -1) setCurrentActivityIndex(idx);
             setActiveBilsemActivityId(id);
           }}
           completedIds={completedBilsemIds}
@@ -16190,6 +16195,8 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onSelectActivity={(actId, gId, letter) => {
             setOkumaYazmaGroupId(gId);
             setOkumaYazmaFocusLetter(letter);
+            const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.type === 'okuma_yazma' && a.topicKey === actId);
+            if (idx !== -1) setCurrentActivityIndex(idx);
             setActiveOkumaYazmaActivityId(actId);
           }}
           completedIds={completedOkumaYazmaIds}

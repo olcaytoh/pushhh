@@ -62,6 +62,10 @@ const NezaketGorguGame = lazyComponent(
   () => import('./NezaketGorguGame'),
   'NezaketGorguGame'
 );
+const KisaltmalarYazimiGame = lazyComponent(
+  () => import('./KisaltmalarYazimiGame'),
+  'KisaltmalarYazimiGame'
+);
 
 interface NewActivityRendererProps extends NewActivityCommonProps {
   activeId: NewActivityId;
@@ -99,6 +103,8 @@ export const NewActivityRenderer: React.FC<NewActivityRendererProps> = ({ active
       return <AileninOnemiGame {...props} />;
     case 'nezaket_gorgu_kurallari':
       return <NezaketGorguGame {...props} />;
+    case 'kisaltmalar_yazimi':
+      return <KisaltmalarYazimiGame {...props} />;
     default:
       return null;
   }

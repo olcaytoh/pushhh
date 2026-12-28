@@ -15,7 +15,8 @@ export type NewActivityId =
   | 'onluk_bozmali_cikarma_gorsel'
   | 'paralarla_onluk_bozma'
   | 'ailenin_onemi'
-  | 'nezaket_gorgu_kurallari';
+  | 'nezaket_gorgu_kurallari'
+  | 'kisaltmalar_yazimi';
 
 export interface NewActivityMeta {
   id: NewActivityId;
@@ -158,6 +159,16 @@ export const NEW_ACTIVITIES_META: Record<NewActivityId, NewActivityMeta> = {
     emoji: '👀',
     summary: 'Takistoskop, kelime piramidi ve göz takip noktasıyla okuma hızını geliştir.',
     accentGradient: 'from-cyan-500 to-sky-600',
+  },
+  kisaltmalar_yazimi: {
+    id: 'kisaltmalar_yazimi',
+    title: 'Kısaltmaların Yazımı',
+    shortTitle: 'Kısaltmalar',
+    subject: 'Türkçe',
+    grades: [2],
+    emoji: '✂️',
+    summary: 'Defter notu, eşleştirme, noktalı/noktasız avı ve ek getirme testiyle kısaltmaları öğren.',
+    accentGradient: 'from-indigo-500 to-blue-600',
   },
   deprem_cantasi: {
     id: 'deprem_cantasi',

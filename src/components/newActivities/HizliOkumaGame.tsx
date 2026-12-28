@@ -3,206 +3,18 @@ import confetti from 'canvas-confetti';
 import { Play, Pause, Eye, Zap, Triangle, ArrowRight, CheckCircle2, AlertCircle, Shuffle } from 'lucide-react';
 import { NewActivityShell } from './NewActivityShell';
 import type { NewActivityCommonProps } from './newActivitiesRegistry';
+import {
+  PYRAMIDS,
+  buildFreshDeck,
+  buildFreshPyramidOrder,
+  recordRecentPyramid,
+  recordRecentTarget,
+  type FlashCardItem,
+  type WordTier,
+} from '../../data/hizliOkumaData';
 
 type ReadTab = 'takistoskop' | 'piramit' | 'goz';
-type WordTier = 1 | 2 | 3;
 type StageMode = 'auto' | WordTier;
-
-interface FlashCardItem {
-  target: string;
-  distractors: [string, string, string];
-  tier: WordTier;
-}
-
-const FLASH_1_WORD: FlashCardItem[] = [
-  { tier: 1, target: 'KELEBEK', distractors: ['KELER', 'KELEPÇE', 'BEBEK'] },
-  { tier: 1, target: 'GÖKKUŞAĞI', distractors: ['GÖKYÜZÜ', 'KUŞAK', 'GÖLGE'] },
-  { tier: 1, target: 'KÜTÜPHANE', distractors: ['KÜTÜK', 'HASTANE', 'KİTAPLIK'] },
-  { tier: 1, target: 'MATEMATİK', distractors: ['MEKANİK', 'MANTIK', 'METRE'] },
-  { tier: 1, target: 'CUMHURİYET', distractors: ['CEMİYET', 'HÜRRİYET', 'CÜMLE'] },
-  { tier: 1, target: 'BİLGİSAYAR', distractors: ['BİLGİN', 'SAYILAR', 'BİLİM'] },
-  { tier: 1, target: 'PENCERE', distractors: ['TENCERE', 'PERDE', 'PENÇE'] },
-  { tier: 1, target: 'ARKADAŞLIK', distractors: ['ARKADAŞ', 'KARDEŞLİK', 'AĞAÇLIK'] },
-  { tier: 1, target: 'MEVSİMLER', distractors: ['MEYVELER', 'MİSAFİR', 'MESLEKLER'] },
-  { tier: 1, target: 'ÖĞRETMEN', distractors: ['ÖĞRENCİ', 'ÖĞRETİM', 'ÖNERME'] },
-  { tier: 1, target: 'PORTAKAL', distractors: ['PANTOLON', 'PARMAK', 'PASTANE'] },
-  { tier: 1, target: 'KAPLUMBAĞA', distractors: ['KARINCA', 'KAPLAN', 'KURBAĞA'] },
-  { tier: 1, target: 'ASTRONOT', distractors: ['OTOBÜS', 'ATLETİZM', 'ATÖLYE'] },
-  { tier: 1, target: 'HELİKOPTER', distractors: ['HAREKETLİ', 'HARİTA', 'HEKİM'] },
-  { tier: 1, target: 'ÇİKOLATA', distractors: ['ÇİÇEKÇİ', 'ÇİLEKLİ', 'ÇANTALI'] },
-  { tier: 1, target: 'İLKBAHAR', distractors: ['SONBAHAR', 'İLKOKUL', 'BAHÇELER'] },
-  { tier: 1, target: 'GEZEGEN', distractors: ['GEZİNTİ', 'GECELEYİN', 'GELENEK'] },
-  { tier: 1, target: 'YILDIZLAR', distractors: ['YILDIRIM', 'YILLARCA', 'YALNIZCA'] },
-  { tier: 1, target: 'ŞEMSİYE', distractors: ['ŞEFTALİ', 'ŞEKERLİ', 'ŞELALE'] },
-  { tier: 1, target: 'PAPAĞAN', distractors: ['PAPATYA', 'PATATES', 'PARLAMA'] },
-  { tier: 1, target: 'UÇURTMA', distractors: ['UÇAKLAR', 'UĞURBÖCEĞİ', 'UNUTMA'] },
-  { tier: 1, target: 'BİSİKLET', distractors: ['BİLEZİK', 'BİLMECE', 'BİSKÜVİ'] },
-  { tier: 1, target: 'SANDALYE', distractors: ['SANDAL', 'SALINCAK', 'SANATÇI'] },
-  { tier: 1, target: 'DİNOZOR', distractors: ['DİKKATLİ', 'DİNLENME', 'DİYALOG'] },
-  { tier: 1, target: 'YELKENLİ', distractors: ['YELPAZE', 'YENİLİK', 'YETENEK'] },
-  { tier: 1, target: 'KAHRAMAN', distractors: ['KARAMAN', 'KAHVALTI', 'KARANLIK'] },
-  { tier: 1, target: 'DENİZALTI', distractors: ['DENİZYILDIZI', 'DENİZCİ', 'DERİNLİK'] },
-  { tier: 1, target: 'İSTASYON', distractors: ['İSTİKLAL', 'İSTANBUL', 'İŞARET'] },
-  { tier: 1, target: 'KARDELEN', distractors: ['KARDEŞİM', 'KARADENİZ', 'KARAKTER'] },
-  { tier: 1, target: 'MÜHENDİS', distractors: ['MÜZİSYEN', 'MÜDÜRLÜK', 'MÜCADELE'] },
-  { tier: 1, target: 'MİKROSKOP', distractors: ['MİKROFON', 'MİMARLIK', 'MİSAFİR'] },
-  { tier: 1, target: 'TEKNOLOJİ', distractors: ['TELEVİZYON', 'TELEFON', 'TEMİZLİK'] },
-  { tier: 1, target: 'GÜLÜMSEME', distractors: ['GÜLÜŞME', 'GÜZELLEŞME', 'GÜNEŞLENME'] },
-  { tier: 1, target: 'OYUNCAK', distractors: ['OYUNCULAR', 'OKULDAK', 'OTURAK'] },
-  { tier: 1, target: 'KIVILCIM', distractors: ['KIRLANGIÇ', 'KIRMIZI', 'KISALTMA'] },
-  { tier: 1, target: 'MANDALİNA', distractors: ['MANZARA', 'MARANGOZ', 'MAKARNA'] },
-  { tier: 1, target: 'KARINCALAR', distractors: ['KARTALLAR', 'KARANFİL', 'KARPUZLAR'] },
-  { tier: 1, target: 'BİLMECE', distractors: ['BİLEKLİK', 'BİLDİRİM', 'BİRİKİM'] },
-  { tier: 1, target: 'ÇALIŞKAN', distractors: ['ÇALIŞMA', 'ÇANTACI', 'ÇİÇEKLİK'] },
-  { tier: 1, target: 'PAYLAŞMAK', distractors: ['PARLAMAK', 'PLANLAMAK', 'PATLAMAK'] },
-  { tier: 1, target: 'DOĞASEVER', distractors: ['DOĞRULUK', 'DONDURMA', 'DOLUNAY'] },
-  { tier: 1, target: 'GÖKYÜZÜ', distractors: ['GÖZLÜKLÜ', 'GÖRÜNTÜ', 'GÖLGELE'] },
-];
-
-const FLASH_2_WORDS: FlashCardItem[] = [
-  { tier: 2, target: 'GÜNEŞLİ GÜN', distractors: ['GÜZEL GÜN', 'GÜNEŞLİ YAZ', 'BULUTLU GÜN'] },
-  { tier: 2, target: 'KİTAP OKU', distractors: ['KİTAP YAZ', 'DERGİ OKU', 'KİTAP AÇ'] },
-  { tier: 2, target: 'YEŞİL ORMAN', distractors: ['YEŞİL YAPRAK', 'GENİŞ ORMAN', 'SERİN ORMAN'] },
-  { tier: 2, target: 'MAVİ DENİZ', distractors: ['MAVİ BULUT', 'DERİN DENİZ', 'SAKİN DENİZ'] },
-  { tier: 2, target: 'SICAK EKMEK', distractors: ['TAZE EKMEK', 'SICAK ÇORBA', 'SICAK SİMİT'] },
-  { tier: 2, target: 'PARLAK YILDIZ', distractors: ['PARLAK GÜNEŞ', 'KÜÇÜK YILDIZ', 'PARLAK AY'] },
-  { tier: 2, target: 'TATLI ELMA', distractors: ['KIRMIZI ELMA', 'TATLI ARMUT', 'TATLI ÇİLEK'] },
-  { tier: 2, target: 'KOŞAN TAVŞAN', distractors: ['BEYAZ TAVŞAN', 'KOŞAN CEYLAN', 'HIZLI TAVŞAN'] },
-  { tier: 2, target: 'RENKLİ BALON', distractors: ['BÜYÜK BALON', 'RENKLİ KALEM', 'UÇAN BALON'] },
-  { tier: 2, target: 'TEMİZ SINIF', distractors: ['GENİŞ SINIF', 'TEMİZ OKUL', 'DÜZENLİ SINIF'] },
-  { tier: 2, target: 'BÜYÜK GEMİ', distractors: ['BEYAZ GEMİ', 'BÜYÜK TREN', 'HIZLI GEMİ'] },
-  { tier: 2, target: 'SABAH RÜZGÂRI', distractors: ['AKŞAM RÜZGÂRI', 'SABAH GÜNEŞİ', 'SERİN RÜZGÂR'] },
-  { tier: 2, target: 'NEŞELİ ÇOCUK', distractors: ['AKILLI ÇOCUK', 'NEŞELİ OYUN', 'GÜLER ÇOCUK'] },
-  { tier: 2, target: 'KARLI DAĞLAR', distractors: ['YÜCE DAĞLAR', 'KARLI YOLLAR', 'SİSLİ DAĞLAR'] },
-  { tier: 2, target: 'UÇAN KUŞLAR', distractors: ['KÜÇÜK KUŞLAR', 'UÇAN BALON', 'BEYAZ KUŞLAR'] },
-  { tier: 2, target: 'TAZE ÇİLEK', distractors: ['TATLI ÇİLEK', 'TAZE KİRAZ', 'TAZE MEYVE'] },
-  { tier: 2, target: 'KÜÇÜK KEDİ', distractors: ['SEVGİLİ KEDİ', 'KÜÇÜK KÖPEK', 'BEYAZ KEDİ'] },
-  { tier: 2, target: 'HIZLI TREN', distractors: ['UZUN TREN', 'HIZLI UÇAK', 'HIZLI GEMİ'] },
-  { tier: 2, target: 'GÜZEL MASAL', distractors: ['UZUN MASAL', 'GÜZEL ŞARKI', 'YENİ MASAL'] },
-  { tier: 2, target: 'BEYAZ BULUT', distractors: ['BÜYÜK BULUT', 'BEYAZ KAR', 'MAVİ BULUT'] },
-  { tier: 2, target: 'BİLİM MERKEZİ', distractors: ['SPOR MERKEZİ', 'BİLİM KİTABI', 'SANAT MERKEZİ'] },
-  { tier: 2, target: 'ALTIN MADALYA', distractors: ['GÜMÜŞ MADALYA', 'ALTIN KUPA', 'ALTIN YILDIZ'] },
-  { tier: 2, target: 'KIRMIZI OTOBÜS', distractors: ['SARI OTOBÜS', 'KIRMIZI ARABA', 'BÜYÜK OTOBÜS'] },
-  { tier: 2, target: 'YILDIZLI GECE', distractors: ['AYDINLIK GECE', 'YILDIZLI GÖK', 'SESSİZ GECE'] },
-  { tier: 2, target: 'BAHAR ÇİÇEĞİ', distractors: ['YAZ ÇİÇEĞİ', 'BAHAR YAĞMURU', 'ORMAN ÇİÇEĞİ'] },
-  { tier: 2, target: 'OYUN BAHÇESİ', distractors: ['OKUL BAHÇESİ', 'OYUN ALANI', 'ÇİÇEK BAHÇESİ'] },
-  { tier: 2, target: 'OKUL ÇANTASI', distractors: ['SPOR ÇANTASI', 'OKUL SERVİSİ', 'RENKLİ ÇANTA'] },
-  { tier: 2, target: 'MÜZİK DERSİ', distractors: ['RESİM DERSİ', 'MÜZİK ODASI', 'TÜRKÇE DERSİ'] },
-  { tier: 2, target: 'SU DAMLASI', distractors: ['YAĞMUR DAMLASI', 'SU BARDAĞI', 'KAR TANESİ'] },
-  { tier: 2, target: 'SONBAHAR YAPRAĞI', distractors: ['SARI YAPRAK', 'SONBAHAR RÜZGÂRI', 'ÇINAR YAPRAĞI'] },
-  { tier: 2, target: 'GÜLER YÜZ', distractors: ['TATLI SÖZ', 'GÜZEL GÖZ', 'AÇIK YÜZ'] },
-  { tier: 2, target: 'SEVGİLİ DOSTUM', distractors: ['DEĞERLİ DOSTUM', 'SEVGİLİ ANNEM', 'CANIM DOSTUM'] },
-];
-
-const FLASH_3_WORDS: FlashCardItem[] = [
-  { tier: 3, target: 'MAVİ GÖKYÜZÜ PARLIYOR', distractors: ['MAVİ DENİZ PARLIYOR', 'AÇIK GÖKYÜZÜ PARLIYOR', 'MAVİ GÖKYÜZÜ GÜLDÜ'] },
-  { tier: 3, target: 'HER GÜN OKU', distractors: ['HER SABAH OKU', 'HER GÜN YAZ', 'HER AKŞAM OKU'] },
-  { tier: 3, target: 'KÜÇÜK KUŞ UÇTU', distractors: ['BEYAZ KUŞ UÇTU', 'KÜÇÜK KUŞ ÖTTÜ', 'KÜÇÜK KELEBEK UÇTU'] },
-  { tier: 3, target: 'ÇOCUKLAR PARKTA OYNADI', distractors: ['ÇOCUKLAR BAHÇEDE OYNADI', 'ÇOCUKLAR PARKTA KOŞTU', 'ARKADAŞLAR PARKTA OYNADI'] },
-  { tier: 3, target: 'YENİ KİTAP ALDIM', distractors: ['YENİ DEFTER ALDIM', 'GÜZEL KİTAP ALDIM', 'YENİ KİTAP OKUDUM'] },
-  { tier: 3, target: 'SICAK GÜNEŞ DOĞDU', distractors: ['PARLAK GÜNEŞ DOĞDU', 'SICAK GÜNEŞ BATTI', 'SICAK YAZ GELDİ'] },
-  { tier: 3, target: 'RENKLİ KELEBEK KONDU', distractors: ['SARI KELEBEK KONDU', 'RENKLİ KELEBEK UÇTU', 'RENKLİ KUŞ KONDU'] },
-  { tier: 3, target: 'TATLI KARPUZ YEDİK', distractors: ['SOĞUK KARPUZ YEDİK', 'TATLI KAVUN YEDİK', 'TATLI KARPUZ ALDIK'] },
-  { tier: 3, target: 'BÜYÜK GEMİ GELDİ', distractors: ['BEYAZ GEMİ GELDİ', 'BÜYÜK TREN GELDİ', 'BÜYÜK GEMİ GİTTİ'] },
-  { tier: 3, target: 'HIZLI TREN GEÇTİ', distractors: ['UZUN TREN GEÇTİ', 'HIZLI UÇAK GEÇTİ', 'HIZLI TREN DURDU'] },
-  { tier: 3, target: 'BAHÇEDE ÇİÇEKLER AÇTI', distractors: ['PARKTA ÇİÇEKLER AÇTI', 'BAHÇEDE GÜLLER AÇTI', 'BAHÇEDE AĞAÇLAR BÜYÜDÜ'] },
-  { tier: 3, target: 'BEYAZ KAR YAĞDI', distractors: ['SOĞUK KAR YAĞDI', 'BEYAZ KAR ERİDİ', 'SERT YAĞMUR YAĞDI'] },
-  { tier: 3, target: 'SEVGİYLE DERS ÇALIŞ', distractors: ['DİKKATLE DERS ÇALIŞ', 'SEVGİYLE KİTAP OKU', 'NEŞEYLE DERS ÇALIŞ'] },
-  { tier: 3, target: 'OKULA ERKEN GELDİM', distractors: ['SINIFA ERKEN GELDİM', 'OKULA KOŞARAK GELDİM', 'OKULA ERKEN GİTTİM'] },
-  { tier: 3, target: 'DENİZDE BALIKLAR YÜZDÜ', distractors: ['GÖLDE BALIKLAR YÜZDÜ', 'DENİZDE GEMİLER YÜZDÜ', 'DENİZDE BALIKLAR ZIPLA'] },
-  { tier: 3, target: 'GÜZEL RESİM ÇİZDİM', distractors: ['RENKLİ RESİM ÇİZDİM', 'GÜZEL ŞİİR YAZDIM', 'GÜZEL RESİM BOYADIM'] },
-  { tier: 3, target: 'AKILLI TAVŞAN KOŞTU', distractors: ['HIZLI TAVŞAN KOŞTU', 'AKILLI TİLKİ KOŞTU', 'AKILLI TAVŞAN ZIPLADI'] },
-  { tier: 3, target: 'TEMİZ HAVA ALDIK', distractors: ['SERİN HAVA ALDIK', 'TEMİZ SU İÇTİK', 'TEMİZ HAVA SEVDİK'] },
-  { tier: 3, target: 'SARI YAPRAKLAR DÖKÜLDÜ', distractors: ['KURU YAPRAKLAR DÖKÜLDÜ', 'SARI ÇİÇEKLER DÖKÜLDÜ', 'SARI YAPRAKLAR UÇTU'] },
-  { tier: 3, target: 'ANNEM PASTA YAPTI', distractors: ['ANNEM BÖREK YAPTI', 'ABLAM PASTA YAPTI', 'ANNEM PASTA ALDI'] },
-  { tier: 3, target: 'SABAH SPOR YAPTIK', distractors: ['AKŞAM SPOR YAPTIK', 'SABAH YÜRÜYÜŞ YAPTIK', 'SABAH OYUN OYNADIK'] },
-  { tier: 3, target: 'KIRMIZI BALON UÇTU', distractors: ['MAVİ BALON UÇTU', 'KIRMIZI BALON PATLADI', 'KIRMIZI UÇURTMA UÇTU'] },
-  { tier: 3, target: 'GECE YILDIZLAR PARLADI', distractors: ['AKŞAM YILDIZLAR PARLADI', 'GECE AY PARLADI', 'GECE IŞIKLAR PARLADI'] },
-  { tier: 3, target: 'DOĞAYI HEP KORUYALIM', distractors: ['ORMANI HEP KORUYALIM', 'DOĞAYI ÇOK SEVELİM', 'ÇEVREYİ HEP KORUYALIM'] },
-  { tier: 3, target: 'ARKADAŞLARIMLA OYUN OYNADIM', distractors: ['KARDEŞİMLE OYUN OYNADIM', 'ARKADAŞLARIMLA DERS ÇALIŞTIM', 'ARKADAŞLARIMLA ŞARKI SÖYLEDİM'] },
-  { tier: 3, target: 'DÜZENLİ KİTAP OKURUM', distractors: ['HERGÜN KİTAP OKURUM', 'DÜZENLİ YAZI YAZARIM', 'DÜZENLİ SPOR YAPARIM'] },
-];
-
-const TIER_BANKS: Record<WordTier, FlashCardItem[]> = {
-  1: FLASH_1_WORD,
-  2: FLASH_2_WORDS,
-  3: FLASH_3_WORDS,
-};
-
-const PYRAMIDS: string[][] = [
-  [
-    'Güneş',
-    'Sıcak güneş',
-    'Sabah sıcak güneş',
-    'Parlak sabah sıcak güneş',
-    'Gökyüzünde parlak güneş doğdu',
-    'Kuşlar neşeyle dallarda şarkı söyledi',
-    'Çocuklar okula gülümseyerek birlikte yürüdü',
-  ],
-  [
-    'Kitap',
-    'Yeni kitap',
-    'Renkli yeni kitap',
-    'Çok güzel renkli kitap',
-    'Her akşam düzenli kitap okurum',
-    'Yeni kelimeler öğrenmek beni mutlu eder',
-    'Hızlı ve anlayarak okumak her gün gelişir',
-  ],
-  [
-    'Deniz',
-    'Mavi deniz',
-    'Sakin mavi deniz',
-    'Dalgalı serin mavi deniz',
-    'Beyaz martılar denizde süzülüyor',
-    'Küçük yelkenli rüzgârla hızla ilerliyor',
-    'Ufuk çizgisinde güneş yavaşça batıyor',
-  ],
-  [
-    'Orman',
-    'Yeşil orman',
-    'Serin yeşil orman',
-    'Büyük serin yeşil orman',
-    'Ağaçların arasında sincaplar oynuyor',
-    'Temiz ormanda kuş sesleri yankılanıyor',
-    'Doğayı korumak hepimizin en güzel görevidir',
-  ],
-  [
-    'Uzay',
-    'Derin uzay',
-    'Yıldızlı derin uzay',
-    'Parlak yıldızlı derin uzay',
-    'Gezegenler güneşin etrafında dönüyor',
-    'Meraklı astronotlar gökyüzünü dikkatle inceliyor',
-    'Bilim sayesinde evrenin sırlarını keşfediyoruz',
-  ],
-  [
-    'Bahar',
-    'Güzel bahar',
-    'Çiçekli güzel bahar',
-    'Renkli çiçekli güzel bahar',
-    'Kelebekler papatyaların üstüne konuyor',
-    'Ilık rüzgârla tüm bahçeler mis gibi kokuyor',
-    'Çocuklar parkta uçurtmalarını gökyüzüne salıyor',
-  ],
-  [
-    'Dostluk',
-    'Güçlü dostluk',
-    'Samimi güçlü dostluk',
-    'Paylaşımcı samimi güçlü dostluk',
-    'İyi arkadaşlar birbirine her zaman destek olur',
-    'Sevgi ve saygı sınıfımızı daha mutlu yapar',
-    'Birlikte çalışınca en zor görevler bile kolaylaşır',
-  ],
-  [
-    'Bilim',
-    'Meraklı bilim',
-    'Eğlenceli meraklı bilim',
-    'Sürekli gelişen meraklı bilim',
-    'Öğrenciler deney yaparak yeni bilgiler keşfeder',
-    'Soru sormak ve araştırmak zihnimizi güçlendirir',
-    'Her büyük icat küçük bir merakla başlamıştır',
-  ],
-];
 
 function shuffleArray<T>(items: T[]): T[] {
   const copy = [...items];
@@ -236,15 +48,15 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
   const [tab, setTab] = useState<ReadTab>('takistoskop');
   const [score, setScore] = useState(0);
 
-  // Takistoskop - Kademeli 1 / 2 / 3 kelime + tekrarsız karıştırılmış deste
+  // Takistoskop - Kademeli 1 / 2 / 3 kelime + sürekli değişen, geçmişi hatırlayan tekrarsız deste
   const [flashMs, setFlashMs] = useState<number>(grade <= 2 ? 900 : 500);
   const [stageMode, setStageMode] = useState<StageMode>('auto');
   const [completedRounds, setCompletedRounds] = useState<number>(0);
 
   const decksRef = useRef<Record<WordTier, FlashCardItem[]>>({
-    1: shuffleArray(FLASH_1_WORD),
-    2: shuffleArray(FLASH_2_WORDS),
-    3: shuffleArray(FLASH_3_WORDS),
+    1: buildFreshDeck(1),
+    2: buildFreshDeck(2),
+    3: buildFreshDeck(3),
   });
   const lastTargetRef = useRef<Record<WordTier, string | null>>({
     1: null,
@@ -255,7 +67,8 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
   const drawNextCard = useCallback((tier: WordTier): { card: FlashCardItem; options: string[] } => {
     let deck = decksRef.current[tier];
     if (deck.length === 0) {
-      deck = shuffleArray(TIER_BANKS[tier]);
+      const exclude = lastTargetRef.current[tier] ? new Set([lastTargetRef.current[tier]!]) : new Set<string>();
+      deck = buildFreshDeck(tier, exclude);
       if (deck.length > 1 && deck[0].target === lastTargetRef.current[tier]) {
         [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
       }
@@ -263,6 +76,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
     const [card, ...rest] = deck;
     decksRef.current[tier] = rest;
     lastTargetRef.current[tier] = card.target;
+    recordRecentTarget(card.target);
     return {
       card,
       options: shuffleArray([card.target, ...card.distractors]),
@@ -277,9 +91,34 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
   const [flashFeedback, setFlashFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const flashTimer = useRef<number | null>(null);
 
-  // Piramit
-  const [pyramidIdx, setPyramidIdx] = useState(0);
+  // Piramit — açılışta rastgele ve yakın geçmişten kaçınan tekrarsız sıra
+  const pyramidOrderRef = useRef<number[]>(buildFreshPyramidOrder());
+  const [pyramidPos, setPyramidPos] = useState<number>(0);
   const [activeRow, setActiveRow] = useState(0);
+
+  const pyramidIdx = pyramidOrderRef.current[pyramidPos] ?? 0;
+
+  const advancePyramid = useCallback(() => {
+    const nextPos = pyramidPos + 1;
+    if (nextPos >= pyramidOrderRef.current.length) {
+      const currentIdx = pyramidOrderRef.current[pyramidPos];
+      const nextOrder = buildFreshPyramidOrder();
+      if (nextOrder.length > 1 && nextOrder[0] === currentIdx) {
+        [nextOrder[0], nextOrder[nextOrder.length - 1]] = [nextOrder[nextOrder.length - 1], nextOrder[0]];
+      }
+      pyramidOrderRef.current = nextOrder;
+      setPyramidPos(0);
+      recordRecentPyramid(PYRAMIDS[nextOrder[0]][0]);
+    } else {
+      setPyramidPos(nextPos);
+      recordRecentPyramid(PYRAMIDS[pyramidOrderRef.current[nextPos]][0]);
+    }
+    setActiveRow(0);
+  }, [pyramidPos]);
+
+  useEffect(() => {
+    recordRecentPyramid(PYRAMIDS[pyramidIdx][0]);
+  }, [pyramidIdx]);
 
   // Göz takip
   const [eyeRunning, setEyeRunning] = useState(false);
@@ -339,6 +178,16 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
     playMp3?.('/op.mp3');
   };
 
+  const handleSwapUpcomingCard = () => {
+    if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    const currentTier = getTierForProgress(stageMode, completedRounds);
+    setActiveRound(drawNextCard(currentTier));
+    setFlashPhase('ready');
+    setSelectedChoice(null);
+    setFlashFeedback(null);
+    playMp3?.('/op.mp3');
+  };
+
   const startFlash = () => {
     playMp3?.('/op.mp3');
     setFlashFeedback(null);
@@ -365,7 +214,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
         stageMode === 'auto' && nextCompleted === 4
           ? ' Harika! Şimdi 2 kelimelik aşamaya geçiyorsun!'
           : stageMode === 'auto' && nextCompleted === 9
-          ? ' Muhteşem! Şimdi 3 kelimelik ustalık aşamasına geçiyorsun!'
+          ? ' Muhteşem! Şimdi cümle aşamasına geçiyorsun!'
           : '';
       setFlashFeedback({
         ok: true,
@@ -398,14 +247,21 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
       ? 'Aşama 1 • Tek Kelime'
       : currentFlash.tier === 2
       ? 'Aşama 2 • İki Kelime'
-      : 'Aşama 3 • Üç Kelime';
+      : 'Aşama 3 • Cümle';
 
   const flashTextSizeClass =
     currentFlash.tier === 1
       ? 'text-4xl sm:text-6xl md:text-7xl'
       : currentFlash.tier === 2
       ? 'text-3xl sm:text-5xl md:text-6xl'
+      : currentFlash.target.length > 26
+      ? 'text-xl sm:text-3xl md:text-4xl'
       : 'text-2xl sm:text-4xl md:text-5xl';
+
+  const optionTextSizeClass =
+    currentFlash.tier === 3
+      ? 'text-base sm:text-xl leading-snug'
+      : 'text-lg sm:text-2xl';
 
   return (
     <NewActivityShell
@@ -420,9 +276,9 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
       onReset={() => {
         if (flashTimer.current) window.clearTimeout(flashTimer.current);
         decksRef.current = {
-          1: shuffleArray(FLASH_1_WORD),
-          2: shuffleArray(FLASH_2_WORDS),
-          3: shuffleArray(FLASH_3_WORDS),
+          1: buildFreshDeck(1),
+          2: buildFreshDeck(2),
+          3: buildFreshDeck(3),
         };
         setCompletedRounds(0);
         const startTier = getTierForProgress(stageMode, 0);
@@ -430,6 +286,8 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
         setFlashPhase('ready');
         setSelectedChoice(null);
         setFlashFeedback(null);
+        pyramidOrderRef.current = buildFreshPyramidOrder();
+        setPyramidPos(0);
         setActiveRow(0);
         setEyeRunning(false);
       }}
@@ -498,7 +356,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
                   { id: 'auto', label: 'Otomatik (1→2→3)' },
                   { id: 1, label: '1 Kelime' },
                   { id: 2, label: '2 Kelime' },
-                  { id: 3, label: '3 Kelime' },
+                  { id: 3, label: 'Cümle' },
                 ] as const
               ).map((st) => (
                 <button
@@ -517,7 +375,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
             </div>
           </div>
 
-          {/* Odak Kutusu — Ferah beyaz Zihinden Toplama yüzeyi + iri koyu lacivert Lexend yazı */}
+          {/* Odak Kutusu */}
           <div className="w-full min-h-[190px] sm:min-h-[225px] md:min-h-[250px] bg-white border-2 border-[#3B82F6] rounded-3xl shadow-[0_6px_20px_rgba(59,130,246,0.12)] flex flex-col items-center justify-center relative px-5 py-6">
             <div className="absolute top-3 left-4 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-black text-xs sm:text-sm tracking-wide">
               {tierLabel}
@@ -532,18 +390,29 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
                 <p className="text-slate-600 font-bold text-sm sm:text-lg text-center">
                   Üstteki turuncu noktaya odaklan ve hazır olunca başlat!
                 </p>
-                <button
-                  type="button"
-                  onClick={startFlash}
-                  className="px-8 py-4 rounded-2xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xl sm:text-2xl shadow-[0_4px_0_rgba(29,78,216,0.55)] inline-flex items-center gap-2.5 cursor-pointer active:scale-95 transition"
-                >
-                  <Play className="w-6 h-6" />
-                  {currentFlash.tier === 1
-                    ? 'Kelimeyi Göster'
-                    : currentFlash.tier === 2
-                    ? '2 Kelimeyi Göster'
-                    : '3 Kelimeyi Göster'}
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={startFlash}
+                    className="px-8 py-4 rounded-2xl bg-[#1A73F8] hover:bg-[#155FE0] text-white font-black text-xl sm:text-2xl shadow-[0_4px_0_rgba(29,78,216,0.55)] inline-flex items-center gap-2.5 cursor-pointer active:scale-95 transition"
+                  >
+                    <Play className="w-6 h-6" />
+                    {currentFlash.tier === 1
+                      ? 'Kelimeyi Göster'
+                      : currentFlash.tier === 2
+                      ? '2 Kelimeyi Göster'
+                      : 'Cümleyi Göster'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSwapUpcomingCard}
+                    title="Farklı bir kart seç"
+                    className="px-4 py-4 rounded-2xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border-2 border-[#93C5FD] text-[#1D4ED8] font-black text-sm sm:text-base inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                  >
+                    <Shuffle className="w-4 h-4" />
+                    Değiştir
+                  </button>
+                </div>
               </div>
             )}
             {flashPhase === 'showing' && (
@@ -557,7 +426,9 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
               <span className="text-xl sm:text-3xl font-reading font-black text-[#1D4ED8] text-center">
                 {currentFlash.tier === 1
                   ? 'Ekranda hangi kelime belirdi?'
-                  : 'Ekranda hangi kelime grubu belirdi?'}
+                  : currentFlash.tier === 2
+                  ? 'Ekranda hangi kelime grubu belirdi?'
+                  : 'Ekranda hangi cümle belirdi?'}
               </span>
             )}
           </div>
@@ -586,7 +457,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
                     type="button"
                     disabled={Boolean(flashFeedback)}
                     onClick={() => handleFlashPick(opt)}
-                    className={`py-4 sm:py-5 px-5 rounded-xl border-2 font-reading font-black text-lg sm:text-2xl cursor-pointer transition active:scale-[0.98] ${optClass}`}
+                    className={`py-4 sm:py-5 px-5 rounded-xl border-2 font-reading font-black cursor-pointer transition active:scale-[0.98] ${optionTextSizeClass} ${optClass}`}
                   >
                     {opt}
                   </button>
@@ -630,7 +501,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
               Ortadaki çizgiye bakarak her satırı tek bakışta oku!
             </h2>
             <span className="px-3 py-1 rounded-xl bg-white border-2 border-[#93C5FD] text-[#1D4ED8] font-black text-xs sm:text-sm">
-              Piramit {pyramidIdx + 1} / {PYRAMIDS.length}
+              Piramit {pyramidPos + 1} / {PYRAMIDS.length}
             </span>
           </div>
 
@@ -662,8 +533,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
               type="button"
               onClick={() => {
                 playMp3?.('/op.mp3');
-                setPyramidIdx((p) => (p + 1) % PYRAMIDS.length);
-                setActiveRow(0);
+                advancePyramid();
               }}
               className="px-5 py-3 rounded-2xl bg-white hover:bg-[#EFF6FF] border-2 border-[#93C5FD] text-[#1D4ED8] font-black text-sm sm:text-base shadow-xs inline-flex items-center gap-2 cursor-pointer"
             >
@@ -676,8 +546,7 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
                 if (activeRow + 1 < PYRAMIDS[pyramidIdx].length) {
                   setActiveRow((r) => r + 1);
                 } else {
-                  setPyramidIdx((p) => (p + 1) % PYRAMIDS.length);
-                  setActiveRow(0);
+                  advancePyramid();
                   setScore((s) => s + 15);
                 }
               }}

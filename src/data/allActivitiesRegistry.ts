@@ -3,10 +3,12 @@ import { topics2ndGrade } from './topics2ndGrade';
 import { topics3rdGrade } from './topics3rdGrade';
 import { topics4thGrade } from './topics4thGrade';
 import { halatCekmeTopics, sureliExtraTopics } from './halatCekmeTopics';
+import { OKUMA_YAZMA_ACTIVITIES } from './okumaYazmaData';
+import { getActivitiesForGrade, type BilsemGrade } from './bilsemActivitiesData';
 
 export interface ActivityRegistryItem {
   id: string;
-  type: 'lesson_video' | 'grade_topic' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_puzzle' | 'eldeli_toplama_gorsel' | 'onluk_bozmali_cikarma_gorsel' | 'paralarla_onluk_bozma' | 'ailenin_onemi' | 'nezaket_gorgu_kurallari';
+  type: 'lesson_video' | 'grade_topic' | 'okuma_yazma' | 'bilsem' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'kisaltmalar_yazimi' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_puzzle' | 'eldeli_toplama_gorsel' | 'onluk_bozmali_cikarma_gorsel' | 'paralarla_onluk_bozma' | 'ailenin_onemi' | 'nezaket_gorgu_kurallari';
   grade?: 1 | 2 | 3 | 4;
   topicKey?: string;
   wordGameType?: 'zit_anlam' | 'es_anlam' | 'ingilizce';
@@ -45,6 +47,7 @@ const resolveTitle = (key: string, grade?: number): string => {
   if (key === 'paralarla_onluk_bozma') return 'Paralarla Onluk Bozma';
   if (key === 'ailenin_onemi') return 'Ailenin Önemi';
   if (key === 'nezaket_gorgu_kurallari') return 'Nezaket ve Görgü Kuralları';
+  if (key === 'kisaltmalar_yazimi') return 'Kısaltmaların Yazımı';
   if (halatCekmeTopics[key]?.title) return halatCekmeTopics[key].title;
   if (sureliExtraTopics[key]?.title) return sureliExtraTopics[key].title;
   if (grade === 1 && topics1stGrade[key]?.title) return topics1stGrade[key].title;
@@ -177,6 +180,18 @@ ALL_ACTIVITIES_LIST.push({
   topicKey: 'hizli_okuma',
   title: 'Hızlı Okuma ve Göz Egzersizi',
   categoryLabel: '1. Sınıf Diğer Oyunlar'
+});
+
+// 1. Sınıf Okuma Yazma Etkinlikleri (1. Sınıf sırasının devamı)
+OKUMA_YAZMA_ACTIVITIES.forEach(act => {
+  ALL_ACTIVITIES_LIST.push({
+    id: `g1_oy_${act.id}`,
+    type: 'okuma_yazma',
+    grade: 1,
+    topicKey: act.id,
+    title: act.title,
+    categoryLabel: '1. Sınıf Okuma Yazma'
+  });
 });
 
 // ==========================================
@@ -448,6 +463,14 @@ ALL_ACTIVITIES_LIST.push({
   title: 'Hızlı Okuma ve Göz Egzersizi',
   categoryLabel: '2. Sınıf Türkçe'
 });
+ALL_ACTIVITIES_LIST.push({
+  id: 'g2_turkce_kisaltmalar_yazimi',
+  type: 'kisaltmalar_yazimi',
+  grade: 2,
+  topicKey: 'kisaltmalar_yazimi',
+  title: 'Kısaltmaların Yazımı',
+  categoryLabel: '2. Sınıf Türkçe'
+});
 
 // ==========================================
 // 2. SINIF HAYAT BİLGİSİ DERSİ ETKİNLİKLERİ
@@ -550,6 +573,14 @@ export const G2_HAYAT_BILGISI_ACTIVITIES: ActivityRegistryItem[] = [
     title: 'Sağlıklı Alışkanlıklar',
     categoryLabel: '2. Sınıf Hayat Bilgisi',
     videoSrc: '/saglikli_aliskanliklar_tanitim.mp4'
+  },
+  {
+    id: 'g2_hb_adresimi_biliyorum',
+    type: 'adresimi_biliyorum',
+    topicKey: 'adresimi_biliyorum',
+    grade: 2,
+    title: 'Adresimi Biliyorum',
+    categoryLabel: '2. Sınıf Hayat Bilgisi'
   }
 ];
 
@@ -1339,21 +1370,57 @@ export const AKIL_ZEKA_GAMES_LIST: ActivityRegistryItem[] = [
   }
 ];
 
-OTHER_GAMES_HUB_LIST.forEach(item => ALL_ACTIVITIES_LIST.push(item));
+// 5. Diğer Oyunlar (8. Akıl ve Zeka Oyunları bölümünde yer alan 14 oyun tekrar edilmez; onlar en sonda 8. bölümde sırayla gelir)
+const AKIL_ZEKA_TYPE_SET = new Set(AKIL_ZEKA_GAMES_LIST.map(g => g.type));
+OTHER_GAMES_HUB_LIST.forEach(item => {
+  if (!AKIL_ZEKA_TYPE_SET.has(item.type)) {
+    ALL_ACTIVITIES_LIST.push(item);
+  }
+});
 
+// ==========================================
+// 6. İNGİLİZCE OYUNLAR
+// ==========================================
 ALL_ACTIVITIES_LIST.push({
   id: 'other_ingilizce',
   type: 'word_game',
   wordGameType: 'ingilizce',
   title: 'İngilizce Kelime Oyunu',
-  categoryLabel: 'İngilizce Oyunlar'
+  categoryLabel: '6. İngilizce Oyunlar'
 });
 
 ALL_ACTIVITIES_LIST.push({
   id: 'english_school_life',
   type: 'school_life',
   title: 'School Life (Okul Hayatı)',
-  categoryLabel: 'İngilizce Oyunlar'
+  categoryLabel: '6. İngilizce Oyunlar'
+});
+
+// ==========================================
+// 7. BİLSEM ETKİNLİKLERİ (1., 2. ve 3. Sınıf Düzeyleri Sırayla)
+// ==========================================
+([1, 2, 3] as BilsemGrade[]).forEach(bGrade => {
+  getActivitiesForGrade(bGrade).forEach(act => {
+    ALL_ACTIVITIES_LIST.push({
+      id: `bilsem_g${bGrade}_${act.id}`,
+      type: 'bilsem',
+      grade: bGrade,
+      topicKey: act.id,
+      title: act.title,
+      categoryLabel: `7. BİLSEM · ${bGrade}. Sınıf`
+    });
+  });
+});
+
+// ==========================================
+// 8. AKIL VE ZEKA OYUNLARI (14 Oyun Ekran Sırasıyla)
+// ==========================================
+AKIL_ZEKA_GAMES_LIST.forEach(item => {
+  ALL_ACTIVITIES_LIST.push({
+    ...item,
+    id: `akil_zeka_${item.type}`,
+    categoryLabel: '8. Akıl ve Zeka Oyunları'
+  });
 });
 
 export const getGradeOtherGamesList = (grade: 1 | 2 | 3 | 4): ActivityRegistryItem[] => {
@@ -1404,16 +1471,17 @@ export const findActivityIndex = (
   preferOtherHub?: boolean
 ): number => {
   if (preferOtherHub) {
+    const isHubId = (id: string) => id.startsWith('other_') || id.startsWith('akil_zeka_');
     if (wordGameType) {
-      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('other_') && a.type === 'word_game' && a.wordGameType === wordGameType);
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => isHubId(a.id) && a.type === 'word_game' && a.wordGameType === wordGameType);
       if (idx !== -1) return idx;
     }
     if (topicKey) {
-      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('other_') && (a.topicKey === topicKey || a.id === `other_${topicKey}` || a.id.includes(topicKey)));
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => isHubId(a.id) && (a.topicKey === topicKey || a.id === `other_${topicKey}` || a.id === `akil_zeka_${topicKey}` || a.id.includes(topicKey)));
       if (idx !== -1) return idx;
     }
     if (type) {
-      const idx = ALL_ACTIVITIES_LIST.findIndex(a => a.id.startsWith('other_') && a.type === type);
+      const idx = ALL_ACTIVITIES_LIST.findIndex(a => isHubId(a.id) && a.type === type);
       if (idx !== -1) return idx;
     }
   }

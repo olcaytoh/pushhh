@@ -43,7 +43,8 @@ export type RecentTopicActionId =
   | 'nezaket_gorgu_kurallari'
   | 'eldeli_toplama_gorsel'
   | 'onluk_bozmali_cikarma_gorsel'
-  | 'paralarla_onluk_bozma';
+  | 'paralarla_onluk_bozma'
+  | 'kisaltmalar_yazimi';
 
 export interface RecentTopicEntry {
   id: RecentTopicActionId;
@@ -62,6 +63,16 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'kisaltmalar_yazimi',
+    title: 'Kısaltmaların Yazımı',
+    categoryLabel: '2. Sınıf Türkçe · Defter Notu & Oyun',
+    addedAt: '2026-12-28',
+    icon: '',
+    emoji: '✂️',
+    whiteIconBg: true,
+    accentText: 'text-indigo-300',
+  },
   {
     id: 'paralarla_onluk_bozma',
     title: 'Paralarla Onluk Bozma',

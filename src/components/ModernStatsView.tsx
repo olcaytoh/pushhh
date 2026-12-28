@@ -322,6 +322,11 @@ const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; ico
     desc: 'Boşluk doldurma, eşleştirme ve gruplama ile nezaket ve görgü kuralları',
     icon: '/MENUIKON/grid_icon_35.webp',
   },
+  kisaltmalar_yazimi: {
+    title: 'Kısaltmaların Yazımı',
+    desc: 'Defter notu, eşleştirme, noktalı/noktasız avı ve ek getirme testiyle kısaltmalar',
+    icon: '/MENUIKON/grid_icon_25.webp',
+  },
   school_life: {
     title: 'School Life (İngilizce)',
     desc: 'School subjects, classroom objects & daily routines vocabulary',
