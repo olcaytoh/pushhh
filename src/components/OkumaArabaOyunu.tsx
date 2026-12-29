@@ -728,6 +728,7 @@ export const OkumaArabaOyunu: React.FC<OkumaArabaOyunuProps> = ({
   useEffect(() => {
     if (phase !== 'playing' || !currentQ || !waveAudioReady) return;
     waveStartRef.current = performance.now();
+    let lastPaint = 0;
     let cancelled = false;
 
     const tick = (now: number) => {
@@ -741,11 +742,16 @@ export const OkumaArabaOyunu: React.FC<OkumaArabaOyunuProps> = ({
         return;
       }
 
+      if (document.hidden) {
+        rafRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
+
       const elapsed = now - waveStartRef.current;
       const ratio = Math.min(1, elapsed / WAVE_DURATION_MS);
-      setProgressY(ratio);
 
       if (ratio >= 1) {
+        setProgressY(1);
         if (p1ResultRef.current === 'idle') {
           evaluatePlayer(1, p1LaneRef.current);
         }
@@ -753,6 +759,12 @@ export const OkumaArabaOyunu: React.FC<OkumaArabaOyunuProps> = ({
           evaluatePlayer(2, p2LaneRef.current);
         }
         return;
+      }
+
+      // Akıllı tahtalarda 60fps React re-render yerine ~25fps akıcı güncelleme
+      if (!lastPaint || now - lastPaint >= 40) {
+        lastPaint = now;
+        setProgressY(ratio);
       }
       rafRef.current = window.requestAnimationFrame(tick);
     };
@@ -1135,16 +1147,7 @@ export const OkumaArabaOyunu: React.FC<OkumaArabaOyunuProps> = ({
 
   return (
     <div className="w-full max-w-6xl mx-auto rounded-3xl bg-white border-2 border-slate-200 p-3 sm:p-4 shadow-xl flex flex-col gap-3">
-      {/* Hızlı yol animasyonu keyframes */}
-      <style>{`
-        @keyframes okumaRoadScroll {
-          from { stroke-dashoffset: 0; }
-          to { stroke-dashoffset: -46; }
-        }
-        .okuma-road-dash {
-          animation: okumaRoadScroll 0.48s linear infinite;
-        }
-      `}</style>
+      {/* Sabit yol çizgileri (Linux akıllı tahta CPU optimizasyonu) */}
 
       {/* ÜST OYUN KONTROL SATIRI */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">

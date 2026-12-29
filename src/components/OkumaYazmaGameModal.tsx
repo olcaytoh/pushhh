@@ -967,7 +967,7 @@ const BalonSesAviGame: React.FC<{
           78% { transform: translateX(-4px) rotate(-2deg); }
         }
         .okuma-balloon-bob {
-          animation: okumaBalloonBob 3.1s ease-in-out infinite;
+          animation: none;
         }
         .okuma-balloon-pop-out {
           animation: okumaBalloonPopOut 0.18s ease-out forwards;

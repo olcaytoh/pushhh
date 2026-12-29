@@ -168,7 +168,7 @@ export const ElektrikDevresiGame: React.FC<NewActivityCommonProps> = ({
                 strokeLinejoin="round"
               />
 
-              {/* Hareketli Akım Noktaları */}
+              {/* Akım Göstergesi (Sabit kesik çizgi - CPU dostu) */}
               {isLit && (
                 <path
                   d="M 110 245 L 110 85 L 490 85 L 490 245 L 110 245"
@@ -176,9 +176,7 @@ export const ElektrikDevresiGame: React.FC<NewActivityCommonProps> = ({
                   stroke="#fef08a"
                   strokeWidth="4"
                   strokeDasharray="10 18"
-                >
-                  <animate attributeName="stroke-dashoffset" from="56" to="0" dur={batteryCount === 2 ? '0.6s' : '1.1s'} repeatCount="indefinite" />
-                </path>
+                />
               )}
 
               {/* Sol Pil Yuvası */}

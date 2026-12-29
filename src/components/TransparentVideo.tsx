@@ -78,6 +78,7 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [useStaticFallback, setUseStaticFallback] = useState(false);
 
   // Görünürlük takibi (IntersectionObserver & Page Visibility API)
   const isVisibleRef = useRef<boolean>(true);
@@ -100,14 +101,31 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
     video.setAttribute('playsinline', 'true');
     video.setAttribute('webkit-playsinline', 'true');
 
-    // 1. WebGL (GPU) Başlatma
+    const isLinuxDesktop =
+      typeof navigator !== 'undefined' &&
+      /Linux/i.test(navigator.userAgent || '') &&
+      !/Android/i.test(navigator.userAgent || '');
+
+    // 1. Yalnızca GERÇEK donanım WebGL (SwiftShader yazılım CPU WebGL'i reddedilir!)
     let gl: WebGLRenderingContext | null = null;
     let glProgram: WebGLProgram | null = null;
     let glTexture: WebGLTexture | null = null;
 
     try {
-      gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true }) ||
-           (canvas.getContext('experimental-webgl', { premultipliedAlpha: false, alpha: true }) as WebGLRenderingContext | null);
+      const glOpts: WebGLContextAttributes = {
+        premultipliedAlpha: false,
+        alpha: true,
+        failIfMajorPerformanceCaveat: true,
+        powerPreference: 'low-power',
+      };
+      gl = canvas.getContext('webgl', glOpts) ||
+           (canvas.getContext('experimental-webgl', glOpts) as WebGLRenderingContext | null);
+
+      // Donanım WebGL yoksa ve yedek maskot görseli varsa: Pardus/akıllı tahtada CPU video çözümleme + piksel taramayı tamamen atla!
+      if (!gl && fallbackImg) {
+        setUseStaticFallback(true);
+        return;
+      }
 
       if (gl) {
         const vs = createShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
@@ -149,9 +167,13 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       }
     } catch {
       gl = null;
+      if (fallbackImg) {
+        setUseStaticFallback(true);
+        return;
+      }
     }
 
-    // 2. 2D Canvas Fallback Context (Yalnızca WebGL desteklenmezse)
+    // 2. 2D Canvas Fallback Context (Yalnızca WebGL ve fallbackImg yoksa)
     const ctx2D = !gl ? canvas.getContext('2d', { willReadFrequently: true }) : null;
 
     const renderFrame = () => {
@@ -159,8 +181,8 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       const vWidth = video.videoWidth || 360;
       const vHeight = video.videoHeight || 640;
 
-      // Boyutlandırma: WebGL modunda 360p, 2D fallback modunda CPU'yu yormamak için maks 180p
-      const maxDim = gl ? 360 : 180;
+      // Akıllı tahta / Linux optimizasyonu: daha hafif çözünürlük
+      const maxDim = gl ? (isLinuxDesktop ? 220 : 280) : 140;
       const scale = Math.min(1, maxDim / Math.max(vWidth, vHeight));
       const targetW = Math.max(1, Math.round(vWidth * scale));
       const targetH = Math.max(1, Math.round(vHeight * scale));
@@ -235,8 +257,8 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       }
 
       if (video.readyState >= 2) {
-        // Akıllı tahta CPU/GPU optimizasyonu: 30 FPS hız limiti (her karede boşa dönmeyi engeller)
-        const frameInterval = gl ? 33 : 48; // WebGL için 30 FPS, 2D fallback için 20 FPS
+        // Akıllı tahta CPU/GPU optimizasyonu: Linux/Pardus'ta 18-20 FPS, diğerlerinde 24 FPS
+        const frameInterval = gl ? (isLinuxDesktop ? 55 : 42) : 75;
         if (!lastRenderTime || timestamp - lastRenderTime >= frameInterval) {
           lastRenderTime = timestamp;
           try {
@@ -363,8 +385,13 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
         video.removeEventListener('ended', handleEnded);
         video.pause();
       }
+      if (gl) {
+        try {
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+        } catch {}
+      }
     };
-  }, [src]);
+  }, [src, fallbackImg]);
 
   // Duraklatma (isPaused) değiştiğinde videoyu anında tepki verdir
   useEffect(() => {
@@ -376,6 +403,18 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       video.play().catch(() => {});
     }
   }, [isPaused]);
+
+  if (useStaticFallback && fallbackImg) {
+    return (
+      <div ref={containerRef} className={`relative flex items-center justify-center overflow-hidden ${className}`}>
+        <img
+          src={fallbackImg}
+          alt={alt}
+          className="w-full h-full object-contain pointer-events-none select-none"
+        />
+      </div>
+    );
+  }
 
   return (
     <div ref={containerRef} className={`relative flex items-center justify-center overflow-hidden ${className}`}>
@@ -394,8 +433,8 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       {/* WebGL ile Hızlandırılmış Şeffaf Canvas */}
       <canvas
         ref={canvasRef}
-        width={360}
-        height={640}
+        width={240}
+        height={426}
         className="w-full h-full object-contain pointer-events-none"
       />
 

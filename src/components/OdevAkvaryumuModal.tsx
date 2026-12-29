@@ -31,7 +31,7 @@ import {
   calculateFishScale,
   getFishLevelTitle
 } from '../utils/homeworkStore';
-import { getCutoutFishInfo, CUTOUT_FISH_SPECIES } from '../utils/cutoutFishData';
+import { getCutoutFishInfo, CUTOUT_FISH_SPECIES, POINTS_PER_FISH, formatPrestigeIcons } from '../utils/cutoutFishData';
 
 // Kullanıcının public/blklar klasörüne yüklediği gerçek balık görselleri (27 adet tekil tropik balık)
 export const FISH_IMAGES = [
@@ -115,14 +115,19 @@ interface FishState {
   animationDuration: string;
   animationDelay: string;
   isSquid: boolean;
+  cycleIndex: number;
+  cycleProgress: number;
+  stars: number;
+  trophies: number;
+  neededForNextFish: number;
 }
 
-// Akvaryumda yükselen hafif ve GPU dostu gerçekçi hava kabarcıkları (Kasmayı önlemek için 14 adet hafif baloncuk)
-const BUBBLE_LIST = Array.from({ length: 14 }).map((_, idx) => {
+// Akvaryumda yükselen hafif ve GPU dostu gerçekçi hava kabarcıkları (Akıllı tahta performansı için 7 hafif baloncuk)
+const BUBBLE_LIST = Array.from({ length: 7 }).map((_, idx) => {
   const size = 5 + (idx % 4) * 2.4;
-  const left = 3 + ((idx * 7.1 + (idx % 3) * 4.3) % 94);
-  const duration = 2.2 + (idx % 5) * 0.35;
-  const delay = -((idx * 0.55) % 3.0);
+  const left = 6 + ((idx * 13.7 + (idx % 3) * 5.1) % 88);
+  const duration = 2.6 + (idx % 4) * 0.45;
+  const delay = -((idx * 0.65) % 3.0);
   return { id: idx, size, left, duration, delay };
 });
 
@@ -264,6 +269,14 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [teacherMode, setTeacherMode] = useState(false);
+  const [editSearch, setEditSearch] = useState('');
+  const [editingScores, setEditingScores] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!activePopup) return;
+    const timer = window.setTimeout(() => setActivePopup(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [activePopup]);
 
   // Akıllı Tahta Donanım Hızlandırması & GPU Doğrudan Erişim Ref'leri
   const aquariumRef = useRef<HTMLDivElement>(null);
@@ -391,7 +404,12 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
         nextStageName: cutout.nextStageName,
         animationDuration: isSquid ? `${3.2 + (i % 3) * 0.35}s` : `${1.75 + (i % 5) * 0.28}s`,
         animationDelay: `-${(i * 0.35) % 2}s`,
-        isSquid
+        isSquid,
+        cycleIndex: cutout.cycleIndex,
+        cycleProgress: cutout.cycleProgress,
+        stars: cutout.stars,
+        trophies: cutout.trophies,
+        neededForNextFish: cutout.neededForNextFish,
       };
     });
 
@@ -406,13 +424,13 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
 
     let lastTime = performance.now();
     let isRunning = true;
-    const TARGET_INTERVAL = 32; // ~31.25 FPS - Tamamen akıcı, CPU ve GPU yükünü yarıya indirir
+    const TARGET_INTERVAL = 42; // ~24 FPS - Akıcı yüzme, Pardus akıllı tahtada düşük CPU/fan yükü
 
     const updatePhysics = (now: number) => {
       if (!isRunning) return;
 
-      // Öğretmen düzenleme modunda balıkların koordinatını sabit tut.
-      if (teacherMode) {
+      // Öğretmen düzenleme modunda veya sekme gizliyken hesaplamayı durdur.
+      if (teacherMode || document.hidden) {
         lastTime = now;
         requestRef.current = requestAnimationFrame(updatePhysics);
         return;
@@ -574,12 +592,12 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
       setActivePopup({
         studentName: fish.name,
         message: fish.nextStageName
-          ? `Bugünkü ödevini zaten tamamladın! Balığın yarın yeni ödevinle birlikte "${fish.nextStageName}" olmak için büyüyecek! 🌟`
-          : `Bugünkü ödevini zaten tamamladın! Balığın akvaryumun en büyük aşamasında görkemle yüzüyor! 👑✨`,
+          ? `Bugünkü ödevini zaten tamamladın! ${fish.neededForNext} ödev sonra "${fish.nextStageName}" olacak; ${fish.neededForNextFish} ödev sonra ise yeni balığa geçip ⭐ kazanacaksın!`
+          : `Bugünkü ödevini zaten tamamladın! Yeni balığa geçip ⭐ kazanmaya sadece ${fish.neededForNextFish} ödev kaldı! 🐟✨`,
         type: 'already',
         count: fish.homeworkCount,
         badge: fish.badge,
-        title: `${fish.speciesName} • ${fish.stageName}`
+        title: `${fish.speciesName} • ${fish.stageName} (${fish.cycleProgress}/${POINTS_PER_FISH})`
       });
       return;
     }
@@ -617,9 +635,11 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
       const studentIdx = currentGradeStudents.findIndex(st => st.id === fish.studentId);
       const modelIndex = studentIdx >= 0 ? studentIdx : fishes.findIndex(item => item.studentId === fish.studentId);
       const newCutout = getCutoutFishInfo(modelIndex, res.newCount, fish.studentId || fish.name);
-      const isEvolved = newCutout.stageIndex > fish.stageIndex;
+      const graduatedToNewFish = newCutout.cycleIndex > fish.cycleIndex;
+      const earnedNewTrophy = newCutout.trophies > fish.trophies;
+      const isEvolved = !graduatedToNewFish && newCutout.stageIndex > fish.stageIndex;
 
-      if (isEvolved && soundEnabled && playMp3) {
+      if ((graduatedToNewFish || isEvolved) && soundEnabled && playMp3) {
         setTimeout(() => playMp3('/alkis.mp3'), 500);
       }
 
@@ -632,13 +652,19 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
               lastCompletedDate: todayStr,
               fishWidth: newCutout.calculatedWidth,
               imageSrc: newCutout.imageSrc,
+              speciesName: newCutout.speciesName,
               stageName: newCutout.stageName,
               stageIndex: newCutout.stageIndex,
               badge: newCutout.badge,
               neededForNext: newCutout.neededForNext,
               nextStageName: newCutout.nextStageName,
               isHappy: true,
-              isSquid: newCutout.speciesId === 'murekkep_baligi'
+              isSquid: newCutout.speciesId === 'murekkep_baligi',
+              cycleIndex: newCutout.cycleIndex,
+              cycleProgress: newCutout.cycleProgress,
+              stars: newCutout.stars,
+              trophies: newCutout.trophies,
+              neededForNextFish: newCutout.neededForNextFish,
             };
           }
           return item;
@@ -656,15 +682,19 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
 
       setActivePopup({
         studentName: fish.name,
-        message: isEvolved
-          ? `HARİKA! Balığın evrim geçirdi ve büyüdü: ${newCutout.stageName}! 🎉👑`
+        message: earnedNewTrophy
+          ? `MUHTEŞEM! 3 yıldız tamamlandı ve 🏆 ${newCutout.trophies}. KUPANI kazandın! Yeni balığınla (${newCutout.speciesName}) sıfırdan yolculuğa başlıyorsun! 🎉🏆`
+          : graduatedToNewFish
+          ? `TEBRİKLER! ${POINTS_PER_FISH} puanlık turu tamamladın, isminin önüne ⭐ eklendi ve yeni balığına (${newCutout.speciesName}) geçtin! 🎉⭐`
+          : isEvolved
+          ? `HARİKA! Balığın evrim geçirdi ve büyüdü: ${newCutout.stageName}! Yeni balığa ${newCutout.neededForNextFish} ödev kaldı! 🎉`
           : newCutout.nextStageName
-          ? `Tebrikler! Bugünkü ödevini tamamladın ve balığın beslendi! ${newCutout.neededForNext} ödev sonra "${newCutout.nextStageName}" olacak! 🌟`
-          : `Tebrikler! Bugünkü ödevini tamamladın! Balığın en büyük dev boyutuna ulaştı! 👑✨`,
+          ? `Tebrikler! Bugünkü ödevini tamamladın! ${newCutout.neededForNext} ödev sonra "${newCutout.nextStageName}" olacak (${newCutout.cycleProgress}/${POINTS_PER_FISH}).`
+          : `Tebrikler! Bugünkü ödevini tamamladın! Yeni balığa geçip ⭐ kazanmana sadece ${newCutout.neededForNextFish} ödev kaldı!`,
         type: 'success',
         count: res.newCount,
-        badge: newCutout.badge,
-        title: `${newCutout.speciesName} • ${newCutout.stageName}`
+        badge: earnedNewTrophy ? '🏆' : graduatedToNewFish ? '⭐' : newCutout.badge,
+        title: `${newCutout.speciesName} • ${newCutout.stageName} (${newCutout.cycleProgress}/${POINTS_PER_FISH})`
       });
     }
   }, [todayStr, soundEnabled, playMp3, currentUser, onTriggerCloudSync, fishes]);
@@ -692,32 +722,41 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
               homeworkCount: nextCount,
               fishWidth: rolledCutout.calculatedWidth,
               imageSrc: rolledCutout.imageSrc,
+              speciesName: rolledCutout.speciesName,
               stageName: rolledCutout.stageName,
               stageIndex: rolledCutout.stageIndex,
               badge: rolledCutout.badge,
               neededForNext: rolledCutout.neededForNext,
               nextStageName: rolledCutout.nextStageName,
               lastCompletedDate: undefined,
-              isSquid: rolledCutout.speciesId === 'murekkep_baligi'
+              isSquid: rolledCutout.speciesId === 'murekkep_baligi',
+              cycleIndex: rolledCutout.cycleIndex,
+              cycleProgress: rolledCutout.cycleProgress,
+              stars: rolledCutout.stars,
+              trophies: rolledCutout.trophies,
+              neededForNextFish: rolledCutout.neededForNextFish,
             };
           }
           return f;
         })
       );
 
-      setActivePopup({
-        studentName,
-        message: 'Bugünkü ödev kaydı geri alındı.',
-        type: 'info',
-        count: Math.max(0, (homeworkMap[studentId]?.homeworkCount || 1) - 1),
-        badge: '🔄',
-        title: 'Geri Alındı'
-      });
+      if (!teacherMode) {
+        setActivePopup({
+          studentName,
+          message: 'Bugünkü ödev kaydı geri alındı.',
+          type: 'info',
+          count: Math.max(0, (homeworkMap[studentId]?.homeworkCount || 1) - 1),
+          badge: '🔄',
+          title: 'Geri Alındı'
+        });
+      }
     }
-  }, [soundEnabled, playMp3, homeworkMap, currentUser, onTriggerCloudSync]);
+  }, [soundEnabled, playMp3, homeworkMap, currentUser, onTriggerCloudSync, teacherMode, currentGradeStudents]);
 
-  // Öğretmen düzenleme modunda balık puanını anında ve kalıcı olarak değiştir.
+  // Öğretmen düzenleme listesinde balık puanını anında ve kalıcı olarak değiştir.
   const handleAdjustPoints = useCallback((fish: FishState, delta: number) => {
+    if (!delta) return;
     const result = adjustHomeworkPoints(
       fish.studentId,
       delta,
@@ -744,18 +783,34 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
       badge: updatedCutout.badge,
       neededForNext: updatedCutout.neededForNext,
       nextStageName: updatedCutout.nextStageName,
-      isSquid: updatedCutout.speciesId === 'murekkep_baligi'
+      isSquid: updatedCutout.speciesId === 'murekkep_baligi',
+      cycleIndex: updatedCutout.cycleIndex,
+      cycleProgress: updatedCutout.cycleProgress,
+      stars: updatedCutout.stars,
+      trophies: updatedCutout.trophies,
+      neededForNextFish: updatedCutout.neededForNextFish,
     } : item));
 
-    setActivePopup({
-      studentName: fish.name,
-      message: `Balık puanı ${delta > 0 ? 'artırıldı' : 'azaltıldı'} ve kaydedildi.`,
-      type: 'info',
-      count: result.newCount,
-      badge: updatedCutout.badge,
-      title: `${updatedCutout.speciesName} • ${updatedCutout.stageName}`
+    setEditingScores(prev => {
+      if (!(fish.studentId in prev)) return prev;
+      const next = { ...prev };
+      delete next[fish.studentId];
+      return next;
     });
   }, [currentUser, currentGradeStudents, fishes, onTriggerCloudSync]);
+
+  const handleCommitDirectScore = useCallback((fish: FishState, rawValue: string) => {
+    const trimmed = rawValue.trim();
+    setEditingScores(prev => {
+      const next = { ...prev };
+      delete next[fish.studentId];
+      return next;
+    });
+    if (trimmed === '') return;
+    const parsed = Math.max(0, Math.min(9999, Math.trunc(Number(trimmed))));
+    if (!Number.isFinite(parsed) || parsed === fish.homeworkCount) return;
+    handleAdjustPoints(fish, parsed - fish.homeworkCount);
+  }, [handleAdjustPoints]);
 
   // İstatistik hesaplamaları
   const totalStudents = fishes.length;
@@ -852,7 +907,10 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Sıralama & Büyüme Liderliği */}
             <button
-              onClick={() => setShowLeaderboard(!showLeaderboard)}
+              onClick={() => {
+                setTeacherMode(false);
+                setShowLeaderboard(!showLeaderboard);
+              }}
               className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 text-[10px] sm:text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95"
               title="Akvaryum Sıralaması"
             >
@@ -860,18 +918,23 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
               <span className="hidden sm:inline">Sıralama</span>
             </button>
 
-            {/* Öğretmen Modu */}
+            {/* Puan Düzenleme Listesi */}
             <button
-              onClick={() => setTeacherMode(!teacherMode)}
+              onClick={() => {
+                setShowLeaderboard(false);
+                setEditSearch('');
+                setEditingScores({});
+                setTeacherMode(!teacherMode);
+              }}
               className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border text-[10px] sm:text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
                 teacherMode
-                  ? 'bg-purple-600/40 text-purple-200 border-purple-400 shadow'
+                  ? 'bg-purple-600/50 text-purple-100 border-purple-400 shadow'
                   : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800'
               }`}
-              title="Öğretmen Düzenleme Modu"
+              title="Balık Puanlarını Listeden Düzenle"
             >
               <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span className="hidden md:inline">{teacherMode ? 'Öğretmen: Açık' : 'Düzenle'}</span>
+              <span className="hidden md:inline">{teacherMode ? 'Listeyi Kapat' : 'Düzenle'}</span>
             </button>
 
             {/* Ses Aç/Kapa */}
@@ -990,16 +1053,6 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
             }
           }
 
-          /* Mürekkep Balığı Biyolüminesans (Işıldama) Efekti */
-          @keyframes squidBioPulse {
-            0%, 100% {
-              filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
-            }
-            50% {
-              filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.65)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.45));
-            }
-          }
-
           @keyframes bubbleRise {
             0% {
               transform: translate3d(0, 0, 0) scale(0.65);
@@ -1055,8 +1108,7 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                   background: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9) 0%, rgba(186, 230, 253, 0.35) 60%, rgba(255, 255, 255, 0.7) 100%)',
                   border: '1px solid rgba(255, 255, 255, 0.65)',
                   boxShadow: '0 0 4px rgba(255, 255, 255, 0.35)',
-                  animation: `bubbleRise ${b.duration}s linear infinite`,
-                  animationDelay: `${b.delay}s`,
+                  animation: `bubbleRise ${b.duration}s linear ${b.delay}s infinite`,
                   willChange: 'transform'
                 }}
               />
@@ -1083,7 +1135,7 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                   willChange: 'transform'
                 }}
               >
-                {/* Öğrenci İsim Kartuşu & Ödev Durumu */}
+                {/* Öğrenci İsim Kartuşu & Ödev Durumu (Her 50'de ⭐, her 3 ⭐'da 🏆 ismin önünde) */}
                 <div
                   className={`relative z-30 mb-0.5 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black border flex items-center gap-1 whitespace-nowrap select-none shadow-sm ${
                     isCompletedToday
@@ -1091,7 +1143,14 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                       : 'bg-slate-950/90 text-slate-100 border-sky-400/50 hover:border-cyan-300'
                   }`}
                 >
-                  <span className="text-[9.5px]">{fish.badge}</span>
+                  {(fish.trophies > 0 || fish.stars > 0) && (
+                    <span
+                      className="text-[10px] sm:text-[11px] leading-none tracking-tight text-amber-300 font-black"
+                      title={`${fish.trophies} Kupa, ${fish.stars} Yıldız (Her ${POINTS_PER_FISH} ödevde 1 ⭐, 3 ⭐ = 1 🏆)`}
+                    >
+                      {formatPrestigeIcons(fish.trophies, fish.stars)}
+                    </span>
+                  )}
                   <span className="tracking-tight font-extrabold">{firstName}</span>
                   <span className={`text-[8.5px] px-1.5 py-0.2 rounded-full font-black ${isCompletedToday ? 'bg-emerald-500/30 text-emerald-300' : 'bg-slate-800 text-amber-300'}`}>
                     {fish.homeworkCount}
@@ -1121,9 +1180,6 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                   style={{
                     width: `${fish.fishWidth}px`,
                     willChange: 'transform',
-                    filter: isCompletedToday
-                      ? 'drop-shadow(0 0 7px rgba(34, 197, 94, 0.85))'
-                      : 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
                   }}
                 >
                   {/* Gerçekçi Balık / Mürekkep Balığı Yüzme Animasyonu */}
@@ -1134,9 +1190,8 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                       animation: teacherMode
                         ? 'none'
                         : fish.isSquid
-                        ? `squidJetSwim ${fish.animationDuration} ease-in-out infinite, squidBioPulse 3.5s ease-in-out infinite`
-                        : `fishFluidSwim ${fish.animationDuration} ease-in-out infinite`,
-                      animationDelay: fish.animationDelay,
+                        ? `squidJetSwim ${fish.animationDuration} ease-in-out ${fish.animationDelay} infinite`
+                        : `fishFluidSwim ${fish.animationDuration} ease-in-out ${fish.animationDelay} infinite`,
                       willChange: 'transform'
                     }}
                   >
@@ -1148,86 +1203,247 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                     />
                   </div>
 
-                  {/* Bugün tamamlandıysa parlayan altın yıldız rozeti */}
+                  {/* Bugün tamamlandıysa yeşil onay rozeti (⭐ yalnızca 50 puan ödülüdür) */}
                   {isCompletedToday && (
-                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-white text-[8px] flex items-center justify-center text-amber-950 font-black shadow">
-                      ⭐
+                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border border-white text-[8px] flex items-center justify-center text-emerald-950 font-black shadow">
+                      ✔
                     </div>
                   )}
                 </div>
-
-                {/* Öğretmen Modunda puan düzenleme ve bugünkü ödevi geri alma */}
-                {teacherMode && (
-                  <div
-                    className="relative z-40 mt-1 flex items-center gap-1.5 rounded-xl border border-purple-300/50 bg-slate-950/95 p-1.5 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleAdjustPoints(fish, -1)}
-                      disabled={fish.homeworkCount <= 0}
-                      className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-lg border border-rose-300 bg-rose-600 text-white shadow-md hover:bg-rose-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-                      title="Balık puanını 1 azalt"
-                      aria-label={`${fish.name} puanını 1 azalt`}
-                    >
-                      <Minus className="h-5 w-5" />
-                    </button>
-                    <span className="min-w-[4rem] whitespace-nowrap text-center text-[10px] font-extrabold text-amber-200">
-                      {fish.homeworkCount} puan
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleAdjustPoints(fish, 1)}
-                      className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-lg border border-emerald-300 bg-emerald-600 text-white shadow-md hover:bg-emerald-500 active:scale-95"
-                      title="Balık puanını 1 artır"
-                      aria-label={`${fish.name} puanını 1 artır`}
-                    >
-                      <Plus className="h-5 w-5" />
-                    </button>
-                    {isCompletedToday && (
-                      <button
-                        type="button"
-                        onClick={() => handleUndo(fish.studentId, fish.name)}
-                        className="ml-0.5 flex h-11 shrink-0 touch-manipulation items-center gap-1 rounded-lg bg-red-600 px-2.5 text-[10px] font-bold text-white shadow-md hover:bg-red-500 active:scale-95"
-                        title="Bugünkü ödevi geri al"
-                      >
-                        <RotateCcw className="h-4 w-4" />
-                        Geri Al
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}
 
-          {/* BİLGİLENDİRME / TEBRİK AÇILIR BALONCUĞU (POPUP) */}
-          {activePopup && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 max-w-sm w-[90%] p-3.5 rounded-2xl bg-[#0f2c4a] border-2 border-cyan-400 text-white shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl sm:text-3xl">{activePopup.badge}</span>
-                  <div>
-                    <h4 className="font-black text-xs sm:text-sm text-cyan-200">
-                      {activePopup.studentName}
-                    </h4>
-                    <p className="text-[10px] text-amber-300 font-bold">
-                      {activePopup.title} • Toplam {activePopup.count} Ödev
-                    </p>
+          {/* ÖĞRETMEN PUAN DÜZENLEME LİSTESİ (BALIKLARIN ÜZERİNDEN DEĞİL, İSİM LİSTESİNDEN DÜZENLEME) */}
+          {teacherMode && (
+            <div
+              className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2 sm:p-4"
+              onClick={() => setTeacherMode(false)}
+            >
+              <div
+                className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-cyan-400/70 bg-[#041c33] text-white shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Başlık & Arama */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/30 bg-[#021424] px-4 py-3 shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-600/30 border border-purple-400/60 text-purple-200">
+                      <RotateCcw className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-black text-sm sm:text-base text-cyan-200 truncate">
+                        {selectedGrade}. Sınıf {availableClasses.length > 1 ? `(${selectedClass}) ` : ''}Balık Puanlarını Düzenle
+                      </h3>
+                      <p className="text-[11px] text-sky-300/80">
+                        Değişiklikler anında kaydedilir • Her {POINTS_PER_FISH} puanda 1 ⭐ ve yeni balık, 3 ⭐ = 1 🏆
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={editSearch}
+                      onChange={(e) => setEditSearch(e.target.value)}
+                      placeholder="Öğrenci ara..."
+                      className="w-36 sm:w-48 rounded-xl border border-cyan-500/40 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-white placeholder-slate-400 focus:border-cyan-300 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setTeacherMode(false)}
+                      className="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 p-1.5 text-slate-200 cursor-pointer"
+                      title="Kapat"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
                   </div>
                 </div>
-                <button
-                  onClick={() => setActivePopup(null)}
-                  className="text-slate-400 hover:text-white p-1 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
 
-              <p className="mt-2 text-xs sm:text-sm text-sky-100 leading-relaxed font-medium">
-                {activePopup.message}
-              </p>
+                {/* Öğrenci İsim Listesi */}
+                <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar">
+                  {fishes.length === 0 ? (
+                    <div className="py-12 text-center text-sm text-sky-300/80">
+                      Bu sınıfta kayıtlı öğrenci bulunmuyor.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                      {[...fishes]
+                        .filter((f) =>
+                          !editSearch.trim() ||
+                          f.name.toLocaleLowerCase('tr').includes(editSearch.trim().toLocaleLowerCase('tr'))
+                        )
+                        .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+                        .map((fish, idx) => {
+                          const isCompletedToday = fish.lastCompletedDate === todayStr;
+                          const inputVal =
+                            fish.studentId in editingScores
+                              ? editingScores[fish.studentId]
+                              : String(fish.homeworkCount);
+
+                          return (
+                            <div
+                              key={fish.studentId}
+                              className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                                isCompletedToday
+                                  ? 'border-emerald-500/50 bg-emerald-950/35'
+                                  : 'border-cyan-800/70 bg-slate-900/65'
+                              }`}
+                            >
+                              {/* Sol: Sıra + Balık Küçük Görseli + İsim + Rozetler */}
+                              <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <span className="w-5 shrink-0 text-center text-[11px] font-black text-cyan-400/80">
+                                  {idx + 1}.
+                                </span>
+                                <img
+                                  src={fish.imageSrc}
+                                  alt={fish.name}
+                                  className="h-9 w-9 shrink-0 object-contain"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1 min-w-0">
+                                    {(fish.trophies > 0 || fish.stars > 0) && (
+                                      <span className="shrink-0 text-xs text-amber-300">
+                                        {formatPrestigeIcons(fish.trophies, fish.stars)}
+                                      </span>
+                                    )}
+                                    <span className="truncate text-xs sm:text-sm font-extrabold text-white">
+                                      {fish.name}
+                                    </span>
+                                    {isCompletedToday && (
+                                      <span
+                                        className="shrink-0 text-[10px] font-black text-emerald-400"
+                                        title="Bugünkü ödev yapıldı"
+                                      >
+                                        ✔
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="truncate text-[10px] font-semibold text-sky-300/80">
+                                    {fish.speciesName} • {fish.cycleProgress}/{POINTS_PER_FISH}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Sağ: Dokunmatik Puan Kontrolleri (-5, -1, Sayı Kutusu, +1, +5, Geri Al) */}
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustPoints(fish, -5)}
+                                  disabled={fish.homeworkCount <= 0}
+                                  className="h-9 px-1.5 rounded-lg border border-rose-400/50 bg-rose-950/80 hover:bg-rose-800 text-[11px] font-black text-rose-200 cursor-pointer active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed touch-manipulation"
+                                  title="5 puan azalt"
+                                >
+                                  -5
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustPoints(fish, -1)}
+                                  disabled={fish.homeworkCount <= 0}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-300/80 bg-rose-600 hover:bg-rose-500 text-white cursor-pointer active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed touch-manipulation"
+                                  title="1 puan azalt"
+                                  aria-label={`${fish.name} puanını 1 azalt`}
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </button>
+
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={9999}
+                                  inputMode="numeric"
+                                  value={inputVal}
+                                  onChange={(e) =>
+                                    setEditingScores((prev) => ({
+                                      ...prev,
+                                      [fish.studentId]: e.target.value,
+                                    }))
+                                  }
+                                  onBlur={(e) => handleCommitDirectScore(fish, e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      (e.currentTarget as HTMLInputElement).blur();
+                                    }
+                                  }}
+                                  aria-label={`${fish.name} puanı`}
+                                  className="h-9 w-14 rounded-lg border border-amber-400/60 bg-slate-950 text-center text-sm font-black text-amber-300 tabular-nums focus:border-cyan-300 focus:outline-none"
+                                />
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustPoints(fish, 1)}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-300/80 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer active:scale-95 touch-manipulation"
+                                  title="1 puan artır"
+                                  aria-label={`${fish.name} puanını 1 artır`}
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustPoints(fish, 5)}
+                                  className="h-9 px-1.5 rounded-lg border border-emerald-400/50 bg-emerald-950/80 hover:bg-emerald-800 text-[11px] font-black text-emerald-200 cursor-pointer active:scale-95 touch-manipulation"
+                                  title="5 puan artır"
+                                >
+                                  +5
+                                </button>
+
+                                {isCompletedToday && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUndo(fish.studentId, fish.name)}
+                                    className="ml-0.5 flex h-9 items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-600/80 hover:bg-amber-500 px-2 text-[10px] font-black text-white cursor-pointer active:scale-95 touch-manipulation"
+                                    title="Bugünkü ödev onayını geri al"
+                                  >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Alt Kapatma Çubuğu */}
+                <div className="flex items-center justify-between gap-2 border-t border-cyan-500/30 bg-[#021424] px-4 py-2.5 shrink-0">
+                  <span className="text-[11px] font-semibold text-cyan-300/80">
+                    Toplam {fishes.length} öğrenci • {totalHomeworksGiven} ödev puanı
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTeacherMode(false)}
+                    className="rounded-xl bg-cyan-500 hover:bg-cyan-400 px-5 py-2 text-xs sm:text-sm font-black text-slate-950 shadow cursor-pointer active:scale-95"
+                  >
+                    Tamam, Akvaryuma Dön
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* KISA ÖĞRENCİ İSMİ BİLDİRİMİ (KOMPAKT) */}
+          {activePopup && (
+            <div
+              className={`absolute top-2.5 left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border shadow-lg text-white whitespace-nowrap max-w-[90%] ${
+                activePopup.type === 'success'
+                  ? 'bg-emerald-950/95 border-emerald-400 text-emerald-100'
+                  : 'bg-[#0b233c]/95 border-cyan-400/80 text-cyan-100'
+              }`}
+            >
+              {activePopup.type === 'success' && (
+                <span className="text-emerald-400 font-black text-xs leading-none">✔</span>
+              )}
+              <span className="font-black text-xs sm:text-sm tracking-wide truncate">
+                {activePopup.studentName}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivePopup(null)}
+                className="text-slate-300/80 hover:text-white cursor-pointer ml-0.5"
+                aria-label="Kapat"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
 
@@ -1280,8 +1496,17 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
                             className="w-8 h-8 object-contain shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="font-bold text-xs truncate">{f.name}</p>
-                            <p className="text-[10px] text-sky-300 font-semibold truncate">{f.stageName}</p>
+                            <p className="font-bold text-xs truncate flex items-center gap-1">
+                              {(f.trophies > 0 || f.stars > 0) && (
+                                <span className="text-amber-300 shrink-0">
+                                  {formatPrestigeIcons(f.trophies, f.stars)}
+                                </span>
+                              )}
+                              <span className="truncate">{f.name}</span>
+                            </p>
+                            <p className="text-[10px] text-sky-300 font-semibold truncate">
+                              {f.stageName} • {f.cycleProgress}/{POINTS_PER_FISH}
+                            </p>
                           </div>
                         </div>
 
@@ -1305,8 +1530,8 @@ export const OdevAkvaryumuModal: React.FC<OdevAkvaryumuModalProps> = ({
               </div>
 
               <div className="pt-2 border-t border-cyan-500/30 text-center">
-                <p className="text-[10px] text-cyan-300/70">
-                  Her gün 1 ödev hakkı vardır. Balıklar ödev yaptıkça büyür!
+                <p className="text-[10px] text-cyan-300/80">
+                  Her {POINTS_PER_FISH} ödevde yeni balık + ⭐ • Her 3 ⭐ = 1 🏆 kupa!
                 </p>
               </div>
             </div>

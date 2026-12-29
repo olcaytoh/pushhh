@@ -746,18 +746,6 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
           {/* Tahta Dokusu & Izgara Çizgileri */}
           <div className="absolute inset-0 opacity-35 bg-[radial-gradient(#3B82F6_1px,transparent_1px)] [background-size:18px_18px] pointer-events-none" />
 
-          {/* SVG Filtresi (Glow & 3D Rubber Band) */}
-          <svg className="absolute w-0 h-0">
-            <defs>
-              <filter id="rubberGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="3.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-          </svg>
 
           {/* SVG Lastik Bantlar / Çizilen Kenarlar */}
           <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
@@ -810,7 +798,6 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
                     strokeWidth="12"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    filter="url(#rubberGlow)"
                   />
                   {/* 3D Işık Parlaması */}
                   <line
@@ -861,7 +848,6 @@ export const GeoboardShapeDrawingGame: React.FC<GeoboardShapeDrawingGameProps> =
                     stroke={selectedColor.hex}
                     strokeWidth="11"
                     strokeLinecap="round"
-                    filter="url(#rubberGlow)"
                   />
                   <line
                     x1={`${p1.x}%`}

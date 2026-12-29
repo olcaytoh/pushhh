@@ -75,14 +75,15 @@ export const ThreeStarVictoryVideo: React.FC<ThreeStarVictoryVideoProps> = ({
     const render = (now: number) => {
       animationFrameId = requestAnimationFrame(render);
 
-      // Throttle to ~30 FPS on smartboards
-      if (now - lastTime < 32) return;
+      if (document.hidden) return;
+      // Akıllı tahta CPU/fan optimizasyonu: 20 FPS
+      if (now - lastTime < 50) return;
       lastTime = now;
 
       frame++;
       ctx.clearRect(0, 0, width, height);
 
-      if (frame % 6 === 0 && particles.length < 35) {
+      if (frame % 8 === 0 && particles.length < 16) {
         particles.push({
           x: width / 2 + (Math.random() - 0.5) * 80,
           y: height * 0.4,
@@ -96,20 +97,6 @@ export const ThreeStarVictoryVideo: React.FC<ThreeStarVictoryVideoProps> = ({
           alpha: 1
         });
       }
-
-      ctx.save();
-      ctx.translate(width / 2, height * 0.4);
-      const rays = 16;
-      const angleStep = (Math.PI * 2) / rays;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-      for (let i = 0; i < rays; i += 2) {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, Math.max(width, height), i * angleStep + frame * 0.005, (i + 1) * angleStep + frame * 0.005);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];

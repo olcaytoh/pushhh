@@ -482,27 +482,10 @@ export const RecentTopicsTicker: React.FC<RecentTopicsTickerProps> = ({ onSelect
       onMouseLeave={() => setIsPaused(false)}
       className="group relative w-full max-w-[330px] sm:max-w-[350px] lg:w-[295px] xl:w-[340px] h-[50px] sm:h-[56px] rounded-2xl"
     >
-      {/* Katman 1: GPU-Only (sadece opacity) Nefes Alan Çift Renkli Parlak Neon Box-Shadow Haleleri */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl recent-neon-halo-a"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl recent-neon-halo-b"
-      />
-
-      {/* Katman 2: Parlak Neon Işık Tüpü Çerçevesi (Sadece transform: rotate ile 60fps döner) */}
-      <div className="relative w-full h-full p-[3.5px] rounded-2xl overflow-hidden ring-[1.5px] ring-white/90 group-hover:ring-yellow-200 transition-colors">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl"
-        >
-          <div className="w-[420px] h-[420px] shrink-0 will-change-transform animate-[spin_2.4s_linear_infinite] motion-reduce:animate-none bg-[conic-gradient(from_0deg,#ffffff_0deg,#00f5ff_45deg,#fde047_115deg,#ffffff_165deg,#ff2a85_225deg,#a855f7_290deg,#00f5ff_330deg,#ffffff_360deg)]" />
-        </div>
-
-        {/* Dikkat Çekici Canlı Turuncu–Kırmızı–Fuşya İç Zemin + İç Neon Rim Parıltısı */}
-        <div className="relative z-10 w-full h-full rounded-[12.5px] bg-gradient-to-r from-[#ea580c] via-[#e11d48] to-[#9333ea] shadow-[inset_0_0_12px_rgba(255,255,255,0.42),inset_0_0_20px_rgba(34,211,238,0.28)] overflow-hidden flex items-center">
+      {/* Sabit Canlı Çerçeve (Pardus / Akıllı tahtada 0% boşta CPU yükü) */}
+      <div className="relative w-full h-full p-[3px] rounded-2xl overflow-hidden bg-gradient-to-r from-cyan-300 via-yellow-300 to-fuchsia-400 ring-1 ring-white/90 group-hover:ring-yellow-200 transition-colors recent-neon-halo-a">
+        {/* Dikkat Çekici Canlı Turuncu–Kırmızı–Fuşya İç Zemin */}
+        <div className="relative z-10 w-full h-full rounded-[13px] bg-gradient-to-r from-[#ea580c] via-[#e11d48] to-[#9333ea] overflow-hidden flex items-center">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-black/15" />
 
           {/* Ana Tıklanabilir Etkinlik Alanı */}

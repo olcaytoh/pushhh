@@ -295,7 +295,7 @@ export const TugOfWarTrack: React.FC<TugOfWarTrackProps> = ({
             )}
             {/* LOSER DIZZY STARS */}
             {isP2Won && (
-              <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-sm sm:text-base filter drop-shadow-md animate-spin z-30 pointer-events-none">
+              <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-sm sm:text-base z-30 pointer-events-none">
                 💫
               </div>
             )}
@@ -340,7 +340,7 @@ export const TugOfWarTrack: React.FC<TugOfWarTrackProps> = ({
             )}
             {/* LOSER DIZZY STARS */}
             {isP1Won && (
-              <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-sm sm:text-base filter drop-shadow-md animate-spin z-30 pointer-events-none">
+              <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-sm sm:text-base z-30 pointer-events-none">
                 💫
               </div>
             )}

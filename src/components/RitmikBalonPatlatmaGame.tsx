@@ -618,11 +618,22 @@ export const RitmikBalonPatlatmaGame: React.FC<RitmikBalonPatlatmaGameProps> = (
   const [statusSlot, setStatusSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const find = () => document.getElementById('ritmik-status-slot');
-    setStatusSlot(find());
+    const initial = find();
+    if (initial) {
+      setStatusSlot(initial);
+      return;
+    }
+    let tries = 0;
     const t = window.setInterval(() => {
+      tries += 1;
       const el = find();
-      setStatusSlot(prev => (prev === el ? prev : el));
-    }, 400);
+      if (el) {
+        setStatusSlot(el);
+        window.clearInterval(t);
+      } else if (tries >= 12) {
+        window.clearInterval(t);
+      }
+    }, 300);
     return () => window.clearInterval(t);
   }, []);
 

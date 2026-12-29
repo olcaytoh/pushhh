@@ -120,11 +120,11 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
     recordRecentPyramid(PYRAMIDS[pyramidIdx][0]);
   }, [pyramidIdx]);
 
-  // Göz takip
+  // Göz takip (Sıfır React re-render - doğrudan DOM güncellemesi)
   const [eyeRunning, setEyeRunning] = useState(false);
   const [eyePattern, setEyePattern] = useState<'horizontal' | 'infinity' | 'zigzag'>('horizontal');
   const [eyeSpeed, setEyeSpeed] = useState<number>(1.2);
-  const [eyePos, setEyePos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const eyeDotRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
   const currentFlash = activeRound.card;
@@ -143,22 +143,29 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
       return;
     }
     const start = performance.now();
+    let lastPaint = 0;
     const tick = (now: number) => {
-      const t = ((now - start) / 1000) * eyeSpeed;
-      let x = 50;
-      let y = 50;
-      if (eyePattern === 'horizontal') {
-        x = 50 + Math.sin(t * 2.2) * 42;
-        y = 25 + ((Math.floor(t * 0.7) % 3) * 25);
-      } else if (eyePattern === 'infinity') {
-        x = 50 + Math.sin(t * 1.8) * 40;
-        y = 50 + Math.sin(t * 3.6) * 26;
-      } else {
-        const cycle = (t * 0.8) % 1;
-        x = 12 + ((t * 38) % 76);
-        y = 18 + cycle * 64;
+      if (!document.hidden && (!lastPaint || now - lastPaint >= 33)) {
+        lastPaint = now;
+        const t = ((now - start) / 1000) * eyeSpeed;
+        let x = 50;
+        let y = 50;
+        if (eyePattern === 'horizontal') {
+          x = 50 + Math.sin(t * 2.2) * 42;
+          y = 25 + ((Math.floor(t * 0.7) % 3) * 25);
+        } else if (eyePattern === 'infinity') {
+          x = 50 + Math.sin(t * 1.8) * 40;
+          y = 50 + Math.sin(t * 3.6) * 26;
+        } else {
+          const cycle = (t * 0.8) % 1;
+          x = 12 + ((t * 38) % 76);
+          y = 18 + cycle * 64;
+        }
+        if (eyeDotRef.current) {
+          eyeDotRef.current.style.left = `${x.toFixed(2)}%`;
+          eyeDotRef.current.style.top = `${y.toFixed(2)}%`;
+        }
       }
-      setEyePos({ x, y });
       rafRef.current = window.requestAnimationFrame(tick);
     };
     rafRef.current = window.requestAnimationFrame(tick);
@@ -619,7 +626,8 @@ export const HizliOkumaGame: React.FC<NewActivityCommonProps> = ({
               Başını sabit tut, yalnızca gözlerinle parlak noktayı takip et!
             </div>
             <div
-              style={{ left: `${eyePos.x}%`, top: `${eyePos.y}%` }}
+              ref={eyeDotRef}
+              style={{ left: '50%', top: '50%' }}
               className="absolute -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-[#1A73F8] to-[#FF6B00] border-4 border-white shadow-[0_0_24px_rgba(26,115,248,0.55)]"
             />
           </div>

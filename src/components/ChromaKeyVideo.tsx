@@ -192,8 +192,14 @@ export const ChromaKeyVideo: React.FC<ChromaKeyVideoProps> = ({
     let uKeyModeLoc: WebGLUniformLocation | null = null;
 
     try {
-      gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true }) ||
-           (canvas.getContext('experimental-webgl', { premultipliedAlpha: false, alpha: true }) as WebGLRenderingContext | null);
+      const glOpts: WebGLContextAttributes = {
+        premultipliedAlpha: false,
+        alpha: true,
+        failIfMajorPerformanceCaveat: true,
+        powerPreference: 'low-power',
+      };
+      gl = canvas.getContext('webgl', glOpts) ||
+           (canvas.getContext('experimental-webgl', glOpts) as WebGLRenderingContext | null);
 
       if (gl) {
         const vs = createShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
@@ -248,8 +254,8 @@ export const ChromaKeyVideo: React.FC<ChromaKeyVideoProps> = ({
       const vHeight = video.videoHeight;
       if (vWidth <= 0 || vHeight <= 0) return;
 
-      // Akıllı tahta çözünürlük optimizasyonu: WebGL'de doğrudan video boyutunu, 2D fallback'te maks 360p kullan
-      const maxRes = gl ? 640 : 360;
+      // Akıllı tahta çözünürlük optimizasyonu: WebGL'de maks 420p, 2D fallback'te maks 220p
+      const maxRes = gl ? 420 : 220;
       const scale = Math.min(1, maxRes / Math.max(vWidth, vHeight));
       const targetW = Math.max(1, Math.round(vWidth * scale));
       const targetH = Math.max(1, Math.round(vHeight * scale));
@@ -375,8 +381,9 @@ export const ChromaKeyVideo: React.FC<ChromaKeyVideoProps> = ({
       }
 
       if (video.readyState >= 2) {
-        // Maksimum 30 FPS hız limiti ile kare çiz (gereksiz GPU/CPU ısınmasını önler)
-        if (!lastRenderTime || timestamp - lastRenderTime >= 33) {
+        // Akıllı tahta CPU/GPU optimizasyonu: WebGL'de 24 FPS, 2D fallback'te 15 FPS
+        const minInterval = gl ? 42 : 66;
+        if (!lastRenderTime || timestamp - lastRenderTime >= minInterval) {
           lastRenderTime = timestamp;
           try {
             renderFrame();
@@ -475,6 +482,11 @@ export const ChromaKeyVideo: React.FC<ChromaKeyVideoProps> = ({
         video.removeEventListener('ended', handleEnded);
         video.removeEventListener('loadeddata', handleLoadedData);
       }
+      if (gl) {
+        try {
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+        } catch {}
+      }
     };
   }, [src, enableChromaKey, autoPlay, keyMode, onEnded]);
 
@@ -536,7 +548,7 @@ export const ChromaKeyVideo: React.FC<ChromaKeyVideoProps> = ({
         ref={canvasRef}
         onClick={togglePlay}
         style={aspectRatio ? { aspectRatio: `${aspectRatio}` } : undefined}
-        className="w-full h-full object-contain block drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] cursor-pointer"
+        className="w-full h-full object-contain block cursor-pointer"
       />
 
       {showControls && (

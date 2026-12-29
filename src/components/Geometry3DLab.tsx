@@ -192,10 +192,10 @@ export const Geometry3DLab: React.FC<Geometry3DLabProps> = ({
       const camera = new THREE.PerspectiveCamera(45, Math.max(0.1, width / Math.max(1, height)), 0.1, 1000);
       camera.position.set(0, 0, 7.5);
 
-      // Renderer
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
+      // Renderer (Akıllı tahta / Pardus Linux düşük güç & makul çözünürlük)
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       rendererRef.current = renderer;
 
       container.innerHTML = '';
@@ -226,18 +226,18 @@ export const Geometry3DLab: React.FC<Geometry3DLabProps> = ({
         renderer.render(scene, camera);
       } catch {}
 
-      // Animation Loop (Throttled to 30 FPS for smartboard performance)
+      // Animation Loop (Throttled to ~24 FPS for smartboard performance)
       let lastRenderTime = 0;
       const animate = (time: number) => {
         if (isDisposed || !renderer) return;
 
-        // Cap to 30 FPS (~33ms) to prevent integrated GPU overheating on smartboards
-        if (!lastRenderTime || time - lastRenderTime >= 33) {
+        // Cap to ~24 FPS (42ms) & skip when tab hidden to prevent GPU/fan spin on smartboards
+        if (!document.hidden && (!lastRenderTime || time - lastRenderTime >= 42)) {
           lastRenderTime = time;
           try {
             if (autoRotate && shapeGroupRef.current && !isDraggingRef.current) {
-              shapeGroupRef.current.rotation.y += 0.008;
-              shapeGroupRef.current.rotation.x += 0.003;
+              shapeGroupRef.current.rotation.y += 0.01;
+              shapeGroupRef.current.rotation.x += 0.0038;
               renderer.render(scene, camera);
             } else if (isDraggingRef.current) {
               renderer.render(scene, camera);
@@ -447,7 +447,7 @@ export const Geometry3DLab: React.FC<Geometry3DLabProps> = ({
                   }`}
                   title="Otomatik Döndürme"
                 >
-                  <RefreshCw size={12} className={autoRotate ? 'animate-spin' : ''} />
+                  <RefreshCw size={12} />
                   <span>Döndür</span>
                 </button>
 
