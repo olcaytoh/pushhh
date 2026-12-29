@@ -34,7 +34,8 @@ interface MoneyProblem {
   resultTens: number;
 }
 
-const TOTAL_QUESTIONS = 10;
+const QUESTION_COUNT_OPTIONS = [3, 5, 10] as const;
+const DEFAULT_TOTAL_QUESTIONS = 3;
 
 const DIGIT_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 
@@ -224,6 +225,7 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
   const [feedback, setFeedback] = useState<{ text: string; tone: 'info' | 'ok' | 'err' } | null>(null);
   const [shaking, setShaking] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [totalQuestions, setTotalQuestions] = useState<number>(DEFAULT_TOTAL_QUESTIONS);
   const [finished, setFinished] = useState(false);
 
   const hasBorrowed = step !== 'borrow';
@@ -344,7 +346,7 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
 
   const handleNextQuestion = useCallback(() => {
     playMp3?.('/op.mp3');
-    if (questionIndex + 1 >= TOTAL_QUESTIONS) {
+    if (questionIndex + 1 >= totalQuestions) {
       setFinished(true);
       onGameCompleted?.(0, 1);
       confetti({
@@ -355,7 +357,7 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
       return;
     }
     loadQuestion(questionIndex + 1, recentKeys, false);
-  }, [playMp3, questionIndex, onGameCompleted, loadQuestion, recentKeys]);
+  }, [playMp3, questionIndex, totalQuestions, onGameCompleted, loadQuestion, recentKeys]);
 
   const handleSkipNewQuestion = useCallback(() => {
     playMp3?.('/op.mp3');
@@ -369,6 +371,19 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
     setFinished(false);
     loadQuestion(0, [], true);
   }, [playMp3, loadQuestion]);
+
+  const handleQuestionCountChange = useCallback(
+    (nextCount: number) => {
+      if (nextCount === totalQuestions) return;
+      playMp3?.('/op.mp3');
+      setTotalQuestions(nextCount);
+      setScore(0);
+      setCorrectFirstTryCount(0);
+      setFinished(false);
+      loadQuestion(0, [], true);
+    },
+    [totalQuestions, playMp3, loadQuestion]
+  );
 
   // Klavye desteği (0-9 ve Enter)
   useEffect(() => {
@@ -459,10 +474,10 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
             </h1>
           </div>
 
-          {/* Orta: Temiz Metin İlerleme Bilgisi */}
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-700 tabular-nums whitespace-nowrap">
+          {/* Orta: Temiz Metin İlerleme Bilgisi + Soru Sayısı Seçici */}
+          <div className="flex items-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-bold text-slate-700 tabular-nums whitespace-nowrap">
             <span>
-              {isEn ? 'Question' : 'Soru'} {questionIndex + 1} / {TOTAL_QUESTIONS}
+              {isEn ? 'Question' : 'Soru'} {questionIndex + 1} / {totalQuestions}
             </span>
             <span aria-hidden="true" className="text-slate-300">
               ·
@@ -470,6 +485,26 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
             <span className="text-emerald-700 font-extrabold">
               {isEn ? 'Score' : 'Puan'}: {score}
             </span>
+            <div
+              className="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0"
+              role="group"
+              aria-label={isEn ? 'Question count' : 'Soru sayısı'}
+            >
+              {QUESTION_COUNT_OPTIONS.map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => handleQuestionCountChange(cnt)}
+                  className={`px-2 py-0.5 rounded-lg font-black text-xs tabular-nums transition cursor-pointer whitespace-nowrap ${
+                    totalQuestions === cnt
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {cnt}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Sağ: İpucu, Yeni Soru, Sıfırla */}
@@ -905,7 +940,7 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
                   className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                 >
                   <span>
-                    {questionIndex + 1 >= TOTAL_QUESTIONS
+                    {questionIndex + 1 >= totalQuestions
                       ? isEn
                         ? 'Finish Activity'
                         : 'Etkinliği Bitir'
@@ -973,8 +1008,8 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
             </h2>
             <p className="text-sm font-semibold text-slate-600 mb-5">
               {isEn
-                ? `Completed ${TOTAL_QUESTIONS} money borrowing subtractions!`
-                : `${TOTAL_QUESTIONS} paralarla onluk bozma işlemini başarıyla tamamladın!`}
+                ? `Completed ${totalQuestions} money borrowing subtractions!`
+                : `${totalQuestions} paralarla onluk bozma işlemini başarıyla tamamladın!`}
             </p>
 
             <div className="grid grid-cols-2 gap-3 mb-5">
@@ -985,7 +1020,7 @@ export const ParalarlaOnlukBozmaGame: React.FC<NewActivityCommonProps> = ({
               <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
                 <div className="text-xs font-bold text-emerald-800">İlk Deneme</div>
                 <div className="text-3xl font-black text-emerald-600 tabular-nums">
-                  {correctFirstTryCount}/{TOTAL_QUESTIONS}
+                  {correctFirstTryCount}/{totalQuestions}
                 </div>
               </div>
             </div>

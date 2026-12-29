@@ -48,7 +48,8 @@ interface PlayerState {
   selectedSlot: SlotId | null;
 }
 
-const TOTAL_QUESTIONS = 10;
+const QUESTION_COUNT_OPTIONS = [3, 5, 10] as const;
+const DEFAULT_TOTAL_QUESTIONS = 3;
 
 const DIGIT_STYLES: { bg: string; border: string; shadow: string; text: string }[] = [
   { bg: 'from-[#38BDF8] via-[#0EA5E9] to-[#0284C7]', border: '#7DD3FC', shadow: '#0369A1', text: '#FFFFFF' }, // 0
@@ -332,6 +333,9 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
   const advanceTimersRef = useRef<[number | null, number | null]>([null, null]);
   const shakeTimersRef = useRef<[number | null, number | null]>([null, null]);
   const playersRef = useRef(players);
+  const [totalQuestions, setTotalQuestions] = useState<number>(DEFAULT_TOTAL_QUESTIONS);
+  const totalQuestionsRef = useRef(totalQuestions);
+  totalQuestionsRef.current = totalQuestions;
   playersRef.current = players;
   const sessionCompleteRef = useRef(sessionComplete);
   sessionCompleteRef.current = sessionComplete;
@@ -377,7 +381,9 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
       const cur = playersRef.current[pIdx];
       if (!cur || sessionCompleteRef.current) return;
 
-      if (cur.questionIndex + 1 >= TOTAL_QUESTIONS) {
+      if (cur.questionIndex + 1 >= totalQuestionsRef.current) {
+        clearPlayerTimers(0);
+        clearPlayerTimers(1);
         setPlayers((prev) =>
           prev.map((pl, i) => (i === pIdx ? { ...pl, finished: true } : pl))
         );
@@ -412,7 +418,7 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
         )
       );
     },
-    [onGameCompleted]
+    [onGameCompleted, clearPlayerTimers]
   );
 
   const handleRestart = useCallback(() => {
@@ -432,6 +438,17 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
       handleRestart();
     },
     [playerCount, playSfx, handleRestart]
+  );
+
+  const handleQuestionCountChange = useCallback(
+    (nextCount: number) => {
+      if (nextCount === totalQuestions) return;
+      playSfx('/op.mp3');
+      setTotalQuestions(nextCount);
+      totalQuestionsRef.current = nextCount;
+      handleRestart();
+    },
+    [totalQuestions, playSfx, handleRestart]
   );
 
   const attemptPlaceDigit = useCallback(
@@ -478,9 +495,10 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
           });
           onAnswerRecorded?.(isClean, pIdx);
 
+          const isFinalQuestion = cur.questionIndex + 1 >= totalQuestionsRef.current;
           advanceTimersRef.current[pIdx] = window.setTimeout(() => {
             loadNextQuestionForPlayer(pIdx);
-          }, 1600);
+          }, isFinalQuestion ? 900 : 1500);
         } else {
           playSfx('/coin.mp3');
           const msg =
@@ -633,7 +651,7 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
                 <span>{playerLabel}</span>
               </span>
               <span className="text-[11px] sm:text-xs font-black text-slate-700 tabular-nums whitespace-nowrap shrink-0">
-                {`${Math.min(p.questionIndex + 1, TOTAL_QUESTIONS)}/${TOTAL_QUESTIONS}`}
+                {`${Math.min(p.questionIndex + 1, totalQuestions)}/${totalQuestions}`}
               </span>
               <span className="inline-flex items-center gap-0.5 text-[11px] sm:text-xs font-black text-amber-700 tabular-nums whitespace-nowrap shrink-0">
                 <Trophy className="w-3.5 h-3.5 text-amber-500" />
@@ -798,11 +816,7 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeDasharray={carryArrowActive ? '14 8' : undefined}
-                    >
-                      {carryArrowActive && (
-                        <animate attributeName="stroke-dashoffset" from="44" to="0" dur="1.1s" repeatCount="indefinite" />
-                      )}
-                    </path>
+                    />
                     <path
                       d="M 226 49 L 204 67 L 226 85"
                       fill="none"
@@ -823,11 +837,7 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeDasharray={onesArrowActive ? '14 8' : undefined}
-                    >
-                      {onesArrowActive && (
-                        <animate attributeName="stroke-dashoffset" from="44" to="0" dur="1.1s" repeatCount="indefinite" />
-                      )}
-                    </path>
+                    />
                     <path
                       d="M 310 350 L 288 368 L 310 386"
                       fill="none"
@@ -940,9 +950,9 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
                         <span
                           className={`font-black leading-none select-none pointer-events-none ${
                             isSlotSelected
-                              ? 'text-amber-500 animate-pulse'
+                              ? 'text-amber-500'
                               : isSuggested
-                                ? 'text-sky-400 animate-pulse'
+                                ? 'text-sky-400'
                                 : 'text-cyan-200'
                           }`}
                           style={{ fontSize: 'min(44cqh, 44cqw)' }}
@@ -1049,32 +1059,58 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
             </h1>
           </div>
 
-          {/* Orta: 1 Kişi / 2 Kişi Seçici */}
-          <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleModeChange(1)}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg font-black text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                playerCount === 1
-                  ? 'bg-cyan-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+          {/* Orta: 1 Kişi / 2 Kişi ve Soru Sayısı Seçici */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleModeChange(1)}
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-black text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
+                  playerCount === 1
+                    ? 'bg-cyan-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{isEn ? '1P' : '1 Kişi'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeChange(2)}
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-black text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
+                  playerCount === 2
+                    ? 'bg-orange-500 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>{isEn ? '2P' : '2 Kişi'}</span>
+              </button>
+            </div>
+
+            <div
+              className="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0"
+              role="group"
+              aria-label={isEn ? 'Question count' : 'Soru sayısı'}
             >
-              <User className="w-3.5 h-3.5" />
-              <span>{isEn ? '1P' : '1 Kişi'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange(2)}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg font-black text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                playerCount === 2
-                  ? 'bg-orange-500 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>{isEn ? '2P' : '2 Kişi'}</span>
-            </button>
+              <span className="hidden md:inline px-1.5 text-[11px] font-extrabold text-slate-500 whitespace-nowrap">
+                {isEn ? 'Qs:' : 'Soru:'}
+              </span>
+              {QUESTION_COUNT_OPTIONS.map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => handleQuestionCountChange(cnt)}
+                  className={`px-2 py-1 rounded-lg font-black text-xs tabular-nums transition cursor-pointer whitespace-nowrap ${
+                    totalQuestions === cnt
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {cnt}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Sağ: İpucu & Sıfırla */}
@@ -1142,41 +1178,59 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
             </div>
             <h2 className="text-2xl font-black text-slate-900 mb-1">
               {playerCount === 2 && winnerIndex !== null
-                ? isEn
-                  ? `Student ${winnerIndex + 1} Wins!`
-                  : `${winnerIndex + 1}. Öğrenci Kazandı!`
+                ? (() => {
+                    const st = selectedStudentIds[winnerIndex]
+                      ? students.find((s) => s.id === selectedStudentIds[winnerIndex])
+                      : null;
+                    const winnerName = st
+                      ? st.name.split(' ')[0]
+                      : isEn
+                        ? `Student ${winnerIndex + 1}`
+                        : `${winnerIndex + 1}. Öğrenci`;
+                    return isEn ? `${winnerName} Wins!` : `${winnerName} Kazandı!`;
+                  })()
                 : isEn
                   ? 'Activity Complete!'
                   : 'Harika İş Çıkardın!'}
             </h2>
             <p className="text-sm font-semibold text-slate-600 mb-4">
               {isEn
-                ? `${TOTAL_QUESTIONS} regrouping additions finished!`
-                : `${TOTAL_QUESTIONS} eldeli toplama işlemi tamamlandı!`}
+                ? `${totalQuestions} regrouping additions finished!`
+                : `${totalQuestions} eldeli toplama işlemi tamamlandı!`}
             </p>
 
             {playerCount === 2 ? (
               <div className="grid grid-cols-2 gap-3 mb-5">
-                {[0, 1].map((idx) => (
-                  <div
-                    key={idx}
-                    className={`rounded-2xl p-3 border-2 ${
-                      winnerIndex === idx
-                        ? 'bg-amber-50 border-amber-400'
-                        : 'bg-slate-50 border-slate-200'
-                    }`}
-                  >
-                    <div className="text-xs font-black text-slate-700 uppercase">
-                      {isEn ? `Student ${idx + 1}` : `${idx + 1}. Öğrenci`}
+                {[0, 1].map((idx) => {
+                  const st = selectedStudentIds[idx]
+                    ? students.find((s) => s.id === selectedStudentIds[idx])
+                    : null;
+                  const pName = st
+                    ? st.name.split(' ')[0]
+                    : isEn
+                      ? `Student ${idx + 1}`
+                      : `${idx + 1}. Öğrenci`;
+                  return (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl p-3 border-2 ${
+                        winnerIndex === idx
+                          ? 'bg-amber-50 border-amber-400'
+                          : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <div className="text-xs font-black text-slate-700 uppercase truncate">
+                        {pName}
+                      </div>
+                      <div className="text-3xl font-black text-cyan-700 tabular-nums">
+                        {players[idx].score}
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-500 tabular-nums">
+                        {`${players[idx].correctFirstTryCount}/${totalQuestions}`}
+                      </div>
                     </div>
-                    <div className="text-3xl font-black text-cyan-700 tabular-nums">
-                      {players[idx].score}
-                    </div>
-                    <div className="text-[11px] font-bold text-slate-500 tabular-nums">
-                      {`${players[idx].correctFirstTryCount}/${TOTAL_QUESTIONS}`}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 mb-5">
@@ -1193,7 +1247,7 @@ export const EldeliToplamaGorselGame: React.FC<NewActivityCommonProps> = ({
                     {isEn ? 'First Try' : 'İlk Deneme'}
                   </div>
                   <div className="text-3xl font-black text-emerald-600 tabular-nums">
-                    {`${players[0].correctFirstTryCount}/${TOTAL_QUESTIONS}`}
+                    {`${players[0].correctFirstTryCount}/${totalQuestions}`}
                   </div>
                 </div>
               </div>
