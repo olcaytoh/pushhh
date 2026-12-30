@@ -34,6 +34,7 @@ import {
   MonsterAvatarSVG,
   buildClassAvatarAssignments,
   getAllClassAvatars,
+  getAvatarNameKey,
   getStudentMonsterAvatar,
 } from '../data/classAvatarIcons';
 import {
@@ -259,8 +260,13 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     return () => window.removeEventListener('resize', updateSize);
   }, [isOpen, activeView]);
 
+  const [cloudBehaviorHydrated, setCloudBehaviorHydrated] = useState(false);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCloudBehaviorHydrated(false);
+      return;
+    }
     let active = true;
     const loaded = loadClassBehaviorLocal(currentUser?.uid);
     setBehaviorState(loaded);
@@ -268,12 +274,19 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
     // Kota optimizasyonu: Sürekli canlı onSnapshot yerine açılışta en fazla 3 dakikada bir tek okuma yapılır.
     // Manuel "Buluttan Yenile" butonu istendiğinde anında sunucudan çeker.
     if (currentUser?.uid) {
+      setCloudBehaviorHydrated(false);
       void loadClassBehaviorFromCloud(currentUser.uid, currentUser.email, {
         forceServer: false,
         clearQuotaLock: false,
-      }).then((remote) => {
-        if (active && remote) setBehaviorState(remote);
-      });
+      })
+        .then((remote) => {
+          if (active && remote) setBehaviorState(remote);
+        })
+        .finally(() => {
+          if (active) setCloudBehaviorHydrated(true);
+        });
+    } else {
+      setCloudBehaviorHydrated(true);
     }
     // Artı ve eksi seslerini anında çalması için önceden yükle
     try {
@@ -410,6 +423,37 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
       ),
     [gradeStudents, behaviorState.studentAvatarMap, customAvatarLibrary]
   );
+
+  // Atanmış her öğrencinin karakterini kalıcı olarak kilitle ki yeni öğrenci eklendiğinde,
+  // tek bir öğrencinin karakteri değiştiğinde veya liste sıralandığında diğerlerinin karakteri ASLA kaymasın.
+  useEffect(() => {
+    if (!isOpen || !cloudBehaviorHydrated || gradeStudents.length === 0) return;
+    const currentMap = behaviorState.studentAvatarMap || {};
+    let changed = false;
+    const nextMap: Record<string, string> = { ...currentMap };
+
+    for (const stu of gradeStudents) {
+      const assigned = classAvatarMap[stu.id];
+      if (!assigned) continue;
+      const nameKey = getAvatarNameKey(stu.name);
+      if (!nextMap[stu.id]) {
+        nextMap[stu.id] = assigned.id;
+        changed = true;
+      }
+      if (nameKey && !nextMap[nameKey]) {
+        nextMap[nameKey] = nextMap[stu.id] || assigned.id;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      persistState({
+        ...behaviorState,
+        studentAvatarMap: nextMap,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }, [isOpen, cloudBehaviorHydrated, gradeStudents, classAvatarMap, behaviorState]);
 
   const allAvailableAvatars = useMemo(
     () => getAllClassAvatars(customAvatarLibrary),
@@ -881,14 +925,16 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
 
     onStudentsUpdated([...students, newStudent]);
 
+    const newNameKey = getAvatarNameKey(newStudent.name);
     persistState({
       ...behaviorState,
       studentAvatarMap: {
         ...behaviorState.studentAvatarMap,
         [newId]: newStudentMonsterId,
+        ...(newNameKey ? { [newNameKey]: newStudentMonsterId } : {}),
       },
       updatedAt: new Date().toISOString(),
-    });
+    }, true);
 
     playMp3?.('/dogru.mp3');
     setNewStudentName('');
@@ -896,39 +942,50 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
   };
 
   const handleChangeStudentMonster = (studentId: string, monsterId: string) => {
+    const stu = students.find((s) => s.id === studentId);
+    const nameKey = stu ? getAvatarNameKey(stu.name) : '';
     persistState({
       ...behaviorState,
       studentAvatarMap: {
         ...behaviorState.studentAvatarMap,
         [studentId]: monsterId,
+        ...(nameKey ? { [nameKey]: monsterId } : {}),
       },
       updatedAt: new Date().toISOString(),
-    });
+    }, true);
     setAvatarPickerOpen(false);
     playMp3?.('/op.mp3');
   };
 
   const handleBulkAssignStudentAvatars = (assignments: Record<string, string>) => {
+    const withNameKeys: Record<string, string> = { ...assignments };
+    Object.entries(assignments).forEach(([stuId, avId]) => {
+      const stu = students.find((s) => s.id === stuId);
+      const nameKey = stu ? getAvatarNameKey(stu.name) : '';
+      if (nameKey) withNameKeys[nameKey] = avId;
+    });
     persistState({
       ...behaviorState,
       studentAvatarMap: {
         ...behaviorState.studentAvatarMap,
-        ...assignments,
+        ...withNameKeys,
       },
       updatedAt: new Date().toISOString(),
-    });
+    }, true);
   };
 
   const handleResetGradeStudentAvatars = () => {
     const nextMap = { ...behaviorState.studentAvatarMap };
     gradeStudents.forEach((stu) => {
       delete nextMap[stu.id];
+      const nameKey = getAvatarNameKey(stu.name);
+      if (nameKey) delete nextMap[nameKey];
     });
     persistState({
       ...behaviorState,
       studentAvatarMap: nextMap,
       updatedAt: new Date().toISOString(),
-    });
+    }, true);
   };
 
   const handleQuickUploadForStudent = async (
@@ -3116,14 +3173,17 @@ export const ClassBehaviorModal: React.FC<ClassBehaviorModalProps> = ({
         customLibrary={customAvatarLibrary}
         initialStudentId={avatarManagerStudentId}
         onAssignStudentAvatar={(studentId, avatarId) => {
+          const stu = students.find((s) => s.id === studentId);
+          const nameKey = stu ? getAvatarNameKey(stu.name) : '';
           persistState({
             ...behaviorState,
             studentAvatarMap: {
               ...behaviorState.studentAvatarMap,
               [studentId]: avatarId,
+              ...(nameKey ? { [nameKey]: avatarId } : {}),
             },
             updatedAt: new Date().toISOString(),
-          });
+          }, true);
         }}
         onBulkAssignAvatars={handleBulkAssignStudentAvatars}
         onResetClassAvatars={handleResetGradeStudentAvatars}

@@ -241,6 +241,27 @@ function hashString(str: string): number {
   return Math.abs(h);
 }
 
+/** Öğrenci ID'si değişse bile kilitli karakterin korunması için kararlı isim anahtarı */
+export function getAvatarNameKey(studentName: string): string {
+  const norm = (studentName || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('tr');
+  return norm ? `name:${norm}` : '';
+}
+
+function lookupSavedAvatarId(
+  studentId: string,
+  studentName: string,
+  customAvatarMap?: Record<string, string>
+): string | undefined {
+  if (!customAvatarMap) return undefined;
+  if (customAvatarMap[studentId]) return customAvatarMap[studentId];
+  const nameKey = getAvatarNameKey(studentName);
+  if (nameKey && customAvatarMap[nameKey]) return customAvatarMap[nameKey];
+  return undefined;
+}
+
 /**
  * Türkçe öğrenci adından cinsiyet/stil tahmini yapar.
  * 1. adı (gerekirse 2. adı) kontrol eder; bilinmeyen isimlerde 'neutral' döner.
@@ -290,7 +311,7 @@ export function getStudentMonsterAvatar(
   customAvatarMap?: Record<string, string>,
   library?: CustomAvatarLibrary
 ): ClassMonsterAvatar {
-  const customId = customAvatarMap?.[studentId];
+  const customId = lookupSavedAvatarId(studentId, studentName, customAvatarMap);
   if (customId) {
     const found = resolveClassAvatarById(customId, library);
     if (found) return found;
@@ -325,9 +346,9 @@ export function buildClassAvatarAssignments(
   const result: Record<string, ClassMonsterAvatar> = {};
   const usedIds = new Set<string>();
 
-  // 1. Önce öğretmenin elle seçtiği geçerli karakterleri (özel veya hazır) koru
+  // 1. Önce kilitli/elle seçilmiş geçerli karakterleri (ID veya isim anahtarıyla) kesin olarak koru
   for (const stu of students) {
-    const customId = customAvatarMap?.[stu.id];
+    const customId = lookupSavedAvatarId(stu.id, stu.name, customAvatarMap);
     if (customId) {
       const found = resolveClassAvatarById(customId, library);
       if (found) {
