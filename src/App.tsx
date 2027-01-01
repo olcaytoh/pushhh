@@ -15135,6 +15135,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
           onPrevActivity={handlePrevActivity}
           onNextActivity={handleNextActivity}
           playMp3={playMp3}
+          playerCount={playerCountMode}
           students={students}
           selectedStudentId={selectedStudentIds[0] || null}
           selectedStudentIds={selectedStudentIds}

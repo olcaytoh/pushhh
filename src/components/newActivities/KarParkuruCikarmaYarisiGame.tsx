@@ -6,8 +6,6 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
-  User,
-  Users,
   X,
   Zap,
 } from 'lucide-react';
@@ -28,6 +26,7 @@ const formatShortStudentName = (fullName: string): string => {
 
 export const KarParkuruCikarmaYarisiGame: React.FC<NewActivityCommonProps> = ({
   grade = 2,
+  playerCount = 1,
   onClose,
   onGoHome,
   onPrevActivity,
@@ -43,7 +42,6 @@ export const KarParkuruCikarmaYarisiGame: React.FC<NewActivityCommonProps> = ({
   const { lang } = useAppLanguage();
   const isEn = lang === 'en';
 
-  const [playerCount, setPlayerCount] = useState<1 | 2 | 3>(3);
   const [liteMode, setLiteMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem(LITE_MODE_STORAGE_KEY) === '1';
@@ -172,14 +170,6 @@ export const KarParkuruCikarmaYarisiGame: React.FC<NewActivityCommonProps> = ({
     setResetKey((prev) => prev + 1);
   }, [playMp3]);
 
-  const handlePlayerCountChange = useCallback(
-    (cnt: 1 | 2 | 3) => {
-      playMp3?.('/op.mp3');
-      setPlayerCount(cnt);
-    },
-    [playMp3]
-  );
-
   const handleToggleLiteMode = useCallback(() => {
     playMp3?.('/op.mp3');
     setLiteMode((prev) => {
@@ -260,65 +250,31 @@ export const KarParkuruCikarmaYarisiGame: React.FC<NewActivityCommonProps> = ({
               </button>
             )}
 
-            <div className="hidden xl:flex items-center gap-2 pl-2.5 ml-1 border-l border-slate-200 min-w-0">
+            <div className="hidden md:flex items-center gap-2 pl-2.5 ml-1 border-l border-slate-200 min-w-0">
               <span className="text-lg leading-none" aria-hidden="true">
                 ⛷️
               </span>
-              <h1 className="text-sm xl:text-base font-extrabold text-slate-900 truncate">
+              <h1 className="text-sm lg:text-base font-extrabold text-slate-900 truncate">
                 {isEn ? 'Snow Track: Subtraction Race' : 'Kar Parkuru: Çıkarma Yarışı'}
               </h1>
             </div>
           </div>
 
-          {/* Orta: Üstten 1, 2, 3 Kişi Seçimi + İsimleri Temizle */}
+          {/* Sağ: İsimleri Temizle, Hafif Mod, Tam Ekran & Yeniden Başlat */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div
-              className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 gap-0.5"
-              role="group"
-              aria-label={isEn ? 'Player count' : 'Oyuncu sayısı'}
-            >
-              {([1, 2, 3] as const).map((cnt) => {
-                const active = playerCount === cnt;
-                return (
-                  <button
-                    key={cnt}
-                    type="button"
-                    onClick={() => handlePlayerCountChange(cnt)}
-                    aria-pressed={active}
-                    className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-sky-600 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                    }`}
-                  >
-                    {cnt === 1 ? (
-                      <User className="w-3.5 h-3.5" />
-                    ) : (
-                      <Users className="w-3.5 h-3.5" />
-                    )}
-                    <span>{isEn ? `${cnt}P` : `${cnt} Kişi`}</span>
-                  </button>
-                );
-              })}
-            </div>
-
             {onSelectStudentForPlayer && hasSelectedStudents && (
               <button
                 type="button"
                 onClick={handleClearSelectedStudents}
-                className="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
                 title={isEn ? 'Clear selected students' : 'Seçili öğrenci isimlerini temizle'}
               >
                 <X className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">
+                <span className="hidden sm:inline">
                   {isEn ? 'Clear Names' : 'İsimleri Temizle'}
                 </span>
               </button>
             )}
-          </div>
-
-          {/* Sağ: Hafif Mod (Akıllı Tahta), Tam Ekran & Yeniden Başlat */}
-          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleToggleLiteMode}

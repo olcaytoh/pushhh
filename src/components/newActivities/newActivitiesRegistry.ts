@@ -222,6 +222,7 @@ export interface NewActivityCommonProps {
   onSelectStudent?: (id: string | null) => void;
   onSelectStudentForPlayer?: (pIdx: number, id: string | null) => void;
   onOpenRoster?: () => void;
+  playerCount?: 1 | 2 | 3;
   onAnswerRecorded?: (isCorrect: boolean, playerIdx: number) => void;
   onGameCompleted?: (winnerIdx: number, playerCount: number) => void;
 }
