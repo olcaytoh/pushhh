@@ -1980,7 +1980,7 @@ const CATEGORY_MAP = [
       "tek_islem_toplama_problemleri", "iki_islem_toplama_problemleri",
       "toplama_eldesiz_50", "toplama_eldeli_50", "eldeli_toplama_gorsel", "verilmeyen_toplanani_bul",
       "tek_islem_cikarma_problemleri", "iki_islem_cikarma_problemleri", "toplama_cikarma_problemleri",
-      "cikarma_onluksuz_50", "cikarma_onluklu_50", "onluk_bozmali_cikarma_gorsel", "paralarla_onluk_bozma",
+      "cikarma_onluksuz_50", "cikarma_onluklu_50", "onluk_bozmali_cikarma_gorsel", "paralarla_onluk_bozma", "kar_parkuru_cikarma_yarisi",
       "zihinden_toplama", "zihinden_cikarma",
       "ardisik_toplama", "ritmik_carpim", "esit_paylastirma", "ardisik_cikarma", "kalansiz_bolme"
     ]
@@ -2318,6 +2318,7 @@ export const TOPIC_3D_ICONS: Record<string, string> = {
   cikarma_onluklu_50: '/MENUIKON/grid_icon_06.webp',
   onluk_bozmali_cikarma_gorsel: '/MENUIKON/grid_icon_30.webp',
   paralarla_onluk_bozma: '/paralar/1_tl_madeni_para.webp',
+  kar_parkuru_cikarma_yarisi: '/MENUIKON/grid_icon_17.webp',
   zihinden_cikarma: '/MENUIKON/grid_icon_35.webp',
   tek_islem_cikarma_problemleri: '/MENUIKON/grid_icon_16.webp',
   iki_islem_cikarma_problemleri: '/MENUIKON/grid_icon_36.webp',
@@ -6262,6 +6263,9 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
         setSelectedSubject('hayat_bilgisi');
       } else if (entry.grade === 2) {
         setSelectedSubject('matematik');
+        if (entry.categoryLabel.includes('İşlemler')) {
+          setSelectedCategoryId('islemler');
+        }
       }
       setGameState('welcome');
       setCurrentTopic(entry.type);
@@ -9464,6 +9468,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                         case 'eldeli_toplama_gorsel':
                         case 'onluk_bozmali_cikarma_gorsel':
                         case 'paralarla_onluk_bozma':
+                        case 'kar_parkuru_cikarma_yarisi':
                         case 'turkiye_yonler': {
                           const meta = NEW_ACTIVITIES_META[actionId];
                           const targetGrade = meta.grades[0] || 2;
@@ -9474,7 +9479,12 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                             else if (actionId === 'deprem_cantasi' || actionId === 'ailenin_onemi' || actionId === 'nezaket_gorgu_kurallari') setSelectedSubject('hayat_bilgisi');
                             else setSelectedSubject('matematik');
                           }
-                          if (actionId === 'eldeli_toplama_gorsel' || actionId === 'onluk_bozmali_cikarma_gorsel' || actionId === 'paralarla_onluk_bozma') {
+                          if (
+                            actionId === 'eldeli_toplama_gorsel' ||
+                            actionId === 'onluk_bozmali_cikarma_gorsel' ||
+                            actionId === 'paralarla_onluk_bozma' ||
+                            actionId === 'kar_parkuru_cikarma_yarisi'
+                          ) {
                             setSelectedCategoryId('islemler');
                           }
                           setOpenedFromOtherGamesModal(false);
@@ -11688,7 +11698,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           </span>
                         </div>
                         <p className="text-[10px] xs:text-xs sm:text-xs md:text-sm font-medium text-amber-200/70 mt-0.5 break-words leading-tight">
-                          Toplama, Çıkarma, Paralarla Onluk Bozma, Çarpma, Bölme
+                          Toplama, Çıkarma, Çıkarma Yarışı, Paralarla Onluk Bozma, Çarpma, Bölme
                         </p>
                       </div>
 
@@ -12141,7 +12151,7 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
                       {(selectedGrade === 1
                         ? ['cikarma_20_ici', 'cikarma_onluk', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
-                        : ['cikarma_onluksuz_50', 'cikarma_onluklu_50', 'onluk_bozmali_cikarma_gorsel', 'paralarla_onluk_bozma', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
+                        : ['cikarma_onluksuz_50', 'cikarma_onluklu_50', 'onluk_bozmali_cikarma_gorsel', 'paralarla_onluk_bozma', 'kar_parkuru_cikarma_yarisi', 'zihinden_cikarma', 'tek_islem_cikarma_problemleri', 'iki_islem_cikarma_problemleri']
                       ).map(key => {
                         const t = topics[key];
                         if (!t) return null;
@@ -12155,9 +12165,11 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                                 ? '1-2 KİŞİLİK • DOKUNARAK'
                                 : key === 'paralarla_onluk_bozma'
                                 ? '10 TL & 1 TL • DOKUNARAK'
+                                : key === 'kar_parkuru_cikarma_yarisi'
+                                ? '1-3 KİŞİLİK • KAR PARKURU'
                                 : undefined
                             }
-                            isNew={key === 'onluk_bozmali_cikarma_gorsel' || key === 'paralarla_onluk_bozma'}
+                            isNew={key === 'onluk_bozmali_cikarma_gorsel' || key === 'paralarla_onluk_bozma' || key === 'kar_parkuru_cikarma_yarisi'}
                             onClick={() => selectTopicAndStart(key)}
                             compact
                             categoryTheme="islemler"
@@ -12326,6 +12338,16 @@ export default function App({ onOpenPdfEditor }: { onOpenPdfEditor?: () => void 
                           badgeText="YENİ ATÖLYE"
                           isNew={true}
                           onClick={() => selectTopicAndStart('hizli_okuma')}
+                          categoryTheme="diger_oyunlar"
+                        />
+                      )}
+                      {selectedGrade === 2 && (
+                        <TopicButtonReferenceStyle
+                          topicKey="kar_parkuru_cikarma_yarisi"
+                          title="Kar Parkuru: Çıkarma Yarışı"
+                          badgeText="1-3 KİŞİLİK • KAR PARKURU"
+                          isNew={true}
+                          onClick={() => selectTopicAndStart('kar_parkuru_cikarma_yarisi')}
                           categoryTheme="diger_oyunlar"
                         />
                       )}

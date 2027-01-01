@@ -2133,6 +2133,19 @@ export const topics2ndGrade: Record<string, { title: string; desc: string; gener
         };
       }
     },
+    kar_parkuru_cikarma_yarisi: {
+      title: "Kar Parkuru: Çıkarma Yarışı",
+      desc: "Engellerden kaç ve doğru sonucun kapısından geç! 1–3 kişilik kar parkuru çıkarma yarışı.",
+      generate: () => {
+        const { s1, s2, correct } = cikarmaUret(15, 50, false);
+        return {
+          question: `${s1} - ${s2} = ?`,
+          correct,
+          wrong: benzersizYanlislar(correct, [correct + 2, correct - 2, correct + 5, correct - 5], 0),
+          isLong: false
+        };
+      }
+    },
     zihinden_toplama: {
       title: "Zihinden Toplama",
       desc: "Zihinden toplama işlemleri yapma alıştırmaları.",

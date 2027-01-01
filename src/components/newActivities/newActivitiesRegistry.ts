@@ -14,6 +14,7 @@ export type NewActivityId =
   | 'eldeli_toplama_gorsel'
   | 'onluk_bozmali_cikarma_gorsel'
   | 'paralarla_onluk_bozma'
+  | 'kar_parkuru_cikarma_yarisi'
   | 'ailenin_onemi'
   | 'nezaket_gorgu_kurallari'
   | 'kisaltmalar_yazimi';
@@ -59,6 +60,16 @@ export const NEW_ACTIVITIES_META: Record<NewActivityId, NewActivityMeta> = {
     emoji: '💵',
     summary: '10 TL kağıt para ve 1 TL madeni paralarla komşudan onluk alarak çıkarma işlemini yap.',
     accentGradient: 'from-emerald-500 to-amber-500',
+  },
+  kar_parkuru_cikarma_yarisi: {
+    id: 'kar_parkuru_cikarma_yarisi',
+    title: 'Kar Parkuru: Çıkarma Yarışı',
+    shortTitle: 'Çıkarma Yarışı',
+    subject: 'Matematik',
+    grades: [2],
+    emoji: '⛷️',
+    summary: 'Engellerden kaç, doğru sonucun kapısından geç! 1–3 kişilik kar parkuru çıkarma yarışı.',
+    accentGradient: 'from-sky-500 to-blue-600',
   },
   ailenin_onemi: {
     id: 'ailenin_onemi',

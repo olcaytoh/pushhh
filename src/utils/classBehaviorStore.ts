@@ -489,10 +489,28 @@ function shouldApplyRemoteOverLocal(
   forceReplaceLocal: boolean
 ): boolean {
   if (forceReplaceLocal) return true;
-  if (local.events.length === 0 && local.archives.length === 0) return true;
+  const localHasAnyData =
+    local.events.length > 0 ||
+    local.archives.length > 0 ||
+    Object.keys(local.studentAvatarMap || {}).length > 0;
+  if (!localHasAnyData) return true;
   if (!local.updatedAt) return true;
   if (!remote.updatedAt) return false;
   return remote.updatedAt >= local.updatedAt;
+}
+
+function mergeAvatarMapsPreservingLocked(
+  localMap: Record<string, string> | undefined,
+  remoteMap: Record<string, string> | undefined,
+  forceReplaceLocal: boolean
+): Record<string, string> {
+  if (forceReplaceLocal) {
+    return { ...(remoteMap || {}) };
+  }
+  return {
+    ...(localMap || {}),
+    ...(remoteMap || {}),
+  };
 }
 
 function isBetterRemoteCandidate(
@@ -625,8 +643,17 @@ export async function fetchClassBehaviorFromCloudDetailed(
   );
 
   const local = loadClassBehaviorLocal(userId);
-  if (shouldApplyRemoteOverLocal(local, bestRemote, Boolean(options.forceReplaceLocal))) {
-    const applied = applyRemoteBehaviorStateLocally(userId, bestRemote);
+  const forceReplace = Boolean(options.forceReplaceLocal);
+  if (shouldApplyRemoteOverLocal(local, bestRemote, forceReplace)) {
+    const mergedRemote: ClassBehaviorState = {
+      ...bestRemote,
+      studentAvatarMap: mergeAvatarMapsPreservingLocked(
+        local.studentAvatarMap,
+        bestRemote.studentAvatarMap,
+        forceReplace
+      ),
+    };
+    const applied = applyRemoteBehaviorStateLocally(userId, mergedRemote);
     return {
       state: applied,
       status: 'loaded',
@@ -680,8 +707,16 @@ export function subscribeClassBehaviorFromCloud(
           const remote = normalizeState(JSON.parse(data.payloadJson));
           const local = loadClassBehaviorLocal(userId);
           if (shouldApplyRemoteOverLocal(local, remote, false)) {
-            applyRemoteBehaviorStateLocally(userId, remote);
-            onUpdate(remote);
+            const mergedRemote: ClassBehaviorState = {
+              ...remote,
+              studentAvatarMap: mergeAvatarMapsPreservingLocked(
+                local.studentAvatarMap,
+                remote.studentAvatarMap,
+                false
+              ),
+            };
+            applyRemoteBehaviorStateLocally(userId, mergedRemote);
+            onUpdate(mergedRemote);
           }
         } catch (parseErr) {
           console.warn('Firestore class_behavior snapshot parse error:', parseErr);

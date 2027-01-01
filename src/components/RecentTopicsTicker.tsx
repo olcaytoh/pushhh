@@ -44,6 +44,7 @@ export type RecentTopicActionId =
   | 'eldeli_toplama_gorsel'
   | 'onluk_bozmali_cikarma_gorsel'
   | 'paralarla_onluk_bozma'
+  | 'kar_parkuru_cikarma_yarisi'
   | 'kisaltmalar_yazimi';
 
 export interface RecentTopicEntry {
@@ -63,6 +64,16 @@ export interface RecentTopicEntry {
  * bileşen otomatik olarak son 15 gün içindeki kayıtları süzer ve sırayla döndürür.
  */
 export const RECENT_TOPICS_CATALOG: RecentTopicEntry[] = [
+  {
+    id: 'kar_parkuru_cikarma_yarisi',
+    title: 'Kar Parkuru: Çıkarma Yarışı',
+    categoryLabel: '2. Sınıf Matematik · 1–3 Kişilik',
+    addedAt: '2026-12-29',
+    icon: '',
+    emoji: '⛷️',
+    whiteIconBg: true,
+    accentText: 'text-sky-300',
+  },
   {
     id: 'kisaltmalar_yazimi',
     title: 'Kısaltmaların Yazımı',

@@ -8,7 +8,7 @@ import { getActivitiesForGrade, type BilsemGrade } from './bilsemActivitiesData'
 
 export interface ActivityRegistryItem {
   id: string;
-  type: 'lesson_video' | 'grade_topic' | 'okuma_yazma' | 'bilsem' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'kisaltmalar_yazimi' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_puzzle' | 'eldeli_toplama_gorsel' | 'onluk_bozmali_cikarma_gorsel' | 'paralarla_onluk_bozma' | 'ailenin_onemi' | 'nezaket_gorgu_kurallari';
+  type: 'lesson_video' | 'grade_topic' | 'okuma_yazma' | 'bilsem' | '3d_lab' | 'xox' | 'word_game' | 'aynisini_bul' | 'farkli_olani_bul' | 'onu_bul' | 'yirmiyi_bul' | 'geoboard' | 'geometric_nets' | 'kuralli_cumle' | 'sozluk_sirala' | 'kelime_sirala' | 'hece_sayisi' | 'geometrik_sekilleri_bul' | 'hece_makasi' | 'yazim_dedektifi' | 'dedektif_5n1k' | 'satir_sonu_hece' | 'noktalama_avcisi' | 'noktalama_surukle' | 'harf_corbasi' | 'geri_donusum' | 'saglikli_tabak' | 'istek_ihtiyac' | 'mevsim_gardirobu' | 'adresimi_biliyorum' | 'abluka' | 'kure' | 'pentago' | 'qbitz' | 'dortlu_sira' | 'trafikten_cikis' | 'hafiza_melodisi' | 'hanoi_kulesi' | 'sudoku' | 'gorselli_sudoku' | 'school_life' | 'sivi_tahmin_akvaryum' | 'onluk_birlik' | 'sivi_olcme_video' | 'sayi_basketi' | 'saat_zaman' | 'market_kasasi' | 'kesir_duvari_pizza' | 'es_sesli' | 'denge_terazisi' | 'kodlama_mutfagi' | 'ritmik_balon' | 'carpim_balon' | 'onluk_yuvarlama_oyunu' | 'guvenli_internet' | 'saglikli_buyume' | 'trafik_levhalari' | 'simetri_aynasi' | 'cetvel_iletki' | 'sayi_dogrusu' | 'cetele_grafik' | 'elektrik_devresi' | 'miknatis_madde' | 'es_zit_eslestir' | 'hizli_okuma' | 'kisaltmalar_yazimi' | 'deprem_cantasi' | 'turkiye_yonler' | 'yerli_teknoloji_filosu' | 'yerli_muhendislik_atolyesi' | 'yerli_kimim_ben' | 'yerli_savunma_puzzle' | 'eldeli_toplama_gorsel' | 'onluk_bozmali_cikarma_gorsel' | 'paralarla_onluk_bozma' | 'kar_parkuru_cikarma_yarisi' | 'ailenin_onemi' | 'nezaket_gorgu_kurallari';
   grade?: 1 | 2 | 3 | 4;
   topicKey?: string;
   wordGameType?: 'zit_anlam' | 'es_anlam' | 'ingilizce';
@@ -45,6 +45,7 @@ const resolveTitle = (key: string, grade?: number): string => {
   if (key === 'eldeli_toplama_gorsel') return 'Eldeli Toplama (Dokunarak)';
   if (key === 'onluk_bozmali_cikarma_gorsel') return 'Onluk Bozarak Çıkarma (Dokunarak)';
   if (key === 'paralarla_onluk_bozma') return 'Paralarla Onluk Bozma';
+  if (key === 'kar_parkuru_cikarma_yarisi') return 'Kar Parkuru: Çıkarma Yarışı';
   if (key === 'ailenin_onemi') return 'Ailenin Önemi';
   if (key === 'nezaket_gorgu_kurallari') return 'Nezaket ve Görgü Kuralları';
   if (key === 'kisaltmalar_yazimi') return 'Kısaltmaların Yazımı';
@@ -301,6 +302,7 @@ const g2Islemler = [
   'cikarma_onluklu_50',
   'onluk_bozmali_cikarma_gorsel',
   'paralarla_onluk_bozma',
+  'kar_parkuru_cikarma_yarisi',
   'zihinden_cikarma',
   'tek_islem_cikarma_problemleri',
   'iki_islem_cikarma_problemleri',
@@ -320,7 +322,9 @@ g2Islemler.forEach(key => {
         ? 'onluk_bozmali_cikarma_gorsel'
         : key === 'paralarla_onluk_bozma'
           ? 'paralarla_onluk_bozma'
-          : 'grade_topic',
+          : key === 'kar_parkuru_cikarma_yarisi'
+            ? 'kar_parkuru_cikarma_yarisi'
+            : 'grade_topic',
     grade: 2,
     topicKey: key,
     title: resolveTitle(key, 2),

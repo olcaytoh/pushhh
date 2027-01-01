@@ -312,6 +312,11 @@ const ALL_INTERACTIVE_TOPICS: Record<string, { title: string; desc?: string; ico
     desc: '10 TL kağıt para ve 1 TL madeni paralarla komşudan onluk alarak çıkarma yapma',
     icon: '/paralar/1_tl_madeni_para.webp',
   },
+  kar_parkuru_cikarma_yarisi: {
+    title: 'Kar Parkuru: Çıkarma Yarışı',
+    desc: 'Engellerden kaçıp doğru sonucun kapısından geçerek 1–3 kişilik çıkarma yarışı',
+    icon: '/MENUIKON/grid_icon_17.webp',
+  },
   ailenin_onemi: {
     title: 'Ailenin Önemi',
     desc: 'Boşluk doldurma ve eşleştirme ile aile bağları, sevgi, saygı ve yardımlaşma',
